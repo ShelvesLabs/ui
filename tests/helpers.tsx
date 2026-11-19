@@ -1,0 +1,174 @@
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import { act } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { createRoot } from "react-dom/client";
+import { afterEach, vi } from "vitest";
+import { ShProvider } from "../src";
+import type { HostUiPort } from "../src";
+
+const mounted: Array<() => void> = [];
+
+afterEach(() => {
+  while (mounted.length) mounted.pop()?.();
+});
+
+// react-dom is used by the tests only; the library never imports it.
+export function render(element: ReactElement) {
+  const container = document.createElement("div");
+  document.body.appendChild(container);
+  const root = createRoot(container);
+  act(() => root.render(element));
+  const unmount = () => {
+    act(() => root.unmount());
+    container.remove();
+  };
+  mounted.push(unmount);
+  return {
+    container,
+    rerender: (next: ReactElement) => act(() => root.render(next)),
+    unmount: () => {
+      const index = mounted.indexOf(unmount);
+      if (index >= 0) mounted.splice(index, 1);
+      unmount();
+    },
+  };
+}
+
+export function withProvider(children: ReactNode, ui?: HostUiPort) {
+  return (
+    <ShProvider pluginId="test-plugin" ui={ui}>
+      {children}
+    </ShProvider>
+  );
+}
+
+export function click(el: Element | null) {
+  if (!el) throw new Error("element not found");
+  act(() => {
+    (el as HTMLElement).click();
+  });
+}
+
+// Dispatches a key-down event on `el` and returns it, so a test can read `defaultPrevented`.
+export function key(el: Element | null, keyName: string, init: KeyboardEventInit = {}) {
+  if (!el) throw new Error("element not found");
+  const event = new KeyboardEvent("keydown", {
+    key: keyName,
+    bubbles: true,
+    cancelable: true,
+    ...init,
+  });
+  act(() => {
+    el.dispatchEvent(event);
+  });
+  return event;
+}
+
+export function pointer(el: Element | null, type: string, init: MouseEventInit = {}) {
+  if (!el) throw new Error("element not found");
+  act(() => {
+    el.dispatchEvent(new MouseEvent(type, { bubbles: true, cancelable: true, ...init }));
+  });
+}
+
+export type Recorded = Record<string, unknown>;
+
+// How Steam's focus target lays out its children: by its flow prop when that says `row` or
+// `column`, else by its element's style, where a flex row is a row, a grid lets left and right move
+// between its columns and everything else is a column. The double reads only the inline style.
+export function clientLayout(flow: unknown, style: unknown): "row" | "column" | "grid" {
+  if (flow === "row" || flow === "column") return flow;
+  const s = (style ?? {}) as { display?: string; flexDirection?: string };
+  if (s.display === "grid") return "grid";
+  return s.display === "flex" && !s.flexDirection?.startsWith("column") ? "row" : "column";
+}
+
+// Stand-in for Steam's focus target: records its props and renders a div with its layout.
+export function createMockFocusable() {
+  const calls: Recorded[] = [];
+  function MockFocusable(props: Recorded) {
+    calls.push(props);
+    const {
+      focusClassName,
+      focusWithinClassName,
+      onActivate,
+      "flow-children": flow,
+      onGamepadDirection: _g,
+      onButtonDown: _b,
+      onSecondaryButton: _s,
+      onOptionsButton: _o,
+      onCancelButton: _c,
+      onSecondaryActionDescription: _sd,
+      onOptionsActionDescription: _od,
+      onMenuActionDescription: _md,
+      onOKButton: _ok,
+      onOKActionDescription: _okd,
+      onCancelActionDescription: _cd,
+      actionDescriptionMap: _map,
+      children,
+      ...rest
+    } = props;
+    return (
+      <div
+        {...(rest as Record<string, unknown>)}
+        data-focus-class={focusClassName as string}
+        data-focus-within-class={focusWithinClassName as string | undefined}
+        data-flow={flow as string | undefined}
+        data-layout={clientLayout(flow, rest.style)}
+        onClick={onActivate as (() => void) | undefined}
+      >
+        {children as ReactNode}
+      </div>
+    );
+  }
+  return { MockFocusable, calls };
+}
+
+export interface PressEvent {
+  detail: { button: number };
+  stopPropagation: () => void;
+}
+
+// A press through the host focus target, with a spy on its propagation-stopping method.
+export function press(button: number): { event: PressEvent; stop: () => void } {
+  const stop = vi.fn();
+  return { event: { detail: { button }, stopPropagation: stop }, stop };
+}
+
+// The client's numbers for the controls the library reads, under the contract's names.
+export const BUTTON_CODES = {
+  OK: 1,
+  CANCEL: 2,
+  SECONDARY: 3,
+  OPTIONS: 4,
+  DIR_UP: 9,
+  DIR_DOWN: 10,
+  DIR_LEFT: 11,
+  DIR_RIGHT: 12,
+  BUMPER_LEFT: 5,
+  BUMPER_RIGHT: 6,
+  SELECT: 13,
+  START: 14,
+};
+
+// Records every listener added to the document or the window from now on. React itself listens
+// for selection changes on the document of a root, which is not the library's doing.
+export function recordListeners() {
+  const added: string[] = [];
+  const spies = [document, window].map((target) =>
+    vi.spyOn(target, "addEventListener").mockImplementation((type: string) => {
+      if (type !== "selectionchange") added.push(type);
+    }),
+  );
+  return {
+    added,
+    restore: () => {
+      for (const spy of spies) spy.mockRestore();
+    },
+  };
+}
+
+export function readCss(name: string): string {
+  return readFileSync(resolve(process.cwd(), "css", name), "utf8");
+}

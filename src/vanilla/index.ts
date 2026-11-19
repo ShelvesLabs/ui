@@ -1,0 +1,364 @@
+import { ensureStyles, progressShare } from "../kernel";
+import type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface } from "../kernel";
+
+export { ensureStyles };
+export type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface };
+
+export type HChild = Node | string | number | boolean | null | undefined | HChild[];
+export type HProps = Record<string, unknown> | null | undefined;
+
+const PROP_ALIASES: Record<string, string> = {
+  className: "class",
+  htmlFor: "for",
+  tabIndex: "tabindex",
+};
+
+function setStyle(el: HTMLElement, style: unknown): void {
+  if (typeof style === "string") {
+    el.style.cssText = style;
+    return;
+  }
+  for (const [key, value] of Object.entries((style ?? {}) as Record<string, unknown>)) {
+    if (value == null) continue;
+    if (key.startsWith("--")) el.style.setProperty(key, String(value));
+    else (el.style as unknown as Record<string, string>)[key] = String(value);
+  }
+}
+
+function skipProp(name: string, value: unknown): boolean {
+  return value == null || value === false || name === "key";
+}
+
+function setProp(el: HTMLElement, name: string, value: unknown): void {
+  if (skipProp(name, value)) return;
+  if (name === "style") return setStyle(el, value);
+  if (name === "ref" && typeof value === "function") return void value(el);
+  if (/^on[A-Z]/.test(name) && typeof value === "function") {
+    el.addEventListener(name.slice(2).toLowerCase(), value as EventListener);
+    return;
+  }
+  el.setAttribute(PROP_ALIASES[name] ?? name, value === true ? "" : String(value));
+}
+
+function appendChildren(doc: Document, el: Node, children: HChild[]): void {
+  for (const child of children) {
+    if (child == null || typeof child === "boolean") continue;
+    if (Array.isArray(child)) appendChildren(doc, el, child);
+    else el.appendChild(typeof child === "object" ? child : doc.createTextNode(String(child)));
+  }
+}
+
+/** Returns an `h(tag, props, ...children)` that builds DOM nodes in `doc`. Style values are CSS
+ *  strings (`"16px"`): unlike React, numbers get no unit. */
+export function createH(doc: Document) {
+  return function h(tag: string, props?: HProps, ...children: HChild[]): HTMLElement {
+    const el = doc.createElement(tag);
+    for (const [name, value] of Object.entries(props ?? {})) setProp(el, name, value);
+    appendChildren(doc, el, children);
+    return el;
+  };
+}
+
+/** `h()` bound to the global document. */
+export function h(tag: string, props?: HProps, ...children: HChild[]): HTMLElement {
+  return createH(document)(tag, props, ...children);
+}
+
+/** Anything shaped like `React.createElement`: the DOM `h`, or React's own. */
+export type CreateElement<N> = (type: never, props: never, ...children: never[]) => N;
+
+export interface KitRowOptions {
+  label: unknown;
+  description?: unknown;
+  icon?: unknown;
+  control?: unknown;
+  /** Separate focus targets after the row; the row then splits like `ShRow` into a horizontal
+   *  group holding the main part (which takes `as` and `props`) and these targets. */
+  after?: unknown;
+  indent?: number;
+  dim?: boolean;
+  selected?: boolean;
+  state?: ShState;
+  /** Element type for the row (e.g. the host's focus target); defaults to "div". */
+  as?: unknown;
+  /** Extra props for that element (onActivate, focusClassName: "sh-focus"...); with `after`, the
+   *  class goes to the row and the rest to the main part. */
+  props?: Record<string, unknown>;
+}
+
+export interface KitStatusLineOptions {
+  state: ShState;
+  label: unknown;
+  /** Plain-text state for the dot's tooltip and assistive tech when `label` is not a string. */
+  stateText?: string;
+  detail?: unknown;
+  action?: unknown;
+}
+
+export interface KitProgressOptions {
+  label: string;
+  /** Without a value the bar is indeterminate. */
+  value?: number;
+  /** 100 by default. */
+  max?: number;
+  valueText?: string;
+}
+
+export interface KitToastOptions {
+  /** The sender's icon. */
+  icon: unknown;
+  /** Icon tile background (CSS color or gradient). */
+  iconBg?: string;
+  /** The sender's name; the heading when there is no title. */
+  sender: unknown;
+  title?: unknown;
+  body: unknown;
+  /** Hidden text read first by assistive technology. */
+  announce?: string;
+}
+
+export interface KitNotificationOptions extends Omit<KitToastOptions, "announce"> {
+  time: unknown;
+  /** The caller's words when its toast was not shown. */
+  notShown?: unknown;
+  /** The dismiss control (a circle button named by the caller), after the main part. */
+  dismiss?: unknown;
+  /** Element type for the main part (e.g. the host's focus target); defaults to "div". */
+  as?: unknown;
+  /** Extra props for the main part, which is a focus stop by its tab index. */
+  props?: Record<string, unknown>;
+}
+
+/**
+ * Kind and title for `badge()`. As on `ShBadge`, an `extension` badge names its format
+ * extension in `title`.
+ */
+export type KitBadgeArgs =
+  | [kind: Exclude<ShBadgeKind, "extension">, title?: string]
+  | [kind: "extension", title: string];
+
+function flag(on: boolean | undefined): string | undefined {
+  return on ? "true" : undefined;
+}
+
+// Whether a title is given: absent, null, false and the empty text are not.
+function hasText(node: unknown): boolean {
+  return node !== undefined && node !== null && node !== false && node !== "";
+}
+
+function tileStyle(bg: string | undefined): Record<string, string> | undefined {
+  return bg ? { "--sh-icon-bg": bg } : undefined;
+}
+
+/**
+ * The components' markup without JSX: `shKit(React.createElement)` returns React elements and
+ * `shKit(h)` DOM nodes, with the same classes and attributes.
+ */
+export function shKit<N>(createElement: CreateElement<N>) {
+  const ce = createElement as unknown as (
+    type: unknown,
+    props: Record<string, unknown> | null,
+    ...children: unknown[]
+  ) => N;
+  const kit = {
+    root(
+      pluginId: string,
+      opts: { surface?: ShSurface; input?: ShInputMode; density?: ShDensity },
+      ...children: unknown[]
+    ): N {
+      return ce(
+        "div",
+        {
+          className: "sh-root",
+          "data-sh-plugin": pluginId,
+          "data-sh-surface": opts.surface,
+          "data-sh-input": opts.input ?? "gamepad",
+          "data-sh-density": opts.density,
+        },
+        ...children,
+      );
+    },
+    dot(state: ShState, label: string): N {
+      return ce("span", {
+        className: "sh-dot",
+        "data-sh-state": state,
+        title: label,
+        role: "img",
+        "aria-label": label,
+      });
+    },
+    tag(label: unknown, tone = "neutral"): N {
+      return ce("span", { className: "sh-tag", "data-sh-tone": tone }, label);
+    },
+    badge(label: unknown, ...[kind, title]: KitBadgeArgs): N {
+      return ce("span", { className: "sh-badge", "data-sh-kind": kind, title }, label);
+    },
+    count(value: number | string, tone?: "accent"): N {
+      return ce("span", { className: "sh-count", "data-sh-tone": tone }, String(value));
+    },
+    switch(checked: boolean): N {
+      return ce("span", {
+        className: "sh-switch",
+        "data-sh-on": checked ? "true" : "false",
+        "aria-hidden": "true",
+      });
+    },
+    row(o: KitRowOptions): N {
+      const text = ce(
+        "span",
+        { className: "sh-row__text" },
+        ce("span", { className: "sh-row__label" }, o.label),
+        o.description ? ce("span", { className: "sh-row__desc" }, o.description) : null,
+      );
+      const { className: extra, ...props } = o.props ?? {};
+      const attrs = {
+        className: extra ? `sh-row ${String(extra)}` : "sh-row",
+        "data-sh-indent": o.indent ? String(Math.min(o.indent, 3)) : undefined,
+        "data-sh-dim": flag(o.dim),
+        "data-sh-selected": flag(o.selected),
+        "data-sh-state": o.state,
+      };
+      const icon = o.icon ? ce("span", { className: "sh-row__icon" }, o.icon) : null;
+      const control = o.control ? ce("span", { className: "sh-row__control" }, o.control) : null;
+      if (!o.after) return ce(o.as ?? "div", { ...props, ...attrs }, icon, text, control);
+      const main = ce(o.as ?? "div", { ...props, className: "sh-row__main" }, icon, text, control);
+      const after = ce("span", { className: "sh-row__after" }, o.after);
+      return ce("div", { ...attrs, role: "group" }, main, after);
+    },
+    statusLine(o: KitStatusLineOptions): N {
+      const text = o.stateText ?? (typeof o.label === "string" ? o.label : o.state);
+      const dot = { className: "sh-dot", "data-sh-state": o.state, "aria-hidden": "true" };
+      const label = ce(
+        "span",
+        { className: "sh-status__label" },
+        ce("span", { ...dot, title: text }),
+        text !== o.label ? ce("span", { className: "sh-sr-only" }, text) : null,
+        ce("span", null, o.label),
+      );
+      const detail = o.detail ? ce("span", { className: "sh-status__detail" }, o.detail) : null;
+      return ce(
+        "div",
+        { className: "sh-status", "data-sh-state": o.state },
+        ce("div", { className: "sh-status__text" }, label, detail),
+        o.action ?? null,
+      );
+    },
+    sectionHeader(o: {
+      title: unknown;
+      count?: number | string;
+      open: boolean;
+      icon?: unknown;
+      as?: unknown;
+      props?: Record<string, unknown>;
+    }): N {
+      const count = o.count != null ? kit.count(o.count) : null;
+      const chevron = ce(
+        "span",
+        { className: "sh-collapsible__chevron", "aria-hidden": "true" },
+        o.open ? "▲" : "▼",
+      );
+      const icon = o.icon ? ce("span", { className: "sh-row__icon" }, o.icon) : null;
+      const attrs = {
+        ...o.props,
+        className: "sh-collapsible__header",
+        "aria-expanded": o.open ? "true" : "false",
+      };
+      return ce(
+        o.as ?? "div",
+        attrs,
+        icon,
+        ce("span", { className: "sh-collapsible__title" }, o.title),
+        count,
+        chevron,
+      );
+    },
+    /** A loading ring, as `ShSpinner`; without a label it is hidden from assistive technology. */
+    spinner(label?: string, size?: "sm" | "md" | "lg"): N {
+      return ce("span", {
+        className: "sh-spinner",
+        "data-sh-size": size && size !== "md" ? size : undefined,
+        role: label ? "progressbar" : undefined,
+        "aria-label": label,
+        "aria-hidden": label ? undefined : "true",
+      });
+    },
+    /** A determinate or indeterminate progress bar, as `ShProgress`. */
+    progress(o: KitProgressOptions): N {
+      const max = o.max ?? 100;
+      const known = typeof o.value === "number" && Number.isFinite(o.value);
+      const [now, share] = known ? progressShare(o.value as number, max) : [undefined, 0];
+      return ce(
+        "span",
+        {
+          className: "sh-progress",
+          role: "progressbar",
+          "aria-label": o.label,
+          "aria-valuemin": "0",
+          "aria-valuemax": String(max),
+          "aria-valuenow": now === undefined ? undefined : String(now),
+          "aria-valuetext": known ? o.valueText : undefined,
+          "data-sh-indeterminate": known ? undefined : "true",
+          style: known ? { "--sh-fill": `${share}%` } : undefined,
+        },
+        ce("span", { className: "sh-progress__fill" }),
+      );
+    },
+    /** The column of toasts, a polite live region; the caller places it (class, style). */
+    toastStack(o: { className?: string; style?: unknown }, ...toasts: unknown[]): N {
+      const className = o.className ? `sh-toast-stack ${o.className}` : "sh-toast-stack";
+      return ce("div", { className, style: o.style, "aria-live": "polite" }, ...toasts);
+    },
+    /** An inert toast, as `ShToast`. */
+    toast(o: KitToastOptions): N {
+      const icon = ce(
+        "span",
+        { className: "sh-plugin-icon sh-toast__icon", style: tileStyle(o.iconBg) },
+        o.icon,
+      );
+      const text = ce(
+        "span",
+        { className: "sh-toast__text" },
+        o.announce ? ce("span", { className: "sh-sr-only" }, o.announce) : null,
+        ce("span", { className: "sh-toast__title" }, hasText(o.title) ? o.title : o.sender),
+        ce("span", { className: "sh-toast__body" }, o.body),
+      );
+      return ce("div", { className: "sh-toast" }, icon, text);
+    },
+    /** A notification center entry, as `ShNotificationEntry` without a host focusable. */
+    notification(o: KitNotificationOptions): N {
+      const titled = hasText(o.title);
+      const sender = titled
+        ? [
+            ce("span", { className: "sh-notification__sender" }, o.sender),
+            ce("span", { className: "sh-notification__sep", "aria-hidden": "true" }, "·"),
+          ]
+        : [];
+      const meta = ce(
+        "span",
+        { className: "sh-notification__meta" },
+        ...sender,
+        ce("span", { className: "sh-notification__time" }, o.time),
+      );
+      const note = o.notShown
+        ? ce("span", { className: "sh-notification__note" }, o.notShown)
+        : null;
+      const text = ce(
+        "span",
+        { className: "sh-notification__text" },
+        ce("span", { className: "sh-notification__title" }, titled ? o.title : o.sender),
+        ce("span", { className: "sh-notification__body" }, o.body),
+        meta,
+        note,
+      );
+      const icon = ce(
+        "span",
+        { className: "sh-plugin-icon sh-notification__icon", style: tileStyle(o.iconBg) },
+        o.icon,
+      );
+      const props = { tabIndex: 0, ...o.props, className: "sh-notification__main" };
+      const main = ce(o.as ?? "div", props, icon, text);
+      return ce("li", { className: "sh-notification", role: "group" }, main, o.dismiss ?? null);
+    },
+  };
+  return kit;
+}

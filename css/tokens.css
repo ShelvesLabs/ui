@@ -1,0 +1,211 @@
+/* @shelveshub/ui tokens, declared under :where(:root) (zero specificity): a theme that sets any
+ * --sh-* token on :root, or on [data-sh-plugin="<id>"] for one plugin, wins. Where Steam has an
+ * equivalent variable, it is read first with a fixed fallback. The fixed values are the client's
+ * own colors and sizes.
+ *
+ * The sizes that change with the density are declared again under [data-sh-density]: `compact`
+ * swaps them for everything inside the element that carries it, and `native` brings the client's
+ * sizes back inside a compact one. A theme sets them on [data-sh-density="compact"] for compact.
+ *
+ * Optional tokens stay undeclared and base.css reads them with a fallback, so by default they
+ * follow that token, a plugin's own override of it included:
+ *   --sh-switch-on   Fill of a switch that is on, a gradient included. Falls back to --sh-accent.
+ *   --sh-toast-lines How many lines a toast's body takes at most. Falls back to 3. */
+:where(:root) {
+  /* Surfaces. A Quick Access panel paints nothing of its own, so the client's panel, or a theme's,
+   * shows through; opaque parts (sticky bars, the side panel) take the client's panel color. */
+  --sh-page-bg: #0e141b;
+  --sh-qam-bg: #0e141b;
+  --sh-panel-bg: transparent;
+  --sh-nav-bg: #2b2d33;
+  --sh-menu-bg: #23262e;
+  --sh-menu-selected: #3d4450;
+  --sh-surface: rgba(255, 255, 255, 0.04);
+  --sh-surface-hi: rgba(255, 255, 255, 0.08);
+  --sh-surface-row: rgba(255, 255, 255, 0.03);
+  --sh-surface-raised: rgba(255, 255, 255, 0.05);
+  --sh-surface-overlay: rgba(14, 20, 27, 0.86);
+  --sh-control-bg: rgba(255, 255, 255, 0.15);
+  --sh-border: rgba(255, 255, 255, 0.06);
+  --sh-border-strong: rgba(255, 255, 255, 0.10);
+
+  /* Text: titles, focus and selection are white; the rest is the client's light gray. */
+  --sh-text: #dcdedf;
+  --sh-text-strong: #fff;
+  --sh-text-dim: #b8bcbf;
+  --sh-text-faint: #8b929a;
+  --sh-text-on-accent: #fff;
+  --sh-text-on-focus: #23262e;
+  /* The client draws a menu's focused item and a slider's end labels in their own grays. */
+  --sh-menu-text-on-focus: #0e141b;
+  --sh-slider-ends: #969696;
+  --sh-link: #7aa9d6;
+
+  /* Focus: a band behind rows, a white fill on controls, a gray ring on the control of a focused
+   * row; never a colored glow. */
+  --sh-focus: #fff;
+  --sh-focus-bg: rgba(255, 255, 255, 0.15);
+  --sh-focus-ring: #8b929a;
+  /* A focused switch's track and knob edge, a focused dropdown box's lift, a focused card's panel
+   * and a chosen card's check, as the client draws them. */
+  --sh-focus-track: #23262e;
+  --sh-focus-knob-edge: #67707b;
+  --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);
+  --sh-card-focus: #383a41;
+  --sh-check: #59bf40;
+
+  /* Function */
+  /* The client's accent scale exists on the main window's root only; its blue scale, on every
+   * document's root. */
+  --sh-accent: var(--color-accent-8, var(--color-blue-8, #1a9fff));
+  --sh-accent-soft: rgba(26, 159, 255, 0.18);
+  --sh-ok: #5fd068;
+  --sh-ok-soft: rgba(95, 208, 104, 0.14);
+  --sh-warning: #ffcf6b;
+  --sh-warning-soft: rgba(255, 207, 107, 0.14);
+  --sh-danger: rgba(255, 110, 110, 0.95);
+  --sh-danger-soft: rgba(255, 80, 80, 0.10);
+  --sh-danger-fill: #de3618;
+  --sh-info: #5b9bd5;
+  --sh-info-soft: rgba(91, 155, 213, 0.10);
+  --sh-off: rgba(255, 255, 255, 0.35);
+
+  /* Tags and badges. The accent, ok, warning and danger tones read the function colors. */
+  --sh-tag-neutral: rgba(255, 255, 255, 0.72);
+  --sh-tag-info: #4fd1c5;
+  --sh-badge-native: #7fb6ff;
+  --sh-badge-extension: #ffa766;
+  --sh-badge-system: rgba(255, 255, 255, 0.72);
+  --sh-badge-verified: #6fd987;
+  --sh-badge-community: rgba(255, 255, 255, 0.78);
+  --sh-badge-unverified: #ffcf6b;
+  --sh-badge-factory: #6fd987;
+
+  /* Log levels (the level is also written as text) */
+  --sh-log-info: var(--sh-accent);
+  --sh-log-warning: #f0b440;
+  --sh-log-error: #e5534b;
+  --sh-log-debug: #4b5563;
+  --sh-log-on-level: #0b1016;
+
+  /* Shape */
+  --sh-radius-xs: 2px;
+  --sh-radius-sm: 4px;
+  --sh-radius-md: 8px;
+  --sh-radius-lg: 12px;
+  --sh-radius-pill: 999px;
+  --sh-gap-xs: 4px;
+  --sh-gap-sm: 6px;
+  --sh-gap-lg: 16px;
+
+  /* Pointer targets, the same in both densities */
+  --sh-hit-min: 44px;
+
+  --sh-font: inherit;
+  --sh-font-mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
+
+  /* Toasts: the client's own look */
+  --sh-toast-width: 340px;
+  --sh-toast-bg: linear-gradient(180deg, #2b323c, #1c2027);
+  --sh-toast-radius: 6px;
+  --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  --sh-toast-icon: 44px;
+
+  /* Motion */
+  --sh-ease: 120ms ease-out;
+
+  /* Reordering: the label of a row lifted by a touch or mouse drag */
+  --sh-lifted-opacity: 0.6;
+}
+
+/* Native density: the client's sizes, and the hub's own parts at the size its mockups draw them. */
+:where(:root, [data-sh-density="native"]) {
+  /* Type: 13 / 16 / 17 / 22 / 30, plus 11 for tags and 10 for slider marks; the line heights of
+   * control text and of titles */
+  --sh-fs-xxs: 10px;
+  --sh-fs-xs: 11px;
+  --sh-fs-sm: 13px;
+  --sh-fs-md: 16px;
+  --sh-fs-lg: 17px;
+  --sh-fs-xl: 22px;
+  --sh-fs-xxl: 30px;
+  --sh-lh-md: 20px;
+  --sh-lh-lg: 22px;
+  --sh-lh-xl: 28px;
+
+  /* Spacing */
+  --sh-pad-x: 16px;
+  --sh-nav-pad-x: 24px;
+  --sh-pad-y: 10px;
+  --sh-gap-md: 10px;
+  --sh-indent-step: 20px;
+  --sh-sidecar-pad-x: 18px;
+
+  /* Rows, controls and parts */
+  --sh-row-h: 44px;
+  --sh-row-h-page: 52px;
+  --sh-btn-h: 40px;
+  --sh-btn-pad-x: 24px;
+  --sh-pill-pad-x: 16px;
+  --sh-tab-h: 34px;
+  --sh-chip-h: 30px;
+  --sh-label-h: 20px;
+  --sh-icon: 20px;
+  --sh-icon-sm: 16px;
+  --sh-plugin-icon: 30px;
+  --sh-knob: 22px;
+  --sh-slider-knob: 24px;
+  --sh-switch-w: 38px;
+  --sh-circle-sm: 36px;
+  --sh-circle-lg: 56px;
+  --sh-section-h: 48px;
+  --sh-kv-h: 36px;
+  --sh-log-h: 38px;
+  --sh-card-h: 64px;
+  --sh-sidecar-bar-h: 68px;
+}
+
+/* Compact density: the sizes of the hub's first mockups, which draw the Quick Access panel 400 px
+ * wide, measured against the real panel's 300 px, so three quarters of each drawn size; pages
+ * take the same scale. The line heights follow the type. */
+:where([data-sh-density="compact"]) {
+  --sh-fs-xxs: 7.5px;
+  --sh-fs-xs: 8.25px;
+  --sh-fs-sm: 9.75px;
+  --sh-fs-md: 12px;
+  --sh-fs-lg: 12.75px;
+  --sh-fs-xl: 15px;
+  --sh-fs-xxl: 22.5px;
+  --sh-lh-md: 15px;
+  --sh-lh-lg: 16.5px;
+  --sh-lh-xl: 21px;
+
+  --sh-pad-x: 13.5px;
+  --sh-nav-pad-x: 18px;
+  --sh-pad-y: 6px;
+  --sh-gap-md: 9px;
+  --sh-indent-step: 16.5px;
+  --sh-sidecar-pad-x: 13.5px;
+
+  --sh-row-h: 36px;
+  --sh-row-h-page: 36px;
+  --sh-btn-h: 27px;
+  --sh-btn-pad-x: 10.5px;
+  --sh-pill-pad-x: 10.5px;
+  --sh-tab-h: 25.5px;
+  --sh-chip-h: 21px;
+  --sh-label-h: 15px;
+  --sh-icon: 15px;
+  --sh-icon-sm: 12px;
+  --sh-plugin-icon: 22.5px;
+  --sh-knob: 19.5px;
+  --sh-slider-knob: 18px;
+  --sh-switch-w: 34.5px;
+  --sh-circle-sm: 30px;
+  --sh-circle-lg: 43.5px;
+  --sh-section-h: 36px;
+  --sh-kv-h: 27.75px;
+  --sh-log-h: 28.5px;
+  --sh-card-h: 51px;
+  --sh-sidecar-bar-h: 51px;
+}

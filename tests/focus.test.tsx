@@ -1,0 +1,422 @@
+import { describe, expect, it, vi } from "vitest";
+import {
+  ShActionGroup,
+  ShButton,
+  ShConfirm,
+  ShFocusable,
+  ShItemCard,
+  ShModal,
+  ShPageShell,
+  ShPillTabs,
+  ShRow,
+  ShSegmented,
+  ShSidecarTabs,
+} from "../src";
+import type { ShPress } from "../src";
+import {
+  BUTTON_CODES,
+  click,
+  createMockFocusable,
+  key,
+  press,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+
+type DirectionHandler = (e: ReturnType<typeof press>["event"]) => boolean;
+type ButtonHandler = (e: ReturnType<typeof press>["event"]) => void;
+
+describe("Focus", () => {
+  it("renders a native button that activates on click in the fallback", () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(<ShButton onActivate={onActivate}>Check now</ShButton>),
+    );
+    const button = container.querySelector("button.sh-btn");
+    expect(button?.getAttribute("type")).toBe("button");
+    expect(button?.classList.contains("sh-focusable")).toBe(true);
+    click(button);
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps a disabled button focusable but inert", () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShButton disabled onActivate={onActivate}>
+          Update
+        </ShButton>,
+      ),
+    );
+    const button = container.querySelector("button.sh-btn");
+    expect(button?.getAttribute("aria-disabled")).toBe("true");
+    expect(button?.hasAttribute("disabled")).toBe(false);
+    click(button);
+    expect(onActivate).not.toHaveBeenCalled();
+  });
+
+  it("makes an actionable row reachable by Tab, active on Enter and Space", () => {
+    const onActivate = vi.fn();
+    const { container } = render(withProvider(<ShRow label="Sources" onActivate={onActivate} />));
+    const row = container.querySelector(".sh-row");
+    expect(row?.getAttribute("role")).toBe("button");
+    expect(row?.getAttribute("tabindex")).toBe("0");
+    key(row, "Enter");
+    key(row, " ");
+    expect(onActivate).toHaveBeenCalledTimes(2);
+  });
+
+  it("renders the host's component with the focus class, no tab index", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(<ShRow label="Sources" onActivate={onActivate} />, {
+        focus: { FocusTarget: MockFocusable },
+      }),
+    );
+    const row = container.querySelector(".sh-row");
+    expect(row?.getAttribute("data-focus-class")).toBe("sh-focus");
+    expect(row?.hasAttribute("tabindex")).toBe(false);
+    click(row);
+    expect(onActivate).toHaveBeenCalledTimes(1);
+    expect(calls.length).toBeGreaterThan(0);
+  });
+
+  it("groups trailing targets and asks for the focus-within class", () => {
+    const { MockFocusable } = createMockFocusable();
+    const { container } = render(
+      withProvider(
+        <ShRow
+          label="Weather"
+          after={<ShButton ariaLabel="Show tab" onActivate={() => undefined} />}
+        />,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const row = container.querySelector(".sh-row");
+    expect(row?.getAttribute("data-flow")).toBe("row");
+    expect(row?.getAttribute("data-layout")).toBe("row");
+    expect(row?.getAttribute("data-focus-within-class")).toBe("sh-focus-within");
+  });
+
+  it("maps direction codes and consumes only handled presses", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onDirection = vi.fn((dir: string) => dir === "left");
+    render(
+      withProvider(<ShRow label="Row" focusable onDirection={onDirection} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const handler = calls.find((c) => c.onGamepadDirection)?.onGamepadDirection as DirectionHandler;
+    const left = press(BUTTON_CODES.DIR_LEFT);
+    expect(handler(left.event)).toBe(true);
+    expect(onDirection).toHaveBeenLastCalledWith("left");
+    expect(left.stop).toHaveBeenCalledTimes(1);
+    const right = press(BUTTON_CODES.DIR_RIGHT);
+    expect(handler(right.event)).toBe(false);
+    expect(onDirection).toHaveBeenLastCalledWith("right");
+    expect(right.stop).not.toHaveBeenCalled();
+    const other = press(BUTTON_CODES.BUMPER_LEFT);
+    expect(handler(other.event)).toBe(false);
+    expect(onDirection).toHaveBeenCalledTimes(2);
+  });
+
+  it("maps bumper codes to the bumper callback on button down", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onBumper = vi.fn(() => true);
+    render(
+      withProvider(
+        <ShPageShell title="Settings" onBumper={onBumper}>
+          x
+        </ShPageShell>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const handler = calls.find((c) => c.onButtonDown)?.onButtonDown as ButtonHandler;
+    const left = press(BUTTON_CODES.BUMPER_LEFT);
+    handler(left.event);
+    expect(onBumper).toHaveBeenLastCalledWith(-1);
+    expect(left.stop).toHaveBeenCalledTimes(1);
+    const right = press(BUTTON_CODES.BUMPER_RIGHT);
+    handler(right.event);
+    expect(onBumper).toHaveBeenLastCalledWith(1);
+    expect(right.stop).toHaveBeenCalledTimes(1);
+    handler(press(BUTTON_CODES.DIR_UP).event);
+    expect(onBumper).toHaveBeenCalledTimes(2);
+  });
+
+  it("cancels on Escape and consumes only handled arrows in the fallback", () => {
+    const onCancel = vi.fn();
+    const onDirection = vi.fn((dir: string) => dir === "down");
+    const { container } = render(
+      withProvider(
+        <ShFocusable focusable onCancel={onCancel} onDirection={onDirection}>
+          x
+        </ShFocusable>,
+      ),
+    );
+    const el = container.querySelector(".sh-focusable, [tabindex]");
+    key(el, "Escape");
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(key(el, "ArrowDown").defaultPrevented).toBe(true);
+    expect(onDirection).toHaveBeenLastCalledWith("down");
+    expect(key(el, "ArrowUp").defaultPrevented).toBe(false);
+    expect(onDirection).toHaveBeenLastCalledWith("up");
+  });
+
+  it("hands every host press to the press callback, after the bumpers", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const presses: ShPress[] = [];
+    const onBumper = vi.fn(() => true);
+    render(
+      withProvider(
+        <ShFocusable
+          focusable
+          onBumper={onBumper}
+          onPress={(p) => (presses.push(p), p.button === "CANCEL")}
+        />,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const down = calls[calls.length - 1].onButtonDown as (e: unknown) => boolean;
+    const under = { preventDefault: vi.fn(), stopPropagation: vi.fn() };
+    const b = {
+      detail: { button: BUTTON_CODES.CANCEL, event: under },
+      preventDefault: vi.fn(),
+      stopPropagation: vi.fn(),
+      stopImmediatePropagation: vi.fn(),
+    };
+    expect(down(b)).toBe(true);
+    for (const spy of [b.preventDefault, b.stopPropagation, b.stopImmediatePropagation]) {
+      expect(spy).toHaveBeenCalledTimes(1);
+    }
+    expect(under.preventDefault).toHaveBeenCalledTimes(1);
+    expect(under.stopPropagation).toHaveBeenCalledTimes(1);
+    const y = press(BUTTON_CODES.OPTIONS);
+    (y.event.detail as Record<string, unknown>).is_repeat = true;
+    expect(down(y.event)).toBe(false);
+    expect(y.stop).not.toHaveBeenCalled();
+    down(press(BUTTON_CODES.BUMPER_RIGHT).event);
+    expect(onBumper).toHaveBeenCalledWith(1);
+    down(press(BUTTON_CODES.SELECT).event);
+    down(press(BUTTON_CODES.START).event);
+    expect(presses.map((p) => [p.button, p.repeat])).toEqual([
+      ["CANCEL", false],
+      ["OPTIONS", true],
+      ["SELECT", false],
+      ["START", false],
+    ]);
+  });
+
+  it("gives the press callback its keys alone in the fallback", () => {
+    const presses: ShPress[] = [];
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShFocusable
+          className="t"
+          onActivate={onActivate}
+          onPress={(p) => (presses.push(p), p.button === "OK")}
+        />,
+      ),
+    );
+    const el = container.querySelector(".t");
+    expect(key(el, "Enter", { repeat: true }).defaultPrevented).toBe(true);
+    expect(key(el, "Escape").defaultPrevented).toBe(false);
+    expect(onActivate).not.toHaveBeenCalled();
+    click(el);
+    expect(onActivate).toHaveBeenCalledTimes(1);
+    expect(presses.map((p) => [p.button, p.repeat])).toEqual([
+      ["OK", true],
+      ["CANCEL", false],
+    ]);
+  });
+
+  it("hands the A callback a press of A, and the host's events through", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onOk = vi.fn();
+    const onActivate = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      withProvider(<ShFocusable onOk={onOk} onActivate={onActivate} onCancel={onCancel} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const props = calls[calls.length - 1];
+    const evt = { detail: { button: BUTTON_CODES.OK } };
+    (props.onOKButton as (e: unknown) => void)(evt);
+    (props.onActivate as (e: unknown) => void)(evt);
+    (props.onCancelButton as (e: unknown) => void)(evt);
+    expect(onOk).toHaveBeenCalledWith({ button: "OK", repeat: false, event: evt });
+    expect(onActivate).toHaveBeenCalledWith(evt);
+    expect(onCancel).toHaveBeenCalledWith(evt);
+  });
+
+  it("gives each plain fallback element its role and tab index, and passes attributes and the reference on", () => {
+    const ref = vi.fn();
+    const { container } = render(
+      withProvider(
+        <>
+          <ShFocusable
+            as="li"
+            className="act"
+            onActivate={vi.fn()}
+            data-x="1"
+            aria-label="Go"
+            elementRef={ref}
+          />
+          <ShFocusable className="read" focusable />
+          <ShFocusable className="group" flow="horizontal" />
+          <ShFocusable className="named" role="tab" onActivate={vi.fn()} tabIndex={-1} />
+          <ShFocusable className="inert" />
+        </>,
+      ),
+    );
+    const at = (cls: string) => container.querySelector(`.${cls}`) as HTMLElement;
+    expect(at("act").tagName).toBe("LI");
+    expect([at("act").getAttribute("role"), at("act").getAttribute("tabindex")]).toEqual([
+      "button",
+      "0",
+    ]);
+    expect(at("act").getAttribute("data-x")).toBe("1");
+    expect(at("act").getAttribute("aria-label")).toBe("Go");
+    expect(ref).toHaveBeenCalledWith(at("act"));
+    expect([at("read").getAttribute("role"), at("read").getAttribute("tabindex")]).toEqual([
+      null,
+      "0",
+    ]);
+    expect(at("group").getAttribute("role")).toBe("group");
+    expect(at("named").getAttribute("role")).toBe("tab");
+    expect(at("named").getAttribute("tabindex")).toBe("-1");
+    expect(at("inert").hasAttribute("tabindex")).toBe(false);
+  });
+
+  it("leaves the keys pressed in a nested button to that button", () => {
+    const onActivate = vi.fn();
+    const onDirection = vi.fn(() => true);
+    const { container } = render(
+      withProvider(
+        <ShFocusable className="outer" onActivate={onActivate} onDirection={onDirection}>
+          <button type="button">inner</button>
+        </ShFocusable>,
+      ),
+    );
+    const inner = container.querySelector("button");
+    expect(key(inner, "Enter").defaultPrevented).toBe(false);
+    expect(key(inner, "ArrowDown").defaultPrevented).toBe(false);
+    expect(onActivate).not.toHaveBeenCalled();
+    expect(onDirection).not.toHaveBeenCalled();
+  });
+
+  it("gives the host its hints, the footer texts and the D-pad texts, and no back text without one", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onSecondary = vi.fn();
+    const onOptions = vi.fn();
+    render(
+      withProvider(
+        <>
+          <ShFocusable
+            onActivate={vi.fn()}
+            onSecondary={onSecondary}
+            onOptions={onOptions}
+            secondaryLabel="Pin"
+            optionsLabel="Move"
+            menuLabel="Options"
+            okLabel="Select"
+            cancelLabel="Back"
+            upLabel="Up"
+            downLabel="Down"
+          />
+          <ShFocusable onActivate={vi.fn()} okLabel="Open" />
+        </>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const [full, bare] = [calls[calls.length - 2], calls[calls.length - 1]];
+    expect(full).toMatchObject({
+      onSecondaryButton: onSecondary,
+      onOptionsButton: onOptions,
+      onSecondaryActionDescription: "Pin",
+      onOptionsActionDescription: "Move",
+      onMenuActionDescription: "Options",
+      onOKActionDescription: "Select",
+      onCancelActionDescription: "Back",
+      actionDescriptionMap: { [BUTTON_CODES.DIR_UP]: "Up", [BUTTON_CODES.DIR_DOWN]: "Down" },
+    });
+    expect(bare.onOKActionDescription).toBe("Open");
+    expect("onCancelActionDescription" in bare).toBe(false);
+    expect("actionDescriptionMap" in bare).toBe(false);
+  });
+
+  it("lays every row group out as a row by the client's rule, whatever its own style", () => {
+    const { MockFocusable } = createMockFocusable();
+    const noop = () => undefined;
+    const two = [
+      { id: "a", label: "A", icon: <span />, onActivate: noop },
+      { id: "b", label: "B", icon: <span />, onActivate: noop },
+    ];
+    const { container } = render(
+      withProvider(
+        <>
+          <ShSegmented
+            ariaLabel="Mode"
+            value="a"
+            options={two.map((o) => ({ value: o.id, label: o.label }))}
+            onChange={noop}
+          />
+          <ShPillTabs ariaLabel="Tabs" active="a" tabs={two} onChange={noop} />
+          <ShActionGroup variant="square" actions={two} />
+          <ShConfirm
+            title="Sure?"
+            confirmLabel="Yes"
+            cancelLabel="No"
+            onConfirm={noop}
+            onCancel={noop}
+          />
+          <ShModal title="Pick" actions={<ShButton onActivate={noop}>Go</ShButton>} />
+          <ShRow label="Row" after={<ShButton ariaLabel="More" onActivate={noop} />} />
+          <ShItemCard title="Item" actions={<ShButton ariaLabel="Open" onActivate={noop} />} />
+          <ShSidecarTabs backLabel="Back" onBack={noop} tabs={two} active="a" onChange={noop} />
+        </>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const groups = Array.from(container.querySelectorAll("[data-flow]"));
+    expect(groups.length).toBeGreaterThanOrEqual(10);
+    expect(groups.map((group) => group.getAttribute("data-layout"))).toEqual(
+      groups.map(() => "row"),
+    );
+  });
+
+  it("consumes a handled press even when the event's stopping methods throw, and adds no listener", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const listeners = recordListeners();
+    try {
+      render(
+        withProvider(<ShFocusable focusable onPress={() => true} onDirection={() => true} />, {
+          focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+        }),
+      );
+      const refuse = () => {
+        throw new Error("no");
+      };
+      const event = (button: number) => ({
+        detail: { button, event: { preventDefault: refuse, stopPropagation: refuse } },
+        preventDefault: refuse,
+        stopPropagation: refuse,
+        stopImmediatePropagation: refuse,
+      });
+      const props = calls[calls.length - 1];
+      expect((props.onButtonDown as (e: unknown) => boolean)(event(BUTTON_CODES.CANCEL))).toBe(
+        true,
+      );
+      expect(
+        (props.onGamepadDirection as (e: unknown) => boolean)(event(BUTTON_CODES.DIR_UP)),
+      ).toBe(true);
+      expect(listeners.added).toEqual([]);
+    } finally {
+      listeners.restore();
+    }
+  });
+});

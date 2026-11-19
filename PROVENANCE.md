@@ -1,0 +1,13 @@
+# Provenance
+
+`@shelveshub/ui` is original work written from the organization's UI specifications. Where it
+hands its controls to the components a host lends, it uses the client's own property names and
+focus-flow values, and it names the controller's buttons as the client does; its accent follows
+the client's own theme variables. Where it draws a control in the client's look, it follows the
+client's own colors, sizes and focus states; its compact density takes the sizes of the
+organization's own mockups. The client entry's wrappers are written from the host contract's
+member table and the client's own property names as read on the device, and its notes reader from
+the organization's notes subset. The React stand-in forwards React's public API, under its public
+names, to the React a host hands a plugin. The reorder list and its gesture handling are adapted
+from the author's own Deck Shelves code, and the built-in icons are the organization's drawings
+after Lucide and Tabler icons, credited in `THIRD_PARTY_NOTICES`.

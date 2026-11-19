@@ -1,0 +1,78 @@
+/** The client's numbers for the physical controls, under the client's names; a control the host
+ *  cannot read is absent. `OK`, `CANCEL`, `SECONDARY` and `OPTIONS` are A, B, X and Y.
+ *  The library reads the face buttons, the D-pad, the bumpers, `SELECT` and `START`, not yet the
+ *  triggers. */
+export interface ButtonCodesPort {
+  readonly OK?: number;
+  readonly CANCEL?: number;
+  readonly SECONDARY?: number;
+  readonly OPTIONS?: number;
+  readonly DIR_UP?: number;
+  readonly DIR_DOWN?: number;
+  readonly DIR_LEFT?: number;
+  readonly DIR_RIGHT?: number;
+  readonly BUMPER_LEFT?: number;
+  readonly BUMPER_RIGHT?: number;
+  readonly TRIGGER_LEFT?: number;
+  readonly TRIGGER_RIGHT?: number;
+  readonly SELECT?: number;
+  readonly START?: number;
+}
+
+/**
+ * The client members a host passes as `ShProvider`'s `ui`, in the host contract's families.
+ * Structural, so a host's `ui` object fits as is; each family and member is optional, and a
+ * missing one switches only its readers to their fallback. A component takes the client's own
+ * props; the wrappers of `@shelveshub/ui/client` pass them.
+ */
+export interface HostUiPort {
+  readonly focus?: {
+    /** The client's gamepad-focusable wrapper (props: onActivate, focusClassName, flow-children...). */
+    readonly FocusTarget?: unknown;
+    /** Puts focus on an element through the client's navigation; true when it took it. */
+    readonly moveTo?: (element: Element) => boolean;
+    /** The client's button codes, used to read D-pad and bumper presses. */
+    readonly buttonCodes?: unknown;
+  };
+  readonly dialogs?: {
+    /** Opens a dialog element through the host's modal stack. */
+    readonly open?: (dialog: unknown) => unknown;
+    /** The client's modal frame for free-form dialogs (props: closeModal, onCancel). */
+    readonly DialogFrame?: unknown;
+    /** The client's confirmation dialog (props: strTitle, strDescription, onOK, onCancel...). */
+    readonly ConfirmPrompt?: unknown;
+  };
+  readonly choice?: {
+    /** Opens an action menu element (an `ActionMenu` with `ActionMenuItem`s), optionally anchored
+     *  to a target. */
+    readonly openMenu?: (menu: unknown, target?: unknown) => unknown;
+    /** The client's context menu (props: label, its items as children). */
+    readonly ActionMenu?: unknown;
+    /** The client's menu item (props: onSelected with no argument, disabled, its text as
+     *  children). */
+    readonly ActionMenuItem?: unknown;
+    readonly Picker?: unknown;
+    readonly PickerRow?: unknown;
+  };
+  readonly controls?: {
+    readonly ActionButton?: unknown;
+    readonly LabeledRow?: unknown;
+    readonly ToggleRow?: unknown;
+    readonly SliderRow?: unknown;
+    readonly TextInput?: unknown;
+  };
+  readonly page?: {
+    readonly ContentArea?: unknown;
+    readonly ControlGroup?: unknown;
+    readonly TabStrip?: unknown;
+  };
+  readonly feedback?: {
+    readonly LoadingIndicator?: unknown;
+  };
+  readonly text?: {
+    readonly RichText?: unknown;
+  };
+  /** The revision the host confirmed for each member above revision 1, by member path
+   *  (`controls.ToggleRow`); a member without an entry is at revision 1. */
+  readonly revisions?: Readonly<Record<string, number>>;
+}

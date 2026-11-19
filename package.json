@@ -1,0 +1,160 @@
+{
+  "name": "@shelveshub/ui",
+  "version": "0.0.0",
+  "description": "Optional shared visual library for ShelvesHub and its plugins: CSS tokens, scoped classes, React components and DOM helpers.",
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "require": {
+        "types": "./dist/index.d.cts",
+        "default": "./dist/index.cjs"
+      }
+    },
+    "./hub": {
+      "import": {
+        "types": "./dist/hub.d.ts",
+        "default": "./dist/hub.js"
+      },
+      "require": {
+        "types": "./dist/hub.d.cts",
+        "default": "./dist/hub.cjs"
+      }
+    },
+    "./client": {
+      "import": {
+        "types": "./dist/client.d.ts",
+        "default": "./dist/client.js"
+      },
+      "require": {
+        "types": "./dist/client.d.cts",
+        "default": "./dist/client.cjs"
+      }
+    },
+    "./host-react": {
+      "import": {
+        "types": "./dist/host-react.d.ts",
+        "default": "./dist/host-react.js"
+      },
+      "require": {
+        "types": "./dist/host-react.d.cts",
+        "default": "./dist/host-react.cjs"
+      }
+    },
+    "./host-react/jsx-runtime": {
+      "import": {
+        "types": "./dist/host-react/jsx-runtime.d.ts",
+        "default": "./dist/host-react/jsx-runtime.js"
+      },
+      "require": {
+        "types": "./dist/host-react/jsx-runtime.d.cts",
+        "default": "./dist/host-react/jsx-runtime.cjs"
+      }
+    },
+    "./vanilla": {
+      "import": {
+        "types": "./dist/vanilla.d.ts",
+        "default": "./dist/vanilla.js"
+      },
+      "require": {
+        "types": "./dist/vanilla.d.cts",
+        "default": "./dist/vanilla.cjs"
+      }
+    },
+    "./css-text": {
+      "import": {
+        "types": "./dist/css-text.d.ts",
+        "default": "./dist/css-text.js"
+      },
+      "require": {
+        "types": "./dist/css-text.d.cts",
+        "default": "./dist/css-text.cjs"
+      }
+    },
+    "./tokens.css": "./css/tokens.css",
+    "./base.css": "./css/base.css",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "css",
+    "README.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES"
+  ],
+  "sideEffects": [
+    "*.css"
+  ],
+  "engines": {
+    "node": ">=26"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "format": "biome format --write",
+    "format:check": "biome format",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "check:size": "node scripts/check-size.mjs",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./hub ./client ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
+    "prepublishOnly": "npm run check && npm run build"
+  },
+  "keywords": [
+    "shelveshub",
+    "steam-deck",
+    "steam",
+    "ui",
+    "react",
+    "css"
+  ],
+  "author": "Jonathan Santos",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/shelveslabs/ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/shelveslabs/ui/issues"
+  },
+  "homepage": "https://github.com/shelveslabs/ui#readme",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.5",
+    "@biomejs/biome": "~2.6.7",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@typescript-eslint/parser": "^8.72.2",
+    "@typescript/native": "npm:typescript@^7.0.2",
+    "esbuild": "^0.28.2",
+    "eslint": "^10.15.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "jsdom": "^31.0.1",
+    "publint": "^0.3.25",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tsdown": "^0.23.7",
+    "typescript": "npm:@typescript/typescript6@^6.0.2",
+    "vitest": "^5.1.0"
+  },
+  "packageManager": "pnpm@12.21.0"
+}

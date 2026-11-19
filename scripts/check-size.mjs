@@ -1,0 +1,70 @@
+// Run after the build: the React entries and both stylesheets stay within their limits, minified
+// and gzipped, nothing imports a DOM renderer, and every built script opens with the licence banner.
+import { readdirSync, readFileSync } from "node:fs";
+import { gzipSync } from "node:zlib";
+import { build, transform } from "esbuild";
+import { BANNER } from "./banner.mjs";
+
+const KB = 1024;
+const LIMIT = 25 * KB;
+// The client entry has a smaller budget, and its release notes view, which carries the notes
+// reader, a budget of its own when it is all a bundle takes from the library. The React stand-in
+// goes into every plugin that aliases it, so it stays small.
+const ENTRY_LIMITS = { index: LIMIT, hub: LIMIT, client: 20 * KB, "host-react": 2.5 * KB };
+const NOTES_LIMIT = 4 * KB;
+const root = new URL("../", import.meta.url);
+const problems = [];
+
+const gzipSize = (text) => gzipSync(text).length;
+const kb = (bytes) => `${(bytes / KB).toFixed(1)} KB`;
+
+function report(name, bytes, limit = LIMIT) {
+  console.log(`${name}: ${kb(bytes)} of ${kb(limit)}`);
+  if (bytes > limit) problems.push(`${name} is ${kb(bytes)}, over the ${kb(limit)} limit`);
+}
+
+// What a bundler makes of an entry, or of a few of its exports, with React left out.
+async function bundled(entry, names) {
+  const from = `./dist/${entry}.js`;
+  const { outputFiles, metafile } = await build({
+    stdin: {
+      contents: names
+        ? `export { ${names.join(", ")} } from "${from}";`
+        : `export * from "${from}";`,
+      resolveDir: root.pathname,
+    },
+    bundle: true,
+    minify: true,
+    write: false,
+    metafile: true,
+    format: "esm",
+    platform: "neutral",
+    external: ["react", "react/*"],
+    legalComments: "none",
+  });
+  for (const { path } of Object.values(metafile.outputs).flatMap((out) => out.imports)) {
+    if (/^react-dom(\/|$)/.test(path)) problems.push(`dist/${entry}.js imports ${path}`);
+  }
+  return gzipSize(outputFiles[0].contents);
+}
+
+for (const [entry, limit] of Object.entries(ENTRY_LIMITS))
+  report(`dist/${entry}.js`, await bundled(entry), limit);
+report("release notes view", await bundled("client", ["ShReleaseNotes"]), NOTES_LIMIT);
+
+for (const file of ["tokens.css", "base.css"]) {
+  const source = readFileSync(new URL(`css/${file}`, root), "utf8");
+  const { code } = await transform(source, { loader: "css", minify: true });
+  report(`css/${file}`, gzipSize(code));
+}
+
+const banner = BANNER.split("\n", 1)[0];
+for (const file of readdirSync(new URL("dist/", root)).filter((name) => /\.c?js$/.test(name))) {
+  const first = readFileSync(new URL(`dist/${file}`, root), "utf8").split("\n", 1)[0];
+  if (first !== banner) problems.push(`dist/${file} does not start with the licence banner`);
+}
+
+if (problems.length) {
+  console.error(problems.map((problem) => `check-size: ${problem}`).join("\n"));
+  process.exit(1);
+}

@@ -1,0 +1,309 @@
+import { readFileSync, readdirSync } from "node:fs";
+import { resolve } from "node:path";
+import { describe, expect, expectTypeOf, it, vi } from "vitest";
+import {
+  ShIndent,
+  ShProvider,
+  ShRow,
+  ensureStyles,
+  focusElement,
+  openInHostModal,
+  useSh,
+} from "../src";
+import type { HostUiPort } from "../src";
+import { click, render } from "./helpers";
+
+// The library's own stylesheet marker: its name and the package version.
+const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+const OWN = `style[data-sh-styles='sh-ui@${version}']`;
+const texts = (selector: string) =>
+  Array.from(document.querySelectorAll(selector), (el) => el.textContent);
+
+// Local copy of the host contract's `ui` shape (members typed `unknown`), so this
+// package checks structural compatibility without depending on the host package.
+interface HostUiShape {
+  focus: {
+    FocusTarget: unknown;
+    moveTo: (element: Element) => boolean;
+    buttonCodes: unknown;
+  };
+  dialogs: {
+    open: (dialog: unknown) => void;
+    DialogFrame: unknown;
+    ConfirmPrompt: unknown;
+  };
+  choice: {
+    openMenu: (menu: unknown, target?: unknown) => void;
+    ActionMenu: unknown;
+    ActionMenuItem: unknown;
+    Picker: unknown;
+    PickerRow: unknown;
+  };
+  controls: {
+    ActionButton: unknown;
+    LabeledRow: unknown;
+    ToggleRow: unknown;
+    SliderRow: unknown;
+    TextInput: unknown;
+  };
+  page: {
+    ContentArea: unknown;
+    ControlGroup: unknown;
+    TabStrip: unknown;
+  };
+  feedback: {
+    LoadingIndicator: unknown;
+  };
+  text: {
+    RichText: unknown;
+  };
+  revisions?: Readonly<Record<string, number>>;
+}
+
+function Probe() {
+  const { pluginId, ui, input } = useSh();
+  return (
+    <span
+      data-probe={pluginId ?? "none"}
+      data-has-focusable={ui.focus?.FocusTarget ? "yes" : "no"}
+      data-input={input}
+    />
+  );
+}
+
+describe("Host port", () => {
+  it("accepts the host contract's ui object as is", () => {
+    expectTypeOf<HostUiShape>().toExtend<HostUiPort>();
+    expectTypeOf<Record<string, never>>().toExtend<HostUiPort>();
+  });
+
+  it("gives a null plugin id, an empty port and the gamepad mode outside any root", () => {
+    let seen: ReturnType<typeof useSh> | undefined;
+    function Outside() {
+      seen = useSh();
+      return null;
+    }
+    render(<Outside />);
+    expect(seen).toMatchObject({ pluginId: null, ui: {}, input: "gamepad" });
+    expect(Object.keys(seen?.ui ?? {})).toEqual([]);
+  });
+
+  it("resets the nesting level at a root, and rows read the nearest level", () => {
+    const { container } = render(
+      <ShProvider pluginId="a">
+        <ShIndent level={2}>
+          <ShRow label="deep" />
+          <ShProvider pluginId="b">
+            <ShRow label="reset" />
+          </ShProvider>
+          <ShIndent level={1}>
+            <ShRow label="nearest" />
+          </ShIndent>
+        </ShIndent>
+      </ShProvider>,
+    );
+    const levels = Array.from(container.querySelectorAll(".sh-row"), (r) =>
+      r.getAttribute("data-sh-indent"),
+    );
+    expect(levels).toEqual(["2", null, "1"]);
+  });
+
+  it("marks its root with the plugin id, surface and input mode", () => {
+    const { container } = render(
+      <ShProvider pluginId="example-plugin" surface="qam" input="pointer">
+        <Probe />
+      </ShProvider>,
+    );
+    const root = container.firstElementChild;
+    expect(root?.getAttribute("data-sh-plugin")).toBe("example-plugin");
+    expect(root?.getAttribute("data-sh-surface")).toBe("qam");
+    expect(root?.getAttribute("data-sh-input")).toBe("pointer");
+    expect(root?.classList.contains("sh-root")).toBe(true);
+  });
+
+  it("lets a nested provider scope a plugin, inheriting port and input", () => {
+    const ui: HostUiPort = {
+      focus: { FocusTarget: (p: { children?: React.ReactNode }) => <div>{p.children}</div> },
+    };
+    const { container } = render(
+      <ShProvider pluginId="shelveshub" ui={ui} input="pointer">
+        <Probe />
+        <ShProvider pluginId="org.example.clock">
+          <Probe />
+        </ShProvider>
+      </ShProvider>,
+    );
+    const probes = container.querySelectorAll("[data-probe]");
+    expect(probes[0].getAttribute("data-probe")).toBe("shelveshub");
+    expect(probes[1].getAttribute("data-probe")).toBe("org.example.clock");
+    expect(probes[1].getAttribute("data-has-focusable")).toBe("yes");
+    expect(probes[1].getAttribute("data-input")).toBe("pointer");
+    expect(probes[1].closest("[data-sh-plugin]")?.getAttribute("data-sh-plugin")).toBe(
+      "org.example.clock",
+    );
+  });
+
+  it("marks the density only where one is set, and a nested root inherits it", () => {
+    let inner: ReturnType<typeof useSh> | undefined;
+    function Inner() {
+      inner = useSh();
+      return null;
+    }
+    const { container } = render(
+      <div>
+        <ShProvider pluginId="a">
+          <Probe />
+        </ShProvider>
+        <ShProvider pluginId="shelveshub" density="compact">
+          <ShProvider pluginId="org.example.clock">
+            <Inner />
+          </ShProvider>
+          <ShProvider pluginId="org.example.wide" density="native" />
+        </ShProvider>
+      </div>,
+    );
+    const density = (id: string) =>
+      container.querySelector(`[data-sh-plugin='${id}']`)?.getAttribute("data-sh-density");
+    expect(density("a")).toBeNull();
+    expect(density("shelveshub")).toBe("compact");
+    expect(density("org.example.clock")).toBe("compact");
+    expect(density("org.example.wide")).toBe("native");
+    expect(inner?.density).toBe("compact");
+  });
+
+  it("inserts its CSS once per document, however many providers mount", () => {
+    render(
+      <>
+        <ShProvider pluginId="a" css=".x{}" />
+        <ShProvider pluginId="b" css=".x{}" />
+      </>,
+    );
+    expect(texts(OWN)).toEqual([".x{}"]);
+  });
+
+  it("releases the stylesheet with its last holder, and when the text changes", () => {
+    const first = render(<ShProvider pluginId="a" css=".x{}" />);
+    const second = render(<ShProvider pluginId="b" css=".x{}" />);
+    first.unmount();
+    expect(texts(OWN)).toEqual([".x{}"]);
+    second.rerender(<ShProvider pluginId="b" css=".y{}" />);
+    expect(texts(OWN)).toEqual([".y{}"]);
+    second.unmount();
+    expect(texts(OWN)).toEqual([]);
+  });
+
+  it("leaves another version's element and one inserted on its own untouched", () => {
+    const other = document.createElement("style");
+    other.setAttribute("data-sh-styles", "sh-ui@older");
+    other.textContent = ".x{}";
+    const own = ensureStyles(document, ".y{}");
+    document.head.appendChild(other);
+    const { unmount } = render(
+      <>
+        <ShProvider pluginId="a" css=".x{}" />
+        <ShProvider pluginId="b" css=".y{}" />
+      </>,
+    );
+    expect(texts(OWN)).toEqual([".y{}", ".x{}"]);
+    unmount();
+    expect(texts("style[data-sh-styles='sh-ui@older']")).toEqual([".x{}"]);
+    expect(texts(OWN)).toEqual([".y{}"]);
+    expect(document.head.contains(own)).toBe(true);
+    other.remove();
+    own.remove();
+  });
+
+  it("opens an element through the host's opener, wrapped as library markup unless it is the host's own", () => {
+    const opened: React.ReactElement[] = [];
+    const ui: HostUiPort = { dialogs: { open: (d) => void opened.push(d as React.ReactElement) } };
+    const results: boolean[] = [];
+    function Opener() {
+      const ctx = useSh();
+      return (
+        <button
+          onClick={() => {
+            results.push(openInHostModal(ctx, <Probe />, false));
+            results.push(openInHostModal(ctx, <Probe />, true));
+          }}
+        />
+      );
+    }
+    const { container } = render(
+      <ShProvider pluginId="game-notes" input="pointer" density="compact" ui={ui}>
+        <Opener />
+      </ShProvider>,
+    );
+    click(container.querySelector("button"));
+    expect(results).toEqual([true, true]);
+    const [wrapped, own] = opened.map((e) => render(e).container);
+    const root = wrapped.querySelector("[data-sh-plugin='game-notes']");
+    expect(root?.getAttribute("data-sh-surface")).toBe("modal");
+    expect(root?.getAttribute("data-sh-input")).toBe("pointer");
+    expect(root?.getAttribute("data-sh-density")).toBe("compact");
+    expect(root?.querySelector("[data-probe='game-notes']")).not.toBeNull();
+    expect(own.firstElementChild?.hasAttribute("data-sh-plugin")).toBe(false);
+    expect(own.querySelector("[data-probe='game-notes']")).not.toBeNull();
+  });
+
+  it("imports neither the DOM renderer nor the host package", () => {
+    const files = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory()
+          ? files(resolve(dir, e.name))
+          : /\.tsx?$/.test(e.name)
+            ? [resolve(dir, e.name)]
+            : [],
+      );
+    const sources = files(resolve(process.cwd(), "src"));
+    expect(sources.length).toBeGreaterThan(20);
+    for (const file of sources) {
+      const imports = Array.from(
+        readFileSync(file, "utf8").matchAll(/from\s+"([^"]+)"|import\("([^"]+)"\)/g),
+        (m) => m[1] ?? m[2],
+      );
+      for (const name of imports) {
+        expect(name, file).not.toMatch(/^react-dom(\/|$)|^@shelveshub\/host|^@deck-shelves\/host/);
+      }
+    }
+  });
+
+  it("reports false and shows nothing when the host has no modal opener", () => {
+    let result: boolean | null = null;
+    function Opener() {
+      const ctx = useSh();
+      return <button onClick={() => (result = openInHostModal(ctx, <Probe />, false))} />;
+    }
+    const { container } = render(
+      <ShProvider pluginId="p">
+        <Opener />
+      </ShProvider>,
+    );
+    click(container.querySelector("button"));
+    expect(result).toBe(false);
+  });
+
+  it("moves focus through the host's request, else through the element", () => {
+    const el = document.createElement("button");
+    const own = vi.spyOn(el, "focus");
+    const seen: Element[] = [];
+    const yes: HostUiPort = { focus: { moveTo: (e) => (seen.push(e), true) } };
+    expect(focusElement(yes, el)).toBe(true);
+    expect(seen).toEqual([el]);
+    expect(own).not.toHaveBeenCalled();
+    const ports: HostUiPort[] = [
+      { focus: { moveTo: () => false } },
+      {
+        focus: {
+          moveTo: () => {
+            throw new Error("refused");
+          },
+        },
+      },
+      {},
+    ];
+    for (const port of ports) expect(focusElement(port, el)).toBe(true);
+    expect(own).toHaveBeenCalledTimes(3);
+    expect(focusElement(yes, null)).toBe(false);
+    expect(seen).toHaveLength(1);
+  });
+});

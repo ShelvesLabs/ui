@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main, "release/**"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: node ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [26]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Format check (Biome)
+        run: pnpm run format:check
+
+      - name: TypeScript check
+        run: pnpm run typecheck
+
+      - name: Lint (React Compiler rules)
+        run: pnpm run lint
+
+      - name: Unit tests
+        run: pnpm run test
+
+      - name: Build
+        run: pnpm run build
+
+      - name: Size and banner check
+        run: pnpm run check:size
+
+      - name: Package checks (publint + attw)
+        run: pnpm run check:pack
+
+  # Required status check: `ci / validate`, the same name the org's reusable CI reports.
+  validate:
+    name: ci / validate
+    needs: node
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: All matrix jobs passed
+        env:
+          RESULT: ${{ needs.node.result }}
+        run: |
+          echo "node matrix: $RESULT"
+          test "$RESULT" = "success"
+
+  # Required status check: `compliance / validate` (dependency licenses and the guard).
+  compliance:
+    uses: shelveslabs/.github/.github/workflows/compliance.yml@main

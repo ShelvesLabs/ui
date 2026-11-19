@@ -1,0 +1,70 @@
+import { useEffect, useRef } from "react";
+import type { ReactNode } from "react";
+import { ShFocusable } from "../focus";
+import { ShActionGroup, ShButton, ShCount } from "../controls";
+import type { ShBackProps, ShHeaderAction } from "../controls";
+import { ShIcon } from "../icons";
+import { useTabStep } from "./tab-step";
+
+export interface ShSidecarTab {
+  id: string;
+  label: ReactNode;
+  count?: number;
+}
+
+/** The back button on the left closes the sidecar. */
+export type ShSidecarTabsProps = ShBackProps & {
+  tabs: ReadonlyArray<ShSidecarTab>;
+  active: string;
+  onChange: (id: string) => void;
+  /** Icon actions on the right (copy, refresh, clear, search). */
+  actions?: ReadonlyArray<ShHeaderAction>;
+  ariaLabel?: string;
+};
+
+/** The sidecar's tab bar: back, the tabs, then the actions. Inside a side panel, L1 and R1 switch
+ *  the tab wherever focus is in the panel. */
+export function ShSidecarTabs(p: ShSidecarTabsProps) {
+  useTabStep(p.tabs, p.active, p.onChange);
+  const list = useRef<HTMLElement>(null);
+  // L1 and R1 change the tab while focus stays in the content, so nothing else brings it into view.
+  useEffect(() => {
+    list.current
+      ?.querySelector('[aria-selected="true"]')
+      ?.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  }, [p.active]);
+  return (
+    <ShFocusable className="sh-sidecar-tabs" flow="horizontal">
+      {p.onBack ? (
+        <ShButton
+          icon={<ShIcon name="back" />}
+          ariaLabel={p.backLabel}
+          shape="square"
+          onActivate={p.onBack}
+        />
+      ) : null}
+      <ShFocusable
+        className="sh-sidecar-tabs__list"
+        elementRef={list}
+        role="tablist"
+        aria-label={p.ariaLabel}
+        flow="horizontal"
+      >
+        {p.tabs.map((tab) => (
+          <ShFocusable
+            key={tab.id}
+            as="button"
+            role="tab"
+            className="sh-tab"
+            aria-selected={tab.id === p.active}
+            onActivate={() => p.onChange(tab.id)}
+          >
+            {tab.label}
+            {tab.count ? <ShCount value={tab.count} /> : null}
+          </ShFocusable>
+        ))}
+      </ShFocusable>
+      <ShActionGroup actions={p.actions} variant="square" />
+    </ShFocusable>
+  );
+}

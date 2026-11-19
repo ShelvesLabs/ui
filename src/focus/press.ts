@@ -1,0 +1,125 @@
+import type { KeyboardEvent } from "react";
+import type { ButtonCodesPort } from "../host-port";
+
+/** A button by the button codes' name for it; `OTHER` is any button the press does not name. */
+export type ShPressButton =
+  | "OK"
+  | "CANCEL"
+  | "SECONDARY"
+  | "OPTIONS"
+  | "DIR_UP"
+  | "DIR_DOWN"
+  | "DIR_LEFT"
+  | "DIR_RIGHT"
+  | "SELECT"
+  | "START"
+  | "OTHER";
+
+/** One press: the button, whether the client flagged it as a repeat, and the delivered event. */
+export interface ShPress {
+  readonly button: ShPressButton;
+  readonly repeat: boolean;
+  readonly event: unknown;
+}
+
+export interface ShPressProps {
+  // Every press through the host; Enter, Space (A), Escape (B) and the arrows in the fallback,
+  // where it then takes those keys alone. Return true when handled, which consumes the press.
+  onPress?: (press: ShPress) => boolean;
+  // The host's A callback (not taps or clicks, which reach `onActivate`).
+  onOk?: (press: ShPress) => void;
+  // Footer texts for A, B, and the D-pad's up and down.
+  okLabel?: string;
+  cancelLabel?: string;
+  upLabel?: string;
+  downLabel?: string;
+}
+
+type Stoppable = {
+  preventDefault?: () => void;
+  stopPropagation?: () => void;
+  stopImmediatePropagation?: () => void;
+};
+export type GamepadEventLike = Stoppable & {
+  detail?: { button?: number; is_repeat?: boolean; event?: Stoppable };
+};
+
+const NAMED_BUTTONS = [
+  "OK",
+  "CANCEL",
+  "SECONDARY",
+  "OPTIONS",
+  "DIR_UP",
+  "DIR_DOWN",
+  "DIR_LEFT",
+  "DIR_RIGHT",
+  "SELECT",
+  "START",
+] as const satisfies readonly (keyof ButtonCodesPort & ShPressButton)[];
+
+const KEY_BUTTONS: Record<string, ShPressButton> = {
+  Enter: "OK",
+  " ": "OK",
+  Escape: "CANCEL",
+  ArrowUp: "DIR_UP",
+  ArrowDown: "DIR_DOWN",
+  ArrowLeft: "DIR_LEFT",
+  ArrowRight: "DIR_RIGHT",
+};
+
+function call(target: Stoppable | undefined, method: keyof Stoppable): void {
+  try {
+    target?.[method]?.();
+  } catch {
+    // A host event may refuse the call.
+  }
+}
+
+// Keeps Steam's navigation and the host from acting on a press too: the press and the event
+// under it get their default prevented and their propagation stopped.
+export function absorb(evt: GamepadEventLike | undefined): void {
+  for (const target of [evt, evt?.detail?.event]) {
+    call(target, "preventDefault");
+    call(target, "stopPropagation");
+    call(target, "stopImmediatePropagation");
+  }
+}
+
+function pressOf(evt: GamepadEventLike | undefined, gb: ButtonCodesPort, named?: ShPressButton) {
+  const code = evt?.detail?.button;
+  const button =
+    named ?? (code === undefined ? undefined : NAMED_BUTTONS.find((k) => gb[k] === code));
+  return { button: button ?? "OTHER", repeat: Boolean(evt?.detail?.is_repeat), event: evt };
+}
+
+export function hostPressProps(p: ShPressProps, gb: ButtonCodesPort): Record<string, unknown> {
+  const out: Record<string, unknown> = {};
+  const { onOk } = p;
+  if (onOk) out.onOKButton = (evt: GamepadEventLike) => onOk(pressOf(evt, gb, "OK"));
+  if (p.okLabel) out.onOKActionDescription = p.okLabel;
+  if (p.cancelLabel) out.onCancelActionDescription = p.cancelLabel;
+  const map: Record<number, string> = {};
+  if (p.upLabel && gb.DIR_UP !== undefined) map[gb.DIR_UP] = p.upLabel;
+  if (p.downLabel && gb.DIR_DOWN !== undefined) map[gb.DIR_DOWN] = p.downLabel;
+  if (Object.keys(map).length > 0) out.actionDescriptionMap = map;
+  return out;
+}
+
+// Hands a host press to `onPress`; a handled press is consumed.
+export function hostPress(
+  onPress: (press: ShPress) => boolean,
+  evt: GamepadEventLike,
+  gb: ButtonCodesPort,
+): boolean {
+  const handled = onPress(pressOf(evt, gb));
+  if (handled) absorb(evt);
+  return handled;
+}
+
+// Hands a fallback key to `onPress`; a handled key is consumed.
+export function keyPress(onPress: (press: ShPress) => boolean, e: KeyboardEvent<HTMLElement>) {
+  const button = KEY_BUTTONS[e.key];
+  if (!button || !onPress({ button, repeat: e.repeat, event: e })) return;
+  e.preventDefault();
+  e.stopPropagation();
+}
