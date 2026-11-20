@@ -1,8 +1,15 @@
-import { ensureStyles, progressShare } from "../kernel";
-import type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface } from "../kernel";
+import { BUTTON_MARKS, ensureStyles, progressShare } from "../kernel";
+import type {
+  ShBadgeKind,
+  ShDensity,
+  ShInputMode,
+  ShMarkButton,
+  ShState,
+  ShSurface,
+} from "../kernel";
 
 export { ensureStyles };
-export type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface };
+export type { ShBadgeKind, ShDensity, ShInputMode, ShMarkButton, ShState, ShSurface };
 
 export type HChild = Node | string | number | boolean | null | undefined | HChild[];
 export type HProps = Record<string, unknown> | null | undefined;
@@ -48,21 +55,31 @@ function appendChildren(doc: Document, el: Node, children: HChild[]): void {
   }
 }
 
+/** The element builder: `svg` and `path` make SVG elements, every other tag an HTML one. */
+export interface H {
+  (tag: "svg" | "path", props?: HProps, ...children: HChild[]): SVGElement;
+  (tag: string, props?: HProps, ...children: HChild[]): HTMLElement;
+}
+
 /** Returns an `h(tag, props, ...children)` that builds DOM nodes in `doc`. Style values are CSS
  *  strings (`"16px"`): unlike React, numbers get no unit. */
-export function createH(doc: Document) {
-  return function h(tag: string, props?: HProps, ...children: HChild[]): HTMLElement {
-    const el = doc.createElement(tag);
-    for (const [name, value] of Object.entries(props ?? {})) setProp(el, name, value);
+export function createH(doc: Document): H {
+  return ((tag: string, props?: HProps, ...children: HChild[]) => {
+    // The button marks are drawings: their two tags belong to the SVG namespace.
+    const el =
+      tag === "svg" || tag === "path"
+        ? doc.createElementNS("http://www.w3.org/2000/svg", tag)
+        : doc.createElement(tag);
+    for (const [name, value] of Object.entries(props ?? {}))
+      setProp(el as HTMLElement, name, value);
     appendChildren(doc, el, children);
     return el;
-  };
+  }) as H;
 }
 
 /** `h()` bound to the global document. */
-export function h(tag: string, props?: HProps, ...children: HChild[]): HTMLElement {
-  return createH(document)(tag, props, ...children);
-}
+export const h: H = ((tag: string, props?: HProps, ...children: HChild[]) =>
+  createH(document)(tag, props, ...children)) as H;
 
 /** Anything shaped like `React.createElement`: the DOM `h`, or React's own. */
 export type CreateElement<N> = (type: never, props: never, ...children: never[]) => N;
@@ -273,7 +290,7 @@ export function shKit<N>(createElement: CreateElement<N>) {
       );
     },
     /** A loading ring, as `ShSpinner`; without a label it is hidden from assistive technology. */
-    spinner(label?: string, size?: "sm" | "md" | "lg"): N {
+    spinner(label?: string, size?: "xs" | "sm" | "md" | "lg"): N {
       return ce("span", {
         className: "sh-spinner",
         "data-sh-size": size && size !== "md" ? size : undefined,
@@ -301,6 +318,36 @@ export function shKit<N>(createElement: CreateElement<N>) {
           style: known ? { "--sh-fill": `${share}%` } : undefined,
         },
         ce("span", { className: "sh-progress__fill" }),
+      );
+    },
+    /** A line that separates, as `ShHairline`. */
+    hairline(o: { weight?: "thin" | "thick"; inset?: boolean; vertical?: boolean } = {}): N {
+      return ce("div", {
+        className: "sh-hairline",
+        role: "separator",
+        "aria-orientation": o.vertical ? "vertical" : "horizontal",
+        "data-sh-weight": o.weight === "thick" ? "thick" : undefined,
+        "data-sh-inset": o.inset ? "true" : undefined,
+      });
+    },
+    /** A keyboard key, as `ShKey`. */
+    key(text: string): N {
+      return ce("kbd", { className: "sh-key" }, text);
+    },
+    /** A controller button's mark, as `ShButtonMark`; without a label it is hidden. */
+    buttonMark(button: ShMarkButton, label?: string): N {
+      const [width, path] = BUTTON_MARKS[button];
+      return ce(
+        "svg",
+        {
+          className: "sh-mark",
+          viewBox: `0 0 ${width} 24`,
+          role: label ? "img" : undefined,
+          "aria-label": label,
+          "aria-hidden": label ? undefined : "true",
+          focusable: "false",
+        },
+        ce("path", { d: path }),
       );
     },
     /** The column of toasts, a polite live region; the caller places it (class, style). */

@@ -290,7 +290,7 @@ describe("Client entry", () => {
     expect(toggle?.textContent).toBe("Wi-FiStay online");
     const slider = container.querySelector("[role='slider']");
     expect(slider?.getAttribute("aria-valuenow")).toBe("4");
-    expect(container.querySelector("[data-icon]")).toBeNull();
+    expect(slider?.querySelector(".sh-slider__icon [data-icon]")).not.toBeNull();
     const input = container.querySelector(".sh-input > input") as HTMLInputElement;
     expect([input.value, input.placeholder]).toEqual(["deck", "Name"]);
     expect(container.querySelector("label")).toBeNull();

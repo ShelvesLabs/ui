@@ -33,7 +33,7 @@ export function ToggleRow(p: ToggleRowProps) {
 export interface SliderRowProps {
   label: string;
   description?: string;
-  /** Drawn by the client's row; the library's has none. */
+  /** Drawn before the track. */
   icon?: ReactNode;
   value: number;
   min: number;
@@ -46,7 +46,6 @@ export interface SliderRowProps {
 /** A labeled row with a slider over a range: the client's own when the host lends it, else the
  *  library's. */
 export function SliderRow(p: SliderRowProps) {
-  const { icon, ...row } = p;
   const step = p.step ?? 1;
   return (
     <ClientMember
@@ -54,7 +53,7 @@ export function SliderRow(p: SliderRowProps) {
       props={{
         label: p.label,
         description: p.description,
-        icon,
+        icon: p.icon,
         value: p.value,
         min: p.min,
         max: p.max,
@@ -62,7 +61,7 @@ export function SliderRow(p: SliderRowProps) {
         disabled: p.disabled,
         onChange: p.onChange,
       }}
-      fallback={<ShSliderRow {...row} step={step} />}
+      fallback={<ShSliderRow {...p} step={step} />}
     />
   );
 }

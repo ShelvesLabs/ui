@@ -2,6 +2,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ShActionGroup,
   ShButton,
+  ShButtonSet,
+  ShComboRow,
   ShConfirm,
   ShFocusable,
   ShItemCard,
@@ -10,6 +12,7 @@ import {
   ShPillTabs,
   ShRow,
   ShSegmented,
+  ShShelf,
   ShSidecarTabs,
 } from "../src";
 import type { ShPress } from "../src";
@@ -209,6 +212,44 @@ describe("Focus", () => {
     ]);
   });
 
+  it("names the bumpers and triggers in a press when no bumper callback takes them", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const presses: string[] = [];
+    render(
+      withProvider(<ShFocusable focusable onPress={(p) => (presses.push(p.button), true)} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const down = calls[calls.length - 1].onButtonDown as (e: unknown) => boolean;
+    for (const code of [5, 6, 7, 8, 99]) down(press(code).event);
+    expect(presses).toEqual([
+      "BUMPER_LEFT",
+      "BUMPER_RIGHT",
+      "TRIGGER_LEFT",
+      "TRIGGER_RIGHT",
+      "OTHER",
+    ]);
+  });
+
+  it("hands each host release to the release callback, by name", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const released: string[] = [];
+    render(
+      withProvider(<ShFocusable focusable onRelease={(p) => released.push(p.button)} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const up = calls[calls.length - 1].onButtonUp as (e: unknown) => void;
+    up(press(BUTTON_CODES.SECONDARY).event);
+    up(press(BUTTON_CODES.BUMPER_LEFT).event);
+    expect(released).toEqual(["SECONDARY", "BUMPER_LEFT"]);
+    const plain = createMockFocusable();
+    render(
+      withProvider(<ShFocusable focusable />, { focus: { FocusTarget: plain.MockFocusable } }),
+    );
+    expect(plain.calls[plain.calls.length - 1].onButtonUp).toBeUndefined();
+  });
+
   it("gives the press callback its keys alone in the fallback", () => {
     const presses: ShPress[] = [];
     const onActivate = vi.fn();
@@ -378,12 +419,25 @@ describe("Focus", () => {
           <ShRow label="Row" after={<ShButton ariaLabel="More" onActivate={noop} />} />
           <ShItemCard title="Item" actions={<ShButton ariaLabel="Open" onActivate={noop} />} />
           <ShSidecarTabs backLabel="Back" onBack={noop} tabs={two} active="a" onChange={noop} />
+          <ShButtonSet>
+            <ShButton onActivate={noop}>Cancel</ShButton>
+            <ShButton onActivate={noop}>Save</ShButton>
+          </ShButtonSet>
+          <ShComboRow
+            label="Screenshot"
+            combo={[{ button: "STEAM" }, { button: "BUMPER_RIGHT" }]}
+            unsetLabel="None"
+            actions={[{ id: "set", label: "Change", onActivate: noop }]}
+          />
+          <ShShelf label="Recent">
+            <ShButton onActivate={noop}>One</ShButton>
+          </ShShelf>
         </>,
         { focus: { FocusTarget: MockFocusable } },
       ),
     );
     const groups = Array.from(container.querySelectorAll("[data-flow]"));
-    expect(groups.length).toBeGreaterThanOrEqual(10);
+    expect(groups.length).toBeGreaterThanOrEqual(13);
     expect(groups.map((group) => group.getAttribute("data-layout"))).toEqual(
       groups.map(() => "row"),
     );

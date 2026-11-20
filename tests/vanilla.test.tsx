@@ -5,7 +5,10 @@ import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
   ShBadge,
+  ShButtonMark,
   ShCount,
+  ShHairline,
+  ShKey,
   ShProgress,
   ShRow,
   ShSpinner,
@@ -206,6 +209,28 @@ describe("Vanilla", () => {
     ],
     ["a hidden loading ring", () => kit.spinner(), () => <ShSpinner />],
     [
+      "the smallest loading ring",
+      () => kit.spinner(undefined, "xs"),
+      () => <ShSpinner size="xs" />,
+    ],
+    ["a hairline", () => kit.hairline(), () => <ShHairline />],
+    [
+      "a thick, inset, vertical hairline",
+      () => kit.hairline({ weight: "thick", inset: true, vertical: true }),
+      () => <ShHairline weight="thick" inset vertical />,
+    ],
+    ["a key", () => kit.key("Ctrl"), () => <ShKey>Ctrl</ShKey>],
+    [
+      "a hidden button mark",
+      () => kit.buttonMark("BUMPER_LEFT"),
+      () => <ShButtonMark button="BUMPER_LEFT" />,
+    ],
+    [
+      "a named button mark",
+      () => kit.buttonMark("OK", "A button"),
+      () => <ShButtonMark button="OK" label="A button" />,
+    ],
+    [
       "a toast",
       () =>
         kit.toast({
@@ -277,6 +302,15 @@ describe("Vanilla", () => {
       expect(dom.className).toBe(react.className);
       expect(tree(dom.firstChild as Node)).toEqual(tree(react.firstChild as Node));
     }
+  });
+
+  it("builds a button mark's drawing in the SVG namespace", () => {
+    const mark = kit.buttonMark("STEAM");
+    const svg = "http://www.w3.org/2000/svg";
+    expect(mark.namespaceURI).toBe(svg);
+    expect(mark.firstElementChild?.namespaceURI).toBe(svg);
+    expect(mark.getAttribute("viewBox")).toBe("0 0 44 24");
+    expect(h("div").namespaceURI).toBe("http://www.w3.org/1999/xhtml");
   });
 
   it("names the kit's dot as an image, with its label as tooltip", () => {

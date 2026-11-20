@@ -37,6 +37,16 @@
         "default": "./dist/client.cjs"
       }
     },
+    "./charts": {
+      "import": {
+        "types": "./dist/charts.d.ts",
+        "default": "./dist/charts.js"
+      },
+      "require": {
+        "types": "./dist/charts.d.cts",
+        "default": "./dist/charts.cjs"
+      }
+    },
     "./host-react": {
       "import": {
         "types": "./dist/host-react.d.ts",
@@ -103,7 +113,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./hub ./client ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./hub ./client ./charts ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

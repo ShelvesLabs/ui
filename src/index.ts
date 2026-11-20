@@ -1,6 +1,13 @@
 // Package entry: the family entries, re-exported in the family order.
 export { cx, ensureStyles } from "./kernel";
-export type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface } from "./kernel";
+export type {
+  ShBadgeKind,
+  ShDensity,
+  ShInputMode,
+  ShMarkButton,
+  ShState,
+  ShSurface,
+} from "./kernel";
 
 export type {
   ButtonCodesPort,
@@ -27,23 +34,34 @@ export type { ShDirection, ShFocusableProps, ShPress, ShPressButton } from "./fo
 export { ShIcon } from "./icons";
 export type { ShIconName } from "./icons";
 
+export { ShArtBox, ShButtonMark, ShKey, ShKeyCombo } from "./media";
+export type { ShArtBoxProps, ShButtonMarkProps, ShComboKey, ShKeyComboProps } from "./media";
+
 export {
   ShActionGroup,
   ShBadge,
   ShButton,
+  ShButtonSet,
   ShChip,
   ShCircleButton,
+  ShComboRow,
   ShCount,
   ShDot,
   ShField,
+  ShHairline,
+  ShLaunchButton,
   ShNavRow,
+  ShResultRow,
   ShRow,
   ShSearchField,
   ShSegmented,
   ShSliderRow,
   ShSwitch,
   ShTag,
+  ShTextBox,
   ShTextField,
+  ShTickBox,
+  ShTickRow,
   ShToggleRow,
   ShValueRow,
   snapToStep,
@@ -52,24 +70,35 @@ export type {
   ShBackProps,
   ShBadgeProps,
   ShButtonProps,
+  ShButtonSetProps,
   ShChipProps,
   ShCircleButtonProps,
+  ShComboAction,
+  ShComboRowProps,
   ShFieldProps,
+  ShHairlineProps,
   ShHeaderAction,
+  ShLaunchButtonProps,
   ShNavRowProps,
+  ShResultRowProps,
+  ShRowAction,
   ShRowProps,
   ShSearchFieldProps,
   ShSegmentedOption,
   ShSegmentedProps,
+  ShSliderMark,
   ShSliderRowProps,
   ShTagTone,
+  ShTextBoxProps,
   ShTextFieldProps,
+  ShTickRowProps,
   ShToggleRowProps,
   ShValueRowProps,
 } from "./controls";
 
 export {
   ShActionMenu,
+  ShChoiceCards,
   ShChoiceList,
   ShDropdownChip,
   ShDropdownRow,
@@ -80,6 +109,8 @@ export {
 export type {
   ShActionMenuOptions,
   ShActionMenuProps,
+  ShChoiceCard,
+  ShChoiceCardsProps,
   ShChoiceOption,
   ShChoiceProps,
   ShDropdownChipProps,
@@ -87,8 +118,8 @@ export type {
   ShMenuAction,
 } from "./choice";
 
-export { ShConfirm, ShModal, useShConfirm, useShModal } from "./dialogs";
-export type { ShConfirmProps, ShModalProps } from "./dialogs";
+export { ShComboDialog, ShConfirm, ShModal, useShConfirm, useShModal } from "./dialogs";
+export type { ShComboDialogProps, ShConfirmProps, ShModalProps } from "./dialogs";
 
 export {
   ShCollapsible,
@@ -117,8 +148,24 @@ export type {
   ShReorderTexts,
 } from "./reorder";
 
-export { ShColumns, ShItemCard, ShPageShell, ShTile, ShTileGrid } from "./page";
-export type { ShItemCardProps, ShPageShellProps, ShTileGridProps, ShTileProps } from "./page";
+export {
+  ShColumns,
+  ShGroupTile,
+  ShItemCard,
+  ShPageShell,
+  ShShelf,
+  ShTile,
+  ShTileGrid,
+} from "./page";
+export type {
+  ShGroupTileProps,
+  ShItemCardProps,
+  ShPageShellProps,
+  ShShelfProps,
+  ShTileGridProps,
+  ShTileGroup,
+  ShTileProps,
+} from "./page";
 
 export {
   ShBanner,

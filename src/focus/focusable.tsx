@@ -170,6 +170,7 @@ function stripOwnProps(p: ShFocusableProps): HTMLAttributes<HTMLElement> {
     focusWithin: _fw,
     elementRef: _r,
     onPress: _p,
+    onRelease: _rl,
     onOk: _k,
     okLabel: _kl,
     cancelLabel: _cl,

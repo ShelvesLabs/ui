@@ -1,9 +1,8 @@
 import type { ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { ShFocusable, TabArea, useTabArea } from "../focus";
 import { ShIcon } from "../icons";
 import { ShActionGroup, ShCircleButton } from "../controls";
 import type { ShBackProps, ShHeaderAction } from "../controls";
-import { TabArea, useTabArea } from "../navigation";
 
 export type ShPageShellProps = ShBackProps & {
   title: ReactNode;
@@ -15,6 +14,8 @@ export type ShPageShellProps = ShBackProps & {
   strip?: ReactNode;
   /** Usually a ShPillTabs. */
   tabs?: ReactNode;
+  /** Usually a ShNavList: a column at the page's start, as the client's settings have. */
+  nav?: ReactNode;
   /** L1 (-1) / R1 (+1) anywhere on the page; return true when handled. Unhandled, they switch
    *  the page's tabs. */
   onBumper?: (dir: -1 | 1) => boolean;
@@ -22,28 +23,44 @@ export type ShPageShellProps = ShBackProps & {
 };
 
 /** A full page: back, title, actions, an optional fixed strip and tabs over a body that is the
- *  `sh-page` size container. */
+ *  `sh-page` size container, with an optional navigation column beside them. */
 export function ShPageShell(p: ShPageShellProps) {
   const tabs = useTabArea();
+  const content = (
+    <>
+      <header className="sh-page__header">
+        {p.onBack ? (
+          <ShCircleButton
+            icon={<ShIcon name="back" />}
+            label={p.backLabel}
+            size="lg"
+            onActivate={p.onBack}
+          />
+        ) : null}
+        <h1 className="sh-page__title">{p.title}</h1>
+        {p.headerExtra ? <div className="sh-page__extra">{p.headerExtra}</div> : null}
+        <ShActionGroup actions={p.actions} variant="round" />
+      </header>
+      {p.strip ? <div className="sh-page__strip">{p.strip}</div> : null}
+      {p.tabs ? <nav className="sh-page__tabs">{p.tabs}</nav> : null}
+      <div className="sh-page__body">{p.children}</div>
+    </>
+  );
   return (
-    <ShFocusable className="sh-page" onBumper={(dir) => p.onBumper?.(dir) || tabs.step(dir)}>
+    <ShFocusable
+      className="sh-page"
+      data-sh-nav={p.nav ? "true" : undefined}
+      onBumper={(dir) => p.onBumper?.(dir) || tabs.step(dir)}
+    >
       <TabArea slot={tabs.slot}>
-        <header className="sh-page__header">
-          {p.onBack ? (
-            <ShCircleButton
-              icon={<ShIcon name="back" />}
-              label={p.backLabel}
-              size="lg"
-              onActivate={p.onBack}
-            />
-          ) : null}
-          <h1 className="sh-page__title">{p.title}</h1>
-          {p.headerExtra ? <div className="sh-page__extra">{p.headerExtra}</div> : null}
-          <ShActionGroup actions={p.actions} variant="round" />
-        </header>
-        {p.strip ? <div className="sh-page__strip">{p.strip}</div> : null}
-        {p.tabs ? <nav className="sh-page__tabs">{p.tabs}</nav> : null}
-        <div className="sh-page__body">{p.children}</div>
+        {p.nav ? (
+          <>
+            <div className="sh-page__nav">{p.nav}</div>
+            <div className="sh-page__main">{content}</div>
+          </>
+        ) : (
+          content
+        )}
       </TabArea>
     </ShFocusable>
   );

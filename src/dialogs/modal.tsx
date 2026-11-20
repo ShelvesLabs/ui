@@ -1,20 +1,28 @@
 import { createElement, useCallback, useId } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { ShFocusable, TabArea, useTabArea } from "../focus";
 import { openInHostModal, useSh } from "../provider";
+import type { ShContextValue } from "../provider";
 
 export interface ShModalProps {
   title: ReactNode;
   description?: ReactNode;
-  /** Free content (search, list of choices, fields). */
+  /** Free content (search, list of choices, fields); it scrolls while the rest stays. */
   children?: ReactNode;
-  /** Wide buttons side by side at the bottom (ShButton shape="wide"). */
+  /** Wide buttons side by side at the bottom (ShButton shape="wide", or a ShButtonSet). */
   actions?: ReactNode;
+  /** A band under the title that stays while the body scrolls (an editor's preview). */
+  strip?: ReactNode;
+  /** Usually a ShPillTabs, under the title and the strip; L1 and R1 switch them while focus is in
+   *  the modal. */
+  tabs?: ReactNode;
+  /** `regular` by default; `full` takes all the space there is. */
+  size?: "narrow" | "regular" | "wide" | "full";
   /** B, Escape or the host closing the modal. */
   onCancel?: () => void;
   /** Passed by the host's modal stack. */
   closeModal?: () => void;
-  /** Wider frame for lists (e.g. Add rule). */
+  /** @deprecated Use `size="wide"`. */
   wide?: boolean;
 }
 
@@ -22,6 +30,8 @@ export interface ShModalProps {
 export function ShModal(p: ShModalProps) {
   const ctx = useSh();
   const titleId = useId();
+  const tabs = useTabArea();
+  const size = p.size ?? (p.wide ? "wide" : undefined);
   const cancel = () => {
     p.onCancel?.();
     p.closeModal?.();
@@ -29,23 +39,38 @@ export function ShModal(p: ShModalProps) {
   const dialog = (
     <ShFocusable
       className="sh-modal"
-      data-sh-wide={p.wide ? "true" : undefined}
+      data-sh-size={size && size !== "regular" ? size : undefined}
       role="dialog"
       aria-labelledby={titleId}
       onCancel={cancel}
+      onBumper={tabs.step}
     >
-      <h2 className="sh-modal__title" id={titleId}>
-        {p.title}
-      </h2>
-      {p.description ? <div className="sh-modal__desc">{p.description}</div> : null}
-      {p.children ? <div className="sh-modal__body">{p.children}</div> : null}
-      {p.actions ? (
-        <ShFocusable className="sh-modal__actions" flow="horizontal">
-          {p.actions}
-        </ShFocusable>
-      ) : null}
+      <TabArea slot={tabs.slot}>
+        <h2 className="sh-modal__title" id={titleId}>
+          {p.title}
+        </h2>
+        {p.description ? <div className="sh-modal__desc">{p.description}</div> : null}
+        {p.strip ? <div className="sh-modal__strip">{p.strip}</div> : null}
+        {p.tabs ? <div className="sh-modal__tabs">{p.tabs}</div> : null}
+        {p.children ? <div className="sh-modal__body">{p.children}</div> : null}
+        {p.actions ? (
+          <ShFocusable className="sh-modal__actions" flow="horizontal">
+            {p.actions}
+          </ShFocusable>
+        ) : null}
+      </TabArea>
     </ShFocusable>
   );
+  return framed(ctx, dialog, p.closeModal, p.onCancel);
+}
+
+// The dialog inside the host's frame when it has one, else the dialog alone.
+export function framed(
+  ctx: ShContextValue,
+  dialog: ReactElement,
+  closeModal?: () => void,
+  onCancel?: () => void,
+) {
   const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
   if (!Root) return dialog;
   // Steam's modal frame sits outside the plugin's tree: the scoped CSS needs a root of its own.
@@ -60,7 +85,7 @@ export function ShModal(p: ShModalProps) {
     },
     dialog,
   );
-  return createElement(Root, { closeModal: p.closeModal, onCancel: p.onCancel }, scoped);
+  return createElement(Root, { closeModal, onCancel }, scoped);
 }
 
 /**

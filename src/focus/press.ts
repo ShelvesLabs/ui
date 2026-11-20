@@ -11,6 +11,10 @@ export type ShPressButton =
   | "DIR_DOWN"
   | "DIR_LEFT"
   | "DIR_RIGHT"
+  | "BUMPER_LEFT"
+  | "BUMPER_RIGHT"
+  | "TRIGGER_LEFT"
+  | "TRIGGER_RIGHT"
   | "SELECT"
   | "START"
   | "OTHER";
@@ -26,6 +30,8 @@ export interface ShPressProps {
   // Every press through the host; Enter, Space (A), Escape (B) and the arrows in the fallback,
   // where it then takes those keys alone. Return true when handled, which consumes the press.
   onPress?: (press: ShPress) => boolean;
+  // Every release through the host; the fallback reads no releases.
+  onRelease?: (press: ShPress) => void;
   // The host's A callback (not taps or clicks, which reach `onActivate`).
   onOk?: (press: ShPress) => void;
   // Footer texts for A, B, and the D-pad's up and down.
@@ -53,6 +59,10 @@ const NAMED_BUTTONS = [
   "DIR_DOWN",
   "DIR_LEFT",
   "DIR_RIGHT",
+  "BUMPER_LEFT",
+  "BUMPER_RIGHT",
+  "TRIGGER_LEFT",
+  "TRIGGER_RIGHT",
   "SELECT",
   "START",
 ] as const satisfies readonly (keyof ButtonCodesPort & ShPressButton)[];
@@ -94,8 +104,9 @@ function pressOf(evt: GamepadEventLike | undefined, gb: ButtonCodesPort, named?:
 
 export function hostPressProps(p: ShPressProps, gb: ButtonCodesPort): Record<string, unknown> {
   const out: Record<string, unknown> = {};
-  const { onOk } = p;
+  const { onOk, onRelease } = p;
   if (onOk) out.onOKButton = (evt: GamepadEventLike) => onOk(pressOf(evt, gb, "OK"));
+  if (onRelease) out.onButtonUp = (evt: GamepadEventLike) => onRelease(pressOf(evt, gb));
   if (p.okLabel) out.onOKActionDescription = p.okLabel;
   if (p.cancelLabel) out.onCancelActionDescription = p.cancelLabel;
   const map: Record<number, string> = {};

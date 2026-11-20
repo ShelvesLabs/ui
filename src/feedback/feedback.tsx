@@ -8,8 +8,10 @@ export interface ShAction {
 }
 
 export interface ShBannerProps {
-  /** `off` is neutral; the tone is also carried by the left border and the title text. */
+  /** `off` is neutral; the tone is also carried by the border, and the title says it. */
   state?: ShState | "info";
+  /** Drawn at the start, in the state's tone. */
+  icon?: ReactNode;
   /** What happened. */
   title: ReactNode;
   /** What was already done about it. */
@@ -18,18 +20,21 @@ export interface ShBannerProps {
   action?: ShAction;
 }
 
-/** Problem or notice band: what happened, what was done, one main button. */
+/** The client's warning box: what happened, what was done, one main button. */
 export function ShBanner(p: ShBannerProps) {
   const state = p.state && p.state !== "info" ? p.state : undefined;
   return (
     <div className="sh-banner" data-sh-state={state} role={state === "danger" ? "alert" : "status"}>
-      <span className="sh-banner__title">{p.title}</span>
-      {p.children ? <span className="sh-banner__body">{p.children}</span> : null}
-      {p.action ? (
-        <ShButton variant="primary" onActivate={p.action.onActivate}>
-          {p.action.label}
-        </ShButton>
-      ) : null}
+      {p.icon ? <span className="sh-banner__icon">{p.icon}</span> : null}
+      <span className="sh-banner__content">
+        <span className="sh-banner__title">{p.title}</span>
+        {p.children ? <span className="sh-banner__body">{p.children}</span> : null}
+        {p.action ? (
+          <ShButton variant="primary" onActivate={p.action.onActivate}>
+            {p.action.label}
+          </ShButton>
+        ) : null}
+      </span>
     </div>
   );
 }

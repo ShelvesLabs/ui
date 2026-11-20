@@ -1,4 +1,6 @@
+import { Fragment } from "react";
 import type { CSSProperties, ReactNode } from "react";
+import { ShHairline } from "../controls";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
 
@@ -14,6 +16,9 @@ export interface ShTileProps {
   tag?: ReactNode;
   /** Shown with a check before the title, and announced as pressed. */
   selected?: boolean;
+  /** `row`: the title and description first and the art as a thumbnail at the end, across the
+   *  width of its place, as the client's card selector draws a choice. */
+  layout?: "card" | "row";
   disabled?: boolean;
   onActivate?: () => void;
   className?: string;
@@ -36,6 +41,7 @@ export function ShTile(p: ShTileProps) {
       className={cx("sh-tile", p.className)}
       style={tileStyle(p.art, p.iconBg)}
       data-sh-selected={p.selected ? "true" : undefined}
+      data-sh-layout={p.layout === "row" ? "row" : undefined}
       aria-pressed={p.selected}
       disabled={p.disabled}
       onActivate={p.onActivate}
@@ -58,8 +64,17 @@ export function ShTile(p: ShTileProps) {
   );
 }
 
+/** A group of a tile grid, under a header with its title and a line. */
+export interface ShTileGroup {
+  id: string;
+  title: ReactNode;
+  children?: ReactNode;
+}
+
 export interface ShTileGridProps {
   children?: ReactNode;
+  /** Groups after the children, each under a header that sticks to the top while it scrolls. */
+  groups?: ReadonlyArray<ShTileGroup>;
   /** The narrowest a column gets, in px (180 by default); the grid fits as many as the width allows. */
   minWidth?: number;
   /** Accessible name; the grid is then a named group. */
@@ -82,6 +97,15 @@ export function ShTileGrid(p: ShTileGridProps) {
       aria-label={p.label}
     >
       {p.children}
+      {p.groups?.map((group) => (
+        <Fragment key={group.id}>
+          <div className="sh-tile-grid__header">
+            <span className="sh-tile-grid__title">{group.title}</span>
+            <ShHairline />
+          </div>
+          {group.children}
+        </Fragment>
+      ))}
     </ShFocusable>
   );
 }

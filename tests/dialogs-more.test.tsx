@@ -1,0 +1,309 @@
+import { act, useState } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { ShButton, ShComboDialog, ShConfirm, ShModal, ShPillTabs } from "../src";
+import type { ShComboKey } from "../src";
+import {
+  BUTTON_CODES,
+  click,
+  createMockFocusable,
+  key,
+  press,
+  readCss,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+import type { Recorded } from "./helpers";
+
+const noop = () => undefined;
+const TABS = [
+  { id: "look", label: "Look" },
+  { id: "place", label: "Place" },
+  { id: "rules", label: "Rules" },
+];
+
+function keyUp(el: Element | null, keyName: string) {
+  act(() => {
+    el?.dispatchEvent(new KeyboardEvent("keyup", { key: keyName, bubbles: true }));
+  });
+}
+
+describe("Modal", () => {
+  it("carries its size, the older wide flag reading as wide", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShModal title="A" />
+          <ShModal title="B" size="narrow" />
+          <ShModal title="C" wide />
+          <ShModal title="D" size="full" />
+        </>,
+      ),
+    );
+    expect(
+      Array.from(container.querySelectorAll(".sh-modal"), (m) => m.getAttribute("data-sh-size")),
+    ).toEqual([null, "narrow", "wide", "full"]);
+    const base = readCss("base.css");
+    for (const size of ["narrow", "wide"]) {
+      expect(base).toMatch(
+        new RegExp(
+          `\\.sh-modal\\[data-sh-size="${size}"\\] \\{ width: min\\(var\\(--sh-modal-${size}\\), 100%\\); \\}`,
+        ),
+      );
+    }
+    expect(base).toMatch(/\.sh-modal \{[^}]*max-height: calc\(100vh - 2 \* var\(--sh-gap-lg\)\);/);
+  });
+
+  it("puts the strip after the title and the tabs before the body", () => {
+    const { container } = render(
+      withProvider(
+        <ShModal
+          title="Edit shelf"
+          strip={<div>preview</div>}
+          tabs={<ShPillTabs ariaLabel="Parts" tabs={TABS} active="look" onChange={noop} />}
+        >
+          <p>fields</p>
+        </ShModal>,
+      ),
+    );
+    const modal = container.querySelector(".sh-modal") as HTMLElement;
+    expect(Array.from(modal.children, (c) => c.className)).toEqual([
+      "sh-modal__title",
+      "sh-modal__strip",
+      "sh-modal__tabs",
+      "sh-modal__body",
+    ]);
+  });
+
+  it("switches its tabs with the bumpers while focus is in it, consuming the press", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    function Editor() {
+      const [tab, setTab] = useState("look");
+      return (
+        <ShModal
+          title="Edit shelf"
+          tabs={<ShPillTabs ariaLabel="Parts" tabs={TABS} active={tab} onChange={setTab} />}
+        />
+      );
+    }
+    const { container } = render(
+      withProvider(<Editor />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const bumper = (code: number) => {
+      const down = [...calls].reverse().find((c) => c.className === "sh-modal")?.onButtonDown as (
+        e: unknown,
+      ) => boolean;
+      const p = press(code);
+      let handled = false;
+      act(() => {
+        handled = down(p.event);
+      });
+      return { handled, stop: p.stop };
+    };
+    const active = () => container.querySelector("[role='tab'][aria-selected='true']")?.textContent;
+    expect(bumper(BUTTON_CODES.BUMPER_RIGHT).handled).toBe(true);
+    bumper(BUTTON_CODES.BUMPER_RIGHT);
+    expect(active()).toBe("Rules");
+    const wrap = bumper(BUTTON_CODES.BUMPER_RIGHT);
+    expect(wrap.stop).toHaveBeenCalledTimes(1);
+    expect(active()).toBe("Look");
+    bumper(BUTTON_CODES.BUMPER_LEFT);
+    expect(active()).toBe("Rules");
+  });
+
+  it("leaves the bumpers alone in a modal without tabs", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(<ShModal title="Plain" />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const down = calls.find((c: Recorded) => c.className === "sh-modal")?.onButtonDown as (
+      e: unknown,
+    ) => boolean;
+    expect(down(press(BUTTON_CODES.BUMPER_RIGHT).event)).toBe(false);
+  });
+});
+
+describe("Busy confirm", () => {
+  it("shows busy in its confirm button and runs nothing until cleared", () => {
+    const calls: string[] = [];
+    const confirm = (busy?: string) => (
+      <ShConfirm
+        title="Uninstall?"
+        confirmLabel="Uninstall"
+        cancelLabel="Keep"
+        busy={busy}
+        onConfirm={() => calls.push("confirm")}
+        onCancel={() => calls.push("cancel")}
+        closeModal={() => calls.push("close")}
+      />
+    );
+    const { container, rerender } = render(withProvider(confirm("Removing")));
+    const [cancel, ok] = Array.from(
+      container.querySelectorAll<HTMLElement>(".sh-confirm__actions button"),
+    );
+    expect(ok.textContent).toBe("Removing");
+    expect(ok.querySelector(".sh-spinner")).not.toBeNull();
+    expect(cancel.getAttribute("aria-disabled")).toBe("true");
+    click(ok);
+    click(cancel);
+    key(container.querySelector("[role='dialog']"), "Escape");
+    expect(calls).toEqual([]);
+    rerender(withProvider(confirm()));
+    click(container.querySelectorAll<HTMLElement>(".sh-confirm__actions button")[1]);
+    expect(calls).toEqual(["confirm", "close"]);
+  });
+});
+
+describe("Combo dialog", () => {
+  const host = () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const last = () =>
+      [...calls].reverse().find((c) => c.className === "sh-combo__keys") as Recorded;
+    return {
+      ui: { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      down: (code: number) => {
+        let handled = false;
+        act(() => {
+          handled = (last().onButtonDown as (e: unknown) => boolean)(press(code).event);
+        });
+        return handled;
+      },
+      up: (code: number) =>
+        act(() => (last().onButtonUp as (e: unknown) => void)(press(code).event)),
+    };
+  };
+  const dialog = (onDone: (c: ShComboKey[]) => void, onCancel = noop, maxKeys?: number) => (
+    <ShComboDialog
+      title="Screenshot"
+      hint="Hold the buttons, then let go"
+      cancelLabel="Cancel"
+      maxKeys={maxKeys}
+      onDone={onDone}
+      onCancel={onCancel}
+    />
+  );
+
+  it("reports the held buttons in the order pressed once all are released", () => {
+    const onDone = vi.fn();
+    const { ui, down, up } = host();
+    const { container } = render(withProvider(dialog(onDone), ui));
+    expect(container.querySelector(".sh-modal__title")?.textContent).toBe("Screenshot");
+    expect(container.querySelector(".sh-modal__desc")?.textContent).toBe(
+      "Hold the buttons, then let go",
+    );
+    expect(down(BUTTON_CODES.SECONDARY)).toBe(true);
+    expect(down(BUTTON_CODES.BUMPER_LEFT)).toBe(true);
+    expect(container.querySelectorAll(".sh-combo__keys .sh-mark")).toHaveLength(2);
+    up(BUTTON_CODES.SECONDARY);
+    expect(onDone).not.toHaveBeenCalled();
+    up(BUTTON_CODES.BUMPER_LEFT);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith([
+      { button: "SECONDARY" },
+      { button: "BUMPER_LEFT" },
+    ]);
+  });
+
+  it("leaves out a button past the maximum", () => {
+    const onDone = vi.fn();
+    const { ui, down, up } = host();
+    render(withProvider(dialog(onDone, noop, 2), ui));
+    for (const code of [BUTTON_CODES.OK, BUTTON_CODES.SECONDARY, BUTTON_CODES.OPTIONS]) down(code);
+    for (const code of [BUTTON_CODES.OK, BUTTON_CODES.SECONDARY, BUTTON_CODES.OPTIONS]) up(code);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith([{ button: "OK" }, { button: "SECONDARY" }]);
+  });
+
+  it("cancels on B alone, and takes B held with another button as a combination", () => {
+    const onDone = vi.fn();
+    const onCancel = vi.fn();
+    const alone = host();
+    render(withProvider(dialog(onDone, onCancel), alone.ui));
+    alone.down(BUTTON_CODES.CANCEL);
+    alone.up(BUTTON_CODES.CANCEL);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
+    const held = host();
+    render(withProvider(dialog(onDone, onCancel), held.ui));
+    held.down(BUTTON_CODES.CANCEL);
+    held.down(BUTTON_CODES.OK);
+    held.up(BUTTON_CODES.OK);
+    held.up(BUTTON_CODES.CANCEL);
+    expect(onDone).toHaveBeenCalledExactlyOnceWith([{ button: "CANCEL" }, { button: "OK" }]);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads no press after it reports or unmounts", () => {
+    const onDone = vi.fn();
+    const { ui, down, up } = host();
+    const { unmount } = render(withProvider(dialog(onDone), ui));
+    down(BUTTON_CODES.OK);
+    up(BUTTON_CODES.OK);
+    expect(down(BUTTON_CODES.SECONDARY)).toBe(false);
+    up(BUTTON_CODES.SECONDARY);
+    expect(onDone).toHaveBeenCalledTimes(1);
+    unmount();
+    const other = host();
+    const second = render(withProvider(dialog(onDone), other.ui));
+    other.down(BUTTON_CODES.OK);
+    second.unmount();
+    expect(other.down(BUTTON_CODES.SECONDARY)).toBe(false);
+    other.up(BUTTON_CODES.OK);
+    other.up(BUTTON_CODES.SECONDARY);
+    expect(onDone).toHaveBeenCalledTimes(1);
+  });
+
+  it("reads keys on its own element in the fallback, Escape alone cancelling", () => {
+    const onDone = vi.fn();
+    const onCancel = vi.fn();
+    const listeners = recordListeners();
+    const { container } = render(withProvider(dialog(onDone, onCancel)));
+    const keys = container.querySelector(".sh-combo__keys") as HTMLElement;
+    expect(document.activeElement).toBe(keys);
+    expect(key(keys, "Control").defaultPrevented).toBe(true);
+    key(keys, "k");
+    expect(Array.from(keys.querySelectorAll(".sh-key"), (k) => k.textContent)).toEqual([
+      "Control",
+      "K",
+    ]);
+    keyUp(keys, "k");
+    keyUp(keys, "Control");
+    expect(onDone).toHaveBeenCalledExactlyOnceWith([{ key: "Control" }, { key: "K" }]);
+    key(keys, "Tab");
+    keyUp(keys, "Tab");
+    expect(onDone).toHaveBeenCalledTimes(1);
+    const second = render(withProvider(dialog(onDone, onCancel))).container;
+    const own = second.querySelector(".sh-combo__keys") as HTMLElement;
+    key(own, "Escape");
+    keyUp(own, "Escape");
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(listeners.added).toEqual([]);
+    listeners.restore();
+  });
+
+  it("cancels from its button, at its least size in both densities", () => {
+    const onCancel = vi.fn();
+    const { container } = render(withProvider(dialog(noop, onCancel)));
+    click(container.querySelector(".sh-modal__actions button"));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    const tokens = readCss("tokens.css");
+    expect(tokens).toMatch(/--sh-combo-w: 440px;[\s\S]*--sh-combo-w: 330px;/);
+    expect(tokens).toMatch(/--sh-combo-h: 248px;[\s\S]*--sh-combo-h: 186px;/);
+    expect(readCss("base.css")).toMatch(
+      /\.sh-combo \{ width: min\(var\(--sh-combo-w\), 100%\); min-height: var\(--sh-combo-h\); \}/,
+    );
+  });
+});
+
+describe("Dialog buttons", () => {
+  it("runs the modal's actions through its own focus group", () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(<ShModal title="T" actions={<ShButton onActivate={onActivate}>Go</ShButton>} />),
+    );
+    click(container.querySelector(".sh-modal__actions button"));
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+});

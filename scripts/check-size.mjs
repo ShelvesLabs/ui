@@ -8,9 +8,16 @@ import { BANNER } from "./banner.mjs";
 const KB = 1024;
 const LIMIT = 25 * KB;
 // The client entry has a smaller budget, and its release notes view, which carries the notes
-// reader, a budget of its own when it is all a bundle takes from the library. The React stand-in
-// goes into every plugin that aliases it, so it stays small.
-const ENTRY_LIMITS = { index: LIMIT, hub: LIMIT, client: 20 * KB, "host-react": 2.5 * KB };
+// reader, a budget of its own when it is all a bundle takes from the library. The charts go only
+// into the few plugins that draw numbers, and the React stand-in into every plugin that aliases
+// it, so both stay small.
+const ENTRY_LIMITS = {
+  index: LIMIT,
+  hub: LIMIT,
+  client: 20 * KB,
+  charts: 8 * KB,
+  "host-react": 2.5 * KB,
+};
 const NOTES_LIMIT = 4 * KB;
 const root = new URL("../", import.meta.url);
 const problems = [];

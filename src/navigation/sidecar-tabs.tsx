@@ -1,10 +1,9 @@
 import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { ShFocusable, useTabStep } from "../focus";
 import { ShActionGroup, ShButton, ShCount } from "../controls";
 import type { ShBackProps, ShHeaderAction } from "../controls";
 import { ShIcon } from "../icons";
-import { useTabStep } from "./tab-step";
 
 export interface ShSidecarTab {
   id: string;

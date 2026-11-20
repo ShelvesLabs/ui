@@ -15,6 +15,10 @@ export interface ShConfirmProps {
   /** Optional third button between cancel and confirm. */
   middle?: { label: string; onActivate: () => void };
   destructive?: boolean;
+  /** While set, the confirm button shows a loading ring and this text, and neither a button nor
+   *  B runs anything. The host's prompt has no such state: a confirm that may turn busy opens
+   *  through `useShModal`, as the library's own. */
+  busy?: string;
   /** Passed by the host's modal stack; called after any button. */
   closeModal?: () => void;
 }
@@ -44,6 +48,7 @@ export function ShConfirm(p: ShConfirmProps) {
   if (HostConfirm) return createElement(HostConfirm, hostConfirmProps(p));
 
   const finish = (fn?: () => void) => () => {
+    if (p.busy) return;
     fn?.();
     p.closeModal?.();
   };
@@ -59,17 +64,22 @@ export function ShConfirm(p: ShConfirmProps) {
       </h2>
       {p.description ? <div className="sh-confirm__body">{p.description}</div> : null}
       <ShFocusable className="sh-confirm__actions" flow="horizontal">
-        <ShButton shape="wide" onActivate={finish(p.onCancel)}>
+        <ShButton shape="wide" disabled={Boolean(p.busy)} onActivate={finish(p.onCancel)}>
           {p.cancelLabel}
         </ShButton>
         {p.middle ? (
-          <ShButton shape="wide" onActivate={finish(p.middle.onActivate)}>
+          <ShButton
+            shape="wide"
+            disabled={Boolean(p.busy)}
+            onActivate={finish(p.middle.onActivate)}
+          >
             {p.middle.label}
           </ShButton>
         ) : null}
         <ShButton
           shape="wide"
           variant={p.destructive ? "danger" : "primary"}
+          busy={p.busy}
           onActivate={finish(p.onConfirm)}
         >
           {p.confirmLabel}

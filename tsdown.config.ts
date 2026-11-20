@@ -10,6 +10,7 @@ export default defineConfig({
     index: "src/index.ts",
     hub: "src/hub/index.ts",
     client: "src/client/index.ts",
+    charts: "src/charts/index.ts",
     "host-react": "src/host-react/index.ts",
     "host-react/jsx-runtime": "src/host-react/jsx-runtime.ts",
     vanilla: "src/vanilla/index.ts",

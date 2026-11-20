@@ -9,6 +9,8 @@ import type { ShRowProps } from "../controls";
 export interface ShChoiceOption<T extends string = string> {
   value: T;
   label: string;
+  /** Up to two lines under the label, in the library's own list only. */
+  description?: string;
   disabled?: boolean;
 }
 
@@ -19,6 +21,8 @@ export interface ShChoiceProps<T extends string = string> {
   onChange: (value: T) => void;
   /** Title of the host context menu and accessible name of the inline list. */
   menuTitle: string;
+  /** Shows the title at the top of the library's own list too. */
+  showTitle?: boolean;
 }
 
 type AnyComponent = ComponentType<Record<string, unknown>>;
@@ -79,6 +83,11 @@ export function ShChoiceList<T extends string>(
       aria-label={p.menuTitle}
       onCancel={p.onClose}
     >
+      {p.showTitle ? (
+        <div className="sh-choice-list__title" aria-hidden="true">
+          {p.menuTitle}
+        </div>
+      ) : null}
       {p.options.map((o) => {
         const selected = o.value === p.value;
         return (
@@ -94,7 +103,10 @@ export function ShChoiceList<T extends string>(
             <span className="sh-choice__check" aria-hidden="true">
               {selected ? "✓" : ""}
             </span>
-            <span>{o.label}</span>
+            <span className="sh-choice__text">
+              <span className="sh-choice__label">{o.label}</span>
+              {o.description ? <span className="sh-choice__desc">{o.description}</span> : null}
+            </span>
           </ShFocusable>
         );
       })}
@@ -103,12 +115,12 @@ export function ShChoiceList<T extends string>(
 }
 
 export type ShDropdownRowProps<T extends string = string> = ShChoiceProps<T> &
-  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children">;
+  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
 
 /** Row with the value in a box with an arrow that opens the host menu (or an inline list). */
 export function ShDropdownRow<T extends string>(p: ShDropdownRowProps<T>) {
-  const { options, value, onChange, menuTitle, ...row } = p;
-  const choice = useShChoice({ options, value, onChange, menuTitle });
+  const { options, value, onChange, menuTitle, showTitle, ...row } = p;
+  const choice = useShChoice({ options, value, onChange, menuTitle, showTitle });
   return (
     <>
       <ShRow
@@ -125,6 +137,8 @@ export function ShDropdownRow<T extends string>(p: ShDropdownRowProps<T>) {
 
 export interface ShDropdownChipProps<T extends string = string> extends ShChoiceProps<T> {
   icon?: ReactNode;
+  /** A small uppercase label before the value ("Order by"). */
+  label?: ReactNode;
 }
 
 /** Filter chip ("All levels ▾") with the same picker behavior; the inline list is a popover. */
@@ -140,6 +154,7 @@ export function ShDropdownChip<T extends string>(p: ShDropdownChipProps<T>) {
         onActivate={choice.open}
       >
         {p.icon}
+        {p.label ? <span className="sh-chip__label">{p.label}</span> : null}
         <span>{choiceLabel(p.options, p.value)}</span>
         <span className="sh-caret" aria-hidden="true">
           ▾

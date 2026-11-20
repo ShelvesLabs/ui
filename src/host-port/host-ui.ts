@@ -1,7 +1,6 @@
 /** The client's numbers for the physical controls, under the client's names; a control the host
  *  cannot read is absent. `OK`, `CANCEL`, `SECONDARY` and `OPTIONS` are A, B, X and Y.
- *  The library reads the face buttons, the D-pad, the bumpers, `SELECT` and `START`, not yet the
- *  triggers. */
+ *  The library names a press by them. */
 export interface ButtonCodesPort {
   readonly OK?: number;
   readonly CANCEL?: number;

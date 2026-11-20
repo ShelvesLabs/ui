@@ -7,3 +7,5 @@ export type {
 } from "./dropdown";
 export { ShActionMenu, useShActionMenu } from "./action-menu";
 export type { ShActionMenuOptions, ShActionMenuProps, ShMenuAction } from "./action-menu";
+export { ShChoiceCards } from "./choice-cards";
+export type { ShChoiceCard, ShChoiceCardsProps } from "./choice-cards";

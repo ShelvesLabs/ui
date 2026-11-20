@@ -1,0 +1,309 @@
+import { act, useState } from "react";
+import type { ReactElement, ReactNode } from "react";
+import { describe, expect, it, vi } from "vitest";
+import { ShActionMenu, ShChoiceCards, ShDropdownChip, ShDropdownRow } from "../src";
+import type { HostUiPort, ShMenuAction } from "../src";
+import {
+  BUTTON_CODES,
+  click,
+  createMockFocusable,
+  key,
+  press,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+
+const noop = () => undefined;
+const items = (el: ParentNode) => Array.from(el.querySelectorAll<HTMLElement>("[role='menuitem']"));
+const menu = (list: ShMenuAction[], extra: Partial<Parameters<typeof ShActionMenu>[0]> = {}) => (
+  <ShActionMenu actions={list} menuTitle="Shelf" label="More actions" {...extra} />
+);
+const trigger = (el: HTMLElement) => el.querySelector(".sh-circle-btn") as HTMLElement;
+
+// The client's three menu members, recording the menu it is asked to open.
+function hostMenu() {
+  const opened: ReactElement[] = [];
+  const ActionMenu = (p: { label?: string; children?: ReactNode }) => (
+    <div data-title={p.label}>{p.children}</div>
+  );
+  const ActionMenuItem = (p: { onSelected: () => void; children?: ReactNode }) => (
+    <button onClick={p.onSelected}>{p.children}</button>
+  );
+  const ui: HostUiPort = {
+    choice: {
+      ActionMenu,
+      ActionMenuItem,
+      openMenu: (m: unknown) => void opened.push(m as ReactElement),
+    },
+  };
+  return { ui, opened };
+}
+
+describe("Pickers", () => {
+  it("shows an option's description and the title in the library's own list", () => {
+    function Row() {
+      const [value, setValue] = useState("fast");
+      return (
+        <ShDropdownRow
+          label="Mode"
+          menuTitle="Mode"
+          showTitle
+          value={value}
+          onChange={setValue}
+          options={[
+            { value: "fast", label: "Fast", description: "Less detail, smoother" },
+            { value: "fine", label: "Fine" },
+          ]}
+        />
+      );
+    }
+    const { container } = render(withProvider(<Row />));
+    click(container.querySelector(".sh-row"));
+    const list = container.querySelector("[role='listbox']") as HTMLElement;
+    const title = list.querySelector(".sh-choice-list__title") as HTMLElement;
+    expect(title.textContent).toBe("Mode");
+    expect(title.getAttribute("aria-hidden")).toBe("true");
+    const [fast, fine] = Array.from(list.querySelectorAll("[role='option']"));
+    expect(fast.querySelector(".sh-choice__label")?.textContent).toBe("Fast");
+    expect(fast.querySelector(".sh-choice__desc")?.textContent).toBe("Less detail, smoother");
+    expect(fine.querySelector(".sh-choice__desc")).toBeNull();
+  });
+
+  it("gives the client's menu each option's label alone", () => {
+    const { ui, opened } = hostMenu();
+    const { container } = render(
+      withProvider(
+        <ShDropdownRow
+          label="Mode"
+          menuTitle="Mode"
+          value="fast"
+          onChange={noop}
+          options={[{ value: "fast", label: "Fast", description: "Less detail" }]}
+        />,
+        ui,
+      ),
+    );
+    click(container.querySelector(".sh-row"));
+    const shown = render(opened[0]).container;
+    expect(shown.querySelector("button")?.textContent).toBe("Fast");
+  });
+
+  it("puts a small label before a dropdown chip's value", () => {
+    const { container } = render(
+      withProvider(
+        <ShDropdownChip
+          label="Order by"
+          options={[{ value: "name", label: "Name" }]}
+          value="name"
+          menuTitle="Order"
+          onChange={noop}
+        />,
+      ),
+    );
+    const chip = container.querySelector(".sh-chip") as HTMLElement;
+    expect(chip.querySelector(".sh-chip__label")?.textContent).toBe("Order by");
+    expect(chip.textContent).toBe("Order byName▾");
+  });
+});
+
+describe("Action menus", () => {
+  const grouped = (run = vi.fn()): ShMenuAction[] => [
+    { id: "edit", label: "Edit", onSelect: () => run("edit") },
+    { id: "copy", label: "Copy", onSelect: () => run("copy") },
+    { id: "share", label: "Share", group: "out", tone: "accent", onSelect: () => run("share") },
+    { id: "keep", label: "Keep", group: "out", tone: "ok", onSelect: () => run("keep") },
+    { id: "delete", label: "Delete", group: "end", tone: "danger", onSelect: () => run("delete") },
+  ];
+
+  it("draws its own menu with the title, a line between groups and a closing item", () => {
+    const run = vi.fn();
+    const { container } = render(
+      withProvider(menu(grouped(run), { showTitle: true, closeLabel: "Close" })),
+    );
+    click(trigger(container));
+    const list = container.querySelector("[role='menu']") as HTMLElement;
+    expect(list.querySelector(".sh-choice-list__title")?.textContent).toBe("Shelf");
+    const children = Array.from(list.children, (c) =>
+      c.getAttribute("role") === "separator" ? "|" : c.textContent,
+    );
+    expect(children).toEqual([
+      "Shelf",
+      "Edit",
+      "Copy",
+      "|",
+      "Share",
+      "Keep",
+      "|",
+      "Delete",
+      "|",
+      "Close",
+    ]);
+    expect(items(list).map((i) => i.getAttribute("data-sh-tone"))).toEqual([
+      null,
+      null,
+      "accent",
+      "ok",
+      "danger",
+      null,
+    ]);
+    click(items(list)[5]);
+    expect(run).not.toHaveBeenCalled();
+    expect(container.querySelector("[role='menu']")).toBeNull();
+  });
+
+  it("lets groups follow each other in the client's menu, closing item last", () => {
+    const { ui, opened } = hostMenu();
+    const run = vi.fn();
+    const { container } = render(withProvider(menu(grouped(run), { closeLabel: "Close" }), ui));
+    click(trigger(container));
+    expect(container.querySelector("[role='menu']")).toBeNull();
+    const shown = render(opened[0]).container;
+    expect(Array.from(shown.querySelectorAll("button"), (b) => b.textContent)).toEqual([
+      "Edit",
+      "Copy",
+      "Share",
+      "Keep",
+      "Delete",
+      "Close",
+    ]);
+    expect(shown.querySelector("[role='separator']")).toBeNull();
+    click(shown.querySelectorAll("button")[5]);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  const withSubmenu = (run = vi.fn()): ShMenuAction[] => [
+    { id: "play", label: "Play", onSelect: () => run("play") },
+    {
+      id: "move",
+      label: "Move to",
+      actions: [
+        { id: "top", label: "Top", onSelect: () => run("top") },
+        { id: "off", label: "Bottom", disabled: true, onSelect: () => run("bottom") },
+        { id: "shelf", label: "Another shelf", group: "x", onSelect: () => run("shelf") },
+      ],
+    },
+  ];
+
+  it("opens a submenu beside its item, closed by left with focus back on the item", () => {
+    const run = vi.fn();
+    const listeners = recordListeners();
+    const { container } = render(withProvider(menu(withSubmenu(run))));
+    click(trigger(container));
+    const branch = items(container)[1];
+    expect(branch.getAttribute("aria-haspopup")).toBe("menu");
+    key(branch, "ArrowRight");
+    const sub = container.querySelectorAll("[role='menu']")[1] as HTMLElement;
+    expect(sub.getAttribute("aria-label")).toBe("Move to");
+    expect(sub.classList.contains("sh-choice-list--sub")).toBe(true);
+    expect(items(sub).map((i) => i.textContent)).toEqual(["Top", "Bottom", "Another shelf"]);
+    expect(sub.querySelectorAll("[role='separator']")).toHaveLength(1);
+    expect(document.activeElement).toBe(items(sub)[0]);
+    key(items(sub)[0], "ArrowDown");
+    expect(document.activeElement).toBe(items(sub)[2]);
+    key(items(sub)[2], "ArrowLeft");
+    expect(container.querySelectorAll("[role='menu']")).toHaveLength(1);
+    expect(document.activeElement).toBe(branch);
+    expect(listeners.added).toEqual([]);
+    listeners.restore();
+  });
+
+  it("closes a submenu with B; a submenu action runs once and closes the menu", () => {
+    const run = vi.fn();
+    const { container } = render(withProvider(menu(withSubmenu(run))));
+    click(trigger(container));
+    click(items(container)[1]);
+    const sub = () => container.querySelectorAll("[role='menu']")[1] as HTMLElement;
+    key(items(sub())[0], "Escape");
+    expect(container.querySelectorAll("[role='menu']")).toHaveLength(1);
+    click(items(container)[1]);
+    click(items(sub())[1]);
+    expect(run).not.toHaveBeenCalled();
+    click(items(sub())[0]);
+    expect(run.mock.calls).toEqual([["top"]]);
+    expect(container.querySelector("[role='menu']")).toBeNull();
+    expect(document.activeElement).toBe(trigger(container));
+  });
+
+  it("opens its own menu for a submenu even with the client's menu members", () => {
+    const { ui, opened } = hostMenu();
+    const { calls, MockFocusable } = createMockFocusable();
+    const { container } = render(
+      withProvider(menu(withSubmenu()), {
+        ...ui,
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const open = calls.find((c) => c["aria-haspopup"] === "menu")?.onActivate as () => void;
+    act(() => open());
+    expect(opened).toHaveLength(0);
+    expect(container.querySelector("[role='menu']")).not.toBeNull();
+    const branch = [...calls].reverse().find((c) => c["data-sh-branch"] === "move");
+    const right = branch?.onGamepadDirection as (e: unknown) => boolean;
+    act(() => {
+      expect(right(press(BUTTON_CODES.DIR_RIGHT).event)).toBe(true);
+    });
+    expect(container.querySelectorAll("[role='menu']")).toHaveLength(2);
+  });
+});
+
+describe("Choice cards", () => {
+  const cards = [
+    { value: "off", title: "Off", body: "Nothing is recorded" },
+    { value: "background", title: "Background", body: "The last minutes are kept" },
+    { value: "manual", title: "Manual", disabled: true },
+  ];
+
+  it("chooses a card only by activation, reporting the new value once", () => {
+    const changes: string[] = [];
+    function Mode() {
+      const [value, setValue] = useState("off");
+      return (
+        <ShChoiceCards
+          ariaLabel="Recording"
+          cards={cards}
+          value={value}
+          onChange={(next) => {
+            changes.push(next);
+            setValue(next);
+          }}
+        />
+      );
+    }
+    const { container } = render(withProvider(<Mode />));
+    const group = container.querySelector("[role='radiogroup']") as HTMLElement;
+    expect(group.getAttribute("aria-label")).toBe("Recording");
+    const [off, background, manual] = Array.from(
+      group.querySelectorAll<HTMLElement>("[role='radio']"),
+    );
+    expect(off.getAttribute("aria-checked")).toBe("true");
+    expect(off.querySelector(".sh-choice-card__marker")?.getAttribute("aria-hidden")).toBe("true");
+    expect(background.querySelector(".sh-choice-card__body")?.textContent).toBe(
+      "The last minutes are kept",
+    );
+    background.focus();
+    expect(changes).toEqual([]);
+    click(off);
+    click(background);
+    click(manual);
+    expect(changes).toEqual(["background"]);
+    expect(background.getAttribute("aria-checked")).toBe("true");
+  });
+
+  it("lays choice cards out as a column, each chosen by its activation", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onChange = vi.fn();
+    render(
+      withProvider(
+        <ShChoiceCards ariaLabel="Recording" cards={cards} value="off" onChange={onChange} />,
+        {
+          focus: { FocusTarget: MockFocusable },
+        },
+      ),
+    );
+    expect(calls.find((c) => c.role === "radiogroup")?.["flow-children"]).toBe("column");
+    const background = calls.find((c) => c.role === "radio" && c["aria-checked"] === false);
+    (background?.onActivate as () => void)();
+    expect(onChange).toHaveBeenCalledWith("background");
+  });
+});

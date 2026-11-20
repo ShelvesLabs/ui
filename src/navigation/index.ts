@@ -8,4 +8,4 @@ export { ShSidecarTabs } from "./sidecar-tabs";
 export type { ShSidecarTab, ShSidecarTabsProps } from "./sidecar-tabs";
 export { ShQamHeader } from "./qam-header";
 export type { ShQamHeaderProps } from "./qam-header";
-export { TabArea, nextTabId, useTabArea, useTabStep } from "./tab-step";
+export { nextTabId } from "../focus";

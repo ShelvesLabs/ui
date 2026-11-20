@@ -89,7 +89,7 @@ describe("Dialogs", () => {
     expect(titleId && container.querySelector(`[id='${titleId}']`)?.textContent).toBe("Add rule");
     expect(container.querySelector(".sh-modal__desc")?.textContent).toBe("65 types in 6 groups");
     expect(container.querySelector(".sh-modal__body p")?.textContent).toBe("list");
-    expect(dialog?.getAttribute("data-sh-wide")).toBe("true");
+    expect(dialog?.getAttribute("data-sh-size")).toBe("wide");
     expect(
       container.querySelector(".sh-modal__actions button")?.getAttribute("data-sh-shape"),
     ).toBe("wide");

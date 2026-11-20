@@ -1,7 +1,6 @@
 import type { CSSProperties, ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { ShFocusable, TabArea, useTabArea } from "../focus";
 import { cx } from "../kernel";
-import { TabArea, useTabArea } from "../navigation";
 
 export interface ShSidecarPanelProps {
   /** Usually a ShSidecarTabs. */

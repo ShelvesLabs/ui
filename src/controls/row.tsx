@@ -5,6 +5,15 @@ import { ShFocusable } from "../focus";
 import type { ShDirection } from "../focus";
 import { ShIndent, useShIndent } from "../provider";
 import { ShIcon } from "../icons";
+import { ShButton } from "./button";
+
+/** A button in place of a row's control: the row's only focus stop. */
+export interface ShRowAction {
+  label: ReactNode;
+  onActivate: () => void;
+  variant?: "secondary" | "primary" | "danger";
+  disabled?: boolean;
+}
 
 export interface ShRowProps {
   label: ReactNode;
@@ -13,8 +22,15 @@ export interface ShRowProps {
   icon?: ReactNode;
   /** Right-side control inside the activatable area (switch, value, chevron). */
   control?: ReactNode;
+  /** The control under the label, at the row's width. */
+  controlBelow?: boolean;
+  /** A button in place of the control, and the row's only focus stop: under the label in a Quick
+   *  Access panel, at the row's end elsewhere. */
+  action?: ShRowAction;
   /** Separate focus targets after the row (eye button, reorder buttons). */
   after?: ReactNode;
+  /** The line under a row in a Quick Access panel: `thin` by default, `thick` or `none`. */
+  line?: "thin" | "thick" | "none";
   /** Nesting level; defaults to the level set by a parent toggle row. */
   indent?: number;
   dim?: boolean;
@@ -45,6 +61,8 @@ function rowAttributes(p: ShRowProps, level: number) {
     "data-sh-dim": p.dim ? "true" : undefined,
     "data-sh-selected": p.selected ? "true" : undefined,
     "data-sh-state": p.state,
+    "data-sh-line": p.line && p.line !== "thin" ? p.line : undefined,
+    "data-sh-below": p.controlBelow ? "true" : undefined,
   };
 }
 
@@ -85,6 +103,28 @@ export function ShRow(p: ShRowProps) {
   const inherited = useShIndent();
   const level = p.indent ?? inherited;
   const className = cx("sh-row", p.className);
+  if (p.action) {
+    const { action } = p;
+    return (
+      <ShFocusable
+        className={className}
+        data-sh-action="true"
+        focusWithin
+        {...rowAttributes(p, level)}
+      >
+        <RowBody {...p} control={undefined} />
+        <span className="sh-row__action">
+          <ShButton
+            variant={action.variant}
+            disabled={action.disabled || p.disabled}
+            onActivate={action.onActivate}
+          >
+            {action.label}
+          </ShButton>
+        </span>
+      </ShFocusable>
+    );
+  }
   if (!p.after) {
     return (
       <ShFocusable className={className} {...rowAttributes(p, level)} {...activationProps(p)}>
@@ -110,7 +150,10 @@ export function ShSwitch(props: { checked: boolean }) {
 }
 
 export interface ShToggleRowProps
-  extends Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children"> {
+  extends Omit<
+    ShRowProps,
+    "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"
+  > {
   checked: boolean;
   onChange: (next: boolean) => void;
   /** Child rows, shown one level deeper and only while this toggle is on. */
@@ -142,7 +185,37 @@ export function ShToggleRow(props: ShToggleRowProps) {
   );
 }
 
-export interface ShValueRowProps extends Omit<ShRowProps, "control"> {
+/** The library's own tick box: the accent with a white tick while ticked. */
+export function ShTickBox(props: { checked: boolean }) {
+  return (
+    <span className="sh-tick" data-sh-on={props.checked ? "true" : "false"} aria-hidden="true" />
+  );
+}
+
+export interface ShTickRowProps
+  extends Omit<
+    ShRowProps,
+    "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"
+  > {
+  checked: boolean;
+  onChange: (next: boolean) => void;
+}
+
+/** A row announced as a checkbox, for picking items of a list; an on/off setting is a toggle row. */
+export function ShTickRow(props: ShTickRowProps) {
+  const { checked, onChange, ...row } = props;
+  return (
+    <ShRow
+      {...row}
+      role="checkbox"
+      ariaChecked={checked}
+      control={<ShTickBox checked={checked} />}
+      onActivate={() => onChange(!checked)}
+    />
+  );
+}
+
+export interface ShValueRowProps extends Omit<ShRowProps, "control" | "action"> {
   value: ReactNode;
   /** In a box with an arrow (opens a list); otherwise plain text. */
   pill?: boolean;
@@ -165,12 +238,12 @@ export function ShValueRow(props: ShValueRowProps) {
   const control = pill ? (
     <ValueBox>{value}</ValueBox>
   ) : (
-    <span className={mono ? "sh-mono" : undefined}>{value}</span>
+    <span className={cx("sh-row__value", mono && "sh-mono")}>{value}</span>
   );
   return <ShRow {...row} control={control} />;
 }
 
-export interface ShNavRowProps extends Omit<ShRowProps, "control"> {
+export interface ShNavRowProps extends Omit<ShRowProps, "control" | "action"> {
   /** Short text before the chevron ("2 on", "off"). */
   meta?: ReactNode;
 }

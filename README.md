@@ -22,9 +22,10 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | Entry | What it is |
 |---|---|
 | `@shelveshub/ui/tokens.css`, `@shelveshub/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveshub/ui` | `ShProvider` and the React components |
+| `@shelveshub/ui` | `ShProvider` and the React components: rows, buttons, fields, pickers, menus, dialogs, tabs, pages, tiles, shelves, feedback, button marks, keys and art |
+| `@shelveshub/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveshub/ui/hub` | The hub's own screens: plugin and hub rows, catalog cards, side panel, toasts, notification center |
-| `@shelveshub/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view and its notes reader |
+| `@shelveshub/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveshub/ui/host-react`, `@shelveshub/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveshub/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
 | `@shelveshub/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
@@ -88,8 +89,9 @@ child or a prop of a later element, not as a component's whole return value, and
 Tokens are declared under `:where(:root)` and every rule is scoped under
 `:where([data-sh-plugin])`, so neither adds specificity. A theme overrides a token on `:root`, or
 on `[data-sh-plugin="<id>"]` for one plugin, and a rule with a component's selector loaded later
-wins without `!important`. The optional `--sh-switch-on` token sets the fill of a switch that is
-on and falls back to `--sh-accent`:
+wins without `!important`. Text styles come as classes (`sh-text-title`, `sh-text-heading`,
+`sh-text-body`, `sh-text-desc`, `sh-text-note`, `sh-truncate`). The optional `--sh-switch-on` token
+sets the fill of a switch that is on and falls back to `--sh-accent`:
 
 ```css
 :where([data-sh-plugin="my-plugin"]) {
@@ -100,8 +102,9 @@ on and falls back to `--sh-accent`:
 
 ## Density
 
-Sizes come in two densities: `native`, at the client's own sizes, and `compact`, with smaller rows,
-type, paddings and controls. A `data-sh-density="compact"` attribute on any element, or
+Sizes come in two densities: `native`, at the client's own sizes, and `compact`, on the client's
+smaller scale: 36 px controls, 36 px rows (48 on pages), type from 11 px up, every size a whole
+pixel. A `data-sh-density="compact"` attribute on any element, or
 `density="compact"` on `ShProvider`, swaps the size tokens of everything inside it. A host that
 offers `ui.density` sets it on what it draws around a plugin, so a plugin root inside follows the
 host's choice; a plugin that draws outside the library reads the same choice from

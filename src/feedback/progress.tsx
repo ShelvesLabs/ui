@@ -1,10 +1,11 @@
-import type { CSSProperties } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { progressShare } from "../kernel";
 
 export interface ShSpinnerProps {
   /** Accessible name; without it the spinner is hidden from assistive technology. */
   label?: string;
-  size?: "sm" | "md" | "lg";
+  /** 13, 18, 24 (the default) or 36 px. */
+  size?: "xs" | "sm" | "md" | "lg";
 }
 
 /** A loading ring that turns through CSS alone and stands still under reduced motion. */
@@ -23,6 +24,10 @@ export function ShSpinner(p: ShSpinnerProps) {
 export interface ShProgressProps {
   /** Accessible name of the bar. */
   label: string;
+  /** The operation, in small capitals above the bar ("Downloading"). */
+  status?: ReactNode;
+  /** The time left, at the end of the status line. */
+  timeLeft?: ReactNode;
   /** Without a value the bar is indeterminate. */
   value?: number;
   /** 100 by default. */
@@ -31,13 +36,13 @@ export interface ShProgressProps {
   valueText?: string;
 }
 
-/** A determinate or indeterminate progress bar. */
+/** A determinate or indeterminate progress bar, with an optional status line above it. */
 export function ShProgress(p: ShProgressProps) {
   const max = p.max ?? 100;
   const known = typeof p.value === "number" && Number.isFinite(p.value);
   const [now, share] = known ? progressShare(p.value as number, max) : [undefined, 0];
   const style = known ? ({ "--sh-fill": `${share}%` } as CSSProperties) : undefined;
-  return (
+  const bar = (
     <span
       className="sh-progress"
       role="progressbar"
@@ -50,6 +55,16 @@ export function ShProgress(p: ShProgressProps) {
       style={style}
     >
       <span className="sh-progress__fill" />
+    </span>
+  );
+  if (!p.status && !p.timeLeft) return bar;
+  return (
+    <span className="sh-progress-line">
+      <span className="sh-progress__status">
+        <span>{p.status}</span>
+        {p.timeLeft ? <span className="sh-progress__time">{p.timeLeft}</span> : null}
+      </span>
+      {bar}
     </span>
   );
 }

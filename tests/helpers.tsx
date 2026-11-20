@@ -96,6 +96,7 @@ export function createMockFocusable() {
       "flow-children": flow,
       onGamepadDirection: _g,
       onButtonDown: _b,
+      onButtonUp: _u,
       onSecondaryButton: _s,
       onOptionsButton: _o,
       onCancelButton: _c,
@@ -148,6 +149,8 @@ export const BUTTON_CODES = {
   DIR_RIGHT: 12,
   BUMPER_LEFT: 5,
   BUMPER_RIGHT: 6,
+  TRIGGER_LEFT: 7,
+  TRIGGER_RIGHT: 8,
   SELECT: 13,
   START: 14,
 };

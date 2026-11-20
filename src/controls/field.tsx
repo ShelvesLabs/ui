@@ -16,7 +16,7 @@ export interface ShFieldProps {
  * focus targets, never a bare input, so the box is the stop and its activation focuses the input.
  * Without the host's focus target the input itself is the tab stop.
  */
-export function useTextFocus(input: RefObject<HTMLInputElement | null>) {
+export function useTextFocus(input: RefObject<HTMLElement | null>) {
   const { ui } = useSh();
   return {
     role: "group",
