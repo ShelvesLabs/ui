@@ -74,4 +74,9 @@ export interface HostUiPort {
   /** The revision the host confirmed for each member above revision 1, by member path
    *  (`controls.ToggleRow`); a member without an entry is at revision 1. */
   readonly revisions?: Readonly<Record<string, number>>;
+  /** Tells the host that the component at a member path threw while it was drawn, with what the
+   *  error says of itself on one line. The library calls it, once that draw is over, for a member
+   *  one of its wrappers or of its own components drew; the host then keeps that member off the
+   *  port while the plugin's activation lasts. */
+  readonly reportFailure?: (path: string, detail: string) => void;
 }

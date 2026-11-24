@@ -1,3 +1,5 @@
+import { useEffect } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   ShActionGroup,
@@ -15,17 +17,21 @@ import {
   ShShelf,
   ShSidecarTabs,
 } from "../src";
-import type { ShPress } from "../src";
+import type { HostUiPort, ShPress } from "../src";
 import {
   BUTTON_CODES,
+  Caught,
+  caughtIn,
   click,
   createMockFocusable,
   key,
   press,
   recordListeners,
   render,
+  silenced,
   withProvider,
 } from "./helpers";
+import type { Recorded } from "./helpers";
 
 type DirectionHandler = (e: ReturnType<typeof press>["event"]) => boolean;
 type ButtonHandler = (e: ReturnType<typeof press>["event"]) => void;
@@ -472,5 +478,113 @@ describe("Focus", () => {
     } finally {
       listeners.restore();
     }
+  });
+});
+
+describe("A focus target that throws", () => {
+  const noop = () => undefined;
+
+  // A focus target that throws for a stop of the class "broken".
+  const Target = (props: Recorded) => {
+    if (String(props.className).includes("broken")) throw new Error("no navigation tree");
+    return (
+      <div data-target="" className={props.className as string}>
+        {props.children as ReactNode}
+      </div>
+    );
+  };
+
+  const panel = (first: string) => (
+    <>
+      <ShFocusable className={first} onActivate={noop}>
+        <input data-field="" defaultValue="typed" />
+      </ShFocusable>
+      <ShFocusable className="second" onActivate={noop}>
+        second
+      </ShFocusable>
+      <p data-rest="">the rest</p>
+    </>
+  );
+
+  it("gives its place to the plain stop at the first draw, the rest of the panel staying", () => {
+    silenced();
+    const reportFailure = vi.fn();
+    const { container } = render(
+      withProvider(panel("broken"), { focus: { FocusTarget: Target }, reportFailure }),
+    );
+    const plain = container.querySelector(".broken");
+    expect(plain?.hasAttribute("data-target")).toBe(false);
+    expect([plain?.getAttribute("role"), plain?.getAttribute("tabindex")]).toEqual(["button", "0"]);
+    expect(plain?.querySelector("[data-field]")).not.toBeNull();
+    expect(container.querySelector(".second")?.hasAttribute("data-target")).toBe(true);
+    expect(container.querySelector("[data-rest]")).not.toBeNull();
+    expect(reportFailure.mock.calls).toEqual([["focus.FocusTarget", "Error: no navigation tree"]]);
+  });
+
+  it("draws the content anew in the plain stop at an update, moving no focus", () => {
+    silenced();
+    const focus: Record<string, unknown> = { FocusTarget: Target };
+    const reportFailure = vi.fn(() => void delete focus.FocusTarget);
+    const ui: HostUiPort = { focus, reportFailure };
+    const { container, rerender } = render(withProvider(panel("first"), ui));
+    const field = container.querySelector("[data-field]") as HTMLInputElement;
+    field.value = "edited";
+    field.focus();
+    expect(document.activeElement).toBe(field);
+
+    rerender(withProvider(panel("first broken"), ui));
+    const plain = container.querySelector(".broken") as HTMLElement;
+    const again = plain.querySelector("[data-field]") as HTMLInputElement;
+    expect(plain.hasAttribute("data-target")).toBe(false);
+    expect(again).not.toBe(field);
+    expect(again.value).toBe("typed");
+    expect(document.activeElement).toBe(document.body);
+    expect(container.querySelector(".second")?.hasAttribute("data-target")).toBe(true);
+    plain.focus();
+    expect(document.activeElement).toBe(plain);
+
+    // The host holds the target no more: every stop is plain at its next draw, and the one that
+    // threw stays as it was drawn.
+    rerender(withProvider(panel("first broken"), ui));
+    expect(container.querySelector("[data-target]")).toBeNull();
+    expect(container.querySelector(".broken")).toBe(plain);
+    expect(plain.querySelector("[data-field]")).toBe(again);
+    expect(document.activeElement).toBe(plain);
+    expect(reportFailure.mock.calls).toEqual([["focus.FocusTarget", "Error: no navigation tree"]]);
+  });
+
+  it.each([
+    ["while it draws", "draw"],
+    ["in an effect", "effect"],
+  ])("sends an error a stop's content throws %s on to the caller's boundary", (_, when) => {
+    silenced();
+    let runs = 0;
+    const fail = () => {
+      runs += 1;
+      throw new Error("the caller's own row");
+    };
+    const Row = () => {
+      useEffect(() => {
+        if (when === "effect") fail();
+      }, []);
+      if (when === "draw") fail();
+      return <span />;
+    };
+    const reportFailure = vi.fn();
+    const { container } = render(
+      withProvider(
+        <Caught>
+          <ShFocusable className="outer" flow="vertical">
+            <ShFocusable className="inner" onActivate={noop}>
+              <Row />
+            </ShFocusable>
+          </ShFocusable>
+        </Caught>,
+        { focus: { FocusTarget: Target }, reportFailure },
+      ),
+    );
+    expect(caughtIn(container)).toBe("the caller's own row");
+    expect(runs).toBeLessThan(6);
+    expect(reportFailure).not.toHaveBeenCalled();
   });
 });

@@ -4,8 +4,10 @@
 hands its controls to the components a host lends, it uses the client's own property names and
 focus-flow values, and it names the controller's buttons as the client does; its accent follows
 the client's own theme variables. Where it draws a control in the client's look, it follows the
-client's own colors, sizes, motion and focus states as read on the device; its compact density
-puts the client's smaller scale in the proportions of the organization's own mockups. The client
+client's own colors, sizes, motion and focus states as read on the device, and text that does not
+fit behaves as the client's does: a row wraps a long label and moves a value that does not fit
+under it, and a notification's heading stays on one line. Its compact density puts the client's
+smaller scale in the proportions of the organization's own mockups. The client
 entry's wrappers are written from the host contract's member table and the client's own property
 names as read on the device, and its notes reader from the organization's notes subset. The React
 stand-in forwards React's public API, under its public names, to the React a host hands a plugin.

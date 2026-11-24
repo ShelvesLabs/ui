@@ -231,6 +231,15 @@ describe("Notification components", () => {
     }
   });
 
+  it("cuts an entry's heading on one line and leaves its body whole", () => {
+    expect(base).toMatch(
+      /\.sh-notification__title \{[^}]*text-overflow: ellipsis; white-space: nowrap/,
+    );
+    const body = /\.sh-notification__body \{([^}]*)\}/.exec(base)?.[1] ?? "";
+    expect(body).toMatch(/overflow-wrap: anywhere;/);
+    expect(body).not.toMatch(/line-clamp|white-space|text-overflow/);
+  });
+
   it("keeps one sender's notifications in order, or all of them", () => {
     expect(filterNotifications(LIST, NOTES.senderId).map((n) => n.id)).toEqual(["3", "1"]);
     expect(filterNotifications(LIST).map((n) => n.id)).toEqual(["3", "2", "1"]);

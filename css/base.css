@@ -91,17 +91,26 @@
   flex: 1 1 auto; min-width: 0; align-self: stretch; background: transparent; border: 0; padding: 0; text-align: start;
 }
 :where([data-sh-plugin]) .sh-row__icon { flex: 0 0 auto; display: inline-flex; color: var(--sh-text-dim); }
-/* The text column is the size its label scrolls within (see "Labels that scroll"). */
+/* The text column takes the width the row's other parts leave, whatever its text, and is the
+ * container its label asks for that width (see "Labels that do not fit"). */
 :where([data-sh-plugin]) .sh-row__text {
   flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: var(--sh-gap-xs);
   container-type: inline-size; overflow: hidden;
 }
-:where([data-sh-plugin]) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: var(--sh-lh-md); }
+:where([data-sh-plugin]) .sh-row__label { line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-text); }
 :where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-row__value { color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-row__value { color: var(--sh-text-faint); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__value { color: var(--sh-text-dim); }
+/* A plain value sits at the row's end while it fits on the label's line. Otherwise it goes under
+ * the label, as wide as the row, and breaks on words, as the client's value rows do. */
+:where([data-sh-plugin]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-row__value) { flex-wrap: wrap; row-gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-row__control:has(> .sh-row__value) { flex: 0 1 auto; max-width: 100%; }
+/* For that the column asks the row for its label's width, and for its description's up to 120 px,
+ * so here it is no container; the description still fills the column. */
+:where([data-sh-plugin]) .sh-row__text:has(~ .sh-row__control > .sh-row__value) { container-type: normal; }
+:where([data-sh-plugin]) :where(.sh-row__text:has(~ .sh-row__control > .sh-row__value)) > .sh-row__desc { max-width: 120px; min-width: 100%; }
 :where([data-sh-plugin]) .sh-row__after { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-row__meta { color: var(--sh-text-dim); font-size: var(--sh-fs-sm); font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-row-children { display: flex; flex-direction: column; }
@@ -188,12 +197,16 @@
   border-radius: var(--sh-radius-xs); background: var(--sh-box-bg); color: var(--sh-box-text);
   font-size: var(--sh-fs-md); line-height: var(--sh-lh-md);
 }
-/* In a Quick Access panel the box goes under the label, the panel's width, as the client's does;
- * on a page it is 250 px wide at the row's end, 200 in a narrow page. */
-:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:has(> .sh-row__control > .sh-pill) { flex-wrap: wrap; row-gap: 4px; }
+/* The box sits at the row's end, and drops under the label, no wider than the row, wherever the
+ * label beside it would get less than its 120 px, so the label stays. In a Quick Access panel it
+ * always goes under the label, the panel's width, as the client's does; on a page it is 250 px
+ * wide, 200 in a narrow page. */
+:where([data-sh-plugin]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { flex-wrap: wrap; row-gap: 4px; }
+:where([data-sh-plugin]) .sh-row__text:has(~ .sh-row__control > .sh-pill) { flex: 1 1 120px; }
+:where([data-sh-plugin]) .sh-row__control:has(> .sh-pill) { min-width: 0; max-width: 100%; }
+:where([data-sh-plugin]) .sh-row__control > .sh-pill { flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row__control:has(> .sh-pill) { flex: 1 0 100%; }
-:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row__control > .sh-pill { flex: 1 1 auto; }
-:where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control > .sh-pill { width: 250px; }
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control:has(> .sh-pill) { flex: 0 1 250px; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-pill {
   background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: var(--sh-focus-lift);
 }
@@ -286,13 +299,18 @@
 :where([data-sh-plugin]) .sh-circle-btn[aria-pressed="false"] { color: var(--sh-text-faint); }
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-tone="danger"] { color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-btn-group { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
-/* Button set: buttons side by side, at the end by default, each at least the action width. */
-:where([data-sh-plugin]) .sh-btn-set { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--sh-gap-md); }
+/* Button set: buttons side by side, at the end by default, each at least the action width, or
+ * stacked at the set's width where they do not fit side by side. The script measures each button
+ * at its own width under `data-sh-measure`. */
+:where([data-sh-plugin]) .sh-btn-set { display: flex; align-items: center; justify-content: flex-end; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-align="start"] { justify-content: flex-start; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-align="center"] { justify-content: center; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-gap="wide"] { gap: var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-btn-set > .sh-btn { min-width: var(--sh-action-min-w); }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-fill="true"] > .sh-btn { flex: 1 1 0; }
+:where([data-sh-plugin]) .sh-btn-set[data-sh-stacked="true"] { flex-direction: column; align-items: stretch; }
+:where([data-sh-plugin]) .sh-btn-set[data-sh-measure] > * { flex: none; width: max-content; align-self: flex-start; }
+:where([data-sh-plugin]) .sh-btn-set[data-sh-measure] > .sh-btn { flex: none; }
 
 /* Launch button: a game's main button, green to play and the accent to install or update; while
  * busy its share fills it. */
@@ -314,12 +332,13 @@
 :where([data-sh-plugin]) .sh-hairline[data-sh-inset="true"] { margin-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-hairline[aria-orientation="vertical"][data-sh-inset="true"] { margin: var(--sh-pad-x) 0; }
 
-/* Segmented: the client's group, its options sharing the width and the checked one in the accent.
+/* Segmented: the client's group, its options sharing the width, none narrower than its text, and
+ * the checked one in the accent.
  * In a section's header it is a strip of pills, its checked option a selected tab. Focus is under
  * "Focus on controls". */
 :where([data-sh-plugin]) .sh-segmented { display: flex; align-items: stretch; gap: var(--sh-gap-sm); flex: 1 1 auto; }
 :where([data-sh-plugin]) .sh-segmented__opt {
-  display: inline-flex; flex: 1 1 0; min-width: 0; align-items: center; justify-content: center; gap: 6px;
+  display: inline-flex; flex: 1 1 0; min-width: max-content; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
   min-height: var(--sh-segment-h); padding: 0 var(--sh-gap-md); border: 0; border-radius: var(--sh-radius-xs);
   background: var(--sh-segment-bg); color: var(--sh-text-dim); font-size: var(--sh-fs-segment); transition: background var(--sh-ease);
 }
@@ -341,8 +360,10 @@
  * less its own width, and the marks sit where its center stops. */
 :where([data-sh-plugin]) .sh-slider-row .sh-row__main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 0; padding-block: 4px; }
 :where([data-sh-plugin]) .sh-slider__top { grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-slider__top .sh-row__text { flex: 1 1 auto; }
-:where([data-sh-plugin]) .sh-slider__value { font-variant-numeric: tabular-nums; }
+/* The label's column is no container here: the value sits on the baseline of the label's first
+ * line, and keeps its width while a long label wraps beside it. */
+:where([data-sh-plugin]) .sh-slider__top .sh-row__text { flex: 1 1 auto; container-type: normal; overflow: visible; }
+:where([data-sh-plugin]) .sh-slider__value { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-slider__box { padding: 2px 8px; border-radius: var(--sh-radius-xs); background: var(--sh-control-bg); }
 :where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__box { background: var(--sh-focus); color: var(--sh-text-on-focus); }
 :where([data-sh-plugin]) .sh-slider__icon { grid-column: 1; display: inline-flex; margin-inline-end: var(--sh-gap-md); color: var(--sh-text-dim); }
@@ -505,7 +526,6 @@
 
 /* Reorder list: no look of its own, the rows are the library's rows. */
 :where([data-sh-plugin]) .sh-reorder { margin: 0; padding: 0; list-style: none; }
-:where([data-sh-plugin]) .sh-reorder .sh-row__label { white-space: nowrap; }
 
 /* Hold-drag: the lifted row's label dims; else its drag area, else the whole row. */
 :where([data-sh-plugin]) [data-sh-lifted="true"] [data-sh-reorder-label] { opacity: var(--sh-lifted-opacity); }
@@ -837,6 +857,8 @@
   color: var(--sh-text-dim); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md);
   animation: sh-enter var(--sh-motion-enter);
 }
+/* An item's text never widens its menu: the menu keeps its own width, and a label wider than it
+ * stays on one line, cut with an ellipsis, as the client's menu items are. */
 :where([data-sh-plugin]) .sh-choice__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; container-type: inline-size; overflow: hidden; }
 :where([data-sh-plugin]) .sh-choice__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-choice__desc {
@@ -986,7 +1008,8 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-toast-lines, 3); overflow: hidden;
   overflow-wrap: anywhere; color: var(--sh-text-dim);
 }
-/* Center entries: the sender's icon centered on the text, a focus stop per entry, then the ×. */
+/* Center entries: the sender's icon centered on the text, a focus stop per entry, then the ×. The
+ * heading stays on one line, as the client's own notification's does; the body is whole. */
 :where([data-sh-plugin]) .sh-notification-list__toolbar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); border-bottom: 1px solid var(--sh-border-strong);
 }
@@ -1001,7 +1024,7 @@
 }
 :where([data-sh-plugin]) .sh-notification__icon { overflow: hidden; }
 :where([data-sh-plugin]) .sh-notification__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-:where([data-sh-plugin]) .sh-notification__title { font-weight: 700; overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-notification__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 :where([data-sh-plugin]) .sh-notification__body { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-notification__meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--sh-fs-xs); color: var(--sh-text-faint); }
 :where([data-sh-plugin]) .sh-notification__note { font-size: var(--sh-fs-xs); color: var(--sh-warning); }
@@ -1079,7 +1102,7 @@
   :where([data-sh-plugin]) .sh-hero { flex-wrap: wrap; }
 }
 @container sh-page (max-width: 599px) {
-  :where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control > .sh-pill { width: 200px; }
+  :where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control:has(> .sh-pill) { flex-basis: 200px; }
 }
 
 /* Pointer mode: 44 px targets and hover equal to focus; a primary button takes the accent at
@@ -1113,16 +1136,14 @@
   :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-capsule, .sh-tile):hover { box-shadow: 0 0 0 2px var(--sh-focus); }
 }
 
-/* Labels that scroll: a row's or a menu item's label wider than its place shows an ellipsis, and
- * while its item holds focus it scrolls to its end and back, by the stylesheet alone. */
-@media (prefers-reduced-motion: no-preference) {
-  :where([data-sh-plugin]) :is(.sh-row, .sh-row__main, .sh-choice):is(.sh-focus, .gpfocus, :focus-visible) :is(.sh-row__label, .sh-choice__label) {
-    width: max-content; text-overflow: clip; animation: sh-label-scroll 6s linear infinite alternate;
-  }
-}
-@keyframes sh-label-scroll {
-  0%, 15% { transform: none; }
-  85%, 100% { transform: translateX(min(0px, calc(100cqw - 100%))); }
+/* Labels that do not fit. A row's label wider than its place wraps onto as many lines as it takes,
+ * as the client's settings rows do, and a word longer than the line breaks. The name of an item in
+ * a list (a row to reorder, a plugin, a result) stays on one line, cut with an ellipsis, and so
+ * does a label left less than 120 px beside its control, where wrapping would break its words
+ * apart. Nothing moves with focus. */
+:where([data-sh-plugin]) :is(.sh-reorder, .sh-plugin-row, .sh-result-row) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@container (width < 120px) {
+  :where([data-sh-plugin]) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
 
 @media (prefers-reduced-motion: reduce) {

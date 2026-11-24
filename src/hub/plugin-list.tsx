@@ -69,6 +69,8 @@ export function ShPluginList(p: ShPluginListProps) {
   const [open, setOpen] = useState<OpenMenu | null>(null);
   const presses = useRef(0);
   const { menu, onOpen, onToggleTab, onRetry } = p;
+  // A row that leaves the list takes its open menu along: shown again, it opens none by itself.
+  if (open && !p.plugins.some((plugin) => plugin.id === open.id)) setOpen(null);
   return (
     <ShReorderList<ShPluginListItem>
       items={p.plugins}

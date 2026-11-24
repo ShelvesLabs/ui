@@ -27,6 +27,7 @@ import {
   press,
   recordListeners,
   render,
+  readCss,
   withProvider,
 } from "./helpers";
 
@@ -349,6 +350,16 @@ describe("Segmented", () => {
     expect(alone.closest(".sh-section__header")).toBeNull();
     expect(strip.closest(".sh-section__header")).not.toBeNull();
     expect(strip.querySelectorAll("[role='radio']")).toHaveLength(2);
+  });
+});
+
+describe("Segmented fit", () => {
+  it("keeps each option at least as wide as its text, in every density", () => {
+    const base = readCss("base.css");
+    expect(base).toMatch(
+      /\.sh-segmented__opt \{[^}]*flex: 1 1 0; min-width: max-content;[^}]*white-space: nowrap;/,
+    );
+    expect(readCss("tokens.css")).toMatch(/--sh-fs-segment: 14px;[\s\S]*--sh-fs-segment: 11px;/);
   });
 });
 

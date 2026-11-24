@@ -6,7 +6,7 @@ import type { ShPress } from "../focus";
 import { ShKeyCombo } from "../media";
 import type { ShComboKey } from "../media";
 import { useSh } from "../provider";
-import { framed } from "./modal";
+import { useFramed } from "./modal";
 
 export interface ShComboDialogProps {
   title: ReactNode;
@@ -124,5 +124,5 @@ export function ShComboDialog(p: ShComboDialogProps) {
       </ShFocusable>
     </div>
   );
-  return framed(ctx, dialog, p.closeModal, p.onCancel);
+  return useFramed(ctx, dialog, p.closeModal, p.onCancel);
 }

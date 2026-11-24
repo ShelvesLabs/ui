@@ -79,7 +79,10 @@ export function useShActionMenu(p: ShActionMenuOptions) {
   const { ui } = ctx;
 
   useEffect(() => {
+    // Only the opening focuses the first item: a new port while the menu is open keeps the item
+    // the user is on.
     if (expanded) {
+      if (opened.current) return;
       opened.current = true;
       focusElement(ui, enabledItems(listRef.current)[0]);
     } else if (opened.current) {

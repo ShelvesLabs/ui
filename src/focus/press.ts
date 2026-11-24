@@ -67,7 +67,7 @@ const NAMED_BUTTONS = [
   "START",
 ] as const satisfies readonly (keyof ButtonCodesPort & ShPressButton)[];
 
-const KEY_BUTTONS: Record<string, ShPressButton> = {
+export const KEY_BUTTONS: Record<string, ShPressButton> = {
   Enter: "OK",
   " ": "OK",
   Escape: "CANCEL",
@@ -95,7 +95,11 @@ export function absorb(evt: GamepadEventLike | undefined): void {
   }
 }
 
-function pressOf(evt: GamepadEventLike | undefined, gb: ButtonCodesPort, named?: ShPressButton) {
+export function pressOf(
+  evt: GamepadEventLike | undefined,
+  gb: ButtonCodesPort,
+  named?: ShPressButton,
+): ShPress {
   const code = evt?.detail?.button;
   const button =
     named ?? (code === undefined ? undefined : NAMED_BUTTONS.find((k) => gb[k] === code));
@@ -114,17 +118,6 @@ export function hostPressProps(p: ShPressProps, gb: ButtonCodesPort): Record<str
   if (p.downLabel && gb.DIR_DOWN !== undefined) map[gb.DIR_DOWN] = p.downLabel;
   if (Object.keys(map).length > 0) out.actionDescriptionMap = map;
   return out;
-}
-
-// Hands a host press to `onPress`; a handled press is consumed.
-export function hostPress(
-  onPress: (press: ShPress) => boolean,
-  evt: GamepadEventLike,
-  gb: ButtonCodesPort,
-): boolean {
-  const handled = onPress(pressOf(evt, gb));
-  if (handled) absorb(evt);
-  return handled;
 }
 
 // Hands a fallback key to `onPress`; a handled key is consumed.

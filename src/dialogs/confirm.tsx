@@ -1,8 +1,9 @@
-import { createElement, useCallback, useId } from "react";
+import { createElement, useCallback, useId, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShButton } from "../controls";
-import { openInHostModal, useSh } from "../provider";
+import { openInHostModal, useMember, useSh } from "../provider";
+import { scoped } from "./modal";
 
 export interface ShConfirmProps {
   /** The question ("Install Clock Overlay?"). */
@@ -38,21 +39,22 @@ function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
   };
 }
 
-/** A one-decision dialog: the host's confirm prompt, or the same layout drawn in place without it. */
+/** A one-decision dialog: the host's confirm prompt, or the same layout drawn in place without
+ *  it. A prompt that throws gives its place to that layout. */
 export function ShConfirm(p: ShConfirmProps) {
-  const { ui } = useSh();
+  const ctx = useSh();
   const titleId = useId();
-  const HostConfirm = ui.dialogs?.ConfirmPrompt as
+  const HostConfirm = ctx.ui.dialogs?.ConfirmPrompt as
     | ComponentType<Record<string, unknown>>
     | undefined;
-  if (HostConfirm) return createElement(HostConfirm, hostConfirmProps(p));
+  const [prompted] = useState(Boolean(HostConfirm));
 
   const finish = (fn?: () => void) => () => {
     if (p.busy) return;
     fn?.();
     p.closeModal?.();
   };
-  return (
+  const own = () => (
     <ShFocusable
       className="sh-confirm"
       role="dialog"
@@ -86,6 +88,13 @@ export function ShConfirm(p: ShConfirmProps) {
         </ShButton>
       </ShFocusable>
     </ShFocusable>
+  );
+  return useMember(
+    ctx.ui,
+    "dialogs.ConfirmPrompt",
+    HostConfirm && createElement(HostConfirm, hostConfirmProps(p)),
+    // The prompt opens on the host's modal stack, outside the plugin's root.
+    () => (prompted ? scoped(ctx, own()) : own()),
   );
 }
 

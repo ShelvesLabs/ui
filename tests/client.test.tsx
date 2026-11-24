@@ -1,10 +1,11 @@
 import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { resolve } from "node:path";
-import { act } from "react";
+import { act, cloneElement, useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as library from "../src";
+import { ShProvider } from "../src";
 import type { HostUiPort } from "../src";
 import * as client from "../src/client";
 import {
@@ -17,11 +18,21 @@ import {
   ToggleRow,
   readNotes,
 } from "../src/client";
-import { click, createMockFocusable, key, render, withProvider } from "./helpers";
+import {
+  Caught,
+  caughtIn,
+  click,
+  createMockFocusable,
+  key,
+  recordListeners,
+  render,
+  silenced,
+  withProvider,
+} from "./helpers";
 import type { Recorded } from "./helpers";
 
 type Kind = "component" | "helper" | "data";
-type Families = Exclude<keyof HostUiPort, "revisions">;
+type Families = Exclude<keyof HostUiPort, "revisions" | "reportFailure">;
 
 // Every member of the port with its kind; the type keeps the list in step with the port.
 const PORT: { [F in Families]-?: Record<keyof NonNullable<HostUiPort[F]>, Kind> } = {
@@ -90,20 +101,38 @@ const MARKUP =
   "[p]3. third[/p][p]4. fourth[/p]" +
   "[code]a\n\nb[/code]";
 
-// A member double at `path`, recording the props of each render.
-function double(path: string, revision?: number) {
+const THROWN = "Error: the member cannot draw this";
+
+// A member double at `path`, recording the props of each render. It throws for the label "broken"
+// and while `broken.now` is set.
+function double(path: string, revision?: unknown) {
   const seen: Recorded[] = [];
+  const broken = { now: false };
   const Member = (props: Recorded) => {
     seen.push(props);
-    if (props.label === "broken") throw new Error("the member cannot draw this");
+    if (broken.now || props.label === "broken") throw new Error("the member cannot draw this");
     return <div data-member={path}>{props.children as ReactNode}</div>;
   };
   const [family, name] = path.split(".");
   const ui = {
     [family]: { [name]: Member },
-    revisions: revision ? { [path]: revision } : undefined,
+    revisions: revision === undefined ? undefined : { [path]: revision },
   } as HostUiPort;
-  return { seen, ui };
+  return { seen, ui, broken };
+}
+
+// One port holding a member double at each path, with what each one drew.
+function port(paths: readonly string[]) {
+  const families: Record<string, Record<string, unknown>> = {};
+  const seen: Record<string, Recorded[]> = {};
+  for (const path of paths) {
+    const made = double(path);
+    const [family, name] = path.split(".");
+    const members = (made.ui as Record<string, Record<string, unknown>>)[family];
+    families[family] = { ...families[family], [name]: members[name] };
+    seen[path] = made.seen;
+  }
+  return { seen, ui: families as HostUiPort };
 }
 
 function type(input: HTMLInputElement, text: string) {
@@ -116,6 +145,9 @@ function type(input: HTMLInputElement, text: string) {
 
 const noop = () => undefined;
 const icon = <svg data-icon="yes" />;
+
+// What the caller gave a member to draw, inside the library's boundary for it.
+const inside = (content: unknown) => expect.objectContaining({ props: { children: content } });
 
 // Each wrapper drawn with every prop, the client's props its member takes at revision 1, and what
 // tells its fallback apart.
@@ -155,7 +187,7 @@ const WRAPPERS: ReadonlyArray<{
     props: {
       label: "Volume",
       description: "Of the speakers",
-      icon,
+      icon: inside(icon),
       value: 4,
       min: 0,
       max: 10,
@@ -172,7 +204,7 @@ const WRAPPERS: ReadonlyArray<{
         Check now
       </ActionButton>
     ),
-    props: { onClick: expect.any(Function), disabled: true, children: "Check now" },
+    props: { onClick: expect.any(Function), disabled: true, children: inside("Check now") },
     fallback: "button.sh-btn",
   },
   {
@@ -193,7 +225,7 @@ const WRAPPERS: ReadonlyArray<{
         <span>rows</span>
       </ControlGroup>
     ),
-    props: { title: "Network", children: <span>rows</span> },
+    props: { title: "Network", children: inside(<span>rows</span>) },
     fallback: "section.sh-section",
   },
   {
@@ -203,6 +235,32 @@ const WRAPPERS: ReadonlyArray<{
     fallback: ".sh-notes",
   },
 ];
+
+// Two rows of one member, the first with `label`.
+const rows = (label: string) => (
+  <>
+    <ToggleRow label={label} checked onChange={noop} />
+    <ToggleRow label="fine" checked={false} onChange={noop} />
+  </>
+);
+
+// The first of two rows throws at an update. Its fallback stays as drawn, and the second row
+// follows at its next draw, once the port lacks the member.
+function takenAway(ui: HostUiPort) {
+  const { container, rerender } = render(withProvider(rows("works"), ui));
+  expect(container.querySelectorAll("[data-member]")).toHaveLength(2);
+
+  rerender(withProvider(rows("broken"), ui));
+  const fallback = container.querySelector(".sh-row[role='switch']");
+  expect(fallback?.textContent).toBe("broken");
+  expect(container.querySelectorAll("[data-member]")).toHaveLength(1);
+
+  rerender(withProvider(rows("broken"), ui));
+  const fallbacks = container.querySelectorAll(".sh-row[role='switch']");
+  expect(Array.from(fallbacks, (row) => row.textContent)).toEqual(["broken", "fine"]);
+  expect(fallbacks[0]).toBe(fallback);
+  expect(container.querySelector("[data-member]")).toBeNull();
+}
 
 describe("Client entry", () => {
   it.skipIf(!existsSync(CONTRACT))(
@@ -243,22 +301,269 @@ describe("Client entry", () => {
     }
   });
 
-  it("draws the fallback for the one instance whose member throws", () => {
-    const errors = vi.spyOn(console, "error").mockImplementation(noop);
-    const { ui } = double("controls.ToggleRow");
+  it.each(WRAPPERS)("draws the fallback of $path at a revision it does not know", (wrapper) => {
+    for (const revision of [0, -1, 1.5, Number.NaN, "1", null]) {
+      const { seen, ui } = double(wrapper.path, revision);
+      const { container } = render(withProvider(wrapper.element, ui));
+      expect(seen, String(revision)).toEqual([]);
+      expect(container.querySelector(wrapper.fallback), String(revision)).not.toBeNull();
+    }
+  });
+
+  it("draws wrappers side by side, each by what the port holds for it", () => {
+    const { ui } = port(["page.ControlGroup", "controls.SliderRow"]);
+    // A family without the toggle row beside its slider row, and an empty family.
     const { container } = render(
       withProvider(
-        <>
-          <ToggleRow label="broken" checked onChange={noop} />
-          <ToggleRow label="fine" checked={false} onChange={noop} />
-        </>,
-        ui,
+        <ControlGroup title="Network">
+          <ToggleRow label="Wi-Fi" checked onChange={noop} />
+          <SliderRow label="Volume" value={4} min={0} max={10} onChange={noop} />
+          <RichText blocks={readNotes("Notes").blocks} />
+        </ControlGroup>,
+        { ...ui, text: {} },
       ),
     );
+    const group = container.querySelector("[data-member='page.ControlGroup']");
+    expect(group?.querySelector(".sh-row[role='switch']")?.textContent).toBe("Wi-Fi");
+    expect(group?.querySelector("[data-member='controls.SliderRow']")).not.toBeNull();
+    expect(group?.querySelector(".sh-notes")?.textContent).toBe("Notes");
+    expect(container.querySelector(".sh-section, .sh-slider-row")).toBeNull();
+  });
+
+  it("keeps every other member when one is at a later revision", () => {
+    const later = "controls.SliderRow";
+    const { seen, ui } = port(WRAPPERS.map((wrapper) => wrapper.path));
+    const { container } = render(
+      withProvider(
+        WRAPPERS.map((wrapper) => cloneElement(wrapper.element, { key: wrapper.path })),
+        { ...ui, revisions: { [later]: 2 } },
+      ),
+    );
+    for (const { path, fallback } of WRAPPERS) {
+      const member = container.querySelector(`[data-member='${path}']`);
+      expect(member === null, path).toBe(path === later);
+      expect(container.querySelector(fallback) === null, path).toBe(path !== later);
+    }
+    expect(seen[later]).toEqual([]);
+  });
+
+  it("draws the fallback for the one instance whose member throws", () => {
+    silenced();
+    const { ui } = double("controls.ToggleRow");
+    const { container } = render(withProvider(rows("broken"), ui));
     const fallbacks = container.querySelectorAll(".sh-row[role='switch']");
     expect(Array.from(fallbacks, (row) => row.textContent)).toEqual(["broken"]);
     expect(container.querySelectorAll("[data-member]")).toHaveLength(1);
-    errors.mockRestore();
+  });
+
+  it.each(WRAPPERS)(
+    "draws the fallback of $path when its member throws, telling the host",
+    (wrapper) => {
+      silenced();
+      const { ui, broken } = double(wrapper.path);
+      const reportFailure = vi.fn();
+      const told: HostUiPort = { ...ui, reportFailure };
+      broken.now = true;
+      const { container, rerender } = render(withProvider(wrapper.element, told));
+      const fallback = container.querySelector(wrapper.fallback);
+      expect(fallback).not.toBeNull();
+      // The fallback takes the member's place and its frame's, never a place inside the frame.
+      expect(container.querySelector("[data-member], .sh-input .sh-input")).toBeNull();
+      expect(reportFailure.mock.calls).toEqual([[wrapper.path, THROWN]]);
+
+      broken.now = false;
+      rerender(withProvider(cloneElement(wrapper.element), told));
+      expect(container.querySelector(wrapper.fallback)).toBe(fallback);
+      expect(container.querySelector("[data-member]")).toBeNull();
+      expect(reportFailure).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it.each(WRAPPERS)("keeps the fallback of $path once its member threw at an update", (wrapper) => {
+    silenced();
+    const { ui, broken } = double(wrapper.path);
+    const reportFailure = vi.fn();
+    const told: HostUiPort = { ...ui, reportFailure };
+    const { container, rerender } = render(withProvider(wrapper.element, told));
+    expect(container.querySelector(`[data-member='${wrapper.path}']`)).not.toBeNull();
+    expect(reportFailure).not.toHaveBeenCalled();
+
+    for (const now of [true, false]) {
+      broken.now = now;
+      rerender(withProvider(cloneElement(wrapper.element), told));
+      expect(container.querySelector(wrapper.fallback), String(now)).not.toBeNull();
+      expect(container.querySelector("[data-member]"), String(now)).toBeNull();
+    }
+    expect(reportFailure.mock.calls).toEqual([[wrapper.path, THROWN]]);
+  });
+
+  it("gives the fallback the place of a member that throws in an effect", () => {
+    silenced();
+    const Member = () => {
+      useEffect(() => {
+        throw new Error("no place to register");
+      }, []);
+      return <div data-member="controls.ToggleRow" />;
+    };
+    const reportFailure = vi.fn();
+    const { container } = render(
+      withProvider(rows("works"), { controls: { ToggleRow: Member }, reportFailure }),
+    );
+    expect(container.querySelector("[data-member]")).toBeNull();
+    expect(container.querySelectorAll(".sh-row[role='switch']")).toHaveLength(2);
+    expect(reportFailure.mock.calls).toEqual([
+      ["controls.ToggleRow", "Error: no place to register"],
+      ["controls.ToggleRow", "Error: no place to register"],
+    ]);
+  });
+
+  it("draws every wrapper of a member by its fallback once the host took it away", () => {
+    silenced();
+    const controls: Record<string, unknown> = { ...double("controls.ToggleRow").ui.controls };
+    const reportFailure = vi.fn(() => void delete controls.ToggleRow);
+    takenAway({ controls, reportFailure });
+    expect(reportFailure.mock.calls).toEqual([["controls.ToggleRow", THROWN]]);
+  });
+
+  it.skipIf(!existsSync(CONTRACT))(
+    "reports through the contract's own map, cutting where it cuts",
+    () => {
+      silenced();
+      const contract: {
+        UI_FAILURE_DETAIL_LIMIT: number;
+        guardUiMap(ui: object, holds: () => boolean): HostUiPort;
+      } = require(CONTRACT);
+      const heard = vi.fn();
+      const ui = contract.guardUiMap(
+        { ...double("controls.ToggleRow").ui, reportFailure: heard },
+        () => true,
+      );
+      takenAway(ui);
+      expect(heard.mock.calls).toEqual([["controls.ToggleRow", THROWN]]);
+      expect(ui.controls?.ToggleRow).toBeUndefined();
+
+      const Long = () => {
+        throw new Error("x".repeat(300));
+      };
+      const cut = vi.fn();
+      render(withProvider(rows("works"), { controls: { ToggleRow: Long }, reportFailure: cut }));
+      expect(cut.mock.calls[0]?.[1]).toHaveLength(contract.UI_FAILURE_DETAIL_LIMIT);
+    },
+  );
+
+  it("tells the host one line about the error, and draws the fallback whatever comes of it", () => {
+    silenced();
+    const heard = vi.fn();
+    const gone = () => {
+      throw new Error("the host is gone");
+    };
+    const drawn = (thrown: unknown, reportFailure?: HostUiPort["reportFailure"]) => {
+      const Member = () => {
+        throw thrown;
+      };
+      const row = <ToggleRow label="Wi-Fi" checked onChange={noop} />;
+      const ui = { controls: { ToggleRow: Member }, reportFailure };
+      return render(withProvider(row, ui)).container.querySelector(".sh-row[role='switch']");
+    };
+    const thrown = [
+      new TypeError("no label\n    at draw (client.js:1:2)"),
+      new Error("x".repeat(300)),
+      new DOMException("The node is no child of this one", "NotFoundError"),
+      "a text",
+      function draw() {},
+    ];
+    for (const value of thrown) expect(drawn(value, heard)).not.toBeNull();
+    expect(heard.mock.calls.map(([, detail]) => detail)).toEqual([
+      "TypeError: no label",
+      `Error: ${"x".repeat(113)}`,
+      "NotFoundError: The node is no child of this one",
+      "a text",
+      "function",
+    ]);
+    expect(drawn(new Error("broken"), gone)).not.toBeNull();
+    expect(drawn(new Error("broken"))).not.toBeNull();
+  });
+
+  it.each([
+    ["while it draws", "draw"],
+    ["in an effect", "effect"],
+  ])("sends an error the caller's content throws %s on to the caller's boundary", (_, when) => {
+    silenced();
+    let runs = 0;
+    const fail = () => {
+      runs += 1;
+      throw new Error("the caller's own row");
+    };
+    const Row = () => {
+      useEffect(() => {
+        if (when === "effect") fail();
+      }, []);
+      if (when === "draw") fail();
+      return <span />;
+    };
+    const { ui } = double("page.ControlGroup");
+    const reportFailure = vi.fn();
+    // Inside the member, and inside the fallback of a port without it.
+    for (const given of [{ ...ui, reportFailure }, { reportFailure }]) {
+      const { container } = render(
+        withProvider(
+          <Caught>
+            <ControlGroup title="Network">
+              <Row />
+            </ControlGroup>
+          </Caught>,
+          given,
+        ),
+      );
+      expect(caughtIn(container)).toBe("the caller's own row");
+    }
+    expect(runs).toBeLessThan(10);
+    expect(reportFailure).not.toHaveBeenCalled();
+  });
+
+  it("tells the host of a member whose fallback then fails too", () => {
+    silenced();
+    const Row = () => {
+      throw new Error("the caller's own row");
+    };
+    const { ui, broken } = double("page.ControlGroup");
+    broken.now = true;
+    const reportFailure = vi.fn();
+    const { container } = render(
+      withProvider(
+        <Caught>
+          <ControlGroup title="Network">
+            <Row />
+          </ControlGroup>
+        </Caught>,
+        { ...ui, reportFailure },
+      ),
+    );
+    expect(caughtIn(container)).toBe("the caller's own row");
+    expect(reportFailure.mock.calls).toEqual([["page.ControlGroup", THROWN]]);
+  });
+
+  it("draws the fallbacks once the port is gone, and leaves nothing behind at unmount", () => {
+    const listeners = recordListeners();
+    onTestFinished(listeners.restore);
+    const { ui } = port(WRAPPERS.map((wrapper) => wrapper.path));
+    const panel = (given: HostUiPort) => (
+      <ShProvider pluginId="test-plugin" ui={given} css=".sh-test{}">
+        {WRAPPERS.map((wrapper) => cloneElement(wrapper.element, { key: wrapper.path }))}
+      </ShProvider>
+    );
+    const { container, rerender, unmount } = render(panel(ui));
+    expect(container.querySelectorAll("[data-member]")).toHaveLength(WRAPPERS.length);
+    expect(document.querySelectorAll("style[data-sh-styles]")).toHaveLength(1);
+
+    rerender(panel({}));
+    expect(container.querySelector("[data-member]")).toBeNull();
+    for (const { path, fallback } of WRAPPERS)
+      expect(container.querySelector(fallback), path).not.toBeNull();
+
+    unmount();
+    expect(listeners.added).toEqual([]);
+    expect(document.querySelector("style[data-sh-styles]")).toBeNull();
   });
 
   it("gives the member's change event to the text input's caller as text", () => {

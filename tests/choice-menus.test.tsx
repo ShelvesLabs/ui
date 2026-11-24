@@ -9,6 +9,7 @@ import {
   createMockFocusable,
   key,
   press,
+  readCss,
   recordListeners,
   render,
   withProvider,
@@ -305,5 +306,63 @@ describe("Choice cards", () => {
     const background = calls.find((c) => c.role === "radio" && c["aria-checked"] === false);
     (background?.onActivate as () => void)();
     expect(onChange).toHaveBeenCalledWith("background");
+  });
+});
+
+describe("Dropdown row width", () => {
+  const base = readCss("base.css");
+  const basis = Number(
+    /\.sh-row__text:has\(~ \.sh-row__control > \.sh-pill\) \{ flex: 1 1 (\d+)px; \}/.exec(
+      base,
+    )?.[1],
+  );
+  // The flex line breaks before the box when the label's basis, the gap and the box pass the row.
+  const under = (inside: number, box: number, gap = 10) => basis + gap + box > inside;
+
+  it("drops the box under the label on every surface where the label beside it would get less than its basis", () => {
+    expect(base).toMatch(
+      /:where\(\[data-sh-plugin\]\) :is\(\.sh-row, \.sh-row__main\):has\(> \.sh-row__control > \.sh-pill\) \{ flex-wrap: wrap; row-gap: 4px; \}/,
+    );
+    expect(base).toMatch(
+      /:where\(\[data-sh-plugin\]\) \.sh-row__control:has\(> \.sh-pill\) \{ min-width: 0; max-width: 100%; \}/,
+    );
+    expect(base).toMatch(
+      /:where\(\[data-sh-plugin\]\) \.sh-row__control > \.sh-pill \{ flex: 1 1 auto; min-width: 0; \}/,
+    );
+    expect(basis).toBe(120);
+    // A 312 px side panel column (280 inside its padding): the long value's 264 px box left the
+    // label 6 px beside it, so it goes under; the 80 px one leaves 190 and stays beside.
+    expect(under(280, 264)).toBe(true);
+    expect(under(280, 80)).toBe(false);
+    // Beside on a page, 250 px wide, from a 380 px row up; 200 in a narrow page.
+    expect(under(380, 250)).toBe(false);
+    expect(under(379, 250)).toBe(true);
+    expect(under(169, 200)).toBe(true);
+  });
+
+  it("keeps the box under the label in a Quick Access panel and at 250 px on a page", () => {
+    expect(base).toMatch(
+      /\[data-sh-surface="qam"\]\) \.sh-row__control:has\(> \.sh-pill\) \{ flex: 1 0 100%; \}/,
+    );
+    expect(base).toMatch(
+      /\[data-sh-surface="page"\]\) \.sh-row__control:has\(> \.sh-pill\) \{ flex: 0 1 250px; \}/,
+    );
+    expect(base).toMatch(
+      /max-width: 599px\)[\s\S]*\.sh-row__control:has\(> \.sh-pill\) \{ flex-basis: 200px; \}/,
+    );
+    const { container } = render(
+      withProvider(
+        <ShDropdownRow
+          label="Mode"
+          menuTitle="Mode"
+          value="a"
+          onChange={noop}
+          options={[{ value: "a", label: "A" }]}
+        />,
+      ),
+    );
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    const text = row.querySelector(":scope > .sh-row__text");
+    expect(text?.nextElementSibling?.matches(".sh-row__control")).toBe(true);
   });
 });

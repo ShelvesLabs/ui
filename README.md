@@ -51,7 +51,9 @@ export function Panel({ host, manifest, settings, set }) {
 ```
 
 With the host's `FocusTarget` in `host.ui.focus`, every row, button, chip, tab and card joins Steam's
-gamepad navigation; without it, they fall back to plain elements reached by Tab. If the bundler
+gamepad navigation; without it, they fall back to plain elements reached by Tab. A component of
+the client's that throws while it is drawn gives its place to the library's own piece, and the
+library tells the host through `host.ui.reportFailure` when the host has it. If the bundler
 cannot import CSS, pass `css={libraryCss}` (from `@shelveshub/ui/css-text`) to `ShProvider`, or
 call `ensureStyles(document, libraryCss)` from `@shelveshub/ui/vanilla` without React.
 

@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { act } from "react";
+import { Component, act } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { createRoot } from "react-dom/client";
-import { afterEach, vi } from "vitest";
+import { afterEach, onTestFinished, vi } from "vitest";
 import { ShProvider } from "../src";
 import type { HostUiPort } from "../src";
 
@@ -73,6 +73,28 @@ export function pointer(el: Element | null, type: string, init: MouseEventInit =
 }
 
 export type Recorded = Record<string, unknown>;
+
+// React logs every error a boundary catches; a test that throws on purpose keeps the log clean.
+export function silenced() {
+  const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
+  onTestFinished(() => errors.mockRestore());
+}
+
+// The caller's own error boundary, showing the message of what it caught.
+export class Caught extends Component<{ children: ReactNode }, { caught: string | null }> {
+  state = { caught: null };
+
+  static getDerivedStateFromError(error: Error) {
+    return { caught: error.message };
+  }
+
+  render() {
+    return this.state.caught ? <p data-caught={this.state.caught} /> : this.props.children;
+  }
+}
+
+export const caughtIn = (container: Element) =>
+  container.querySelector("[data-caught]")?.getAttribute("data-caught");
 
 // How Steam's focus target lays out its children: by its flow prop when that says `row` or
 // `column`, else by its element's style, where a flex row is a row, a grid lets left and right move

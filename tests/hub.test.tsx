@@ -398,6 +398,23 @@ describe("Plugin list", () => {
     expect(moveTo).toHaveBeenLastCalledWith(next);
   });
 
+  it("opens no menu by itself on a row that comes back after its own menu took it out", () => {
+    let list: ReturnType<typeof drawn> | null = null;
+    const show = (plugins: typeof PLUGINS) =>
+      list?.rerender(withProvider(<ShPluginList {...list.props} plugins={plugins} />, list.ui));
+    list = drawn({
+      menu: (id) => [
+        { id: "hide", label: "Hide", onSelect: () => show(PLUGINS.filter((p) => p.id !== id)) },
+      ],
+    });
+    list.send("notes", "onButtonDown", press(MENU));
+    click(list.row("notes").querySelector('[role="menuitem"]'));
+    expect(list.container.querySelector('[data-sh-reorder-row="notes"]')).toBeNull();
+    show(PLUGINS);
+    expect(list.row("notes")).not.toBeNull();
+    expect(list.container.querySelector('[role="menu"]')).toBeNull();
+  });
+
   it("picks the row up from a menu entry that grabs, as X does", () => {
     const list = drawn({
       menu: (_id, grab) => [{ id: "reorder", label: "Reorder", onSelect: grab }],

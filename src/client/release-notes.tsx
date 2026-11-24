@@ -24,7 +24,7 @@ export function ShReleaseNotes(p: ShReleaseNotesProps) {
     <article className="sh-release">
       <header className="sh-release__header">
         <h2 className="sh-release__title">{p.title}</h2>
-        {p.date ? <span className="sh-release__date">{p.date}</span> : null}
+        {p.date && <span className="sh-release__date">{p.date}</span>}
       </header>
       {notes.blocks.map((block, at) => (
         // Each block is a focus stop, so the D-pad reads long notes block by block.
@@ -32,16 +32,16 @@ export function ShReleaseNotes(p: ShReleaseNotesProps) {
           <RichText blocks={[block]} />
         </ShFocusable>
       ))}
-      {notes.cut ? (
+      {notes.cut && (
         <ShFocusable className="sh-release__stop sh-release__more" focusable>
           {p.cutText}
         </ShFocusable>
-      ) : null}
-      {p.address ? (
+      )}
+      {p.address && (
         <ShFocusable className="sh-release__stop sh-release__more sh-mono" focusable>
           {p.address}
         </ShFocusable>
-      ) : null}
+      )}
     </article>
   );
 }

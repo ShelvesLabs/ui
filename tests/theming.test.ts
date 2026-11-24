@@ -599,10 +599,10 @@ describe("Theming: the client's measures", () => {
 
   it("puts the dropdown box at 250 px on a page, 200 on a narrow one, faded when disabled", () => {
     expect(
-      rule(':where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control > .sh-pill'),
-    ).toMatch(/width: 250px;/);
+      rule(':where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control:has(> .sh-pill)'),
+    ).toMatch(/flex: 0 1 250px;/);
     expect(base).toMatch(
-      /@container sh-page \(max-width: 599px\) \{\s*:where\(\[data-sh-plugin\]\[data-sh-surface="page"\]\) \.sh-row__control > \.sh-pill \{ width: 200px; \}/,
+      /@container sh-page \(max-width: 599px\) \{\s*:where\(\[data-sh-plugin\]\[data-sh-surface="page"\]\) \.sh-row__control:has\(> \.sh-pill\) \{ flex-basis: 200px; \}/,
     );
     expect(rule(':where([data-sh-plugin]) [aria-disabled="true"] .sh-pill')).toMatch(
       /opacity: 0\.4; background: var\(--sh-disabled-bg\);/,
@@ -823,22 +823,95 @@ describe("Theming: the client's measures", () => {
     );
   });
 
-  it("scrolls a focused label by the stylesheet alone, and never under reduced motion", () => {
-    const scroll = /@media \(prefers-reduced-motion: no-preference\) \{([\s\S]*?)\n\}/.exec(
-      fullBase,
-    )?.[1];
-    expect(scroll).toMatch(
-      /:is\(\.sh-row__label, \.sh-choice__label\) \{[^}]*animation: sh-label-scroll/,
-    );
-    expect(fullBase).toMatch(
-      /@keyframes sh-label-scroll \{[^@]*translateX\(min\(0px, calc\(100cqw - 100%\)\)\)/,
-    );
+  it("wraps a row's label onto lines of its own height, with no clamp", () => {
+    const label = rule(":where([data-sh-plugin]) .sh-row__label");
+    expect(label).toMatch(/line-height: var\(--sh-lh-md\); overflow-wrap: anywhere;/);
+    expect(label).not.toMatch(/white-space|text-overflow|line-clamp|overflow: hidden/);
+    expect(value(block(NATIVE), "--sh-lh-md")).toBe("20px");
+    expect(value(block(COMPACT), "--sh-lh-md")).toBe("17px");
+    // The description sits under the last line, at the gap the client leaves.
     expect(rule(":where([data-sh-plugin]) .sh-row__text")).toMatch(
-      /container-type: inline-size; overflow: hidden;/,
+      /flex-direction: column; gap: var\(--sh-gap-xs\);/,
     );
-    expect(
-      base.replace(/@media \(prefers-reduced-motion: no-preference\) \{[\s\S]*?\n\}/, ""),
-    ).not.toMatch(/sh-label-scroll/);
+    expect(tokens).toMatch(/--sh-gap-xs: 4px;/);
+  });
+
+  it("keeps the name of a list item, and a label left under 120 px, on one line", () => {
+    const cut = /\{ overflow: hidden; text-overflow: ellipsis; white-space: nowrap; \}/;
+    const names = ":is(.sh-reorder, .sh-plugin-row, .sh-result-row) .sh-row__label";
+    expect(base.slice(base.indexOf(names) + names.length)).toMatch(cut);
+    // The text column never sizes by its label, and tells the label the width it has.
+    expect(rule(":where([data-sh-plugin]) .sh-row__text")).toMatch(/container-type: inline-size;/);
+    const narrow = /@container \(width < 120px\) \{([^@]*?)\n\}/.exec(base)?.[1] ?? "";
+    expect(narrow.trim()).toMatch(/^:where\(\[data-sh-plugin\]\) \.sh-row__label \{/);
+    expect(narrow).toMatch(cut);
+  });
+
+  it("sends a plain value under the label when the two do not fit on one line", () => {
+    const row = ":is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-row__value)";
+    const column = ".sh-row__text:has(~ .sh-row__control > .sh-row__value)";
+    expect(rule(`:where([data-sh-plugin]) ${row}`)).toMatch(
+      /flex-wrap: wrap; row-gap: var\(--sh-gap-xs\);/,
+    );
+    // Alone on its line the value takes the row's width at most, and wraps on the label's lines.
+    expect(rule(":where([data-sh-plugin]) .sh-row__control:has(> .sh-row__value)")).toMatch(
+      /flex: 0 1 auto; max-width: 100%;/,
+    );
+    const value = rule(":where([data-sh-plugin]) .sh-row__value");
+    expect(value).toMatch(/line-height: var\(--sh-lh-md\); overflow-wrap: anywhere;/);
+    expect(value).not.toMatch(/white-space|text-overflow|line-clamp|overflow: hidden/);
+    // The column asks the row for its label's width, so the line breaks before a value that does
+    // not fit beside the whole label; a description asks for 120 px at most, and still fills it.
+    expect(rule(`:where([data-sh-plugin]) ${column}`)).toMatch(/container-type: normal;/);
+    expect(rule(`:where([data-sh-plugin]) :where(${column}) > .sh-row__desc`)).toMatch(
+      /max-width: 120px; min-width: 100%;/,
+    );
+  });
+
+  it("keeps a slider's value whole on the baseline of its label's first line", () => {
+    expect(rule(":where([data-sh-plugin]) .sh-slider__top")).toMatch(/align-items: baseline;/);
+    // A container has no baseline in the client's engine, so the label's column is none here.
+    expect(rule(":where([data-sh-plugin]) .sh-slider__top .sh-row__text")).toMatch(
+      /container-type: normal; overflow: visible;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-slider__value")).toMatch(/flex: 0 0 auto;/);
+  });
+
+  it("cuts the one-line places with an ellipsis: menu items, notifications, tabs and buttons", () => {
+    const oneLine = /white-space: nowrap;/;
+    expect(rule(":where([data-sh-plugin]) .sh-choice__label")).toMatch(
+      /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
+    );
+    // A menu keeps its width whatever its labels.
+    expect(rule(":where([data-sh-plugin]) .sh-choice__text")).toMatch(
+      /container-type: inline-size;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-toast__title")).toMatch(
+      /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-notification__title")).toMatch(
+      /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-nav-item__label")).toMatch(
+      /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
+    );
+    expect(base).toMatch(/:is\(\.sh-tab, \.sh-pill-tab\) \{[^}]*white-space: nowrap;/);
+    expect(rule(":where([data-sh-plugin]) .sh-chip")).toMatch(oneLine);
+    expect(rule(":where([data-sh-plugin]) .sh-btn")).toMatch(oneLine);
+  });
+
+  it("moves no label with focus: no animation under a focus class, and only three motions", () => {
+    const focused = Array.from(fullBase.matchAll(/([^{}]+)\{([^{}]*)\}/g)).filter(([, prelude]) =>
+      /\.sh-focus|\.gpfocus|:focus/.test(prelude),
+    );
+    expect(focused.length).toBeGreaterThan(20);
+    for (const [, prelude, body] of focused) expect(body, prelude.trim()).not.toMatch(/animation/);
+    expect(Array.from(fullBase.matchAll(KEYFRAMES), (m) => m[1]).sort()).toEqual([
+      "sh-enter",
+      "sh-progress-slide",
+      "sh-spin",
+    ]);
+    expect(fullBase).not.toMatch(/prefers-reduced-motion: no-preference|data-sh-long|cqw/);
   });
 
   it("keeps compact in whole pixels, with no text under 11 px but the slider marks", () => {

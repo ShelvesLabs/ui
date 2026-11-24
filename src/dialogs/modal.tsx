@@ -1,7 +1,7 @@
-import { createElement, useCallback, useId } from "react";
+import { createElement, useCallback, useId, useState } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
 import { ShFocusable, TabArea, useTabArea } from "../focus";
-import { openInHostModal, useSh } from "../provider";
+import { callerContent, openInHostModal, useMember, useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 
 export interface ShModalProps {
@@ -61,20 +61,13 @@ export function ShModal(p: ShModalProps) {
       </TabArea>
     </ShFocusable>
   );
-  return framed(ctx, dialog, p.closeModal, p.onCancel);
+  return useFramed(ctx, dialog, p.closeModal, p.onCancel);
 }
 
-// The dialog inside the host's frame when it has one, else the dialog alone.
-export function framed(
-  ctx: ShContextValue,
-  dialog: ReactElement,
-  closeModal?: () => void,
-  onCancel?: () => void,
-) {
-  const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
-  if (!Root) return dialog;
-  // Steam's modal frame sits outside the plugin's tree: the scoped CSS needs a root of its own.
-  const scoped = createElement(
+// Steam's modal stack sits outside the plugin's tree: what the library draws there needs a root
+// of its own for the scoped CSS.
+export const scoped = (ctx: ShContextValue, content: ReactNode) =>
+  createElement(
     "div",
     {
       className: "sh-root",
@@ -83,9 +76,25 @@ export function framed(
       "data-sh-input": ctx.input,
       "data-sh-density": ctx.density,
     },
-    dialog,
+    content,
   );
-  return createElement(Root, { closeModal, onCancel }, scoped);
+
+// The dialog inside the host's frame when it has one, else the dialog alone. A frame that throws,
+// or that the port holds no more, leaves the dialog where it was, in the root the frame held.
+export function useFramed(
+  ctx: ShContextValue,
+  dialog: ReactElement,
+  closeModal?: () => void,
+  onCancel?: () => void,
+) {
+  const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
+  const [framed] = useState(Boolean(Root));
+  return useMember(
+    ctx.ui,
+    "dialogs.DialogFrame",
+    Root && createElement(Root, { closeModal, onCancel }, scoped(ctx, callerContent(dialog))),
+    () => (framed ? scoped(ctx, dialog) : dialog),
+  );
 }
 
 /**

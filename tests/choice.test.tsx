@@ -211,6 +211,17 @@ describe("Choice", () => {
       expect(container.querySelector("[role='menu']")).toBeNull();
     });
 
+    it("keeps the item in focus when a new port arrives with its own menu open", () => {
+      const { container, rerender } = render(menu(actions(), {}));
+      click(trigger(container));
+      const [edit, , del] = items(container);
+      expect(document.activeElement).toBe(edit);
+      key(edit, "ArrowDown");
+      expect(document.activeElement).toBe(del);
+      rerender(menu(actions(), {}));
+      expect(document.activeElement).toBe(items(container)[2]);
+    });
+
     it("moves between enabled items with the arrows, without wrapping", () => {
       const run = vi.fn();
       const four: ShMenuAction[] = [

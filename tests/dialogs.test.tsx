@@ -1,6 +1,17 @@
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ShButton, ShConfirm, ShModal, ShProvider, useShConfirm, useShModal } from "../src";
-import { click, key, recordListeners, render, withProvider } from "./helpers";
+import type { HostUiPort } from "../src";
+import {
+  Caught,
+  caughtIn,
+  click,
+  key,
+  recordListeners,
+  render,
+  silenced,
+  withProvider,
+} from "./helpers";
 
 const base = { title: "Install Clock Overlay?", confirmLabel: "Install", cancelLabel: "Cancel" };
 
@@ -237,5 +248,116 @@ describe("Dialogs", () => {
     } finally {
       listeners.restore();
     }
+  });
+});
+
+describe("A frame or a prompt that throws", () => {
+  // The host's frame and prompt, each throwing while `broken.now`. The report takes the member off
+  // the port, as a host does.
+  function host(now: boolean) {
+    const broken = { now };
+    const member = (name: string) => (props: { children?: ReactNode }) => {
+      if (broken.now) throw new Error(`no ${name}`);
+      return <div data-host={name}>{props.children}</div>;
+    };
+    const dialogs: Record<string, unknown> = {
+      DialogFrame: member("frame"),
+      ConfirmPrompt: member("prompt"),
+    };
+    const reportFailure = vi.fn((path: string) => void delete dialogs[path.split(".")[1]]);
+    const ui: HostUiPort = { dialogs, reportFailure };
+    return { broken, ui, reportFailure };
+  }
+
+  it.each([
+    ["at its first draw", true],
+    ["at an update", false],
+  ])("leaves the modal's dialog in a root of its own when the frame throws %s", (_, first) => {
+    silenced();
+    const { broken, ui, reportFailure } = host(first);
+    const [onCancel, closeModal] = [vi.fn(), vi.fn()];
+    const page = () => (
+      <ShProvider pluginId="game-notes" input="pointer" ui={ui}>
+        <ShModal title="Rename" onCancel={onCancel} closeModal={closeModal}>
+          <input data-field="" defaultValue="typed" />
+        </ShModal>
+        <p data-rest="">the rest</p>
+      </ShProvider>
+    );
+    const { container, rerender } = render(page());
+    if (!first) {
+      const field = container.querySelector("[data-host='frame'] [data-field]") as HTMLElement;
+      field.focus();
+      broken.now = true;
+      rerender(page());
+      expect(document.activeElement).toBe(document.body);
+    }
+    expect(container.querySelector("[data-host]")).toBeNull();
+    const root = container.querySelector("[data-sh-surface='modal']");
+    expect(root?.getAttribute("data-sh-plugin")).toBe("game-notes");
+    expect(root?.getAttribute("data-sh-input")).toBe("pointer");
+    const dialog = root?.querySelector("[role='dialog']");
+    expect(dialog?.querySelector(".sh-modal__title")?.textContent).toBe("Rename");
+    expect(container.querySelector("[data-rest]")).not.toBeNull();
+    expect(reportFailure.mock.calls).toEqual([["dialogs.DialogFrame", "Error: no frame"]]);
+
+    // The port holds the frame no more: the dialog stays as it was drawn.
+    rerender(page());
+    expect(container.querySelector("[data-sh-surface='modal'] [role='dialog']")).toBe(dialog);
+    key(dialog ?? null, "Escape");
+    expect([onCancel.mock.calls.length, closeModal.mock.calls.length]).toEqual([1, 1]);
+    expect(reportFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([
+    ["at its first draw", true],
+    ["at an update", false],
+  ])("draws the library's confirm in a root of its own when the prompt throws %s", (_, first) => {
+    silenced();
+    const { broken, ui, reportFailure } = host(first);
+    const [onConfirm, closeModal] = [vi.fn(), vi.fn()];
+    const page = () => (
+      <ShProvider pluginId="game-notes" ui={ui}>
+        <ShConfirm {...base} onConfirm={onConfirm} closeModal={closeModal} />
+        <p data-rest="">the rest</p>
+      </ShProvider>
+    );
+    const { container, rerender } = render(page());
+    if (!first) {
+      expect(container.querySelector("[data-host='prompt']")).not.toBeNull();
+      broken.now = true;
+      rerender(page());
+    }
+    expect(container.querySelector("[data-host]")).toBeNull();
+    const confirm = container.querySelector("[data-sh-surface='modal'] .sh-confirm");
+    expect(confirm?.querySelector(".sh-confirm__title")?.textContent).toBe(base.title);
+    expect(container.querySelector("[data-rest]")).not.toBeNull();
+    expect(reportFailure.mock.calls).toEqual([["dialogs.ConfirmPrompt", "Error: no prompt"]]);
+
+    rerender(page());
+    expect(container.querySelector("[data-sh-surface='modal'] .sh-confirm")).toBe(confirm);
+    click(container.querySelectorAll(".sh-confirm__actions button")[1]);
+    expect([onConfirm.mock.calls.length, closeModal.mock.calls.length]).toEqual([1, 1]);
+    expect(reportFailure).toHaveBeenCalledTimes(1);
+  });
+
+  it("sends an error of the modal's content on to the caller's boundary", () => {
+    silenced();
+    const { ui, reportFailure } = host(false);
+    const Body = () => {
+      throw new Error("the caller's own body");
+    };
+    const { container } = render(
+      withProvider(
+        <Caught>
+          <ShModal title="Rename">
+            <Body />
+          </ShModal>
+        </Caught>,
+        ui,
+      ),
+    );
+    expect(caughtIn(container)).toBe("the caller's own body");
+    expect(reportFailure).not.toHaveBeenCalled();
   });
 });

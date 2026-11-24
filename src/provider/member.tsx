@@ -1,0 +1,74 @@
+import { Component, createElement, useState } from "react";
+import type { ComponentType, ReactNode } from "react";
+import type { HostUiPort } from "../host-port";
+
+// What an error says of itself on one line, cut short: its name and message, never its stack. A
+// thrown function would say its source, so only its kind is told.
+const describe = (error: unknown): string =>
+  (typeof error === "function" ? "function" : String(error)).split("\n", 1)[0].slice(0, 120);
+
+// The error a boundary last sent on to the caller's own boundary. The next boundary up reads it
+// to tell an error of the caller's content from one of its member.
+let sentOn: unknown;
+
+interface BoundaryProps {
+  // Given around a member only: where its error is told, and what gives its place to the fallback.
+  ui?: HostUiPort;
+  path?: string;
+  threw?: (threw: boolean) => void;
+  children?: ReactNode;
+}
+
+let Boundary: ComponentType<BoundaryProps> | undefined;
+
+// Built at the first render, not when the module is evaluated: a host may bundle the library over
+// a React it binds later.
+function boundary(): ComponentType<BoundaryProps> {
+  Boundary ??= class extends Component<BoundaryProps, { caught?: [unknown] }> {
+    static getDerivedStateFromError(error: unknown) {
+      return { caught: [error] };
+    }
+
+    // Only a member's own error gets here, after the commit that drew nothing in its place: the
+    // host hears of it outside any render.
+    componentDidCatch(error: unknown) {
+      const { ui, path, threw } = this.props as Required<BoundaryProps>;
+      threw(true);
+      try {
+        ui.reportFailure?.(path, describe(error));
+      } catch {
+        // The fallback is drawn, whatever the report does.
+      }
+    }
+
+    render() {
+      // No state until an error is caught.
+      const caught = this.state?.caught;
+      if (!caught) return this.props.children;
+      if (this.props.threw && caught[0] !== sentOn) return null;
+      sentOn = caught[0];
+      throw sentOn;
+    }
+  };
+  return Boundary;
+}
+
+// What the caller gave a member to draw inside it. An error from there is the caller's: it goes
+// on to the caller's own boundary and is no failure of the member.
+export const callerContent = (content: ReactNode): ReactNode =>
+  createElement(boundary(), null, content);
+
+// Draws `drawn`, the element of the client's member at `path`, while the port holds the member,
+// and the fallback otherwise. A member that throws is told to the host once and gives its place
+// to the fallback for good.
+export function useMember(
+  ui: HostUiPort,
+  path: string,
+  drawn: ReactNode,
+  fallback: () => ReactNode,
+): ReactNode {
+  const [threw, setThrew] = useState(false);
+  return drawn && !threw
+    ? createElement(boundary(), { ui, path, threw: setThrew }, drawn)
+    : fallback();
+}

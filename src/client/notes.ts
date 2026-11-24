@@ -59,8 +59,8 @@ const WORD = /[\p{L}\p{N}]/u;
 // Real notes nest marks two or three deep; past this they stay text, so no text recurses far.
 const DEPTH = 8;
 
-const isWord = (char: string | undefined) => char !== undefined && WORD.test(char);
-const isSpace = (char: string | undefined) => char === undefined || /\s/.test(char);
+const isWord = (char: string | undefined) => WORD.test(char ?? "");
+const isSpace = (char: string | undefined) => !/\S/.test(char ?? "");
 
 function runLength(text: string, at: number): number {
   let length = 1;
@@ -90,7 +90,7 @@ function bracketPairs(text: string): Map<number, number> {
   for (let at = 0; at < text.length; at++) {
     if (text[at] === "\\") at++;
     else if (text[at] === "[") open.push(at);
-    else if (text[at] === "]" && open.length > 0) pairs.set(open.pop() as number, at);
+    else if (text[at] === "]" && open.length) pairs.set(open.pop() as number, at);
   }
   return pairs;
 }
