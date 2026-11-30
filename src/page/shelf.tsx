@@ -9,6 +9,8 @@ export interface ShShelfProps {
   label?: string;
   /** Gets the place of the item that takes focus, from the row's own focus events. */
   onItemFocus?: (index: number) => void;
+  /** The height of its items in px; media cards take their width from it. */
+  itemHeight?: number;
   /** Art drawn behind the row (a CSS image such as `url(...)`), usually the focused item's. */
   backdrop?: string;
 }
@@ -33,6 +35,7 @@ export function ShShelf(p: ShShelfProps) {
       aria-label={p.label}
       flow="horizontal"
       onFocus={onFocus}
+      style={p.itemHeight ? ({ "--sh-shelf-h": `${p.itemHeight}px` } as CSSProperties) : undefined}
     >
       {p.backdrop ? (
         <span

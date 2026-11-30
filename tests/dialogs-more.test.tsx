@@ -29,13 +29,13 @@ function keyUp(el: Element | null, keyName: string) {
 }
 
 describe("Modal", () => {
-  it("carries its size, the older wide flag reading as wide", () => {
+  it("carries its size", () => {
     const { container } = render(
       withProvider(
         <>
           <ShModal title="A" />
           <ShModal title="B" size="narrow" />
-          <ShModal title="C" wide />
+          <ShModal title="C" size="wide" />
           <ShModal title="D" size="full" />
         </>,
       ),
@@ -44,14 +44,24 @@ describe("Modal", () => {
       Array.from(container.querySelectorAll(".sh-modal"), (m) => m.getAttribute("data-sh-size")),
     ).toEqual([null, "narrow", "wide", "full"]);
     const base = readCss("base.css");
+    expect(base).toMatch(/\.sh-modal \{[^}]*width: var\(--sh-modal-regular\); max-width: 100%;/);
     for (const size of ["narrow", "wide"]) {
       expect(base).toMatch(
         new RegExp(
-          `\\.sh-modal\\[data-sh-size="${size}"\\] \\{ width: min\\(var\\(--sh-modal-${size}\\), 100%\\); \\}`,
+          `\\.sh-modal\\[data-sh-size="${size}"\\] \\{ width: var\\(--sh-modal-${size}\\); \\}`,
         ),
       );
     }
-    expect(base).toMatch(/\.sh-modal \{[^}]*max-height: calc\(100vh - 2 \* var\(--sh-gap-lg\)\);/);
+  });
+
+  it("measures its height, and its width when full, by its place and never by the window", () => {
+    const base = readCss("base.css");
+    expect(base).toMatch(/\.sh-modal \{[^}]*max-height: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\);/);
+    expect(base).toMatch(
+      /\.sh-modal\[data-sh-size="full"\] \{ width: calc\(100cqw - 2 \* var\(--sh-gap-lg\)\); height: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\); \}/,
+    );
+    const modalRules = base.match(/[^{}]*\.sh-modal[^{}]*\{[^}]*\}/g) ?? [];
+    expect(modalRules.join("\n")).not.toMatch(/\d(vh|vw|dvh|svh|lvh)\b/);
   });
 
   it("puts the strip after the title and the tabs before the body", () => {

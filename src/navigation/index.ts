@@ -9,3 +9,5 @@ export type { ShSidecarTab, ShSidecarTabsProps } from "./sidecar-tabs";
 export { ShQamHeader } from "./qam-header";
 export type { ShQamHeaderProps } from "./qam-header";
 export { nextTabId } from "../focus";
+export { ShSidecarPanel } from "./sidecar-panel";
+export type { ShSidecarPanelProps } from "./sidecar-panel";

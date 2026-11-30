@@ -1,0 +1,48 @@
+import { createContext, useContext } from "react";
+import type { ReactNode } from "react";
+import type { HostUiPort } from "../host-port";
+import type { ShDensity, ShInputMode, ShLook } from "../kernel";
+
+export interface ShContextValue {
+  /** The id of the closest provider root, or null outside any provider. */
+  readonly pluginId: string | null;
+  readonly ui: HostUiPort;
+  readonly input: ShInputMode;
+  /** The density of the closest provider that sets one; unset, the page's own applies. */
+  readonly density?: ShDensity;
+  /** The look that applies: the host's forced look, else that of the closest provider that sets
+   *  one; unset, the page's own applies. */
+  readonly look?: ShLook;
+  /** True when the look is the one the host forced. */
+  readonly lookForced?: boolean;
+}
+
+const EMPTY_UI: HostUiPort = Object.freeze({});
+const DEFAULT_CONTEXT: ShContextValue = Object.freeze({
+  pluginId: null,
+  ui: EMPTY_UI,
+  input: "gamepad",
+});
+
+export const ShContext = createContext<ShContextValue>(DEFAULT_CONTEXT);
+export const IndentContext = createContext(0);
+
+/** Host UI, plugin id and input mode of the closest `ShProvider`. */
+export function useSh(): ShContextValue {
+  return useContext(ShContext);
+}
+
+/** Current nesting level for rows (children of a toggle row are one level deeper). */
+export function useShIndent(): number {
+  return useContext(IndentContext);
+}
+
+/** Re-provides a context without adding DOM, for elements the host's modal stack renders. */
+export function ShContextBridge(props: { value: ShContextValue; children?: ReactNode }) {
+  return <ShContext.Provider value={props.value}>{props.children}</ShContext.Provider>;
+}
+
+/** Sets the row nesting level of its children. */
+export function ShIndent(props: { level: number; children?: ReactNode }) {
+  return <IndentContext.Provider value={props.level}>{props.children}</IndentContext.Provider>;
+}

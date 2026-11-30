@@ -16,8 +16,8 @@ export type {
   ShToggleRowProps,
   ShValueRowProps,
 } from "./row";
-export { ShBadge, ShChip, ShCount, ShDot, ShTag } from "./chip";
-export type { ShBadgeProps, ShChipProps, ShTagTone } from "./chip";
+export { ShChip, ShCount, ShDot, ShTag } from "./chip";
+export type { ShChipProps, ShTagTone } from "./chip";
 export { ShButton } from "./button";
 export type { ShButtonProps } from "./button";
 export { ShActionGroup, ShCircleButton } from "./actions";
@@ -35,6 +35,8 @@ export type { ShFieldProps } from "./field";
 export { ShSearchField } from "./search";
 export type { ShSearchFieldProps } from "./search";
 export { ShTextField } from "./text-field";
+export { ShNumberField, ShTimeField, SteppedBox } from "./number-field";
+export type { ShNumberFieldProps, ShTimeFieldProps } from "./number-field";
 export type { ShTextFieldProps } from "./text-field";
 export { ShTextBox } from "./text-box";
 export type { ShTextBoxProps } from "./text-box";
@@ -44,3 +46,9 @@ export { ShResultRow } from "./result-row";
 export type { ShResultRowProps } from "./result-row";
 export { ShLaunchButton } from "./launch-button";
 export type { ShLaunchButtonProps } from "./launch-button";
+export { ShMarkedIcon, nameWithMark } from "./marked-icon";
+export type { ShIconMark, ShMarkedIconProps } from "./marked-icon";
+export { ShBadge } from "./badge";
+export type { ShBadgeProps } from "./badge";
+export { ShEntryRow } from "./entry-row";
+export type { ShEntryRowProps } from "./entry-row";

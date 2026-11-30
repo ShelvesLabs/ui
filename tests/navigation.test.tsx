@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import {
+  ShSidecarPanel,
   ShCollapsible,
   ShColumns,
   ShItemCard,
@@ -14,9 +15,16 @@ import {
   ShTileGrid,
   nextTabId,
 } from "../src";
-import { ShSidecarPanel } from "../src/hub";
 import type { ShPillTab } from "../src";
-import { BUTTON_CODES, click, createMockFocusable, press, render, withProvider } from "./helpers";
+import {
+  BUTTON_CODES,
+  click,
+  createMockFocusable,
+  press,
+  readCss,
+  render,
+  withProvider,
+} from "./helpers";
 import type { Recorded } from "./helpers";
 
 type ButtonHandler = (e: unknown) => boolean;
@@ -295,6 +303,32 @@ describe("Navigation", () => {
       "sh-page__body",
     ]);
     expect(plain.querySelector(".sh-page__strip, .sh-page__tabs")).toBeNull();
+  });
+
+  it("keeps the header, strip and tabs together at the top with the fixed-top option", () => {
+    const { container } = render(
+      withProvider(
+        <ShPageShell title="Editor" fixedTop strip={<i>preview</i>} tabs={<span>tabs</span>}>
+          body
+        </ShPageShell>,
+      ),
+    );
+    const page = container.querySelector(".sh-page") as Element;
+    expect(Array.from(page.children, (c) => c.className)).toEqual([
+      "sh-page__top",
+      "sh-page__body",
+    ]);
+    expect(Array.from(page.children[0].children, (c) => c.className)).toEqual([
+      "sh-page__header",
+      "sh-page__strip",
+      "sh-page__tabs",
+    ]);
+    const css = readCss("base.css");
+    expect(css).toMatch(
+      /\.sh-page__top \{ position: sticky; top: 0;[^}]*background: var\(--sh-look-page-bg, var\(--sh-page-bg\)\)/,
+    );
+    expect(css).toMatch(/\.sh-page__top > \.sh-page__strip \{ position: static; \}/);
+    expect(css).toMatch(/\.sh-page__strip \{ position: sticky; top: 0;/);
   });
 
   it("reads columns left then right, and draws one column without a right side", () => {

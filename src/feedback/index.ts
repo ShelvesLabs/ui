@@ -3,7 +3,24 @@ export type { ShAction, ShBannerProps, ShEmptyStateProps, ShStatusLineProps } fr
 export { ShSection } from "./section";
 export type { ShSectionProps } from "./section";
 export { ShKeyValue } from "./key-value";
-export type { ShKeyValueItem } from "./key-value";
+export type { ShKeyValueItem, ShKeyValueProps } from "./key-value";
 export { ShOverlayCard } from "./overlay-card";
 export { ShProgress, ShSpinner } from "./progress";
 export type { ShProgressProps, ShSpinnerProps } from "./progress";
+export { ShTextBlock, ShTextList } from "./text";
+export type { ShTextBlockProps } from "./text";
+export { ShToast, ShToastStack } from "./toast";
+export type { ShToastProps, ShToastStackProps } from "./toast";
+export { ShNotificationEntry, ShNotificationList, filterNotifications } from "./notifications";
+export type {
+  ShNotification,
+  ShNotificationEntryProps,
+  ShNotificationListProps,
+  ShNotificationSenderFilter,
+} from "./notifications";
+export { ShCapabilityList } from "./capability-list";
+export type { ShCapability } from "./capability-list";
+export { ShVerdict } from "./verdict";
+export type { ShVerdictProps } from "./verdict";
+export { ShErrorGuard, ShSkeleton } from "./placeholder";
+export type { ShErrorGuardProps, ShSkeletonProps } from "./placeholder";

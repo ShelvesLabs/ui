@@ -29,11 +29,19 @@ export interface ShSliderRowProps {
   marks?: ReadonlyArray<ShSliderMark>;
   /** A value marked on the track by a short line, such as the default. */
   defaultMark?: number;
+  /** The value `SECONDARY` sets back, with `resetLabel` as its footer text. */
+  defaultValue?: number;
+  resetLabel?: string;
+  /** The line under the row, as a row's. */
+  line?: "thin" | "thick" | "none" | "top";
   /** The labels under both ends of the track, by default; `none` leaves them out. */
   scale?: "ends" | "none";
   /** The labels under both ends of the track; default to the formatted min and max. */
   minLabel?: ReactNode;
   maxLabel?: ReactNode;
+  /** `inline` draws the track at the row's end, between the label and the value, with no ends or
+   *  marks under it. */
+  layout?: "inline";
   /** Separate focus targets after the row (the eye that pins it to the QAM). */
   after?: ReactNode;
   indent?: number;
@@ -103,20 +111,21 @@ export function ShSliderRow(p: ShSliderRowProps) {
     commit(snap(p.min + ((e.clientX - rect.left) / rect.width) * (p.max - p.min)));
   };
 
-  const under = marks ? (
-    <span className="sh-slider__marks" aria-hidden="true">
-      {marks.map((mark) => (
-        <span key={mark.value} className="sh-slider__mark" style={at(share(mark.value))}>
-          {mark.label}
-        </span>
-      ))}
-    </span>
-  ) : p.scale === "none" ? null : (
-    <span className="sh-slider__ends" aria-hidden="true">
-      <span>{p.minLabel ?? fmt(p.min)}</span>
-      <span>{p.maxLabel ?? fmt(p.max)}</span>
-    </span>
-  );
+  const under =
+    p.layout === "inline" ? null : marks ? (
+      <span className="sh-slider__marks" aria-hidden="true">
+        {marks.map((mark) => (
+          <span key={mark.value} className="sh-slider__mark" style={at(share(mark.value))}>
+            {mark.label}
+          </span>
+        ))}
+      </span>
+    ) : p.scale === "none" ? null : (
+      <span className="sh-slider__ends" aria-hidden="true">
+        <span>{p.minLabel ?? fmt(p.min)}</span>
+        <span>{p.maxLabel ?? fmt(p.max)}</span>
+      </span>
+    );
 
   const main = (
     <ShFocusable
@@ -129,6 +138,12 @@ export function ShSliderRow(p: ShSliderRowProps) {
       focusable
       disabled={p.disabled}
       onDirection={onDirection}
+      onSecondary={
+        p.defaultValue === undefined || p.disabled
+          ? undefined
+          : () => commit(p.defaultValue as number)
+      }
+      secondaryLabel={p.resetLabel}
     >
       <span className="sh-slider__top">
         <span className="sh-row__text">
@@ -160,7 +175,9 @@ export function ShSliderRow(p: ShSliderRowProps) {
     <ShFocusable
       className={cx("sh-row sh-slider-row", p.className)}
       data-sh-indent={level > 0 ? String(Math.min(level, 3)) : undefined}
-      data-sh-marks={marks ? "true" : undefined}
+      data-sh-marks={marks && p.layout !== "inline" ? "true" : undefined}
+      data-sh-layout={p.layout}
+      data-sh-line={p.line && p.line !== "thin" ? p.line : undefined}
       flow="horizontal"
       focusWithin
     >

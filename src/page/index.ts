@@ -8,3 +8,7 @@ export { ShGroupTile } from "./group-tile";
 export type { ShGroupTileProps } from "./group-tile";
 export { ShShelf } from "./shelf";
 export type { ShShelfProps } from "./shelf";
+export { ShHero, ShIdentity } from "./hero";
+export type { ShHeroProps, ShIdentityProps } from "./hero";
+export { ShBlock, ShBlockGrid, ShLetterRail, ShListWindow, ShScrollArea } from "./layout";
+export type { ShLetterRailProps, ShListWindowProps, ShScrollAreaProps } from "./layout";

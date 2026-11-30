@@ -4,7 +4,7 @@ import type { ButtonCodesPort, HostUiPort } from "../host-port";
 import { callerContent, useMember, useSh } from "../provider";
 import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
-import type { GamepadEventLike, ShPressButton, ShPressProps } from "./press";
+import type { GamepadEventLike, ShHints, ShPressButton, ShPressProps } from "./press";
 
 export type ShDirection = "up" | "down" | "left" | "right";
 
@@ -26,6 +26,8 @@ export interface ShFocusableProps
   secondaryLabel?: string;
   optionsLabel?: string;
   menuLabel?: string;
+  /** Footer texts for the buttons without a prop of their own (L1, R1, the triggers, View...). */
+  hints?: ShHints;
   /** D-pad or arrow keys; return true when handled (stops focus movement). */
   onDirection?: (dir: ShDirection) => boolean;
   /** L1 (-1) or R1 (+1); return true when handled. */
@@ -83,7 +85,7 @@ function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, un
       return handled;
     };
   }
-  return { ...out, ...hostPressProps(p, gb) };
+  return { ...out, ...hostPressProps(p, gb, p.hints) };
 }
 
 function hostOnlyProps(p: ShFocusableProps): Record<string, unknown> {
@@ -141,6 +143,7 @@ function stripOwnProps(p: ShFocusableProps): HTMLAttributes<HTMLElement> {
     secondaryLabel: _sl,
     optionsLabel: _ol,
     menuLabel: _ml,
+    hints: _h,
     onDirection: _d,
     onBumper: _b,
     flow: _f,

@@ -8,7 +8,6 @@ import {
   ShDropdownRow,
   ShNavRow,
   ShPillTabs,
-  ShPluginRow,
   ShProvider,
   ShReorderList,
   ShResultRow,
@@ -18,7 +17,7 @@ import {
   ShToggleRow,
   ShValueRow,
 } from "../src";
-import { ShNotificationEntry, ShPluginList, ShToast } from "../src/hub";
+import { ShEntryList, ShEntryRow, ShNotificationEntry, ShToast } from "../src";
 import { libraryCss } from "../src/css-text";
 import { click, recordListeners, render, withProvider } from "./helpers";
 import { TEXTS } from "./reorder-helpers";
@@ -26,7 +25,7 @@ import { TEXTS } from "./reorder-helpers";
 const noop = () => undefined;
 const LONG = "Wait until no game is running before installing an update";
 // Where the stylesheet keeps a row's label on one line.
-const ONE_LINE = ".sh-reorder, .sh-plugin-row, .sh-result-row";
+const ONE_LINE = ".sh-reorder, .sh-entry-row, .sh-result-row";
 const Icon = () => <svg data-icon="" />;
 
 const labels = (root: Element) => Array.from(root.querySelectorAll<HTMLElement>(".sh-row__label"));
@@ -80,21 +79,17 @@ describe("Labels that do not fit", () => {
             onReorder={noop}
             texts={TEXTS}
           />
-          <ShPluginList
-            plugins={[{ id: "p", icon: <Icon />, name: LONG, state: "ok", stateLabel: "Running" }]}
+          <ShEntryList
+            entries={[{ id: "p", icon: <Icon />, name: LONG }]}
             texts={{ ...TEXTS, open: "Open", menu: "Options" }}
             onOpen={noop}
-            onToggleTab={noop}
             onReorder={noop}
           />
-          <ShPluginRow
+          <ShEntryRow
             icon={<Icon />}
             name={LONG}
-            state="ok"
-            stateLabel="Running"
-            tabShown
-            onToggleTab={noop}
-            tabLabel="Show tab"
+            toggle={{ on: true, label: "Show tab" }}
+            onToggle={noop}
             onOpen={noop}
           />
           <ShResultRow title={LONG} detail="Installed" />

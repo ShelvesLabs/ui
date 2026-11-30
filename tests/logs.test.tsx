@@ -11,7 +11,7 @@ const ENTRIES: ShLogEntry[] = [
     source: "frontend",
     message: "boot: notes ready",
     time: "17:21:40",
-    plugin: "example-plugin",
+    scope: "example-plugin",
   },
   {
     id: "2",
@@ -19,7 +19,7 @@ const ENTRIES: ShLogEntry[] = [
     source: "backend",
     message: "get_sync_folder: sync settings not found",
     time: "17:21:32",
-    plugin: "example-plugin",
+    scope: "example-plugin",
     detail: {
       summary: "get_sync_folder failed after 3 ms",
       fields: [{ key: "effect", label: "effect", value: "Synced notebooks hidden" }],
@@ -31,7 +31,7 @@ const ENTRIES: ShLogEntry[] = [
     source: "host",
     message: "quiet update held",
     time: "17:20:02",
-    plugin: "example-plugin",
+    scope: "example-plugin",
     detail: { summary: "held" },
   },
   {
@@ -40,7 +40,7 @@ const ENTRIES: ShLogEntry[] = [
     source: "frontend",
     message: "focus restore",
     time: "17:21:29",
-    plugin: "org.example.clock",
+    scope: "org.example.clock",
   },
 ];
 const LEVELS: ShLogFilterOption[] = [
@@ -63,7 +63,7 @@ const BASE = {
 function View(props: { onCopy?: () => void; entries?: ShLogEntry[] } & Partial<ShLogViewProps>) {
   const [level, setLevel] = useState("all");
   const [source, setSource] = useState("all");
-  const [plugin, setPlugin] = useState(true);
+  const [scoped, setScoped] = useState(true);
   const { onCopy, entries, ...rest } = props;
   return (
     <ShLogView
@@ -74,12 +74,12 @@ function View(props: { onCopy?: () => void; entries?: ShLogEntry[] } & Partial<S
       onLevelChange={setLevel}
       source={source}
       onSourceChange={setSource}
-      plugin={
-        plugin
-          ? { id: "example-plugin", label: "Example Plugin", removeLabel: "Show all plugins" }
+      scope={
+        scoped
+          ? { id: "example-plugin", label: "Example Plugin", removeLabel: "Show every line" }
           : null
       }
-      onClearPlugin={() => setPlugin(false)}
+      onClearScope={() => setScoped(false)}
       entryActions={() => <ShButton onActivate={onCopy ?? (() => undefined)}>Copy entry</ShButton>}
       {...rest}
     />
@@ -110,7 +110,7 @@ describe("Logs", () => {
     expect(custom.container.querySelector(".sh-log__level")?.textContent).toBe("AVISO");
   });
 
-  it("filters by the plugin chip and shows the counter text from props", () => {
+  it("filters by the scope chip and shows the counter text from props", () => {
     const { container } = render(withProvider(<View />));
     expect(lines(container)).toHaveLength(3);
     expect(count(container)).toBe("3 of 142 · live");
@@ -119,13 +119,13 @@ describe("Logs", () => {
     );
     const chip = container.querySelector(".sh-chip[data-sh-selected='true']");
     expect(chip?.textContent).toContain("Example Plugin");
-    expect(chip?.getAttribute("aria-label")).toBe("Show all plugins");
+    expect(chip?.getAttribute("aria-label")).toBe("Show every line");
     click(chip);
     expect(lines(container)).toHaveLength(4);
     expect(container.querySelector(".sh-chip[data-sh-selected='true']")).toBeNull();
   });
 
-  it("removes the plugin filter with B / Escape on the chip", () => {
+  it("removes the scope filter with B / Escape on the chip", () => {
     const { container } = render(withProvider(<View />));
     key(container.querySelector(".sh-chip[data-sh-selected='true']"), "Escape");
     expect(lines(container)).toHaveLength(4);
@@ -182,8 +182,8 @@ describe("Logs", () => {
     );
   });
 
-  it("shows the plugin chip while it filters, removable only by callback", () => {
-    const { container } = render(withProvider(<View onClearPlugin={undefined} />));
+  it("shows the scope chip while it filters, removable only by callback", () => {
+    const { container } = render(withProvider(<View onClearScope={undefined} />));
     expect(lines(container)).toHaveLength(3);
     const chip = container.querySelector(".sh-chip[data-sh-selected='true']");
     expect(chip?.textContent).toBe("Example Plugin");
@@ -261,7 +261,7 @@ describe("Logs", () => {
     expect(ids({})).toEqual(["1", "2", "3", "4"]);
     expect(ids({ levels: ["error", "warning"] })).toEqual(["2", "3"]);
     expect(ids({ sources: ["frontend"] })).toEqual(["1", "4"]);
-    expect(ids({ plugin: "example-plugin", sources: ["frontend"] })).toEqual(["1"]);
+    expect(ids({ scope: "example-plugin", sources: ["frontend"] })).toEqual(["1"]);
     expect(ids({ levels: [] })).toEqual([]);
   });
 
@@ -281,9 +281,7 @@ describe("Logs", () => {
 
   it("takes the more-lines button away once every match is drawn", () => {
     const { container } = render(
-      withProvider(
-        <View entries={many(250)} plugin={null} lineWindow={{ size: 200, moreLabel }} />,
-      ),
+      withProvider(<View entries={many(250)} scope={null} lineWindow={{ size: 200, moreLabel }} />),
     );
     click(moreButton(container));
     expect(container.querySelectorAll(".sh-log")).toHaveLength(250);

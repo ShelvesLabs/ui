@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { Component, act } from "react";
-import type { ReactElement, ReactNode } from "react";
+import { Component, act, forwardRef } from "react";
+import type { ReactElement, ReactNode, Ref } from "react";
 import { createRoot } from "react-dom/client";
 import { afterEach, onTestFinished, vi } from "vitest";
 import { ShProvider } from "../src";
@@ -106,11 +106,15 @@ export function clientLayout(flow: unknown, style: unknown): "row" | "column" | 
   return s.display === "flex" && !s.flexDirection?.startsWith("column") ? "row" : "column";
 }
 
-// Stand-in for Steam's focus target: records its props and renders a div with its layout.
+// Stand-in for Steam's focus target: records its props and renders a div with its layout. It
+// forwards its reference as the client's does, which React 18 needs to hand it on.
 export function createMockFocusable() {
   const calls: Recorded[] = [];
-  function MockFocusable(props: Recorded) {
-    calls.push(props);
+  const MockFocusable = forwardRef(function MockFocusable(
+    props: Recorded,
+    ref: Ref<HTMLDivElement>,
+  ) {
+    calls.push(ref ? { ...props, ref } : props);
     const {
       focusClassName,
       focusWithinClassName,
@@ -139,12 +143,13 @@ export function createMockFocusable() {
         data-focus-within-class={focusWithinClassName as string | undefined}
         data-flow={flow as string | undefined}
         data-layout={clientLayout(flow, rest.style)}
+        ref={ref}
         onClick={onActivate as (() => void) | undefined}
       >
         {children as ReactNode}
       </div>
     );
-  }
+  });
   return { MockFocusable, calls };
 }
 
@@ -177,15 +182,25 @@ export const BUTTON_CODES = {
   START: 14,
 };
 
+// React 18's development build listens for errors on the window around each event it hands a
+// handler, and needs that listener to work.
+export const reactErrorListener = (type: string, listener: unknown) =>
+  type === "error" && typeof listener === "function" && listener.name === "handleWindowError";
+
 // Records every listener added to the document or the window from now on. React itself listens
 // for selection changes on the document of a root, which is not the library's doing.
 export function recordListeners() {
   const added: string[] = [];
-  const spies = [document, window].map((target) =>
-    vi.spyOn(target, "addEventListener").mockImplementation((type: string) => {
-      if (type !== "selectionchange") added.push(type);
-    }),
-  );
+  const spies = [document, window].map((target) => {
+    const add = target.addEventListener;
+    return vi
+      .spyOn(target, "addEventListener")
+      .mockImplementation((...args: Parameters<EventTarget["addEventListener"]>) => {
+        const [type, listener] = args;
+        if (reactErrorListener(type, listener)) add.apply(target, args as Parameters<typeof add>);
+        else if (type !== "selectionchange") added.push(type);
+      });
+  });
   return {
     added,
     restore: () => {

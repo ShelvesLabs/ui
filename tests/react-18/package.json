@@ -1,0 +1,9 @@
+{
+  "name": "react-18-tests",
+  "private": true,
+  "description": "React 18 for the second run of the library's tests.",
+  "dependencies": {
+    "react": "18.3.1",
+    "react-dom": "18.3.1"
+  }
+}

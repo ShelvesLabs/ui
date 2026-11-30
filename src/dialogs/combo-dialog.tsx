@@ -5,7 +5,7 @@ import { ShFocusable, focusElement, hasFocusTarget } from "../focus";
 import type { ShPress } from "../focus";
 import { ShKeyCombo } from "../media";
 import type { ShComboKey } from "../media";
-import { useSh } from "../provider";
+import { useDialogClose, useSh } from "../provider";
 import { useFramed } from "./modal";
 
 export interface ShComboDialogProps {
@@ -41,6 +41,7 @@ export function ShComboDialog(p: ShComboDialogProps) {
   const closed = useRef(false);
   const [shown, setShown] = useState<ShComboKey[]>([]);
   const max = p.maxKeys ?? 3;
+  const closeModal = useDialogClose(p.closeModal);
 
   useEffect(() => {
     focusElement(ctx.ui, capture.current);
@@ -55,7 +56,7 @@ export function ShComboDialog(p: ShComboDialogProps) {
   const finish = (outcome: () => void) => {
     closed.current = true;
     outcome();
-    p.closeModal?.();
+    closeModal?.();
   };
   const down = (part: ShComboKey) => {
     if (!held.current.some((h) => same(h, part))) held.current = [...held.current, part];
@@ -124,5 +125,5 @@ export function ShComboDialog(p: ShComboDialogProps) {
       </ShFocusable>
     </div>
   );
-  return useFramed(ctx, dialog, p.closeModal, p.onCancel);
+  return useFramed(ctx, dialog, closeModal, p.onCancel);
 }

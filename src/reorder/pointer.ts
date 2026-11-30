@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import type { PointerEvent as ReactPointerEvent } from "react";
-import { ROW, TARGET, identity, isMoved, noop, positionsOf, sameIds } from "./order";
+import { PLACE, ROW, TARGET, identity, isMoved, noop, positionsOf, sameIds } from "./order";
 
 // A hold: 300 ms without moving more than 8 px. Longer than a tap, shorter than a long press.
 const HOLD_MS = 300;
@@ -52,33 +52,50 @@ function heldRow(container: Element, target: Element): number {
   return rowsOf(container).indexOf(row);
 }
 
-// The order after a move to `y`: the lifted row passes a neighbor once `y` passes that
-// neighbor's middle where it lies in the would-be order. Null when the place stays.
-function place(container: Element, drag: Drag, y: number): number[] | null {
-  const boxes = rowsOf(container).map((r) => r.getBoundingClientRect());
-  if (boxes.length !== drag.order.length) return null;
-  const top = Math.min(...boxes.map((b) => b.top));
+// The order after a move to `at`, the pointer along the flow: the lifted row passes a neighbor
+// once `at` passes that neighbor's middle where it lies in the would-be order. Rows lie end to end
+// from the first, the container's even gap between them. Null when the place stays.
+function place(container: Element, drag: Drag, at: number, across: boolean): number[] | null {
+  const spans = rowsOf(container).map((r) => {
+    const b = r.getBoundingClientRect();
+    return across ? [b.left, b.width] : [b.top, b.height];
+  });
+  const n = spans.length;
+  if (n !== drag.order.length) return null;
+  const start = Math.min(...spans.map((s) => s[0]));
+  const filled = spans.reduce((sum, s) => sum + s[1], 0);
+  const end = Math.max(...spans.map((s) => s[0] + s[1]));
+  const gap = n > 1 ? Math.max(0, (end - start - filled) / (n - 1)) : 0;
   const order = drag.order.slice();
   const middle = (pos: number) => {
-    let at = top;
-    for (let k = 0; k < pos; k++) at += boxes[order[k]].height;
-    return at + boxes[order[pos]].height / 2;
+    let edge = start;
+    for (let k = 0; k < pos; k++) edge += spans[order[k]][1] + gap;
+    return edge + spans[order[pos]][1] / 2;
   };
   const from = order.indexOf(drag.lifted);
-  let at = from;
+  let pos = from;
   const swap = (to: number) => {
-    [order[at], order[to]] = [order[to], order[at]];
-    at = to;
+    [order[pos], order[to]] = [order[to], order[pos]];
+    pos = to;
   };
-  while (at < order.length - 1 && y > middle(at + 1)) swap(at + 1);
-  while (at > 0 && y < middle(at - 1)) swap(at - 1);
-  return at === from ? null : order;
+  while (pos < n - 1 && at > middle(pos + 1)) swap(pos + 1);
+  while (pos > 0 && at < middle(pos - 1)) swap(pos - 1);
+  return pos === from ? null : order;
+}
+
+// The other list a lifted row is dropped on, by the place its marking names; none over its own.
+function dropPlace(container: Element, x: number, y: number): string | undefined {
+  const over = container.ownerDocument.elementFromPoint?.(x, y);
+  const place = over?.closest(`[${PLACE}]`);
+  return place && place !== container ? (place.getAttribute(PLACE) ?? undefined) : undefined;
 }
 
 function createHoldDrag(setDrag: (drag: Drag | null) => void) {
   let ids: readonly string[] = [];
   let onReorder: (ids: string[]) => void = noop;
+  let onMoveTo: ((id: string, place: string) => void) | undefined;
   let enabled = false;
+  let across = false;
   let alive = true;
   // Ends the press under way without a save, and the ids it started from.
   let endPress: (() => void) | null = null;
@@ -108,6 +125,7 @@ function createHoldDrag(setDrag: (drag: Drag | null) => void) {
     const base = ids.slice();
     const { pointerId, clientX, clientY } = e;
     let drag: Drag | null = null;
+    let last = { x: clientX, y: clientY };
     const mine = (ev: Event) => (ev as PointerEvent).pointerId === pointerId;
     const whileLifted = (ev: Event) => drag && stop(ev);
     const end = (released?: boolean) => {
@@ -126,13 +144,17 @@ function createHoldDrag(setDrag: (drag: Drag | null) => void) {
         return;
       }
       stop(ev);
-      const order = place(container, drag, ev.clientY);
+      last = { x: ev.clientX, y: ev.clientY };
+      const order = place(container, drag, across ? ev.clientX : ev.clientY, across);
       if (order) setDrag((drag = { ...drag, order }));
     };
     const release = () => {
       const done = drag;
       end(true);
-      if (done && isMoved(done.order)) onReorder(done.order.map((i) => base[i]));
+      if (!done) return;
+      const to = onMoveTo && dropPlace(container, last.x, last.y);
+      if (to && onMoveTo) onMoveTo(base[done.lifted] as string, to);
+      else if (isMoved(done.order)) onReorder(done.order.map((i) => base[i]));
     };
     const off = listen(doc, [
       ["pointermove", (ev) => mine(ev) && move(ev as PointerEvent), true],
@@ -152,11 +174,13 @@ function createHoldDrag(setDrag: (drag: Drag | null) => void) {
 
   return {
     start,
-    sync(nextIds: readonly string[], nextOnReorder: (ids: string[]) => void, on: boolean): void {
-      ids = nextIds;
-      onReorder = nextOnReorder;
-      enabled = on;
-      if (!on || !sameIds(pressed, nextIds)) endPress?.();
+    sync(o: ShPointerReorderOptions): void {
+      ids = o.ids;
+      onReorder = o.onReorder;
+      onMoveTo = o.onMoveTo;
+      enabled = o.enabled !== false;
+      across = o.flow === "horizontal";
+      if (!enabled || !sameIds(pressed, ids)) endPress?.();
     },
     // Ends a press or a drag without saving.
     cancel: () => endPress?.(),
@@ -178,6 +202,12 @@ export interface ShPointerReorderOptions {
   onReorder: (ids: string[]) => void;
   /** False turns the hold-drag off. */
   enabled?: boolean;
+  /** A row dropped over another container marked with `data-sh-drop-place` is handed here with
+   *  that place's name, and the order stays. */
+  onMoveTo?: (id: string, place: string) => void;
+  /** `horizontal` for rows side by side, first on the left; `vertical`, the default, for rows
+   *  stacked from the top. */
+  flow?: "vertical" | "horizontal";
 }
 
 /**
@@ -190,7 +220,7 @@ export function useShPointerReorder(o: ShPointerReorderOptions) {
   const [drag, setDrag] = useState<Drag | null>(null);
   const [control] = useState(() => createHoldDrag(setDrag));
   const enabled = o.enabled !== false;
-  useLayoutEffect(() => control.sync(o.ids, o.onReorder, enabled));
+  useLayoutEffect(() => control.sync(o));
   useEffect(() => control.attach(), [control]);
   const live = drag && sameIds(drag.base, o.ids) ? drag : null;
   const positions = live && positionsOf(live.order);

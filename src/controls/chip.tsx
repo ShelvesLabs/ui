@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import type { ShBadgeKind, ShState } from "../kernel";
+import type { ShState } from "../kernel";
 import { ShFocusable } from "../focus";
 
 type ChipBase = {
@@ -49,23 +49,6 @@ export type ShTagTone = "neutral" | "accent" | "info" | "ok" | "warning" | "dang
 export function ShTag(props: { label: ReactNode; tone?: ShTagTone; title?: string }) {
   return (
     <span className="sh-tag" data-sh-tone={props.tone ?? "neutral"} title={props.title}>
-      {props.label}
-    </span>
-  );
-}
-
-/**
- * `extension` marks a package that a format extension handles: `label` is that extension's own
- * badge label and `title` names the extension.
- */
-export type ShBadgeProps =
-  | { kind: Exclude<ShBadgeKind, "extension">; label: ReactNode; title?: string }
-  | { kind: "extension"; label: ReactNode; title: string };
-
-/** Compatibility level or trust badge for a plugin. */
-export function ShBadge(props: ShBadgeProps) {
-  return (
-    <span className="sh-badge" data-sh-kind={props.kind} title={props.title}>
       {props.label}
     </span>
   );

@@ -1,11 +1,12 @@
 import type { ReactNode } from "react";
 import { cx } from "../kernel";
 import type { ShState } from "../kernel";
-import { ShFocusable } from "../focus";
+import { ShFocusable, useShFocusAtMount } from "../focus";
 import type { ShDirection } from "../focus";
 import { ShIndent, useShIndent } from "../provider";
 import { ShIcon } from "../icons";
 import { ShButton } from "./button";
+import { ShDot } from "./chip";
 
 /** A button in place of a row's control: the row's only focus stop. */
 export interface ShRowAction {
@@ -29,8 +30,9 @@ export interface ShRowProps {
   action?: ShRowAction;
   /** Separate focus targets after the row (eye button, reorder buttons). */
   after?: ReactNode;
-  /** The line under a row in a Quick Access panel: `thin` by default, `thick` or `none`. */
-  line?: "thin" | "thick" | "none";
+  /** The line under a row in a Quick Access panel: `thin` by default, `thick` or `none`; `top`
+   *  draws it above the row instead, for one that closes a panel. */
+  line?: "thin" | "thick" | "none" | "top";
   /** Nesting level; defaults to the level set by a parent toggle row. */
   indent?: number;
   dim?: boolean;
@@ -43,6 +45,10 @@ export interface ShRowProps {
   onOptions?: () => void;
   secondaryLabel?: string;
   optionsLabel?: string;
+  /** Footer text for A on the activation target. */
+  okLabel?: string;
+  /** The activation target, or the action's button, takes the focus once when it mounts. */
+  autoFocus?: boolean;
   onDirection?: (dir: ShDirection) => boolean;
   role?: string;
   ariaChecked?: boolean;
@@ -80,13 +86,15 @@ function RowBody(p: ShRowProps) {
   );
 }
 
-function activationProps(p: ShRowProps) {
+function activationProps(p: ShRowProps, focusRef: (element: HTMLElement | null) => void) {
   return {
+    elementRef: p.autoFocus && !p.action ? focusRef : undefined,
     onActivate: p.onActivate,
     onSecondary: p.onSecondary,
     onOptions: p.onOptions,
     secondaryLabel: p.secondaryLabel,
     optionsLabel: p.optionsLabel,
+    okLabel: p.okLabel,
     onDirection: p.onDirection,
     focusable: p.focusable,
     disabled: p.disabled,
@@ -103,6 +111,7 @@ export function ShRow(p: ShRowProps) {
   const inherited = useShIndent();
   const level = p.indent ?? inherited;
   const className = cx("sh-row", p.className);
+  const focusRef = useShFocusAtMount(p.autoFocus);
   if (p.action) {
     const { action } = p;
     return (
@@ -118,6 +127,8 @@ export function ShRow(p: ShRowProps) {
             variant={action.variant}
             disabled={action.disabled || p.disabled}
             onActivate={action.onActivate}
+            okLabel={p.okLabel}
+            autoFocus={p.autoFocus}
           >
             {action.label}
           </ShButton>
@@ -127,14 +138,18 @@ export function ShRow(p: ShRowProps) {
   }
   if (!p.after) {
     return (
-      <ShFocusable className={className} {...rowAttributes(p, level)} {...activationProps(p)}>
+      <ShFocusable
+        className={className}
+        {...rowAttributes(p, level)}
+        {...activationProps(p, focusRef)}
+      >
         <RowBody {...p} />
       </ShFocusable>
     );
   }
   return (
     <ShFocusable className={className} flow="horizontal" focusWithin {...rowAttributes(p, level)}>
-      <ShFocusable className="sh-row__main" {...activationProps(p)}>
+      <ShFocusable className="sh-row__main" {...activationProps(p, focusRef)}>
         <RowBody {...p} />
       </ShFocusable>
       <span className="sh-row__after">{p.after}</span>
@@ -246,13 +261,17 @@ export function ShValueRow(props: ShValueRowProps) {
 export interface ShNavRowProps extends Omit<ShRowProps, "control" | "action"> {
   /** Short text before the chevron ("2 on", "off"). */
   meta?: ReactNode;
+  /** The state of what the row opens, as a dot before the chevron; it needs `stateLabel`. */
+  state?: ShState;
+  stateLabel?: string;
 }
 
 export function ShNavRow(props: ShNavRowProps) {
-  const { meta, ...row } = props;
+  const { meta, stateLabel, ...row } = props;
   const control = (
     <>
       {meta != null ? <span className="sh-row__meta">{meta}</span> : null}
+      {row.state && stateLabel ? <ShDot state={row.state} label={stateLabel} /> : null}
       <ShIcon name="chevron" className="sh-chevron" />
     </>
   );

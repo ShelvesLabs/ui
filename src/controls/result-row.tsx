@@ -12,16 +12,18 @@ export interface ShResultRowProps {
   detail?: ReactNode;
   /** Short text at the end. */
   meta?: ReactNode;
+  /** The art's shape: `landscape` by default, `portrait` or `square`. */
+  artRatio?: "landscape" | "portrait" | "square";
   onActivate?: () => void;
 }
 
-/** One focus stop for a search result or an item picked from a list: landscape art, the title
+/** One focus stop for a search result or an item picked from a list: the art, the title
  *  on one line, a line of detail and the meta at the end. */
 export function ShResultRow(p: ShResultRowProps) {
   return (
     <ShFocusable className="sh-row sh-result-row" focusable onActivate={p.onActivate}>
       <span className="sh-result-row__art" aria-hidden="true">
-        <ShArtBox ratio="landscape" src={p.image} title={p.title} />
+        <ShArtBox ratio={p.artRatio ?? "landscape"} src={p.image} title={p.title} />
       </span>
       <span className="sh-row__text">
         <span className="sh-row__label">

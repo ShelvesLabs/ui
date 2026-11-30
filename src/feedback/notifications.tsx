@@ -1,14 +1,14 @@
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShChip, ShCircleButton } from "../controls";
-import { ShEmptyState } from "../feedback";
+import { ShEmptyState } from "./feedback";
 import { ShIcon } from "../icons";
-import { IconTile, hasText } from "./tile";
+import { IconTile, hasText } from "./sender-tile";
 
 /** One notification of the center, as the caller words it. */
 export interface ShNotification {
   id: string;
-  /** Who it is from (a plugin id, or the hub's); the sender filter compares it. */
+  /** Who it is from, in the caller's ids; the sender filter compares it. */
   senderId: string;
   /** The sender's name. */
   sender: ReactNode;
@@ -85,12 +85,12 @@ export interface ShNotificationSenderFilter {
   label: ReactNode;
   icon?: ReactNode;
   iconBg?: string;
-  /** Accessible name of the remove action ("Show all plugins"). */
+  /** Accessible name of the remove action ("Show every sender"). */
   removeLabel: string;
 }
 
 export interface ShNotificationListProps {
-  /** In the order to show (the hub's center: newest first). */
+  /** In the order to show (usually newest first). */
   notifications: ReadonlyArray<ShNotification>;
   /** Shows only this sender's, with a chip that clears it through `onClearSender`. */
   sender?: ShNotificationSenderFilter | null;

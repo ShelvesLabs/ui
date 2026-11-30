@@ -1,6 +1,6 @@
 import { useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { ShFocusable, useShFocusAtMount } from "../focus";
 import { ShField, useTextFocus } from "./field";
 
 interface TextFieldBase {
@@ -12,6 +12,10 @@ interface TextFieldBase {
   onSubmit?: (value: string) => void;
   placeholder?: string;
   type?: "text" | "url";
+  /** The box takes the focus once, when it mounts. */
+  autoFocus?: boolean;
+  /** Still a focus stop, drawn faded; nothing goes into the input. */
+  disabled?: boolean;
 }
 
 /** A labelled field, or with `inline` the box alone for a value inside a row or a sentence, named
@@ -25,7 +29,8 @@ export type ShTextFieldProps = TextFieldBase &
 /** A text input whose box is a focus stop; activating the box puts the caret in the input. */
 export function ShTextField(p: ShTextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input);
+  const stop = useTextFocus(input, p.disabled);
+  const focusRef = useShFocusAtMount(p.autoFocus);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") p.onSubmit?.(p.value);
   };
@@ -36,6 +41,8 @@ export function ShTextField(p: ShTextFieldProps) {
       flow="horizontal"
       focusWithin
       style={p.inline && p.width ? { width: `${p.width}px` } : undefined}
+      elementRef={p.autoFocus ? focusRef : undefined}
+      disabled={p.disabled}
       {...stop}
     >
       <input
@@ -45,6 +52,7 @@ export function ShTextField(p: ShTextFieldProps) {
         type={p.type ?? "text"}
         value={p.value}
         placeholder={p.placeholder}
+        disabled={p.disabled}
         aria-label={p.inline ? p.label : undefined}
         aria-describedby={description ? `${p.id}-desc` : undefined}
         onChange={(e: ChangeEvent<HTMLInputElement>) => p.onChange(e.target.value)}

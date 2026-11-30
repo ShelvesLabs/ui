@@ -1,5 +1,6 @@
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { ReactNode } from "react";
+import type { ShMenuAction } from "../choice";
 import { ShFocusable, hasFocusTarget } from "../focus";
 import type { ShFocusableProps } from "../focus";
 import { useSh } from "../provider";
@@ -7,6 +8,7 @@ import { createGrabControl } from "./grab";
 import type { Grab, GrabControl, GrabMode } from "./grab";
 import { LABEL, ROW, TARGET, positionsOf, rowKeys, sameIds } from "./order";
 import { useShPointerReorder } from "./pointer";
+import { RowMenu } from "./row-menu";
 
 /** The footer texts of a grab, in the user's language. */
 export interface ShReorderTexts {
@@ -46,14 +48,29 @@ export interface ShReorderListProps<T> {
   rowAction?: (item: T) => void;
   /** The footer text of the row action. */
   rowActionText?: string;
-  /** What the menu button (≡) on a target does while idle; `grab` picks that row up. */
-  rowMenu?: (item: T, grab: () => void) => void;
+  /** What the menu button (≡) on a target does while idle; `grab` picks that row up. Entries it
+   *  returns open as the row's menu. */
+  rowMenu?: (item: T, grab: () => void) => ReadonlyArray<ShMenuAction> | void;
   /** The footer text of the row menu. */
   rowMenuText?: string;
+  /** The title of the row's menu; defaults to its footer text. */
+  rowMenuTitle?: string;
   /** Adds the touch and mouse hold-drag. */
   pointer?: boolean;
+  /** Names this list as a place rows of another list may be dropped on. */
+  dropPlace?: string;
+  /** A row of this list dropped by the pointer on another list's place: its id and that place.
+   *  From the controller, the row's menu offers the same move. */
+  onMoveTo?: (id: string, place: string) => void;
   /** Accessible name of the list. */
   label?: string;
+}
+
+interface OpenMenu {
+  id: string;
+  actions: ReadonlyArray<ShMenuAction>;
+  // Each press opens a menu of its own, so the client's menu opens again on the same row.
+  press: number;
 }
 
 // Lays the rows out as a column even without the stylesheet, so the would-be order shows.
@@ -86,6 +103,7 @@ interface RowProps<T> {
   renderLabel: (item: T) => ReactNode;
   renderActions?: (item: T) => ReactNode;
   rowParts?: (item: T) => ShReorderRowParts;
+  menu?: ReactNode;
 }
 
 function RowView<T>(p: RowProps<T>) {
@@ -129,7 +147,12 @@ function RowView<T>(p: RowProps<T>) {
           </span>
           {parts?.control ? <span className="sh-row__control">{parts.control}</span> : null}
         </ShFocusable>
-        {actions ? <span className="sh-row__after">{actions}</span> : null}
+        {actions || p.menu ? (
+          <span className="sh-row__after">
+            {actions}
+            {p.menu}
+          </span>
+        ) : null}
       </ShFocusable>
     </li>
   );
@@ -185,8 +208,26 @@ export function ShReorderList<T>(p: ShReorderListProps<T>) {
   const rootRef = useRef<HTMLUListElement>(null);
   const ids = p.items.map((item) => p.getId(item));
   const keys = rowKeys(ids);
-  const drag = useShPointerReorder({ ids, onReorder: p.onReorder, enabled: Boolean(p.pointer) });
+  const drag = useShPointerReorder({
+    ids,
+    onReorder: p.onReorder,
+    enabled: Boolean(p.pointer),
+    onMoveTo: p.onMoveTo,
+  });
   const { items, rowAction, rowMenu } = p;
+  const [menu, setMenu] = useState<OpenMenu | null>(null);
+  const presses = useRef(0);
+  const [closeMenu] = useState(() => () => setMenu(null));
+  // A row that leaves the list takes its open menu along: shown again, it opens none by itself.
+  if (menu && !ids.includes(menu.id)) setMenu(null);
+  const onRowMenu = rowMenu
+    ? (index: number, grab: () => void) => {
+        const actions = rowMenu(items[index], grab);
+        if (!actions?.length) return;
+        presses.current += 1;
+        setMenu({ id: ids[index], actions, press: presses.current });
+      }
+    : undefined;
 
   useLayoutEffect(() => {
     control.sync(
@@ -196,7 +237,7 @@ export function ShReorderList<T>(p: ShReorderListProps<T>) {
         onReorder: p.onReorder,
         mode,
         rowAction: rowAction ? (index) => rowAction(items[index]) : undefined,
-        rowMenu: rowMenu ? (index, grab) => rowMenu(items[index], grab) : undefined,
+        rowMenu: onRowMenu,
         host,
         ui,
         onGrab: drag.cancel,
@@ -228,7 +269,7 @@ export function ShReorderList<T>(p: ShReorderListProps<T>) {
       className="sh-reorder"
       style={COLUMN}
       aria-label={p.label}
-      {...{ "data-sh-reorder": "" }}
+      {...{ "data-sh-reorder": "", "data-sh-drop-place": p.dropPlace }}
       onPointerDown={drag.onPointerDown}
     >
       {p.items.map((item, index) => {
@@ -252,6 +293,16 @@ export function ShReorderList<T>(p: ShReorderListProps<T>) {
             renderLabel={p.renderLabel}
             renderActions={p.renderActions}
             rowParts={p.rowParts}
+            menu={
+              menu?.id === ids[index] ? (
+                <RowMenu
+                  key={menu.press}
+                  actions={menu.actions}
+                  title={p.rowMenuTitle ?? p.rowMenuText ?? ""}
+                  onClose={closeMenu}
+                />
+              ) : undefined
+            }
           />
         );
       })}

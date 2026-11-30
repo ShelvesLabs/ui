@@ -8,9 +8,13 @@ import { VERSION_DEFINE } from "./scripts/version.mjs";
 export default defineConfig({
   entry: {
     index: "src/index.ts",
-    hub: "src/hub/index.ts",
     client: "src/client/index.ts",
     charts: "src/charts/index.ts",
+    items: "src/items/index.ts",
+    people: "src/people/index.ts",
+    "qr-code": "src/qr-code/index.ts",
+    pickers: "src/pickers/index.ts",
+    code: "src/code/index.ts",
     "host-react": "src/host-react/index.ts",
     "host-react/jsx-runtime": "src/host-react/jsx-runtime.ts",
     vanilla: "src/vanilla/index.ts",

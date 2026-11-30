@@ -457,6 +457,42 @@ describe("Sliders", () => {
     expect(onChange).toHaveBeenLastCalledWith(50);
   });
 
+  it("draws an inline slider as label, track and value on one line, with no ends or marks", () => {
+    const onChange = vi.fn();
+    const { container } = render(
+      withProvider(
+        <>
+          <ShSliderRow
+            label="Logo size"
+            value={40}
+            min={0}
+            max={100}
+            step={10}
+            layout="inline"
+            onChange={onChange}
+          />
+          <ShSliderRow
+            label="Mode"
+            value={0}
+            min={0}
+            max={100}
+            marks={marks}
+            layout="inline"
+            onChange={noop}
+          />
+        </>,
+      ),
+    );
+    const [plain, marked] = Array.from(container.querySelectorAll(".sh-slider-row"));
+    expect(plain.getAttribute("data-sh-layout")).toBe("inline");
+    expect(plain.querySelector(".sh-slider__ends, .sh-slider__marks")).toBeNull();
+    expect(marked.querySelector(".sh-slider__ends, .sh-slider__marks")).toBeNull();
+    expect(marked.hasAttribute("data-sh-marks")).toBe(false);
+    expect(plain.querySelector(".sh-slider__value")?.textContent).toBe("40");
+    key(plain.querySelector("[role='slider']"), "ArrowRight");
+    expect(onChange).toHaveBeenLastCalledWith(50);
+  });
+
   it("snaps a pointer press to the nearest mark", () => {
     const onChange = vi.fn();
     const { container } = render(

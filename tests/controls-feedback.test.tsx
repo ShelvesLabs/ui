@@ -181,6 +181,27 @@ describe("Controls", () => {
     expect(rows[1].querySelector("dd")?.classList.contains("sh-mono")).toBe(false);
   });
 
+  it("puts a pair's note under its key and the footer under the list", () => {
+    const { container } = render(
+      withProvider(
+        <ShKeyValue
+          items={[
+            { key: "o", label: "Overlay", note: "While a game runs", value: "ui.overlay" },
+            { key: "s", label: "Storage", value: "storage.local" },
+          ]}
+          footer="Declared by the author"
+        />,
+      ),
+    );
+    const rows = Array.from(container.querySelectorAll(".sh-kv__row"));
+    expect(rows[0].querySelector("dt .sh-kv__note")?.textContent).toBe("While a game runs");
+    expect(rows[1].querySelector(".sh-kv__note")).toBeNull();
+    expect(rows.every((r) => r.getAttribute("tabindex") === "0")).toBe(true);
+    expect(container.querySelector("dl.sh-kv + .sh-section__note")?.textContent).toBe(
+      "Declared by the author",
+    );
+  });
+
   it("names a loading ring by its label, or hides it without one", () => {
     const { container } = render(
       withProvider(

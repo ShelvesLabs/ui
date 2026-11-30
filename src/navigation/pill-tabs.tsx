@@ -16,8 +16,6 @@ export interface ShPillTabsProps<T extends string = string> {
   tabs: ReadonlyArray<ShPillTab<T>>;
   active: T;
   onChange: (id: T) => void;
-  /** @deprecated Every tab shows its label; the option changes nothing. */
-  labels?: "active" | "all";
   /** The L1 and R1 marks at the strip's ends. */
   bumperMarks?: boolean;
   ariaLabel?: string;
