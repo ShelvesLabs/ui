@@ -10,6 +10,11 @@
  * Optional tokens stay undeclared and base.css reads them with a fallback, so by default they
  * follow that token, a plugin's own override of it included:
  *   --sh-switch-on   Fill of a switch that is on, a gradient included. Falls back to --sh-accent.
+ *   --sh-update      Tone of an update waiting (dots, marks, banners). Falls back to --sh-info.
+ *   --sh-mark-halo   The ring that sets a mark apart from its icon, the color around the icon.
+ *                    Falls back to --sh-qam-bg.
+ *   --sh-corner      A theme's corner radius, set by a host on a document's root; every radius
+ *                    token reads it in place of its own value.
  *   --sh-toast-lines How many lines a toast's body takes at most. Falls back to 3. */
 :where(:root) {
   /* Surfaces. A Quick Access panel paints nothing of its own, so the client's panel, or a theme's,
@@ -102,12 +107,13 @@
   --sh-log-on-level: #0b1016;
 
   /* Shape, the same in both densities */
-  --sh-radius-xs: 2px;
-  --sh-radius-card: 3px;
-  --sh-radius-sm: 4px;
-  --sh-radius-md: 8px;
-  --sh-radius-lg: 12px;
+  --sh-radius-xs: var(--sh-corner, 2px);
+  --sh-radius-card: var(--sh-corner, 3px);
+  --sh-radius-sm: var(--sh-corner, 4px);
+  --sh-radius-md: var(--sh-corner, 8px);
+  --sh-radius-lg: var(--sh-corner, 12px);
   --sh-radius-pill: 999px;
+  --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
 
   /* Pointer targets, the same in both densities */
@@ -124,7 +130,7 @@
   /* Toasts: the client's own look */
   --sh-toast-width: 340px;
   --sh-toast-bg: linear-gradient(180deg, #2b323c, #1c2027);
-  --sh-toast-radius: 6px;
+  --sh-toast-radius: var(--sh-corner, 6px);
   --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --sh-toast-icon: 44px;
 
@@ -200,11 +206,14 @@
   --sh-mark-h: 22px;
   --sh-icon: 20px;
   --sh-icon-sm: 16px;
-  --sh-plugin-icon: 30px;
+  --sh-icon-tile: 30px;
   --sh-knob: 22px;
   --sh-switch-w: 38px;
   --sh-slider-track: 6px;
   --sh-slider-knob: 24px;
+  --sh-slider-inline-w: 200px;
+  --sh-slider-inline-page-w: 250px;
+  --sh-shelf-h: 171px;
   --sh-circle-sm: 36px;
   --sh-circle-lg: 56px;
   --sh-section-h: 48px;
@@ -273,11 +282,14 @@
   --sh-mark-h: 16px;
   --sh-icon: 16px;
   --sh-icon-sm: 12px;
-  --sh-plugin-icon: 24px;
+  --sh-icon-tile: 24px;
   --sh-knob: 20px;
   --sh-switch-w: 34px;
   --sh-slider-track: 4px;
   --sh-slider-knob: 18px;
+  --sh-slider-inline-w: 120px;
+  --sh-slider-inline-page-w: 120px;
+  --sh-shelf-h: 120px;
   --sh-circle-sm: 30px;
   --sh-circle-lg: 44px;
   --sh-section-h: 36px;
@@ -294,4 +306,194 @@
 
   --sh-box-bg: #3d4450;
   --sh-box-text: #fff;
+}
+
+/* Looks: the client's by default, and the library's own: its own colors, radii, heights and type,
+ * focus as a white ring with a blue glow, and its own drawing of the pieces, as the organization's
+ * mockups draw them.
+ * base.css reads each look token with the client's value as its fallback, so only `own` declares
+ * them, and `client` sets them back to their initial value inside an `own` element.
+ * A root the host forces a look on carries data-sh-look-forced: inside it, the forced look's
+ * values win over an element's own look, by the one attribute outside :where(). */
+:where([data-sh-look="own"]),
+:where([data-sh-look-forced="own"]) [data-sh-look] {
+  --sh-seg-gap: 2px;
+  --sh-seg-pad: 3px;
+  --sh-seg-radius: var(--sh-radius-md);
+  --sh-seg-track: var(--sh-surface);
+  --sh-seg-opt-radius: calc(var(--sh-seg-radius) - var(--sh-seg-pad));
+  --sh-seg-opt-bg: transparent;
+  --sh-seg-opt-text: var(--sh-text);
+  --sh-seg-checked: rgba(255, 255, 255, 0.08);
+  --sh-btn-primary-bg: var(--sh-accent);
+  --sh-btn-primary-text: var(--sh-text-on-accent);
+  --sh-btn-primary-focus-bg: var(--sh-focus);
+  --sh-btn-primary-focus-text: var(--sh-text-on-focus);
+  --sh-box-radius: var(--sh-radius-md);
+  --sh-box-label-weight: 600;
+  --sh-page-row-focus-bg: var(--sh-row-panel);
+  --sh-card-focus-bg: var(--sh-surface-row);
+  --sh-box-focus-ring: 0 0 0 2px var(--sh-focus);
+  --sh-field-radius: var(--sh-radius-sm);
+  --sh-field-look-bg: var(--sh-page-bg);
+  --sh-field-border: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
+  --sh-field-text: var(--sh-text);
+  --sh-banner-border: 0 0 0 3px;
+  --sh-banner-radius: 0 var(--sh-radius-sm) var(--sh-radius-sm) 0;
+  --sh-banner-tint: 12%;
+  --sh-banner-ground: transparent;
+  --sh-knob-inset: 3px;
+  --sh-slider-cols: auto auto minmax(0, 1fr) auto;
+  --sh-slider-track-col: 3;
+  --sh-slider-ends-display: contents;
+  --sh-slider-ends-size: var(--sh-fs-xs);
+  --sh-slider-ends-weight: 400;
+  --sh-slider-ends-spacing: 0;
+  --sh-slider-ends-case: none;
+  --sh-slider-ends-color: var(--sh-text-faint);
+  --sh-slider-end-gap: var(--sh-gap-md);
+  --sh-section-title-size: var(--sh-fs-sm);
+  --sh-section-title-weight: 700;
+  --sh-section-title-spacing: 0.08em;
+  --sh-section-title-color: rgba(255, 255, 255, 0.8);
+  --sh-list-radius: var(--sh-radius-md);
+  --sh-look-text: #fff;
+  --sh-look-text-dim: rgba(255, 255, 255, 0.65);
+  --sh-look-text-faint: rgba(255, 255, 255, 0.45);
+  --sh-look-link: #7aa9d6;
+  --sh-look-check: var(--sh-accent);
+  --sh-look-page-bg: #0e1116;
+  --sh-look-page-gradient: none;
+  --sh-look-qam-bg: #0e1015;
+  --sh-look-menu-bg: #1b1f27;
+  --sh-look-focus-bg: rgba(255, 255, 255, 0.18);
+  --sh-look-control-bg: rgba(255, 255, 255, 0.08);
+  --sh-look-radius-xs: var(--sh-corner, 4px);
+  --sh-focus-glow: 0 0 12px rgba(90, 160, 255, 0.6);
+  --sh-ctl-focus-bg: rgba(255, 255, 255, 0.14);
+  --sh-ctl-focus-text: #fff;
+  --sh-ctl-focus-ring: 0 0 0 2px var(--sh-focus), 0 0 12px rgba(90, 160, 255, 0.6);
+  --sh-row-line: transparent;
+  --sh-selected-image: none;
+  --sh-selected-bg: rgba(255, 255, 255, 0.08);
+  --sh-switch-grow: 8px;
+  --sh-switch-rise: 4px;
+  --sh-switch-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --sh-look-knob-shadow: none;
+  --sh-row-switch-track: rgba(255, 255, 255, 0.08);
+  --sh-row-switch-ring: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --sh-row-knob-at: 3px;
+  --sh-row-knob-size: calc(var(--sh-knob) - 2px);
+  --sh-row-knob-edge: 0 solid transparent;
+  --sh-look-slider-knob: 16px;
+  --sh-slider-track-radius: var(--sh-radius-pill);
+  --sh-slider-value-weight: 700;
+  --sh-look-btn-h: 36px;
+  --sh-btn-fs: var(--sh-fs-sm);
+  --sh-pick-h: 32px;
+  --sh-pick-pad-y: 0;
+  --sh-pick-radius: var(--sh-radius-sm);
+  --sh-pick-bg: rgba(255, 255, 255, 0.08);
+  --sh-pick-fs: var(--sh-fs-sm);
+  --sh-seg-checked-weight: 600;
+  --sh-tab-radius: var(--sh-radius-sm);
+  --sh-tab-fs: var(--sh-fs-sm);
+  --sh-tab-weight: 400;
+  --sh-tab-spacing: 0;
+  --sh-tab-case: none;
+  --sh-tab-selected-bg: rgba(255, 255, 255, 0.08);
+  --sh-tab-count-pad: 0 6px;
+  --sh-tab-count-bg: var(--sh-accent);
+  --sh-tab-count-text: #fff;
+}
+:where([data-sh-look="client"]),
+:where([data-sh-look-forced="client"]) [data-sh-look] {
+  --sh-seg-gap: initial;
+  --sh-seg-pad: initial;
+  --sh-seg-radius: initial;
+  --sh-seg-track: initial;
+  --sh-seg-opt-radius: initial;
+  --sh-seg-opt-bg: initial;
+  --sh-seg-opt-text: initial;
+  --sh-seg-checked: initial;
+  --sh-btn-primary-bg: initial;
+  --sh-btn-primary-text: initial;
+  --sh-btn-primary-focus-bg: initial;
+  --sh-btn-primary-focus-text: initial;
+  --sh-box-radius: initial;
+  --sh-box-label-weight: initial;
+  --sh-page-row-focus-bg: initial;
+  --sh-card-focus-bg: initial;
+  --sh-box-focus-ring: initial;
+  --sh-field-radius: initial;
+  --sh-field-look-bg: initial;
+  --sh-field-border: initial;
+  --sh-field-text: initial;
+  --sh-banner-border: initial;
+  --sh-banner-radius: initial;
+  --sh-banner-tint: initial;
+  --sh-banner-ground: initial;
+  --sh-knob-inset: initial;
+  --sh-slider-cols: initial;
+  --sh-slider-track-col: initial;
+  --sh-slider-ends-display: initial;
+  --sh-slider-ends-size: initial;
+  --sh-slider-ends-weight: initial;
+  --sh-slider-ends-spacing: initial;
+  --sh-slider-ends-case: initial;
+  --sh-slider-ends-color: initial;
+  --sh-slider-end-gap: initial;
+  --sh-section-title-size: initial;
+  --sh-section-title-weight: initial;
+  --sh-section-title-spacing: initial;
+  --sh-section-title-color: initial;
+  --sh-list-radius: initial;
+  --sh-look-text: initial;
+  --sh-look-text-dim: initial;
+  --sh-look-text-faint: initial;
+  --sh-look-link: initial;
+  --sh-look-check: initial;
+  --sh-look-page-bg: initial;
+  --sh-look-page-gradient: initial;
+  --sh-look-qam-bg: initial;
+  --sh-look-menu-bg: initial;
+  --sh-look-focus-bg: initial;
+  --sh-look-control-bg: initial;
+  --sh-look-radius-xs: initial;
+  --sh-focus-glow: initial;
+  --sh-ctl-focus-bg: initial;
+  --sh-ctl-focus-text: initial;
+  --sh-ctl-focus-ring: initial;
+  --sh-row-line: initial;
+  --sh-selected-image: initial;
+  --sh-selected-bg: initial;
+  --sh-switch-grow: initial;
+  --sh-switch-rise: initial;
+  --sh-switch-edge: initial;
+  --sh-look-knob-shadow: initial;
+  --sh-row-switch-track: initial;
+  --sh-row-switch-ring: initial;
+  --sh-row-knob-at: initial;
+  --sh-row-knob-size: initial;
+  --sh-row-knob-edge: initial;
+  --sh-look-slider-knob: initial;
+  --sh-slider-track-radius: initial;
+  --sh-slider-value-weight: initial;
+  --sh-look-btn-h: initial;
+  --sh-btn-fs: initial;
+  --sh-pick-h: initial;
+  --sh-pick-pad-y: initial;
+  --sh-pick-radius: initial;
+  --sh-pick-bg: initial;
+  --sh-pick-fs: initial;
+  --sh-seg-checked-weight: initial;
+  --sh-tab-radius: initial;
+  --sh-tab-fs: initial;
+  --sh-tab-weight: initial;
+  --sh-tab-spacing: initial;
+  --sh-tab-case: initial;
+  --sh-tab-selected-bg: initial;
+  --sh-tab-count-pad: initial;
+  --sh-tab-count-bg: initial;
+  --sh-tab-count-text: initial;
 }

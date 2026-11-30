@@ -1,26 +1,47 @@
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
+import { cx } from "../kernel";
 
 export interface ShKeyValueItem {
   key: string;
   label: ReactNode;
   value: ReactNode;
+  /** A line under the label. */
+  note?: ReactNode;
   /** Monospaced value (default true, as in the Status tab). */
   mono?: boolean;
 }
 
+export interface ShKeyValueProps {
+  items: ReadonlyArray<ShKeyValueItem>;
+  /** A note under the list. */
+  footer?: ReactNode;
+  ariaLabel?: string;
+  className?: string;
+}
+
 /** Read-only key/value pairs; each row is focusable so long lists scroll with the D-pad. */
-export function ShKeyValue(p: { items: ReadonlyArray<ShKeyValueItem>; ariaLabel?: string }) {
-  return (
-    <dl className="sh-kv" aria-label={p.ariaLabel}>
+export function ShKeyValue(p: ShKeyValueProps) {
+  const list = (
+    <dl className={cx("sh-kv", p.className)} aria-label={p.ariaLabel}>
       {p.items.map((item) => (
         <ShFocusable key={item.key} className="sh-kv__row sh-row" focusable>
-          <dt className="sh-kv__key">{item.label}</dt>
+          <dt className="sh-kv__key">
+            {item.label}
+            {item.note ? <span className="sh-kv__note">{item.note}</span> : null}
+          </dt>
           <dd className={item.mono === false ? "sh-kv__value" : "sh-kv__value sh-mono"}>
             {item.value}
           </dd>
         </ShFocusable>
       ))}
     </dl>
+  );
+  if (!p.footer) return list;
+  return (
+    <div>
+      {list}
+      <p className="sh-section__note">{p.footer}</p>
+    </div>
   );
 }

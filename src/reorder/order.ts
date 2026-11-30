@@ -1,6 +1,7 @@
 export const ROW = "data-sh-reorder-row";
 export const TARGET = "data-sh-reorder-target";
 export const LABEL = "data-sh-reorder-label";
+export const PLACE = "data-sh-drop-place";
 
 export const noop = () => undefined;
 

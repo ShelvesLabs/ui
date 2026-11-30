@@ -1,10 +1,14 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
+import { useEffect } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
+  ShConfirm,
+  ShDropdownRow,
   ShIndent,
   ShProvider,
   ShRow,
+  ShToggleRow,
   ensureStyles,
   focusElement,
   openInHostModal,
@@ -181,6 +185,23 @@ describe("Host port", () => {
     expect(texts(OWN)).toEqual([".x{}"]);
   });
 
+  it("holds its CSS in the commit that mounts it, before the effects inside it run", () => {
+    let seen: (string | null)[] = [];
+    function Inside() {
+      useEffect(() => {
+        seen = texts(OWN);
+      }, []);
+      return null;
+    }
+    const { unmount } = render(
+      <ShProvider pluginId="a" css=".x{}">
+        <Inside />
+      </ShProvider>,
+    );
+    expect(seen).toEqual([".x{}"]);
+    unmount();
+  });
+
   it("releases the stylesheet with its last holder, and when the text changes", () => {
     const first = render(<ShProvider pluginId="a" css=".x{}" />);
     const second = render(<ShProvider pluginId="b" css=".x{}" />);
@@ -305,5 +326,39 @@ describe("Host port", () => {
     expect(own).toHaveBeenCalledTimes(3);
     expect(focusElement(yes, null)).toBe(false);
     expect(seen).toHaveLength(1);
+  });
+});
+
+describe("Outside a host", () => {
+  it("draws the library's own pieces with an empty port and with a port missing members", () => {
+    const ports: HostUiPort[] = [
+      {},
+      { focus: {}, dialogs: {}, choice: { ActionMenu: () => null } },
+      { revisions: { "controls.ToggleRow": 2 } },
+    ];
+    for (const ui of ports) {
+      const { container } = render(
+        <ShProvider pluginId="outside" ui={ui}>
+          <ShToggleRow label="Shelves on Home" checked onChange={() => undefined} />
+          <ShDropdownRow
+            label="Order"
+            menuTitle="Order"
+            value="a"
+            options={[{ value: "a", label: "A" }]}
+            onChange={() => undefined}
+          />
+          <ShConfirm
+            title="Delete?"
+            confirmLabel="Delete"
+            cancelLabel="Keep"
+            onConfirm={() => {}}
+          />
+        </ShProvider>,
+      );
+      expect(container.querySelector(".sh-row[role='switch']")?.getAttribute("tabindex")).toBe("0");
+      click(container.querySelectorAll(".sh-row")[1]);
+      expect(container.querySelector("[role='listbox']")).not.toBeNull();
+      expect(container.querySelector(".sh-confirm")).not.toBeNull();
+    }
   });
 });

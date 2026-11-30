@@ -22,9 +22,13 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | Entry | What it is |
 |---|---|
 | `@shelveshub/ui/tokens.css`, `@shelveshub/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveshub/ui` | `ShProvider` and the React components: rows, buttons, fields, pickers, menus, dialogs, tabs, pages, tiles, shelves, feedback, button marks, keys and art |
+| `@shelveshub/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts and the notification centre, button marks, keys and art |
+| `@shelveshub/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveshub/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
-| `@shelveshub/ui/hub` | The hub's own screens: plugin and hub rows, catalog cards, side panel, toasts, notification center |
+| `@shelveshub/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
+| `@shelveshub/ui/people` | Avatars, person rows and lists, from the plugin's own data |
+| `@shelveshub/ui/qr-code` | A QR code drawn from a text, and its encoder |
+| `@shelveshub/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
 | `@shelveshub/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveshub/ui/host-react`, `@shelveshub/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveshub/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
@@ -56,6 +60,67 @@ the client's that throws while it is drawn gives its place to the library's own 
 library tells the host through `host.ui.reportFailure` when the host has it. If the bundler
 cannot import CSS, pass `css={libraryCss}` (from `@shelveshub/ui/css-text`) to `ShProvider`, or
 call `ensureStyles(document, libraryCss)` from `@shelveshub/ui/vanilla` without React.
+
+## Looks and corners
+
+`look="own"` on `ShProvider`, or `data-sh-look="own"` on any element, draws the pieces as the
+organization's mockups do: the segmented group on a track, a filled primary button, ringed page
+rows, bordered fields, warning boxes with a start border, an inset switch knob and spaced section
+titles. `client`, the default, brings the client's look back inside it. Every difference is a
+token, so a theme changes either look the same way.
+
+The user can choose one look for every plugin in the host's settings. A host that offers the
+choice puts it on its `ui` map (`host.ui.look`), and `ShProvider` draws in the forced look whatever
+look it is given, nested roots and `data-sh-look` elements inside it included, switching in place
+when the user changes it. `useSh().look` is the look that applies, and `useSh().lookForced` says
+whether the host forced it. Without React, pass `forcedLook: host.ui.look?.current()` to the
+vanilla `root`.
+
+A selected or checked option is told by its fill and its text. Inside a track or a box its
+corners follow the track's, less the inset, and a tab or a dropdown box takes the small radius; a
+theme that wants pills sets `--sh-seg-opt-radius`, `--sh-tab-radius` or `--sh-pick-radius` to
+`var(--sh-radius-pill)`.
+
+A host that knows the user's theme rounds its corners sets `--sh-corner` on a document's root, and
+every radius token follows it; marks of a state and pills keep their shape.
+
+## A mark on a tab
+
+A plugin that draws its own tab in the client's strip puts the icon in a root on the `strip`
+surface, which takes the tab's color and font, and names the tab with the mark's label:
+
+```tsx
+const title = nameWithMark("My Plugin", mark); // "My Plugin, 3 unread"
+const icon = (
+  <ShProvider pluginId="my-plugin" surface="strip" css={libraryCss}>
+    <ShMarkedIcon icon={<MyIcon />} size="strip" mark={mark} labelInName />
+  </ShProvider>
+);
+```
+
+## Outside a host
+
+Without a host, give the library the client's components that `@shelveshub/steam` finds in what the
+client has mounted:
+
+```tsx
+import { createClientUi } from "@shelveshub/steam";
+
+const clientUi = createClientUi({ react: React });
+clientUi.read();
+
+<ShProvider pluginId="my-plugin" ui={clientUi.map}>…</ShProvider>
+```
+
+The map fills as reads find members. With an empty map, or one missing members, each piece draws
+its own form, so the panel works either way.
+
+## Dialogs from anywhere
+
+`openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
+host's modal stack from code that runs outside a render, such as a menu action or a route: `place`
+is a root's context (`useSh()`) or `{ ui: host.ui, pluginId }`. Each returns a handle whose `close()`
+takes the dialog off the stack, or `null` when the host has no modal stack.
 
 ## Using the components without bundling React
 

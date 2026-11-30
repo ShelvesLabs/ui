@@ -4,7 +4,7 @@ import type { CSSProperties, ReactNode } from "react";
 export function IconTile(p: { className: string; bg?: string; children: ReactNode }) {
   const style = p.bg ? ({ "--sh-icon-bg": p.bg } as CSSProperties) : undefined;
   return (
-    <span className={`sh-plugin-icon ${p.className}`} style={style}>
+    <span className={`sh-icon-tile ${p.className}`} style={style}>
       {p.children}
     </span>
   );

@@ -2,7 +2,6 @@ import { act, useState } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   ShActionGroup,
-  ShBadge,
   ShButton,
   ShChip,
   ShCircleButton,
@@ -19,13 +18,9 @@ import {
   ShToggleRow,
   ShValueRow,
 } from "../src";
-import type {
-  ShBackProps,
-  ShBadgeProps,
-  ShCircleButtonProps,
-  ShSegmentedOption,
-  ShTagTone,
-} from "../src";
+import type { ShBackProps, ShCircleButtonProps, ShSegmentedOption, ShTagTone } from "../src";
+import { ShBadge } from "../src";
+import type { ShBadgeProps } from "../src";
 import {
   BUTTON_CODES,
   click,
@@ -143,6 +138,30 @@ describe("Controls", () => {
     expect(withMeta.querySelector(".sh-chevron")).not.toBeNull();
     expect(bare.querySelector(".sh-row__meta")).toBeNull();
     expect(bare.querySelector(".sh-chevron")).not.toBeNull();
+  });
+
+  it("draws a nav row's state as a dot before the chevron and its line on top", () => {
+    const { container } = render(
+      withProvider(
+        <ShNavRow
+          label="ShelvesHub"
+          meta="4 plugins"
+          state="warning"
+          stateLabel="Paused"
+          line="top"
+        />,
+      ),
+    );
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    const parts = Array.from(row.querySelector(".sh-row__control")?.children ?? []);
+    expect(parts.map((part) => part.getAttribute("class"))).toEqual([
+      "sh-row__meta",
+      "sh-dot",
+      "sh-sr-only",
+      "sh-icon sh-chevron",
+    ]);
+    expect(row.querySelector(".sh-sr-only")?.textContent).toBe("Paused");
+    expect(row.getAttribute("data-sh-line")).toBe("top");
   });
 
   it("draws a button with its variant, shape, icon and a counter above zero", () => {

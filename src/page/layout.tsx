@@ -1,0 +1,106 @@
+import { useState } from "react";
+import type { ReactNode } from "react";
+import { ShFocusable } from "../focus";
+import { ShButton } from "../controls";
+
+export interface ShScrollAreaProps {
+  /** The most it grows to, in px; past it the area scrolls. */
+  maxHeight: number;
+  /** Names the area as a region. */
+  label?: string;
+  children?: ReactNode;
+}
+
+/** Content at most `maxHeight` tall that scrolls itself; never a focus stop. */
+export function ShScrollArea(p: ShScrollAreaProps) {
+  return (
+    <div
+      className="sh-scroll-area"
+      style={{ maxHeight: `${p.maxHeight}px` }}
+      role={p.label ? "region" : undefined}
+      aria-label={p.label}
+    >
+      {p.children}
+    </div>
+  );
+}
+
+export interface ShLetterRailProps {
+  /** Every letter of the rail, in order. */
+  letters: ReadonlyArray<string>;
+  /** The letters that have items; the others are drawn faint and skipped. */
+  available: ReadonlyArray<string>;
+  /** The letter of the items in view. */
+  current?: string;
+  onJump: (letter: string) => void;
+  /** Accessible name of the rail ("Jump to letter"). */
+  label: string;
+}
+
+/** The letters of a long list in a vertical strip beside it; a letter jumps to its items. */
+export function ShLetterRail(p: ShLetterRailProps) {
+  const has = new Set(p.available);
+  return (
+    <ShFocusable className="sh-letter-rail" role="list" aria-label={p.label} flow="vertical">
+      {p.letters.map((letter) =>
+        has.has(letter) ? (
+          <ShFocusable
+            key={letter}
+            as="button"
+            className="sh-letter-rail__letter"
+            aria-current={letter === p.current ? "true" : undefined}
+            focusable
+            onActivate={() => p.onJump(letter)}
+          >
+            {letter}
+          </ShFocusable>
+        ) : (
+          <span
+            key={letter}
+            className="sh-letter-rail__letter"
+            data-sh-empty="true"
+            aria-hidden="true"
+          >
+            {letter}
+          </span>
+        ),
+      )}
+    </ShFocusable>
+  );
+}
+
+/** Blocks on a page in rows, each `span` of the width; every block whole under 960 px. */
+export function ShBlockGrid(p: { children?: ReactNode }) {
+  return <div className="sh-block-grid">{p.children}</div>;
+}
+
+export function ShBlock(p: { span?: "third" | "half" | "whole"; children?: ReactNode }) {
+  return (
+    <div className="sh-block" data-sh-span={p.span ?? "whole"}>
+      {p.children}
+    </div>
+  );
+}
+
+export interface ShListWindowProps<T> {
+  items: ReadonlyArray<T>;
+  render: (item: T, index: number) => ReactNode;
+  /** How many it draws at first, and how many more per press of the button. */
+  size: number;
+  /** The button's text ("Show 50 more"). */
+  moreLabel: ReactNode;
+}
+
+/** The first `size` items of a long list and a button that draws as many more, until all are. */
+export function ShListWindow<T>(p: ShListWindowProps<T>) {
+  const [count, setCount] = useState(p.size);
+  const shown = p.items.slice(0, count);
+  return (
+    <>
+      {shown.map((item, at) => p.render(item, at))}
+      {count < p.items.length ? (
+        <ShButton onActivate={() => setCount((n) => n + p.size)}>{p.moreLabel}</ShButton>
+      ) : null}
+    </>
+  );
+}

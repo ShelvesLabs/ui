@@ -34,7 +34,7 @@ function tileStyle(art?: string, iconBg?: string): CSSProperties | undefined {
 /** A card for a grid of choices: art or an icon, a title with a tag, and a selected state that only
  *  activation changes. */
 export function ShTile(p: ShTileProps) {
-  const icon = p.icon ? <span className="sh-plugin-icon sh-tile__icon">{p.icon}</span> : null;
+  const icon = p.icon ? <span className="sh-icon-tile sh-tile__icon">{p.icon}</span> : null;
   return (
     <ShFocusable
       as="button"
@@ -93,6 +93,7 @@ export function ShTileGrid(p: ShTileGridProps) {
     <ShFocusable
       className={cx("sh-tile-grid", p.className)}
       style={style}
+      data-sh-tile-min={p.minWidth ? "custom" : undefined}
       role={p.label ? "group" : undefined}
       aria-label={p.label}
     >

@@ -975,6 +975,33 @@ describe("Reorder list", () => {
       act(() => grab?.());
       expect(h.grabbed()).toEqual([]);
     });
+    it("opens the entries a row menu answers with under the row, titled, and gives focus back", () => {
+      const focus = vi.fn(() => true);
+      const run = vi.fn();
+      const h = hosted(
+        ["a", "b"],
+        {
+          grabButton: "x",
+          rowAction: vi.fn(),
+          rowMenu: (i: Item) =>
+            i.id === "a" ? [{ id: "pin", label: `Pin ${i.id}`, onSelect: run }] : [],
+          rowMenuText: "Options",
+          rowMenuTitle: "Shelf",
+        },
+        { focus: { moveTo: focus } },
+      );
+      h.send("b", "onButtonDown", press(MENU));
+      expect(h.row("b").querySelector('[role="menu"]')).toBeNull();
+      h.send("a", "onButtonDown", press(MENU));
+      const list = h.row("a").querySelector(".sh-row__after .sh-dropdown [role='menu']");
+      expect(list?.getAttribute("aria-label")).toBe("Shelf");
+      const entry = list?.querySelector('[role="menuitem"]') as HTMLElement;
+      expect(entry.textContent).toBe("Pin a");
+      act(() => entry.click());
+      expect(run).toHaveBeenCalledTimes(1);
+      expect(h.row("a").querySelector('[role="menu"]')).toBeNull();
+      expect(focus).toHaveBeenLastCalledWith(h.target("a"));
+    });
   });
 
   describe("Keyboard fallback", () => {

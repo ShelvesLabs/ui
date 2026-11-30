@@ -1,5 +1,5 @@
 import { useState } from "react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
 export interface ShArtBoxProps {
@@ -7,6 +7,8 @@ export interface ShArtBoxProps {
   src?: string;
   /** What the art shows, drawn over the box when there is no image. */
   title?: ReactNode;
+  /** A color or a gradient the box shows in place of the page color, behind or without an image. */
+  fill?: string;
   /** The image's alternative text; empty by default, as the title or the label names the art. */
   alt?: string;
   /** `portrait` (2:3) by default, `square` or `landscape` (16:9). */
@@ -31,8 +33,9 @@ export function ShArtBox(p: ShArtBoxProps) {
   const [loading, setLoading] = useState<Loading | null>(null);
   const status = loading?.src === p.src ? loading?.status : undefined;
   const shown = Boolean(p.src) && status !== "failed";
+  const fill = p.fill ? ({ "--sh-art-fill": p.fill } as CSSProperties) : undefined;
   const frame = (
-    <span className="sh-art-box__frame">
+    <span className="sh-art-box__frame" style={fill}>
       {shown ? (
         <img
           className="sh-art-box__img"

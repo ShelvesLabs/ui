@@ -183,7 +183,7 @@ export interface Harness {
   grabbed: () => string[];
 }
 
-export interface Setup {
+export interface ReorderOptions {
   ui?: HostUiPort | false;
   doc?: Document;
   wrap?: (list: ReactElement) => ReactElement;
@@ -197,9 +197,9 @@ export function unmountAll() {
 // Renders a reorder list in a library root, with the host doubles unless `ui` is false.
 export function mount(
   props: Partial<ShReorderListProps<Item>> & { items: Item[] },
-  setup: Setup = {},
+  options: ReorderOptions = {},
 ): Harness {
-  const doc = setup.doc ?? document;
+  const doc = options.doc ?? document;
   const container = doc.createElement("div");
   doc.body.appendChild(container);
   const root = createRoot(container);
@@ -216,8 +216,8 @@ export function mount(
       />
     );
     return (
-      <ShProvider pluginId="game-notes" ui={setup.ui === false ? undefined : setup.ui}>
-        {setup.wrap ? setup.wrap(list) : list}
+      <ShProvider pluginId="game-notes" ui={options.ui === false ? undefined : options.ui}>
+        {options.wrap ? options.wrap(list) : list}
       </ShProvider>
     );
   };
@@ -311,9 +311,14 @@ export function timers(win: Window = window) {
   };
 }
 
-// Rows report boxes of the given heights (40 px by default), stacked from the top in the order
-// of their visual positions, or in document order without them.
-export function boxes(heights: Record<string, number> = {}) {
+// Rows report boxes of the given heights (40 px by default), stacked from the top `gap` apart in
+// the order of their visual positions, or in document order without them; with `wide`, rows that
+// wide lie side by side from the left instead.
+export function boxes(
+  heights: Record<string, number> = {},
+  layout: { gap?: number; wide?: number } = {},
+) {
+  const { gap = 0, wide } = layout;
   return vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (
     this: Element,
   ) {
@@ -332,14 +337,16 @@ export function boxes(heights: Record<string, number> = {}) {
       )
       .sort((a, b) => a[1] - b[1])
       .map(([r]) => r);
-    let top = 0;
+    let at = 0;
     for (const r of ordered) {
       const height = heights[r.getAttribute("data-sh-reorder-row") as string] ?? 40;
       if (r === this) {
-        const box = { ...empty, top, y: top, bottom: top + height, height, width: 100, right: 100 };
+        const box = wide
+          ? { ...empty, left: at, x: at, right: at + wide, width: wide, bottom: 40, height: 40 }
+          : { ...empty, top: at, y: at, bottom: at + height, height, width: 100, right: 100 };
         return { ...box, toJSON: () => box } as DOMRect;
       }
-      top += height;
+      at += (wide ?? height) + gap;
     }
     return { ...empty, toJSON: () => empty } as DOMRect;
   });
@@ -389,7 +396,7 @@ export function clickOn(target: EventTarget, count = 1): MouseEvent {
 // Records reads of the global window's sizes and of the global document's roots.
 export function globalReads() {
   const reads: string[] = [];
-  const watch = (target: object, names: string[]) =>
+  const spyAll = (target: object, names: string[]) =>
     names.map((name) => {
       const read = Reflect.get(target, name);
       return vi.spyOn(target as Record<string, unknown>, name, "get").mockImplementation(() => {
@@ -398,8 +405,8 @@ export function globalReads() {
       });
     });
   const spies = [
-    ...watch(window, ["innerWidth", "innerHeight", "outerWidth", "outerHeight"]),
-    ...watch(document, ["documentElement", "body"]),
+    ...spyAll(window, ["innerWidth", "innerHeight", "outerWidth", "outerHeight"]),
+    ...spyAll(document, ["documentElement", "body"]),
   ];
   return { reads, restore: () => spies.forEach((spy) => spy.mockRestore()) };
 }

@@ -7,18 +7,22 @@
 
 /* Root */
 :where([data-sh-plugin]) {
-  color: var(--sh-text);
+  color: var(--sh-look-text, var(--sh-text));
   font-family: var(--sh-font);
   font-size: var(--sh-fs-md);
   line-height: 1.35;
   box-sizing: border-box;
   -webkit-font-smoothing: antialiased;
 }
-:where([data-sh-plugin]) :where(*, *::before, *::after) { box-sizing: inherit; }
+:where([data-sh-plugin]) :where(*) { box-sizing: inherit; }
+/* A pseudo-element inside :where() or :is() drops out of the list, so these stand apart. */
+:where([data-sh-plugin]) *::before, :where([data-sh-plugin]) *::after { box-sizing: inherit; }
 :where([data-sh-plugin][data-sh-surface="page"]) { --sh-row-h: var(--sh-row-h-page); }
 :where([data-sh-plugin][data-sh-surface="qam"]) { background: var(--sh-panel-bg); }
+/* A tab's icon: the root follows the tab's own color and font, selected or not. */
+:where([data-sh-plugin][data-sh-surface="strip"]) { display: inline-flex; color: inherit; font: inherit; }
 :where([data-sh-plugin]) :where(button) { font: inherit; color: inherit; }
-:where([data-sh-plugin]) :where(a) { color: var(--sh-link); }
+:where([data-sh-plugin]) :where(a) { color: var(--sh-look-link, var(--sh-link)); }
 :where([data-sh-plugin]) .sh-sr-only {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
@@ -28,28 +32,29 @@
 
 /* Text: the client's styles of text, on the tokens. */
 :where([data-sh-plugin]) .sh-text-title { font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-text-heading { font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-text); }
-:where([data-sh-plugin]) .sh-text-body { font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); color: var(--sh-text); }
-:where([data-sh-plugin]) .sh-text-desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-text-note { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-text-heading { font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-text-body { font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-text-desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-text-note { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Focus. Controls and tabs fill white further down, under "Focus on controls". */
 :where([data-sh-plugin]) .sh-focusable { outline: none; cursor: pointer; transition: background var(--sh-ease), color var(--sh-ease), box-shadow var(--sh-ease); }
-/* Capsules and tiles are focus stops even without an action, so they get the ring without .sh-focusable. */
-:where([data-sh-plugin]) :is(.sh-focusable, .sh-capsule, .sh-tile):is(.sh-focus, .gpfocus, :focus-visible) {
+/* Tiles, the pickers' areas and a code block's body are focus stops even without an action, so they
+ * get the ring without .sh-focusable. */
+:where([data-sh-plugin]) :is(.sh-focusable, .sh-tile, .sh-color-area, .sh-hue, .sh-rating, .sh-code__body):is(.sh-focus, .gpfocus, :focus-visible) {
   outline: none;
-  box-shadow: 0 0 0 2px var(--sh-focus);
+  box-shadow: 0 0 0 2px var(--sh-focus), var(--sh-focus-glow, 0 0 transparent);
 }
 /* Rows, cards and notifications show focus as a band behind them, as the client's Quick Access
  * rows do, read-only ones too. Only the color changes, so a selected row keeps its mark under focus. */
 :where([data-sh-plugin]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification):is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
   outline: none;
-  background-color: var(--sh-focus-bg);
+  background-color: var(--sh-look-focus-bg, var(--sh-focus-bg));
   box-shadow: none;
   color: var(--sh-text-strong);
 }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { border-radius: var(--sh-radius-xs); }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
 :where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) .sh-notification__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) [aria-disabled="true"] { opacity: 0.4; cursor: default; }
@@ -64,24 +69,34 @@
   width: 100%; text-align: start; border: 0; border-radius: 0; background: transparent;
   animation: sh-enter var(--sh-motion-enter);
 }
-:where([data-sh-plugin]) .sh-row[data-sh-indent="1"] { --sh-indent: 1; }
-:where([data-sh-plugin]) .sh-row[data-sh-indent="2"] { --sh-indent: 2; }
-:where([data-sh-plugin]) .sh-row[data-sh-indent="3"] { --sh-indent: 3; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="1"] { --sh-indent: 1; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="2"] { --sh-indent: 2; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="3"] { --sh-indent: 3; }
+/* A row the host lends has no side inset of its own: its frame gives it the row's. The client's
+ * toggle row ends its switch 4 px inside its own end, where the ring of a focused switch goes, so
+ * its frame gives that much less at the end and the switch ends where the library's does. */
+:where([data-sh-plugin]) .sh-member-row {
+  --sh-indent: 0;
+  padding-inline-start: calc(var(--sh-pad-x) + var(--sh-indent) * var(--sh-indent-step));
+  padding-inline-end: calc(var(--sh-pad-x) - var(--sh-member-room, 0px));
+}
+:where([data-sh-plugin]) .sh-member-row--switch { --sh-member-room: 4px; }
 /* The selected item of a list (the plugin whose side panel is open, the current place): the
  * client's mark, its accent fading out from the left, with white text. */
 :where([data-sh-plugin]) .sh-row[data-sh-selected="true"] {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent);
+  background-image: var(--sh-selected-image, linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent));
+  background-color: var(--sh-selected-bg, transparent);
 }
 /* In a Quick Access panel the client draws a line under each row, inset like the text, in one of
  * three weights. */
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row::after {
   content: ""; position: absolute; bottom: 0; left: var(--sh-pad-x); right: var(--sh-pad-x); height: 1px;
-  background: var(--sh-border-strong); pointer-events: none;
+  background: var(--sh-row-line, var(--sh-border-strong)); pointer-events: none;
 }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row[data-sh-line="thick"]::after { height: 1.5px; }
-:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row[data-sh-line="none"]::after { content: none; }
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is([data-sh-line="none"], [data-sh-line="top"])::after { content: none; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within)::after { display: none; }
 /* The hub's own sections and side panel, which the client does not have, keep their rows bare. */
 :where([data-sh-plugin]) :is(.sh-collapsible, .sh-sidecar) .sh-row::after { content: none; }
@@ -90,7 +105,7 @@
   display: flex; align-items: center; gap: var(--sh-gap-md);
   flex: 1 1 auto; min-width: 0; align-self: stretch; background: transparent; border: 0; padding: 0; text-align: start;
 }
-:where([data-sh-plugin]) .sh-row__icon { flex: 0 0 auto; display: inline-flex; color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-row__icon { flex: 0 0 auto; display: inline-flex; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* The text column takes the width the row's other parts leave, whatever its text, and is the
  * container its label asks for that width (see "Labels that do not fit"). */
 :where([data-sh-plugin]) .sh-row__text {
@@ -98,11 +113,11 @@
   container-type: inline-size; overflow: hidden;
 }
 :where([data-sh-plugin]) .sh-row__label { line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-text); }
-:where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-row__value { color: var(--sh-text-faint); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__value { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-row__value { color: var(--sh-look-text-faint, var(--sh-text-faint)); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* A plain value sits at the row's end while it fits on the label's line. Otherwise it goes under
  * the label, as wide as the row, and breaks on words, as the client's value rows do. */
 :where([data-sh-plugin]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-row__value) { flex-wrap: wrap; row-gap: var(--sh-gap-xs); }
@@ -112,7 +127,7 @@
 :where([data-sh-plugin]) .sh-row__text:has(~ .sh-row__control > .sh-row__value) { container-type: normal; }
 :where([data-sh-plugin]) :where(.sh-row__text:has(~ .sh-row__control > .sh-row__value)) > .sh-row__desc { max-width: 120px; min-width: 100%; }
 :where([data-sh-plugin]) .sh-row__after { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
-:where([data-sh-plugin]) .sh-row__meta { color: var(--sh-text-dim); font-size: var(--sh-fs-sm); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-row__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-sm); font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-row-children { display: flex; flex-direction: column; }
 /* A control asked under the label takes the row's width. */
 :where([data-sh-plugin]) :is(.sh-row[data-sh-below="true"], .sh-row[data-sh-below="true"] > .sh-row__main) { flex-wrap: wrap; row-gap: var(--sh-gap-sm); }
@@ -135,9 +150,17 @@
   margin-block-end: var(--sh-row-gap-page);
   padding: var(--sh-row-pad-page);
   padding-inline-start: calc(var(--sh-row-pad-page) + var(--sh-indent) * var(--sh-indent-step));
-  border-radius: var(--sh-radius-xs); background-color: var(--sh-row-panel);
+  border-radius: var(--sh-box-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background-color: var(--sh-row-panel);
 }
-:where([data-sh-plugin][data-sh-surface="page"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { background-color: var(--sh-card-focus); }
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-member-row {
+  margin-block-end: var(--sh-row-gap-page);
+  padding-inline-start: calc(var(--sh-row-pad-page) + var(--sh-indent) * var(--sh-indent-step));
+  padding-inline-end: calc(var(--sh-row-pad-page) - var(--sh-member-room, 0px));
+}
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-row__label { font-weight: var(--sh-box-label-weight, inherit); }
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+  border-radius: var(--sh-box-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background-color: var(--sh-page-row-focus-bg, var(--sh-card-focus)); box-shadow: var(--sh-box-focus-ring, none);
+}
 
 /* Rows inside boxed sections render as cards (settings pages). */
 :where([data-sh-plugin]) .sh-collapsible--box :is(.sh-row, .sh-item-card) {
@@ -147,45 +170,50 @@
   width: auto;
 }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-row { margin-block-end: 0; padding-block: var(--sh-pad-y); padding-inline-end: var(--sh-pad-x); }
-:where([data-sh-plugin]) .sh-collapsible--box .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { background-color: var(--sh-focus-bg); }
+:where([data-sh-plugin]) .sh-collapsible--box .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content { display: flex; flex-direction: column; gap: var(--sh-gap-md); padding: var(--sh-gap-md) 12px 12px; }
 
 /* Switch: the knob is as tall as the track and casts the knob shadow; it slides with a little
  * overshoot, as the client's does. */
 :where([data-sh-plugin]) .sh-switch {
-  position: relative; display: inline-block; width: var(--sh-switch-w); height: var(--sh-knob); flex: 0 0 auto;
-  border-radius: var(--sh-radius-pill); background: var(--sh-switch-track, var(--sh-control-bg));
+  position: relative; display: inline-block; flex: 0 0 auto;
+  width: calc(var(--sh-switch-w) + var(--sh-switch-grow, 0px)); height: calc(var(--sh-knob) + var(--sh-switch-rise, 0px));
+  border-radius: var(--sh-radius-pill); background: var(--sh-switch-track, var(--sh-look-control-bg, var(--sh-control-bg)));
+  box-shadow: var(--sh-switch-edge, none);
   transition: background var(--sh-motion-control), box-shadow var(--sh-motion-control);
 }
 :where([data-sh-plugin]) .sh-switch::after {
-  content: ""; position: absolute; top: 0; left: 0; width: var(--sh-knob); height: var(--sh-knob);
-  border-radius: 50%; background: #fff; box-shadow: var(--sh-knob-shadow); transition: transform var(--sh-motion-knob);
+  content: ""; position: absolute; top: var(--sh-knob-inset, 0px); left: var(--sh-knob-inset, 0px);
+  width: calc(var(--sh-knob) + var(--sh-switch-rise, 0px) - 2 * var(--sh-knob-inset, 0px));
+  height: calc(var(--sh-knob) + var(--sh-switch-rise, 0px) - 2 * var(--sh-knob-inset, 0px));
+  border-radius: 50%; background: #fff; box-shadow: var(--sh-look-knob-shadow, var(--sh-knob-shadow)); transition: transform var(--sh-motion-knob);
 }
 /* --sh-switch-on: optional token (see tokens.css); a plugin sets it on its root for its own switches. */
 :where([data-sh-plugin]) .sh-switch[data-sh-on="true"] { background: var(--sh-switch-on, var(--sh-accent)); }
-:where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after { transform: translateX(calc(var(--sh-switch-w) - var(--sh-knob))); }
+:where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after { transform: translateX(calc(var(--sh-switch-w) + var(--sh-switch-grow, 0px) - var(--sh-knob) - var(--sh-switch-rise, 0px))); }
 /* In a focused row the client darkens the off track and draws a larger knob with a gray edge,
  * all on a gray ring. */
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-switch {
-  --sh-switch-track: var(--sh-focus-track);
-  box-shadow: 0 0 0 4px var(--sh-focus-ring);
+  --sh-switch-track: var(--sh-row-switch-track, var(--sh-focus-track));
+  box-shadow: var(--sh-row-switch-ring, 0 0 0 4px var(--sh-focus-ring));
 }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-switch::after {
-  top: -2px; left: -2px; width: calc(var(--sh-knob) + 4px); height: calc(var(--sh-knob) + 4px);
-  border: 2px solid var(--sh-focus-knob-edge);
+  top: var(--sh-row-knob-at, -2px); left: var(--sh-row-knob-at, -2px);
+  width: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px)); height: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px));
+  border: var(--sh-row-knob-edge, 2px solid var(--sh-focus-knob-edge));
 }
 /* Disabled, the client's switch has a gray track, no fill and a gray knob. */
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-switch { background: var(--sh-text-disabled); }
-:where([data-sh-plugin]) [aria-disabled="true"] .sh-switch::after { background: var(--sh-text-faint); }
+:where([data-sh-plugin]) [aria-disabled="true"] .sh-switch::after { background: var(--sh-look-text-faint, var(--sh-text-faint)); }
 
 /* Tick box: the library's own, for picking items; ringed as a switch in a focused row. */
 :where([data-sh-plugin]) .sh-tick {
   position: relative; display: inline-block; flex: 0 0 auto; width: var(--sh-icon); height: var(--sh-icon);
-  border-radius: var(--sh-radius-xs); background: var(--sh-control-bg); transition: background var(--sh-ease), box-shadow var(--sh-ease);
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); transition: background var(--sh-ease), box-shadow var(--sh-ease);
 }
 :where([data-sh-plugin]) .sh-tick[data-sh-on="true"] { background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-tick[data-sh-on="true"]::after {
-  content: ""; position: absolute; left: 34%; top: 14%; width: 30%; height: 52%;
+  content: ""; position: absolute; left: 34%; top: 14%; width: 30%; height: 52%; box-sizing: content-box;
   border: solid var(--sh-text-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-tick { box-shadow: 0 0 0 4px var(--sh-focus-ring); }
@@ -193,9 +221,10 @@
 
 /* Value box (the client's dropdown), count, dot */
 :where([data-sh-plugin]) .sh-pill {
-  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-height: var(--sh-btn-h); padding: var(--sh-pad-y) var(--sh-pill-pad-x);
-  border-radius: var(--sh-radius-xs); background: var(--sh-box-bg); color: var(--sh-box-text);
-  font-size: var(--sh-fs-md); line-height: var(--sh-lh-md);
+  display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  min-height: var(--sh-pick-h, var(--sh-btn-h)); padding: var(--sh-pick-pad-y, var(--sh-pad-y)) var(--sh-pill-pad-x);
+  border-radius: var(--sh-pick-radius, var(--sh-radius-xs)); background: var(--sh-pick-bg, var(--sh-box-bg)); color: var(--sh-box-text);
+  font-size: var(--sh-pick-fs, var(--sh-fs-md)); line-height: var(--sh-lh-md);
 }
 /* The box sits at the row's end, and drops under the label, no wider than the row, wherever the
  * label beside it would get less than its 120 px, so the label stays. In a Quick Access panel it
@@ -212,14 +241,22 @@
 }
 /* A disabled box is faded over the client's disabled ground, and black when focused. */
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-pill { opacity: 0.4; background: var(--sh-disabled-bg); }
-:where([data-sh-plugin]) [aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) .sh-pill { background: #000; color: var(--sh-text); box-shadow: none; }
+:where([data-sh-plugin]) [aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) .sh-pill { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
 /* The box's arrow is the chevron icon turned to point down; a chip keeps its text caret. */
 :where([data-sh-plugin]) .sh-pill__caret { width: var(--sh-icon-sm); height: var(--sh-icon-sm); transform: rotate(90deg); }
 :where([data-sh-plugin]) .sh-caret { font-size: 0.8em; opacity: 0.85; }
+/* The box alone, beside other controls in a row: white with dark text when focused, as in a row. */
+:where([data-sh-plugin]) .sh-dropdown-box { min-width: 0; border: 0; font: inherit; text-align: start; }
+:where([data-sh-plugin]) .sh-dropdown-box:is(.sh-focus, .gpfocus, :focus-visible) {
+  outline: none; background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: var(--sh-focus-lift);
+}
+:where([data-sh-plugin]) .sh-dropdown-box[aria-disabled="true"] { opacity: 0.4; background: var(--sh-disabled-bg); }
+:where([data-sh-plugin]) .sh-dropdown-box[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
+:where([data-sh-plugin]) .sh-dropdown-box__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-count {
   display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--sh-label-h) + 6px); height: var(--sh-label-h); padding: 0 7px;
   border-radius: var(--sh-radius-pill); background: rgba(255, 255, 255, 0.14);
-  font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-text); font-variant-numeric: tabular-nums; letter-spacing: 0;
+  font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-look-text, var(--sh-text)); font-variant-numeric: tabular-nums; letter-spacing: 0;
 }
 :where([data-sh-plugin]) .sh-count[data-sh-tone="accent"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
 /* State is never color alone: each state also has its own shape, plus a text label. */
@@ -227,16 +264,18 @@
 :where([data-sh-plugin]) .sh-dot[data-sh-state="warning"] { background: var(--sh-warning); border-radius: 1px; transform: rotate(45deg) scale(0.9); }
 :where([data-sh-plugin]) .sh-dot[data-sh-state="danger"] { background: var(--sh-danger); border-radius: 1px; }
 :where([data-sh-plugin]) .sh-dot[data-sh-state="off"] { background: transparent; box-shadow: inset 0 0 0 2px var(--sh-off); }
+/* An update waiting: a triangle pointing up, in the update tone (--sh-update, optional). */
+:where([data-sh-plugin]) .sh-dot[data-sh-state="update"] { background: var(--sh-update, var(--sh-info)); border-radius: 0; clip-path: polygon(50% 0, 100% 100%, 0 100%); }
 
 /* Chip, tag, badge */
 :where([data-sh-plugin]) .sh-chip {
   display: inline-flex; align-items: center; gap: 6px; height: var(--sh-chip-h); padding: 0 12px;
-  border: 0; border-radius: var(--sh-radius-pill); background: var(--sh-surface-hi); color: var(--sh-text);
+  border: 0; border-radius: var(--sh-radius-pill); background: var(--sh-surface-hi); color: var(--sh-look-text, var(--sh-text));
   font-size: var(--sh-fs-sm); white-space: nowrap;
 }
 :where([data-sh-plugin]) .sh-chip .sh-icon { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
-:where([data-sh-plugin]) .sh-chip[data-sh-selected="true"] { background: var(--sh-accent-soft); box-shadow: inset 0 0 0 1px var(--sh-accent); }
-:where([data-sh-plugin]) .sh-chip__label { font-size: var(--sh-fs-xs); letter-spacing: 1px; text-transform: uppercase; color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-chip[data-sh-selected="true"] { background: var(--sh-accent-soft); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-chip__label { font-size: var(--sh-fs-xs); letter-spacing: 1px; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-chip__remove { font-size: 0.9em; opacity: 0.85; }
 :where([data-sh-plugin]) .sh-chips { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) :is(.sh-tag, .sh-badge) {
@@ -264,9 +303,10 @@
  * at rest and turns the accent with focus, as the client's does. */
 :where([data-sh-plugin]) .sh-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-height: var(--sh-btn-h); padding: 0 var(--sh-btn-pad-x); border: 0; border-radius: var(--sh-radius-xs);
-  background: var(--sh-control-bg); color: var(--sh-text); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); white-space: nowrap;
+  min-height: var(--sh-look-btn-h, var(--sh-btn-h)); padding: 0 var(--sh-btn-pad-x); border: 0; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
+  background: var(--sh-look-control-bg, var(--sh-control-bg)); color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-btn-fs, var(--sh-fs-md)); line-height: var(--sh-lh-md); white-space: nowrap;
 }
+:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"] { background: var(--sh-btn-primary-bg, var(--sh-look-control-bg, var(--sh-control-bg))); color: var(--sh-btn-primary-text, var(--sh-look-text, var(--sh-text))); }
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="danger"] { background: var(--sh-danger-soft); color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="ghost"] { background: transparent; }
 :where([data-sh-plugin]) .sh-btn[aria-disabled="true"] { background: var(--sh-disabled-bg); }
@@ -274,10 +314,12 @@
 :where([data-sh-plugin]) .sh-btn[data-sh-shape="square"]:has(.sh-count) { width: auto; padding: 0 10px; }
 :where([data-sh-plugin]) .sh-btn[data-sh-shape="wide"] { display: flex; width: auto; padding-block: var(--sh-pad-y); white-space: normal; }
 /* A button straight in a section sits as the client's panel buttons do: 16 px in from each side
- * and 20 px from the next one. */
-:where([data-sh-plugin]) .sh-section > :is(.sh-btn, .sh-btn-set) { margin: 10px var(--sh-pad-x); }
-:where([data-sh-plugin]) .sh-collapsible__content > :is(.sh-btn, .sh-btn-set) { margin: 10px var(--sh-pad-x); }
-:where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > :is(.sh-btn, .sh-btn-set) { margin: 0; }
+ * and 20 px from the next one. A lent button's frame and a bare text box sit the same way. */
+:where([data-sh-plugin]) .sh-section > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }
+:where([data-sh-plugin]) .sh-collapsible__content > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }
+:where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 0; }
+:where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > .sh-input { margin: 8px var(--sh-pad-x); }
+:where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-input { margin: 0; }
 :where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > .sh-segmented { margin: 6px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-segmented { margin: 0; }
 /* The icon buttons of the panel's header and of the side panel's tab bar are the hub's own,
@@ -292,12 +334,14 @@
 :where([data-sh-plugin]) .sh-circle-btn {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   width: var(--sh-circle-sm); height: var(--sh-circle-sm); padding: 0; border: 0; border-radius: var(--sh-radius-sm);
-  background: var(--sh-surface-hi); color: var(--sh-text);
+  background: var(--sh-surface-hi); color: var(--sh-look-text, var(--sh-text));
 }
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-round="true"] { border-radius: 50%; }
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-size="lg"] { width: var(--sh-circle-lg); height: var(--sh-circle-lg); border-radius: 50%; }
-:where([data-sh-plugin]) .sh-circle-btn[aria-pressed="false"] { color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-circle-btn[aria-pressed="false"] { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-tone="danger"] { color: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-circle-btn[data-sh-tone="accent"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
+:where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn)[aria-current="page"] { opacity: 0.4; }
 :where([data-sh-plugin]) .sh-btn-group { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
 /* Button set: buttons side by side, at the end by default, each at least the action width, or
  * stacked at the set's width where they do not fit side by side. The script measures each button
@@ -316,8 +360,8 @@
  * busy its share fills it. */
 :where([data-sh-plugin]) .sh-launch {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px; overflow: hidden;
-  min-height: var(--sh-launch-h); padding: 8px var(--sh-pad-x); border: 0; border-radius: var(--sh-radius-xs);
-  background: var(--sh-control-bg); color: var(--sh-text-strong); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); white-space: nowrap;
+  min-height: var(--sh-launch-h); padding: 8px var(--sh-pad-x); border: 0; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
+  background: var(--sh-look-control-bg, var(--sh-control-bg)); color: var(--sh-text-strong); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); white-space: nowrap;
 }
 :where([data-sh-plugin]) .sh-launch[data-sh-state="play"] { background: var(--sh-ok); }
 :where([data-sh-plugin]) .sh-launch:is([data-sh-state="install"], [data-sh-state="update"]) { background: var(--sh-accent); }
@@ -334,63 +378,73 @@
 
 /* Segmented: the client's group, its options sharing the width, none narrower than its text, and
  * the checked one in the accent.
- * In a section's header it is a strip of pills, its checked option a selected tab. Focus is under
- * "Focus on controls". */
-:where([data-sh-plugin]) .sh-segmented { display: flex; align-items: stretch; gap: var(--sh-gap-sm); flex: 1 1 auto; }
+ * In a section's header it is a strip on a track, its checked option a selected tab, each option
+ * a pill in the client's look and rounded as the track less its inset in the library's own.
+ * Focus is under "Focus on controls". */
+:where([data-sh-plugin]) .sh-segmented {
+  display: flex; align-items: stretch; gap: var(--sh-seg-gap, var(--sh-gap-sm)); flex: 1 1 auto;
+  padding: var(--sh-seg-pad, 0); border-radius: var(--sh-seg-radius, 0); background: var(--sh-seg-track, transparent);
+}
 :where([data-sh-plugin]) .sh-segmented__opt {
   display: inline-flex; flex: 1 1 0; min-width: max-content; align-items: center; justify-content: center; gap: 6px; white-space: nowrap;
-  min-height: var(--sh-segment-h); padding: 0 var(--sh-gap-md); border: 0; border-radius: var(--sh-radius-xs);
-  background: var(--sh-segment-bg); color: var(--sh-text-dim); font-size: var(--sh-fs-segment); transition: background var(--sh-ease);
+  min-height: var(--sh-segment-h); padding: 0 var(--sh-gap-md); border: 0; border-radius: var(--sh-seg-opt-radius, var(--sh-look-radius-xs, var(--sh-radius-xs)));
+  background: var(--sh-seg-opt-bg, var(--sh-segment-bg)); color: var(--sh-seg-opt-text, var(--sh-look-text-dim, var(--sh-text-dim))); font-size: var(--sh-fs-segment); transition: background var(--sh-ease);
 }
 :where([data-sh-plugin]) .sh-segmented__opt[aria-checked="true"] {
-  color: var(--sh-text-strong);
+  color: var(--sh-text-strong); font-weight: var(--sh-seg-checked-weight, inherit);
   background: var(--sh-accent);
-  background: radial-gradient(color-mix(in srgb, var(--sh-accent) 73%, transparent), var(--sh-accent));
+  background: var(--sh-seg-checked, radial-gradient(color-mix(in srgb, var(--sh-accent) 73%, transparent), var(--sh-accent)));
 }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented {
   display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 3px; border-radius: var(--sh-radius-md); background: var(--sh-surface);
 }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt {
-  flex: 0 0 auto; padding: 0 14px; border-radius: var(--sh-radius-pill); background: transparent; color: var(--sh-text); font-size: var(--sh-fs-sm);
+  flex: 0 0 auto; padding: 0 14px; border-radius: var(--sh-seg-opt-radius, var(--sh-radius-round)); background: transparent; color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-fs-sm);
 }
-:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt[aria-checked="true"] { background: var(--sh-control-bg); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt[aria-checked="true"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); color: var(--sh-text-strong); }
 
 /* Slider: label and value on one line, then an optional icon beside the track, then the end labels
  * or the marks under it. The thumb stays inside the track: it moves by the fill along the track
  * less its own width, and the marks sit where its center stops. */
-:where([data-sh-plugin]) .sh-slider-row .sh-row__main { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px 0; padding-block: 4px; }
+:where([data-sh-plugin]) .sh-slider-row .sh-row__main { display: grid; grid-template-columns: var(--sh-slider-cols, auto minmax(0, 1fr)); align-items: center; gap: 8px 0; padding-block: 4px; }
 :where([data-sh-plugin]) .sh-slider__top { grid-column: 1 / -1; display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 /* The label's column is no container here: the value sits on the baseline of the label's first
  * line, and keeps its width while a long label wraps beside it. */
 :where([data-sh-plugin]) .sh-slider__top .sh-row__text { flex: 1 1 auto; container-type: normal; overflow: visible; }
-:where([data-sh-plugin]) .sh-slider__value { flex: 0 0 auto; font-variant-numeric: tabular-nums; }
-:where([data-sh-plugin]) .sh-slider__box { padding: 2px 8px; border-radius: var(--sh-radius-xs); background: var(--sh-control-bg); }
+:where([data-sh-plugin]) .sh-slider__value { flex: 0 0 auto; font-weight: var(--sh-slider-value-weight, inherit); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-slider__box { padding: 2px 8px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__box { background: var(--sh-focus); color: var(--sh-text-on-focus); }
-:where([data-sh-plugin]) .sh-slider__icon { grid-column: 1; display: inline-flex; margin-inline-end: var(--sh-gap-md); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-slider__icon { grid-column: 1; display: inline-flex; margin-inline-end: var(--sh-gap-md); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-slider__icon > * { width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-slider__track {
-  grid-column: 2; position: relative; height: var(--sh-slider-track);
-  margin-block: calc((var(--sh-slider-knob) - var(--sh-slider-track)) / 2); border-radius: var(--sh-radius-pill);
-  background: var(--sh-control-bg); touch-action: none;
+  grid-column: var(--sh-slider-track-col, 2); position: relative; height: var(--sh-slider-track);
+  margin-block: calc((var(--sh-look-slider-knob, var(--sh-slider-knob)) - var(--sh-slider-track)) / 2); border-radius: var(--sh-slider-track-radius, var(--sh-radius-pill));
+  background: var(--sh-look-control-bg, var(--sh-control-bg)); touch-action: none;
 }
 :where([data-sh-plugin]) .sh-slider__fill { position: absolute; inset: 0 auto 0 0; width: var(--sh-fill, 0%); border-radius: inherit; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-slider__thumb {
-  position: absolute; top: 50%; left: var(--sh-fill, 0%); width: var(--sh-slider-knob); height: var(--sh-slider-knob);
+  position: absolute; top: 50%; left: var(--sh-fill, 0%);
+  width: var(--sh-look-slider-knob, var(--sh-slider-knob)); height: var(--sh-look-slider-knob, var(--sh-slider-knob));
   transform: translate(calc(var(--sh-fill, 0%) * -1), -50%);
   border-radius: 50%; background: #fff; box-shadow: var(--sh-knob-shadow); transition: box-shadow var(--sh-motion-control);
 }
-:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__thumb { box-shadow: 0 0 0 3px var(--sh-focus-bg), var(--sh-knob-shadow); }
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__thumb { box-shadow: 0 0 0 3px var(--sh-look-focus-bg, var(--sh-focus-bg)), var(--sh-knob-shadow); }
 :where([data-sh-plugin]) .sh-slider__default {
-  position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--sh-text-dim);
+  position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--sh-look-text-dim, var(--sh-text-dim));
   left: calc(var(--sh-at) * (100% - var(--sh-slider-knob)) + var(--sh-slider-knob) / 2 - 1px);
 }
 :where([data-sh-plugin]) .sh-slider__ends {
-  grid-column: 2; display: flex; justify-content: space-between; gap: var(--sh-gap-md);
-  font-size: var(--sh-fs-xxs); line-height: var(--sh-fs-xxs); font-weight: 700; letter-spacing: 0.5px;
-  text-transform: uppercase; color: var(--sh-slider-ends);
+  grid-column: 2; display: var(--sh-slider-ends-display, flex); justify-content: space-between; gap: var(--sh-gap-md);
+  font-size: var(--sh-slider-ends-size, var(--sh-fs-xxs)); line-height: var(--sh-slider-ends-size, var(--sh-fs-xxs));
+  font-weight: var(--sh-slider-ends-weight, 700); letter-spacing: var(--sh-slider-ends-spacing, 0.5px);
+  text-transform: var(--sh-slider-ends-case, uppercase); color: var(--sh-slider-ends-color, var(--sh-slider-ends));
 }
+/* Where a look lays the ends out as the track's own row, each takes a column beside the track;
+ * under it they are a strip and these columns change nothing. */
+:where([data-sh-plugin]) .sh-slider__ends > :first-child { grid-column: 2; grid-row: 2; margin-inline-end: var(--sh-slider-end-gap, 0); }
+:where([data-sh-plugin]) .sh-slider__ends > :last-child { grid-column: 4; grid-row: 2; margin-inline-start: var(--sh-slider-end-gap, 0); }
 :where([data-sh-plugin]) .sh-slider__marks {
-  grid-column: 2; position: relative; height: calc(var(--sh-fs-xxs) + 5px);
+  grid-column: var(--sh-slider-track-col, 2); position: relative; height: calc(var(--sh-fs-xxs) + 5px);
   font-size: var(--sh-fs-xxs); line-height: var(--sh-fs-xxs); font-weight: 700; letter-spacing: 0.5px;
   text-transform: uppercase; color: var(--sh-slider-ends);
 }
@@ -402,22 +456,36 @@
 :where([data-sh-plugin]) .sh-slider__mark:last-child { left: auto; right: 0; transform: none; }
 :where([data-sh-plugin]) .sh-slider-row[data-sh-marks="true"] :is(.sh-slider__track, .sh-slider__marks) { margin-inline: 10px; }
 :where([data-sh-plugin]) .sh-slider-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) :is(.sh-slider__ends, .sh-slider__marks) { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-row__main {
+  grid-template-columns: auto minmax(0, 1fr) var(--sh-slider-inline-w) auto; column-gap: var(--sh-gap-md);
+}
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-slider-row[data-sh-layout="inline"] .sh-row__main {
+  grid-template-columns: auto minmax(0, 1fr) var(--sh-slider-inline-page-w) auto;
+}
+/* Inline: the icon, the label, the track and the value on one line, in that order. */
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-slider__top { display: contents; }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] :is(.sh-slider__icon, .sh-row__text, .sh-slider__track, .sh-slider__value) { grid-row: 1; }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-slider__icon { grid-column: 1; }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-row__text { grid-column: 2; }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-slider__track { grid-column: 3; }
+:where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-slider__value { grid-column: 4; }
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-slider__fill { background: var(--sh-text-disabled); }
-:where([data-sh-plugin]) [aria-disabled="true"] .sh-slider__thumb { background: var(--sh-text-faint); }
+:where([data-sh-plugin]) [aria-disabled="true"] .sh-slider__thumb { background: var(--sh-look-text-faint, var(--sh-text-faint)); }
 
 /* Field */
 :where([data-sh-plugin]) .sh-field { display: flex; flex-direction: column; gap: var(--sh-gap-sm); padding: 8px 0; }
 :where([data-sh-plugin]) .sh-section > .sh-field { padding-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible__content > .sh-field { padding-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-field { padding-inline: 0; }
-:where([data-sh-plugin]) .sh-field__label { font-size: var(--sh-fs-sm); font-weight: 600; color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-field__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-field__label { font-size: var(--sh-fs-sm); font-weight: 600; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-field__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 
 /* Sections. A section's title is the client's Quick Access group title: uppercase, bold, gray; on a
  * page it is the client's settings subheader. A collapsible section is the hub's own, which the
  * client does not have: small spaced capitals. */
 :where([data-sh-plugin]) .sh-section__title {
-  font-size: var(--sh-fs-md); font-weight: 600; line-height: var(--sh-lh-lg); letter-spacing: 0.5px; text-transform: uppercase; color: var(--sh-text-faint);
+  font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
+  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
 }
 :where([data-sh-plugin]) .sh-collapsible__title {
   font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8);
@@ -426,9 +494,9 @@
 :where([data-sh-plugin]) .sh-section__header { display: flex; align-items: center; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x) 6px; }
 :where([data-sh-plugin]) .sh-section__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-section__control { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); margin-inline-start: auto; }
-:where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title { font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var(--sh-text); }
+:where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title { font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="list"] .sh-count {
-  min-width: 0; height: auto; padding: 0; background: none; color: var(--sh-text-faint); font-size: inherit; font-weight: 400;
+  min-width: 0; height: auto; padding: 0; background: none; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-size: inherit; font-weight: 400;
 }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="detail"] .sh-section__header { min-height: 32px; padding-top: 0; }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="detail"] .sh-section__title {
@@ -442,38 +510,57 @@
   padding: 8px var(--sh-pad-x); border: 0; background: transparent; text-align: start;
 }
 :where([data-sh-plugin]) .sh-collapsible__title { flex: 1 1 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-md); min-width: 0; }
+:where([data-sh-plugin]) .sh-collapsible__main { display: flex; align-items: center; gap: var(--sh-gap-md); flex: 1 1 auto; min-width: 0; align-self: stretch; }
+:where([data-sh-plugin]) .sh-collapsible__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) .sh-collapsible__after { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-collapsible__chevron { font-size: 9px; opacity: 0.75; width: 12px; text-align: center; }
 :where([data-sh-plugin]) .sh-collapsible[data-sh-open="true"] > .sh-collapsible__header { box-shadow: inset 0 -1px 0 var(--sh-border-strong); }
+/* A rounded box never clips its content: Chromium can crash when many fading rows sit under rounded
+ * clips. Its header takes the corners instead, all four while the box is closed. */
 :where([data-sh-plugin]) .sh-collapsible--box {
-  border: 1px solid var(--sh-border-strong); border-radius: var(--sh-radius-lg); background: var(--sh-surface-raised); overflow: hidden;
+  --sh-box-inner-radius: calc(var(--sh-radius-lg) - 1px);
+  border: 1px solid var(--sh-border-strong); border-radius: var(--sh-radius-lg); background: var(--sh-surface-raised);
 }
-:where([data-sh-plugin]) .sh-section__note { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-collapsible--box > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius) var(--sh-box-inner-radius) 0 0; }
+:where([data-sh-plugin]) .sh-collapsible--box[data-sh-open="false"] > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius); }
+:where([data-sh-plugin]) .sh-section__note { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+
+/* Reading text: each block a stop, focused on the row's band, as release notes are. */
+:where([data-sh-plugin]) .sh-text-block { padding: var(--sh-gap-xs) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-text-block > :is(h2, h3, p) { margin: 0; }
+:where([data-sh-plugin]) .sh-text-block:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-text-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+:where([data-sh-plugin]) .sh-text-list > .sh-text-block { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-text-list__bullet { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: currentColor; transform: translateY(-3px); }
+:where([data-sh-plugin]) .sh-banner:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 
 /* Banner: the client's warning box, its panel with the icon at the start and a border in its tone. */
 :where([data-sh-plugin]) .sh-banner {
   --sh-tone: var(--sh-info);
   display: flex; align-items: flex-start; gap: var(--sh-gap-md); margin: 8px var(--sh-pad-x); padding: var(--sh-pad-y) 12px;
-  border: 1px solid var(--sh-tone); border-radius: var(--sh-radius-xs); background: var(--sh-row-panel);
+  border: solid var(--sh-tone); border-width: var(--sh-banner-border, 1px); border-radius: var(--sh-banner-radius, var(--sh-look-radius-xs, var(--sh-radius-xs)));
+  background: color-mix(in srgb, var(--sh-tone) var(--sh-banner-tint, 0%), var(--sh-banner-ground, var(--sh-row-panel)));
 }
 :where([data-sh-plugin]) .sh-banner[data-sh-state="ok"] { --sh-tone: var(--sh-ok); }
 :where([data-sh-plugin]) .sh-banner[data-sh-state="warning"] { --sh-tone: var(--sh-warning); }
 :where([data-sh-plugin]) .sh-banner[data-sh-state="danger"] { --sh-tone: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-banner[data-sh-state="off"] { --sh-tone: var(--sh-off); }
+:where([data-sh-plugin]) .sh-banner[data-sh-state="update"] { --sh-tone: var(--sh-update, var(--sh-info)); }
 :where([data-sh-plugin]) .sh-banner__icon { flex: 0 0 auto; display: inline-flex; color: var(--sh-tone); }
 :where([data-sh-plugin]) .sh-banner__icon > * { width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-banner__content { display: flex; flex-direction: column; gap: var(--sh-gap-sm); flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-banner__title { font-weight: 700; overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-banner__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-banner__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-banner .sh-btn { align-self: flex-start; }
 /* Status, empty */
 :where([data-sh-plugin]) .sh-status { display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-status__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-:where([data-sh-plugin]) .sh-status__label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--sh-text-dim); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-status__detail { padding-inline-start: 17px; font-size: var(--sh-fs-sm); color: var(--sh-text-faint); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-status__label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-status__detail { padding-inline-start: 17px; font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px var(--sh-pad-x); text-align: center; }
-:where([data-sh-plugin]) .sh-empty__icon { color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-empty__icon { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-empty__title { font-weight: 700; }
-:where([data-sh-plugin]) .sh-empty__body { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); max-width: 40ch; }
+:where([data-sh-plugin]) .sh-empty__body { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); max-width: 40ch; }
 
 /* Loading and progress: motion from CSS alone; the arc and the segment stay visible when it stops.
  * The ring is the accent over the disabled gray at 60 %, in the client's four sizes. */
@@ -486,43 +573,66 @@
 :where([data-sh-plugin]) .sh-spinner[data-sh-size="sm"] { width: 18px; height: 18px; border-width: 2px; }
 :where([data-sh-plugin]) .sh-spinner[data-sh-size="lg"] { width: 36px; height: 36px; border-width: 5px; }
 :where([data-sh-plugin]) .sh-progress {
-  position: relative; display: block; width: 100%; height: 6px; overflow: hidden;
-  border-radius: var(--sh-radius-xs); background: var(--sh-control-bg);
+  position: relative; display: block; width: 100%; height: 6px;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg));
 }
 :where([data-sh-plugin]) .sh-progress__fill { display: block; width: var(--sh-fill, 0%); height: 100%; border-radius: inherit; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-progress[data-sh-indeterminate="true"] .sh-progress__fill {
-  width: 40%; margin-inline-start: 30%; animation: sh-progress-slide 1.4s ease-in-out infinite;
+  width: 40%; margin-inline-start: 30%; animation: sh-progress-slide 0.7s ease-in-out infinite alternate;
 }
 :where([data-sh-plugin]) .sh-progress-line { display: flex; flex-direction: column; gap: var(--sh-gap-xs); width: 100%; }
 :where([data-sh-plugin]) .sh-progress__status {
   display: flex; justify-content: space-between; gap: var(--sh-gap-md);
   font-size: var(--sh-fs-desc); line-height: 22px; font-weight: 700; text-transform: uppercase; font-variant-numeric: tabular-nums;
 }
-:where([data-sh-plugin]) .sh-progress__time { flex: 0 0 auto; color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-progress__time { flex: 0 0 auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 @keyframes sh-spin { to { transform: rotate(360deg); } }
-@keyframes sh-progress-slide { from { transform: translateX(-175%); } to { transform: translateX(175%); } }
+/* The segment goes from end to end inside the track and back, so nothing needs clipping. */
+@keyframes sh-progress-slide { from { transform: translateX(-75%); } to { transform: translateX(75%); } }
 @keyframes sh-enter { from { opacity: 0; } }
 
-/* Plugin row, hub row */
-:where([data-sh-plugin]) .sh-plugin-icon {
+/* Icon tile */
+:where([data-sh-plugin]) .sh-icon-tile {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: var(--sh-plugin-icon); height: var(--sh-plugin-icon); border-radius: var(--sh-radius-sm); background: var(--sh-icon-bg, var(--sh-surface-hi)); color: #fff;
+  width: var(--sh-icon-tile); height: var(--sh-icon-tile); border-radius: var(--sh-radius-sm); background: var(--sh-icon-bg, var(--sh-surface-hi)); color: #fff;
 }
-:where([data-sh-plugin]) .sh-plugin-icon .sh-icon { width: calc(var(--sh-plugin-icon) * 0.6); height: calc(var(--sh-plugin-icon) * 0.6); }
-:where([data-sh-plugin]) .sh-plugin-row .sh-row__desc { font-size: var(--sh-fs-sm); }
-:where([data-sh-plugin]) .sh-hub-row { border-top: 1px solid var(--sh-border-strong); }
-:where([data-sh-plugin]) .sh-chevron { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-icon-tile .sh-icon { width: calc(var(--sh-icon-tile) * 0.6); height: calc(var(--sh-icon-tile) * 0.6); }
+:where([data-sh-plugin]) .sh-icon-tile[data-sh-size="md"] { --sh-icon-tile: 36px; }
+:where([data-sh-plugin]) .sh-icon-tile[data-sh-size="lg"] { --sh-icon-tile: 72px; border-radius: var(--sh-radius-md); }
+/* Marked icon: the mark a third of the icon in its top end corner, ringed by the surface's color. */
+:where([data-sh-plugin]) .sh-marked-icon { --sh-mark-box: var(--sh-icon); position: relative; display: inline-flex; flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-marked-icon[data-sh-size="strip"] { --sh-mark-box: 24px; }
+:where([data-sh-plugin]) .sh-marked-icon[data-sh-size="tile"] { --sh-mark-box: var(--sh-icon-tile); }
+:where([data-sh-plugin]) .sh-marked-icon__corner { position: absolute; top: 0; right: 0; display: flex; justify-content: flex-end; pointer-events: none; }
+:where([data-sh-plugin]) .sh-marked-icon__mark { box-shadow: 0 0 0 1.5px var(--sh-mark-halo, var(--sh-qam-bg)); }
+/* In a tab the dot's ring is cut out of the icon instead, so the tab's background, which changes
+ * with its state, shows through. A pill keeps its ring: its width follows its text. */
+:where([data-sh-plugin]) .sh-marked-icon__icon { display: inline-flex; }
+:where([data-sh-plugin]) .sh-marked-icon__icon[data-sh-cut] {
+  mask-image: radial-gradient(circle at calc(100% - var(--sh-mark-box) / 6) calc(var(--sh-mark-box) / 6), transparent calc(var(--sh-mark-box) / 4 + 0.5px), #000 calc(var(--sh-mark-box) / 4 + 1px));
+}
+:where([data-sh-plugin]) .sh-marked-icon[data-sh-size="strip"] .sh-dot { --sh-mark-halo: transparent; }
+:where([data-sh-plugin]) .sh-marked-icon .sh-dot { width: calc(var(--sh-mark-box) / 3); height: calc(var(--sh-mark-box) / 3); }
+:where([data-sh-plugin]) .sh-marked-icon .sh-count {
+  min-width: calc(var(--sh-mark-box) / 2); height: calc(var(--sh-mark-box) / 2 + 1px); margin-inline-end: calc(var(--sh-mark-box) / -6);
+  padding: 0 3px; font-size: var(--sh-fs-xxs); line-height: 1; font-weight: 700; text-transform: uppercase; font-variant-numeric: tabular-nums;
+}
+:where([data-sh-plugin]) .sh-marked-icon .sh-count[data-sh-tone="update"] { background: var(--sh-update, var(--sh-info)); color: #fff; }
+:where([data-sh-plugin]) .sh-marked-icon .sh-count[data-sh-tone="off"] { background: var(--sh-off); color: #fff; }
+:where([data-sh-plugin]) .sh-entry-row .sh-row__desc { font-size: var(--sh-fs-sm); }
+:where([data-sh-plugin]) .sh-row[data-sh-line="top"] { border-top: 1px solid var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-chevron { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 
 /* Key/value, capabilities: the hub's own pairs, bare on every surface. */
-:where([data-sh-plugin]) :is(.sh-kv, .sh-caps) { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
-:where([data-sh-plugin]) :is(.sh-kv__row, .sh-caps__row) {
+:where([data-sh-plugin]) .sh-kv { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+:where([data-sh-plugin]) .sh-kv__row {
   display: flex; align-items: baseline; justify-content: space-between; gap: var(--sh-gap-lg);
   min-height: var(--sh-kv-h); padding: calc(var(--sh-pad-y) - 2px) var(--sh-pad-x); margin: 0; background-color: transparent;
 }
-:where([data-sh-plugin]) .sh-kv__key { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-kv__key { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-kv__value { margin: 0; text-align: end; }
-:where([data-sh-plugin]) .sh-caps__id { color: var(--sh-text-dim); font-size: var(--sh-fs-sm); }
-:where([data-sh-plugin]) .sh-caps__note { display: block; font-size: var(--sh-fs-xs); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-kv__note { display: block; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-caps .sh-kv__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-sm); }
 
 /* Reorder list: no look of its own, the rows are the library's rows. */
 :where([data-sh-plugin]) .sh-reorder { margin: 0; padding: 0; list-style: none; }
@@ -538,7 +648,8 @@
   border-radius: var(--sh-radius-md); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 :where([data-sh-plugin]) .sh-confirm__title { margin: 0; font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-confirm__body { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-confirm__body { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-confirm__extra { display: flex; flex-direction: column; min-width: 0; }
 :where([data-sh-plugin]) .sh-confirm__actions { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: var(--sh-gap-md); margin-top: 8px; }
 
 /* QAM header, sidecar tabs */
@@ -557,17 +668,23 @@
 :where([data-sh-plugin]) .sh-sidecar-tabs__list::-webkit-scrollbar { display: none; }
 :where([data-sh-plugin]) .sh-sidecar-tabs__list > .sh-tab { flex: 0 0 auto; }
 
-/* Tabs, in the side panel and on pages, are the client's page tabs: a pill with an uppercase label
- * and its count in gray inside; the selected one 15 % white with white text. */
+/* Tabs, in the side panel and on pages, are the client's page tabs, pills there and with the small
+ * radius in the library's own look: an
+ * uppercase label and its count in gray inside; the selected one 15 % white with white text. */
 :where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab) {
   display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  height: var(--sh-tab-h); padding: 0 var(--sh-pill-pad-x); border: 0; border-radius: var(--sh-radius-pill);
-  background: transparent; color: var(--sh-text); white-space: nowrap;
-  font-size: 12px; font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase;
+  height: var(--sh-tab-h); padding: 0 var(--sh-pill-pad-x); border: 0; border-radius: var(--sh-tab-radius, var(--sh-radius-round));
+  background: transparent; color: var(--sh-look-text, var(--sh-text)); white-space: nowrap;
+  font-size: var(--sh-tab-fs, 12px); font-weight: var(--sh-tab-weight, 700); letter-spacing: var(--sh-tab-spacing, 0.5px); text-transform: var(--sh-tab-case, uppercase);
 }
 :where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab):has(.sh-count) { padding-inline: 8px; }
-:where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab)[aria-selected="true"] { background: var(--sh-control-bg); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab) .sh-count { min-width: 0; height: auto; padding: 0; background: none; color: var(--sh-text-faint); font-size: inherit; }
+:where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab)[aria-selected="true"] {
+  background: var(--sh-tab-selected-bg, var(--sh-control-bg)); color: var(--sh-text-strong);
+}
+:where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab) .sh-count {
+  min-width: 0; height: auto; padding: var(--sh-tab-count-pad, 0); border-radius: var(--sh-radius-pill);
+  background: var(--sh-tab-count-bg, none); color: var(--sh-tab-count-text, var(--sh-look-text-faint, var(--sh-text-faint))); font-size: inherit;
+}
 
 /* Navigation list: the client's settings navigation, in gray, its groups split by a line; the
  * selected item white over the accent fading out from the left, its content a tenth larger; the
@@ -580,7 +697,7 @@
 :where([data-sh-plugin]) .sh-nav-item {
   display: flex; align-items: center; gap: var(--sh-gap-md); width: 100%; overflow: hidden;
   padding: var(--sh-pad-y) var(--sh-nav-pad-x); border: 0; border-inline-start: 2px solid transparent;
-  background: transparent; color: var(--sh-text-dim); font-size: var(--sh-fs-md); line-height: 22px; text-align: start;
+  background: transparent; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-md); line-height: 22px; text-align: start;
 }
 :where([data-sh-plugin]) .sh-nav-item__content {
   display: flex; align-items: center; gap: var(--sh-gap-lg); flex: 1 1 auto; min-width: 0;
@@ -589,7 +706,7 @@
 :where([data-sh-plugin]) .sh-nav-item__icon { display: inline-flex; flex: 0 0 auto; width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-nav-item__icon > * { width: 100%; height: 100%; }
 :where([data-sh-plugin]) .sh-nav-item__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:where([data-sh-plugin]) .sh-nav-item__meta { flex: 0 0 auto; color: var(--sh-text-faint); font-size: var(--sh-fs-sm); }
+:where([data-sh-plugin]) .sh-nav-item__meta { flex: 0 0 auto; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-size: var(--sh-fs-sm); }
 :where([data-sh-plugin]) .sh-nav-item[aria-selected="true"] {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
@@ -609,7 +726,7 @@
  * scrolls an element clear of both. */
 :where([data-sh-plugin]) .sh-page {
   display: flex; flex-direction: column; min-height: 100%;
-  background-color: var(--sh-page-bg); background-image: var(--sh-page-gradient);
+  background-color: var(--sh-look-page-bg, var(--sh-page-bg)); background-image: var(--sh-look-page-gradient, var(--sh-page-gradient));
 }
 :where([data-sh-plugin]) .sh-page[data-sh-nav="true"] { flex-direction: row; }
 :where([data-sh-plugin]) .sh-page__nav { flex: 0 0 var(--sh-nav-col-w); align-self: stretch; min-width: 0; background: var(--sh-nav-bg); }
@@ -620,23 +737,29 @@
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 :where([data-sh-plugin]) .sh-page__extra { display: inline-flex; align-items: center; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-page__strip { position: sticky; top: 0; z-index: 3; padding: 8px 24px; background: var(--sh-page-bg); }
+:where([data-sh-plugin]) .sh-page__strip { position: sticky; top: 0; z-index: 3; padding: 8px 24px; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
 :where([data-sh-plugin]) .sh-page__tabs { display: flex; justify-content: center; padding: 10px 24px 14px; }
+/* With the fixed-top option the header, strip and tabs stick as one block; the strip inside it
+ * no longer sticks on its own. */
+:where([data-sh-plugin]) .sh-page__top { position: sticky; top: 0; z-index: 3; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
+:where([data-sh-plugin]) .sh-page__top > .sh-page__strip { position: static; }
 :where([data-sh-plugin]) .sh-page__body { container: sh-page / inline-size; padding: 8px 36px 40px; }
 :where([data-sh-plugin]) .sh-page__body :where(*) { scroll-margin-block: 48px 48px; }
 :where([data-sh-plugin]) .sh-pill-tabs { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
-:where([data-sh-plugin]) .sh-pill-tabs > .sh-mark { color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-pill-tabs > .sh-mark { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 
 /* Focus on controls: buttons, chips and tabs fill white with dark text, as the client's focused
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
  * goes black. After the components, so it wins over their variants and the selected state. */
 :where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn, .sh-chip, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):is(.sh-focus, .gpfocus, :focus-visible) {
-  outline: none; box-shadow: none; background: var(--sh-focus); color: var(--sh-text-on-focus);
+  outline: none; box-shadow: var(--sh-ctl-focus-ring, none); background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus));
 }
-:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"]:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-accent); color: var(--sh-text-on-accent); }
+:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"]:is(.sh-focus, .gpfocus, :focus-visible) {
+  background: var(--sh-btn-primary-focus-bg, var(--sh-accent)); color: var(--sh-btn-primary-focus-text, var(--sh-text-on-accent));
+}
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="danger"]:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-danger-fill); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-btn[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) { background: #000; color: var(--sh-text); }
-:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-focus); color: var(--sh-text-on-focus); }
+:where([data-sh-plugin]) .sh-btn[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) { background: #000; color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus)); }
 :where([data-sh-plugin]) .sh-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sh-gap-lg); align-items: start; }
 :where([data-sh-plugin]) .sh-column { display: flex; flex-direction: column; gap: var(--sh-gap-lg); min-width: 0; }
 @container sh-page (min-width: 960px) {
@@ -660,10 +783,12 @@
 /* A chosen card or tile is 15 % white with the client's green check before its title; a card is
  * focused as the client's card selector shows it, a lighter panel, and a tile by a white ring. */
 :where([data-sh-plugin]) .sh-item-card[data-sh-selected="true"] { background-color: var(--sh-control-bg); }
-:where([data-sh-plugin]) .sh-item-card:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { background-color: var(--sh-card-focus); }
+:where([data-sh-plugin]) .sh-item-card:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+  background-color: var(--sh-card-focus-bg, var(--sh-card-focus)); box-shadow: var(--sh-box-focus-ring, none);
+}
 :where([data-sh-plugin]) :is(.sh-item-card__check, .sh-tile__check) {
   display: inline-flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 20px; height: 20px;
-  color: var(--sh-check); font-weight: 700;
+  color: var(--sh-look-check, var(--sh-check)); font-weight: 700;
 }
 :where([data-sh-plugin]) .sh-item-card[data-sh-dim="true"] .sh-item-card__main { opacity: 0.5; }
 :where([data-sh-plugin]) .sh-item-card__main {
@@ -673,21 +798,21 @@
 :where([data-sh-plugin]) .sh-item-card__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) .sh-item-card__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 :where([data-sh-plugin]) .sh-item-card__title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
-:where([data-sh-plugin]) .sh-item-card__sub { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-item-card__meta { margin-inline-start: auto; color: var(--sh-text-dim); font-size: var(--sh-fs-sm); }
+:where([data-sh-plugin]) .sh-item-card__sub { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-item-card__meta { margin-inline-start: auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-sm); }
 :where([data-sh-plugin]) .sh-item-card__actions { display: inline-flex; gap: var(--sh-gap-sm); flex: 0 0 auto; }
 
-/* Tiles and their grid (capsules sit in it too); a grid's group headers stick to the top. */
-:where([data-sh-plugin]) .sh-tile-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--sh-tile-min, 180px), 100%), 1fr)); gap: var(--sh-gap-md); }
+/* Tiles and their grid (media cards sit in it too); a grid's group headers stick to the top. */
+:where([data-sh-plugin]) .sh-tile-grid { container: sh-grid / inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--sh-tile-min, 180px), 100%), 1fr)); gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-tile-grid__header {
   grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--sh-gap-md);
-  padding-block: 8px; background: var(--sh-page-bg);
+  padding-block: 8px; background: var(--sh-look-page-bg, var(--sh-page-bg));
 }
 :where([data-sh-plugin]) .sh-tile-grid__title { flex: 0 0 auto; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-tile-grid__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-tile {
   position: relative; display: flex; flex-direction: column; gap: var(--sh-gap-md); min-width: 0; overflow: hidden;
-  padding: 12px; border: 0; border-radius: var(--sh-radius-md); background: var(--sh-surface-raised); color: var(--sh-text); text-align: start;
+  padding: 12px; border: 0; border-radius: var(--sh-radius-md); background: var(--sh-surface-raised); color: var(--sh-look-text, var(--sh-text)); text-align: start;
 }
 :where([data-sh-plugin]) .sh-tile[data-sh-selected="true"] { background: var(--sh-control-bg); }
 :where([data-sh-plugin]) .sh-tile__art {
@@ -700,7 +825,7 @@
 :where([data-sh-plugin]) .sh-tile__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
 :where([data-sh-plugin]) .sh-tile__desc {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font-size: var(--sh-fs-sm); color: var(--sh-text-dim);
+  font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim));
 }
 /* The row form of the client's card selector: the text first, the art as a thumbnail at the end. */
 :where([data-sh-plugin]) .sh-tile[data-sh-layout="row"] { flex-direction: row; align-items: center; }
@@ -713,16 +838,16 @@
  * shadow deepens and the preview of its first items rises. */
 :where([data-sh-plugin]) .sh-group-tile {
   position: relative; display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; width: 100%; aspect-ratio: 1;
-  overflow: hidden; padding: 12px; border: 0; border-radius: var(--sh-radius-xs);
+  overflow: hidden; padding: 12px; border: 0; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
   background: var(--sh-group-color, var(--sh-group-tile-bg)); box-shadow: var(--sh-lift-shadow); color: var(--sh-text-strong); text-align: start;
   transition: background var(--sh-motion-quick), box-shadow var(--sh-motion-quick);
 }
 :where([data-sh-plugin]) .sh-group-tile__preview {
   position: absolute; top: 12px; left: 12px; right: 12px; display: flex; gap: 4px; transition: transform var(--sh-motion-lift);
 }
-:where([data-sh-plugin]) .sh-group-tile__art { flex: 1 1 0; min-width: 0; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--sh-radius-xs); box-shadow: var(--sh-elevation-1); }
+:where([data-sh-plugin]) .sh-group-tile__art { flex: 1 1 0; min-width: 0; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); box-shadow: var(--sh-elevation-1); }
 :where([data-sh-plugin]) .sh-group-tile__name { position: relative; font-size: var(--sh-fs-md); font-weight: 700; overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-group-tile__count { position: relative; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-group-tile__count { position: relative; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-group-tile:is(.sh-focus, .gpfocus, :focus-visible) {
   background: #6278a3;
   background: color-mix(in srgb, var(--sh-group-color, var(--sh-group-tile-bg)), #fff 25%);
@@ -750,16 +875,16 @@
  * its image in. */
 :where([data-sh-plugin]) .sh-art-box { display: flex; flex-direction: column; gap: var(--sh-gap-xs); min-width: 0; padding: 0; border: 0; background: none; color: inherit; text-align: start; }
 :where([data-sh-plugin]) .sh-art-box__frame {
-  position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 2 / 3; overflow: hidden;
-  border-radius: var(--sh-radius-xs); background: var(--sh-page-bg);
+  position: relative; display: flex; align-items: flex-end; width: 100%; aspect-ratio: 2 / 3;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-art-fill, var(--sh-look-page-bg, var(--sh-page-bg)));
 }
 :where([data-sh-plugin]) .sh-art-box[data-sh-ratio="square"] .sh-art-box__frame { aspect-ratio: 1; }
 :where([data-sh-plugin]) .sh-art-box[data-sh-ratio="landscape"] .sh-art-box__frame { aspect-ratio: 16 / 9; }
-:where([data-sh-plugin]) .sh-art-box__img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity var(--sh-motion-fade); }
+:where([data-sh-plugin]) .sh-art-box__img { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; opacity: 0; transition: opacity var(--sh-motion-fade); }
 :where([data-sh-plugin]) .sh-art-box__img[data-sh-loaded="true"] { opacity: 1; }
-:where([data-sh-plugin]) .sh-art-box__title { position: relative; padding: 8px; font-size: var(--sh-fs-sm); font-weight: 700; color: var(--sh-text); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-art-box__title { position: relative; max-height: 100%; overflow: hidden; padding: 8px; font-size: var(--sh-fs-sm); font-weight: 700; color: var(--sh-look-text, var(--sh-text)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-art-box__badges { position: absolute; top: 6px; right: 6px; display: flex; gap: var(--sh-gap-xs); }
-:where([data-sh-plugin]) .sh-art-box__caption { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-art-box__caption { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
 :where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
 :where([data-sh-plugin]) .sh-mark {
@@ -768,7 +893,7 @@
 }
 :where([data-sh-plugin]) .sh-key {
   display: inline-flex; align-items: center; justify-content: center; height: var(--sh-key-h); min-width: calc(var(--sh-key-h) + 7px);
-  padding: 0 6px; border: 2px solid #fff; border-bottom-color: rgba(0, 0, 0, 0.5); border-radius: var(--sh-radius-xs);
+  padding: 0 6px; border: 2px solid #fff; border-bottom-color: rgba(0, 0, 0, 0.5); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
   background: #fff; color: var(--sh-text-on-focus); font-family: var(--sh-font); font-size: var(--sh-fs-key); font-weight: 700; line-height: 1; vertical-align: middle;
 }
 :where([data-sh-plugin]) .sh-key-combo { display: inline-flex; align-items: center; gap: var(--sh-gap-xs); vertical-align: middle; }
@@ -777,14 +902,46 @@
   background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }
 
-/* Result row: landscape art at its start, as tall as an item card. */
+/* Media card: art with its text. In a shelf its width follows the shelf's item height and its
+ * ratio; in a tile grid a featured card takes two columns, its art cut to the row's height. */
+:where([data-sh-plugin]) .sh-media-card {
+  --sh-card-ratio: 2 / 3;
+  display: flex; flex-direction: column; gap: var(--sh-gap-xs); min-width: 0; padding: 0; border: 0;
+  background: none; color: inherit; text-align: start;
+}
+:where([data-sh-plugin]) .sh-media-card[data-sh-size="square"] { --sh-card-ratio: 1; }
+:where([data-sh-plugin]) .sh-media-card:is([data-sh-size="wide"], [data-sh-size="featured"]) { --sh-card-ratio: 16 / 9; }
+:where([data-sh-plugin]) .sh-shelf__items > .sh-media-card { width: calc(var(--sh-shelf-h) * (var(--sh-card-ratio))); }
+:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
+:where([data-sh-plugin]) .sh-media-card__art { position: relative; display: flex; flex-direction: column; }
+:where([data-sh-plugin]) .sh-media-card__icon { position: absolute; left: 8px; bottom: 8px; display: flex; }
+:where([data-sh-plugin]) .sh-media-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+:where([data-sh-plugin]) .sh-media-card__body { gap: 6px; padding: 12px 14px 14px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
+:where([data-sh-plugin]) .sh-media-card__title { font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-media-card__body .sh-media-card__title { font-size: var(--sh-fs-lg); font-weight: 700; }
+:where([data-sh-plugin]) .sh-media-card__caption { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-media-card__desc { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-media-card__tags { display: flex; flex-wrap: wrap; gap: 6px; }
+/* Two columns fit from twice the narrowest column and a gap (the default 180 px). */
+@container sh-grid (min-width: 368px) {
+  :where([data-sh-plugin]) .sh-tile-grid > .sh-media-card[data-sh-size="featured"] { grid-column: span 2; }
+}
+:where([data-sh-plugin]) .sh-tile-grid > [data-sh-size="featured"] { --sh-card-fill: 1 1 auto; --sh-card-frame-ratio: auto; }
+/* With the caller's narrowest width the grid cannot tell where two columns fit, so a featured card
+ * takes the whole row and never pushes the grid wider. */
+:where([data-sh-plugin]) .sh-tile-grid[data-sh-tile-min] > [data-sh-size="featured"] { grid-column: 1 / -1; }
+:where([data-sh-plugin]) .sh-media-card :is(.sh-media-card__art, .sh-art-box, .sh-art-box__frame) { flex: var(--sh-card-fill, 0 0 auto); }
+:where([data-sh-plugin]) .sh-media-card .sh-art-box .sh-art-box__frame { aspect-ratio: var(--sh-card-frame-ratio, var(--sh-card-ratio)); }
+
+/* Result row: its art at its start, as tall as an item card. */
 :where([data-sh-plugin]) .sh-result-row { min-height: var(--sh-card-h); }
 :where([data-sh-plugin]) .sh-result-row__art { flex: 0 0 auto; display: flex; }
 :where([data-sh-plugin]) .sh-result-row .sh-art-box__frame { width: auto; height: calc(var(--sh-card-h) - 2 * var(--sh-pad-y)); }
 :where([data-sh-plugin]) .sh-result-row__icon { display: inline-flex; vertical-align: middle; margin-inline-end: var(--sh-gap-xs); }
 
 /* Combo row and dialog */
-:where([data-sh-plugin]) .sh-combo-row__combo { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-combo-row__combo { flex: 0 0 auto; display: inline-flex; align-items: center; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-combo { width: min(var(--sh-combo-w), 100%); min-height: var(--sh-combo-h); }
 :where([data-sh-plugin]) .sh-combo__keys { display: flex; flex: 1 1 auto; align-items: center; justify-content: center; min-height: 64px; outline: none; }
 
@@ -794,39 +951,25 @@
 :where([data-sh-plugin]) .sh-choice-card {
   display: flex; align-items: flex-start; gap: var(--sh-gap-lg); width: 100%;
   padding: var(--sh-gap-lg) var(--sh-card-pad-end) var(--sh-gap-lg) var(--sh-gap-lg); border: 0; border-radius: var(--sh-radius-card);
-  background: var(--sh-row-panel); color: var(--sh-text); text-align: start; transition: background var(--sh-ease), box-shadow var(--sh-ease);
+  background: var(--sh-row-panel); color: var(--sh-look-text, var(--sh-text)); text-align: start; transition: background var(--sh-ease), box-shadow var(--sh-ease);
 }
 :where([data-sh-plugin]) .sh-choice-card[aria-checked="true"] { background: rgba(61, 68, 80, 0.63); box-shadow: 0 6px 8px rgba(0, 0, 0, 0.16); }
-:where([data-sh-plugin]) .sh-choice-card__marker { flex: 0 0 auto; width: var(--sh-icon); height: var(--sh-icon); border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sh-text-faint); }
-:where([data-sh-plugin]) .sh-choice-card[aria-checked="true"] .sh-choice-card__marker { background: var(--sh-accent); box-shadow: inset 0 0 0 3px var(--sh-text); }
+:where([data-sh-plugin]) .sh-choice-card__marker { flex: 0 0 auto; width: var(--sh-icon); height: var(--sh-icon); border-radius: 50%; box-shadow: inset 0 0 0 2px var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-choice-card[aria-checked="true"] .sh-choice-card__marker { background: var(--sh-accent); box-shadow: inset 0 0 0 3px var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-choice-card__text { display: flex; flex-direction: column; gap: var(--sh-gap-xs); min-width: 0; }
 :where([data-sh-plugin]) .sh-choice-card__title { line-height: var(--sh-lh-md); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-choice-card__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-choice-card__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-choice-card:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-card-focus); box-shadow: none; }
 
-/* Capsule, hero, overlay card */
-:where([data-sh-plugin]) .sh-capsule {
-  display: flex; flex-direction: column; overflow: hidden; padding: 0; border: 0; text-align: start;
-  border-radius: var(--sh-radius-md); background: var(--sh-surface-raised); color: var(--sh-text);
-}
-:where([data-sh-plugin]) .sh-capsule__art {
-  position: relative; height: 120px; display: flex; align-items: flex-end; padding: 12px;
-  background: var(--sh-art, linear-gradient(135deg, #1c3b6b, #12233f)); background-size: cover; background-position: center;
-}
-:where([data-sh-plugin]) .sh-capsule__art .sh-plugin-icon { width: 44px; height: 44px; border-radius: var(--sh-radius-md); }
-:where([data-sh-plugin]) .sh-capsule__corner { position: absolute; top: 10px; right: 10px; }
-:where([data-sh-plugin]) .sh-capsule__body { display: flex; flex-direction: column; gap: 6px; padding: 12px 14px 14px; flex: 1 1 auto; }
-:where([data-sh-plugin]) .sh-capsule__title { font-size: var(--sh-fs-lg); font-weight: 700; }
-:where([data-sh-plugin]) .sh-capsule__desc { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); }
-:where([data-sh-plugin]) .sh-capsule__tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: auto; padding-top: 8px; }
+/* Hero, overlay card */
 :where([data-sh-plugin]) .sh-hero {
   display: flex; align-items: flex-end; gap: 18px; min-height: 190px; padding: 22px;
   border-radius: var(--sh-radius-lg); background: var(--sh-art, linear-gradient(110deg, #3a2a6e, #151b29));
 }
-:where([data-sh-plugin]) .sh-hero .sh-plugin-icon { width: 72px; height: 72px; border-radius: var(--sh-radius-md); }
+:where([data-sh-plugin]) .sh-hero .sh-icon-tile { width: 72px; height: 72px; border-radius: var(--sh-radius-md); }
 :where([data-sh-plugin]) .sh-hero__text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-hero__title { margin: 0; font-size: var(--sh-fs-xxl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-hero__meta { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-hero__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-hero__aside {
   display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--sh-radius-md); background: rgba(0, 0, 0, 0.45);
 }
@@ -834,7 +977,7 @@
   display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; pointer-events: none; user-select: none;
   border-radius: var(--sh-radius-md); background: var(--sh-surface-overlay); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
-:where([data-sh-plugin]) .sh-overlay-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-overlay-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 
 /* Pickers and menus: the library's own list, popover and menu, for hosts that lend no menu, drawn
  * as the client's menus: a centered title, 48 px items in gray, the current one lighter with white
@@ -843,18 +986,21 @@
 :where([data-sh-plugin]) .sh-dropdown { position: relative; display: inline-flex; }
 :where([data-sh-plugin]) .sh-choice-list {
   display: flex; flex-direction: column; margin: 2px var(--sh-pad-x) 8px; padding: 0;
-  background: var(--sh-menu-bg); box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+  border-radius: var(--sh-list-radius, 0); background: var(--sh-look-menu-bg, var(--sh-menu-bg)); box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
 }
+/* No clip for the corners, as in the boxed section: the first and last parts round their own. */
+:where([data-sh-plugin]) .sh-choice-list > :first-child { border-start-start-radius: inherit; border-start-end-radius: inherit; }
+:where([data-sh-plugin]) .sh-choice-list > :last-child { border-end-start-radius: inherit; border-end-end-radius: inherit; }
 :where([data-sh-plugin]) :is(.sh-choice-list--popover, .sh-menu) { position: absolute; top: calc(100% + 4px); left: 0; z-index: 5; min-width: 280px; margin: 0; }
 /* An action menu opens from a trigger at the end of its row, so it lines up with the trigger's end. */
 :where([data-sh-plugin]) .sh-menu { left: auto; right: 0; }
 :where([data-sh-plugin]) .sh-menu > .sh-choice-list { margin: 0; }
 :where([data-sh-plugin]) .sh-choice-list--sub { position: absolute; left: 24px; right: 0; z-index: 1; }
-:where([data-sh-plugin]) .sh-choice-list__title { padding: 10px 20px 0; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; text-align: center; color: var(--sh-text); }
+:where([data-sh-plugin]) .sh-choice-list__title { padding: 10px 20px 0; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; text-align: center; color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-choice-list__line { flex: 0 0 auto; height: 2px; background: #000; }
 :where([data-sh-plugin]) .sh-choice {
   display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 14px;
-  color: var(--sh-text-dim); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md);
+  color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-md); line-height: var(--sh-lh-md);
   animation: sh-enter var(--sh-motion-enter);
 }
 /* An item's text never widens its menu: the menu keeps its own width, and a label wider than it
@@ -863,11 +1009,13 @@
 :where([data-sh-plugin]) .sh-choice__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-choice__desc {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
-  font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-faint);
+  font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint));
 }
 :where([data-sh-plugin]) .sh-choice__more { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
 :where([data-sh-plugin]) .sh-choice[aria-selected="true"] { background: var(--sh-menu-selected); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-choice__check { width: 14px; }
+/* The current option's check sits at its end, so it is never told by color alone. */
+:where([data-sh-plugin]) .sh-choice__check { order: 1; width: 14px; color: var(--sh-look-check, var(--sh-check)); }
+:where([data-sh-plugin]) .sh-choice__icon { flex: 0 0 auto; display: inline-flex; width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-choice[data-sh-tone="danger"] { color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; background: var(--sh-focus); color: var(--sh-menu-text-on-focus); }
 :where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible) .sh-choice__desc { color: inherit; }
@@ -876,16 +1024,16 @@
 /* Search: white with dark text when focused, as the client's is. */
 :where([data-sh-plugin]) .sh-search {
   display: flex; align-items: center; gap: 8px; min-height: var(--sh-btn-h); padding: 0 4px 0 12px;
-  border-radius: var(--sh-radius-xs); background: var(--sh-control-bg);
+  border-radius: var(--sh-field-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background: var(--sh-field-look-bg, var(--sh-look-control-bg, var(--sh-control-bg))); box-shadow: var(--sh-field-border, none);
 }
 :where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) :is(.sh-search__input, .sh-search__icon, .sh-circle-btn) { color: var(--sh-menu-text-on-focus); }
-:where([data-sh-plugin]) .sh-search__icon { color: var(--sh-text-dim); width: 18px; height: 18px; }
+:where([data-sh-plugin]) .sh-search__icon { color: var(--sh-look-text-dim, var(--sh-text-dim)); width: 18px; height: 18px; }
 :where([data-sh-plugin]) .sh-search__input {
   flex: 1 1 auto; min-width: 0; height: calc(var(--sh-btn-h) - 4px); border: 0; outline: none; background: transparent;
-  color: var(--sh-text); font: inherit; font-size: var(--sh-fs-md);
+  color: var(--sh-look-text, var(--sh-text)); font: inherit; font-size: var(--sh-fs-md);
 }
-:where([data-sh-plugin]) .sh-search__input::placeholder { color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-search__input::placeholder { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-search__input::-webkit-search-cancel-button { display: none; }
 :where([data-sh-plugin]) .sh-search .sh-circle-btn { width: calc(var(--sh-btn-h) - 8px); height: calc(var(--sh-btn-h) - 8px); background: transparent; }
 :where([data-sh-plugin]) .sh-search .sh-circle-btn:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-menu-text-on-focus); color: var(--sh-text-strong); }
@@ -895,37 +1043,42 @@
 :where([data-sh-plugin]) .sh-setting--input { padding-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-input {
   display: flex; align-items: center; min-height: var(--sh-btn-h); padding: 0 12px;
-  border-radius: 0; background: var(--sh-field-bg);
+  border-radius: var(--sh-field-radius, 0); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
 }
 :where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-input__field {
   flex: 1 1 auto; min-width: 0; height: calc(var(--sh-btn-h) - 4px); border: 0; outline: none; background: transparent;
-  color: var(--sh-text-faint); font: inherit; font-size: var(--sh-fs-md);
+  color: var(--sh-field-text, var(--sh-look-text-faint, var(--sh-text-faint))); font: inherit; font-size: var(--sh-fs-md);
 }
 :where([data-sh-plugin]) .sh-input__field::placeholder { font-style: italic; color: var(--sh-text-disabled); }
 :where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within) .sh-input__field { color: #000; }
 /* Text box: several lines, one tall at first and growing with the text. */
-:where([data-sh-plugin]) .sh-textbox { display: flex; padding: 8px; border-radius: var(--sh-radius-sm); background: var(--sh-field-bg); }
+:where([data-sh-plugin]) .sh-textbox {
+  display: flex; padding: 8px; border-radius: var(--sh-field-radius, var(--sh-radius-sm)); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
+}
 :where([data-sh-plugin]) .sh-textbox:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-textbox__input {
   flex: 1 1 auto; min-width: 0; min-height: var(--sh-lh-area); margin: 0; padding: 0; resize: none; border: 0; outline: none;
-  background: transparent; color: var(--sh-text); font: inherit; font-size: var(--sh-fs-area); line-height: var(--sh-lh-area); field-sizing: content;
+  background: transparent; color: var(--sh-look-text, var(--sh-text)); font: inherit; font-size: var(--sh-fs-area); line-height: var(--sh-lh-area); field-sizing: content;
 }
 :where([data-sh-plugin]) .sh-textbox__input::placeholder { font-style: italic; color: var(--sh-text-disabled); }
 :where([data-sh-plugin]) .sh-textbox:is(.sh-focus-within, :focus-within) .sh-textbox__input { color: var(--sh-menu-text-on-focus); }
 
-/* Modal: a width from its size, never wider than the space it has; its height follows the content
- * up to the screen less the margins, while the title, strip, tabs and actions stay and the body
- * scrolls. The body's room on every side keeps the focus look of what sits at its edges in view. */
+/* Modal: a width from its size, never wider than the space it has nor sized by its content, so a
+ * frame that fits what it holds takes the modal's width; its height follows the content up to its
+ * place less the margins, while the title, strip, tabs and actions stay and the body scrolls. The
+ * place is the nearest size container, which a host that draws its dialogs in a box of its own
+ * declares, else the screen: the window's units miss a screen drawn scaled. The body's room on
+ * every side keeps the focus look of what sits at its edges in view. */
 :where([data-sh-plugin]) .sh-modal {
-  display: flex; flex-direction: column; gap: 12px; width: min(var(--sh-modal-regular), 100%); max-height: calc(100vh - 2 * var(--sh-gap-lg));
+  display: flex; flex-direction: column; gap: 12px; width: var(--sh-modal-regular); max-width: 100%; max-height: calc(100cqh - 2 * var(--sh-gap-lg));
   margin: 0 auto; padding: 24px; border-radius: var(--sh-radius-md); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
-:where([data-sh-plugin]) .sh-modal[data-sh-size="narrow"] { width: min(var(--sh-modal-narrow), 100%); }
-:where([data-sh-plugin]) .sh-modal[data-sh-size="wide"] { width: min(var(--sh-modal-wide), 100%); }
-:where([data-sh-plugin]) .sh-modal[data-sh-size="full"] { width: 100%; height: calc(100vh - 2 * var(--sh-gap-lg)); }
+:where([data-sh-plugin]) .sh-modal[data-sh-size="narrow"] { width: var(--sh-modal-narrow); }
+:where([data-sh-plugin]) .sh-modal[data-sh-size="wide"] { width: var(--sh-modal-wide); }
+:where([data-sh-plugin]) .sh-modal[data-sh-size="full"] { width: calc(100cqw - 2 * var(--sh-gap-lg)); height: calc(100cqh - 2 * var(--sh-gap-lg)); }
 :where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-modal__tabs { display: flex; justify-content: center; }
 :where([data-sh-plugin]) .sh-modal__body {
   display: flex; flex-direction: column; gap: var(--sh-gap-md); flex: 1 1 auto; min-height: 0; overflow-y: auto;
@@ -936,7 +1089,7 @@
 /* Sidecar panel, identity */
 :where([data-sh-plugin]) .sh-sidecar {
   display: flex; flex-direction: column; height: 100%; min-height: 0;
-  background: var(--sh-qam-bg); border-left: 1px solid var(--sh-border-strong);
+  background: var(--sh-look-qam-bg, var(--sh-qam-bg)); border-left: 1px solid var(--sh-border-strong);
 }
 :where([data-sh-plugin]) .sh-sidecar .sh-sidecar-tabs { flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-sidecar__toolbar {
@@ -949,15 +1102,15 @@
 :where([data-sh-plugin]) .sh-identity__icon .sh-icon { width: 26px; height: 26px; }
 :where([data-sh-plugin]) .sh-identity__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 :where([data-sh-plugin]) .sh-identity__title { font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-identity__meta { color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-identity__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 
 /* Logs */
 :where([data-sh-plugin]) .sh-log-view { display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-log-view__toolbar {
   position: sticky; top: 0; z-index: 3; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-  padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); background: var(--sh-qam-bg); border-bottom: 1px solid var(--sh-border-strong);
+  padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); background: var(--sh-look-qam-bg, var(--sh-qam-bg)); border-bottom: 1px solid var(--sh-border-strong);
 }
-:where([data-sh-plugin]) .sh-log-view__count { margin-inline-start: auto; font-size: var(--sh-fs-sm); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-log-view__count { margin-inline-start: auto; font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-log { border-bottom: 1px solid var(--sh-border-strong); }
 :where([data-sh-plugin]) .sh-log__line { gap: 10px; min-height: var(--sh-log-h); padding: 6px var(--sh-sidecar-pad-x); font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); }
 :where([data-sh-plugin]) .sh-log[data-sh-expanded="true"] .sh-log__line { background: var(--sh-surface-hi); }
@@ -969,21 +1122,21 @@
 :where([data-sh-plugin]) [data-sh-level="warning"] { --sh-tone: var(--sh-log-warning); }
 :where([data-sh-plugin]) [data-sh-level="error"] { --sh-tone: var(--sh-log-error); }
 :where([data-sh-plugin]) [data-sh-level="debug"] { --sh-tone: var(--sh-log-debug); }
-:where([data-sh-plugin]) .sh-log__level[data-sh-level="debug"] { color: var(--sh-text); }
+:where([data-sh-plugin]) .sh-log__level[data-sh-level="debug"] { color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-log__source {
   flex: 0 0 auto; min-width: 64px; padding: 2px 8px; border-radius: 3px; text-align: center;
-  background: rgba(255, 255, 255, 0.08); color: var(--sh-text-dim); font-size: 12px;
+  background: rgba(255, 255, 255, 0.08); color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: 12px;
 }
 :where([data-sh-plugin]) .sh-log__message { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:where([data-sh-plugin]) .sh-log__time { flex: 0 0 auto; color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-log__time { flex: 0 0 auto; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-log__detail {
   margin: 0 var(--sh-sidecar-pad-x); padding: 12px 16px; border-left: 3px solid var(--sh-tone, var(--sh-log-info));
-  background: rgba(255, 255, 255, 0.03); font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); color: var(--sh-text-dim);
+  background: rgba(255, 255, 255, 0.03); font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim));
 }
-:where([data-sh-plugin]) .sh-log__summary { margin-bottom: 6px; color: var(--sh-text); }
+:where([data-sh-plugin]) .sh-log__summary { margin-bottom: 6px; color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-log__fields { display: grid; grid-template-columns: max-content 1fr; gap: 3px 16px; margin: 0; padding-inline-start: 16px; }
 :where([data-sh-plugin]) .sh-log__field { display: contents; }
-:where([data-sh-plugin]) .sh-log__field dd { margin: 0; color: var(--sh-text); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-log__field dd { margin: 0; color: var(--sh-look-text, var(--sh-text)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-log__actions { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px var(--sh-sidecar-pad-x) 12px; }
 :where([data-sh-plugin]) .sh-log-view__more { padding: 10px var(--sh-sidecar-pad-x) 12px; }
 
@@ -997,7 +1150,7 @@
   display: flex; align-items: center; gap: 12px; width: var(--sh-toast-width); max-width: 100%;
   padding: 10px 14px 10px 10px; border-radius: var(--sh-toast-radius);
   background: var(--sh-toast-bg); box-shadow: var(--sh-toast-shadow);
-  color: var(--sh-text); font-size: var(--sh-fs-sm); pointer-events: none; user-select: none;
+  color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-fs-sm); pointer-events: none; user-select: none;
 }
 :where([data-sh-plugin]) .sh-toast__icon { width: var(--sh-toast-icon); height: var(--sh-toast-icon); overflow: hidden; }
 :where([data-sh-plugin]) .sh-toast__icon .sh-icon { width: 26px; height: 26px; }
@@ -1006,7 +1159,7 @@
 :where([data-sh-plugin]) .sh-toast__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-md); font-weight: 700; }
 :where([data-sh-plugin]) .sh-toast__body {
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-toast-lines, 3); overflow: hidden;
-  overflow-wrap: anywhere; color: var(--sh-text-dim);
+  overflow-wrap: anywhere; color: var(--sh-look-text-dim, var(--sh-text-dim));
 }
 /* Center entries: the sender's icon centered on the text, a focus stop per entry, then the ×. The
  * heading stays on one line, as the client's own notification's does; the body is whole. */
@@ -1025,8 +1178,8 @@
 :where([data-sh-plugin]) .sh-notification__icon { overflow: hidden; }
 :where([data-sh-plugin]) .sh-notification__text { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 :where([data-sh-plugin]) .sh-notification__title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-:where([data-sh-plugin]) .sh-notification__body { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-notification__meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--sh-fs-xs); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-notification__body { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-notification__meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-notification__note { font-size: var(--sh-fs-xs); color: var(--sh-warning); }
 
 /* Notes: rich text as the library draws it, for hosts that lend none. */
@@ -1043,59 +1196,346 @@
 :where([data-sh-plugin]) .sh-release { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: var(--sh-pad-y) var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-release__header { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-release__title { flex: 1 1 auto; margin: 0; font-size: var(--sh-fs-lg); font-weight: 700; color: var(--sh-text-strong); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-release__date { font-size: var(--sh-fs-sm); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-release__date { font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-release__stop {
-  margin-inline: calc(-1 * var(--sh-gap-xs)); padding: var(--sh-gap-xs); border-radius: var(--sh-radius-xs); outline: none; overflow-wrap: anywhere;
+  margin-inline: calc(-1 * var(--sh-gap-xs)); padding: var(--sh-gap-xs); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; overflow-wrap: anywhere;
 }
-:where([data-sh-plugin]) .sh-release__stop:is(.sh-focus, .gpfocus, :focus-visible) { background-color: var(--sh-focus-bg); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-release__more { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-release__stop:is(.sh-focus, .gpfocus, :focus-visible) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-release__more { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* Notes box: a version's notes in short on the row panel, the body cut with a fade at the
  * caller's height; one focus stop. */
-:where([data-sh-plugin]) .sh-notes-box { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: 10px 15px; border-radius: var(--sh-radius-xs); background: var(--sh-row-panel); }
+:where([data-sh-plugin]) .sh-notes-box { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: 10px 15px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
 :where([data-sh-plugin]) .sh-notes-box:is(.sh-focus, .gpfocus, :focus-visible) { background-color: var(--sh-card-focus); box-shadow: none; }
-:where([data-sh-plugin]) .sh-notes-box__date { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-notes-box__date { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-notes-box__title { font-weight: 700; line-height: var(--sh-lh-md); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-notes-box__body {
   max-height: var(--sh-cut); overflow: hidden;
   mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 
+/* Number and time fields: the field's box with the unit after the value. */
+:where([data-sh-plugin]) .sh-stepped__unit { flex: 0 0 auto; padding-inline-start: 6px; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-stepped:is(.sh-focus-within, :focus-within) .sh-stepped__unit { color: var(--sh-text-on-focus); }
+:where([data-sh-plugin]) .sh-input[aria-disabled="true"] .sh-input__field { color: var(--sh-text-disabled); }
+:where([data-sh-plugin]) .sh-btn[data-sh-align="start"] { justify-content: flex-start; text-align: start; }
+:where([data-sh-plugin]) .sh-banner .sh-btn-set { margin-top: 4px; }
+:where([data-sh-plugin]) .sh-status__icon { display: inline-flex; color: var(--sh-tone, var(--sh-look-text-dim, var(--sh-text-dim))); }
+:where([data-sh-plugin]) .sh-status__icon .sh-icon { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
+:where([data-sh-plugin]) .sh-status[data-sh-state="ok"] { --sh-tone: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-status[data-sh-state="warning"] { --sh-tone: var(--sh-warning); }
+:where([data-sh-plugin]) .sh-status[data-sh-state="danger"] { --sh-tone: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-status[data-sh-state="update"] { --sh-tone: var(--sh-update, var(--sh-info)); }
+
+/* Verdict: the icon in its tone, the words beside it. */
+:where([data-sh-plugin]) .sh-verdict { display: inline-flex; align-items: center; gap: 8px; min-width: 0; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-verdict__icon { display: inline-flex; flex: 0 0 auto; color: var(--sh-tone); }
+:where([data-sh-plugin]) .sh-verdict__text { display: flex; flex-direction: column; min-width: 0; }
+:where([data-sh-plugin]) .sh-verdict__label { font-size: var(--sh-fs-sm); font-weight: 700; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-verdict__detail { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone] { --sh-tone: var(--sh-tag-neutral); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone="accent"] { --sh-tone: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone="info"] { --sh-tone: var(--sh-tag-info); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
+:where([data-sh-plugin]) .sh-verdict[data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
+
+/* Skeleton: the parts pulse by their own opacity; nothing inside them moves. */
+:where([data-sh-plugin]) .sh-skeleton { display: flex; gap: var(--sh-gap-md); width: 100%; }
+:where([data-sh-plugin]) .sh-skeleton__lines { display: flex; flex-direction: column; gap: 8px; flex: 1 1 auto; }
+:where([data-sh-plugin]) .sh-skeleton__part { display: block; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-surface-hi); animation: sh-pulse 1.4s ease-in-out infinite alternate; }
+:where([data-sh-plugin]) .sh-skeleton__line { height: var(--sh-fs-md); }
+:where([data-sh-plugin]) .sh-skeleton__line:last-child:not(:first-child) { width: 60%; }
+:where([data-sh-plugin]) .sh-skeleton__icon { flex: 0 0 auto; width: var(--sh-icon-tile); height: var(--sh-icon-tile); }
+:where([data-sh-plugin]) .sh-skeleton[data-sh-shape="block"] { width: 100%; }
+@keyframes sh-pulse { from { opacity: 0.5; } }
+
+/* Steps: done, current and to come, joined by a line. */
+:where([data-sh-plugin]) .sh-steps { display: flex; margin: 0; padding: 0; list-style: none; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-steps__step { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-steps__step:not(:last-child)::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-steps__mark {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: var(--sh-label-h); height: var(--sh-label-h); border-radius: 50%; font-size: var(--sh-fs-xs); font-weight: 700;
+  box-shadow: inset 0 0 0 1px currentColor;
+}
+:where([data-sh-plugin]) .sh-steps__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-sm); }
+:where([data-sh-plugin]) .sh-steps__step[data-sh-step="done"] { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-steps__step[data-sh-step="done"] .sh-steps__mark { color: var(--sh-look-check, var(--sh-check)); }
+:where([data-sh-plugin]) .sh-steps__step[data-sh-step="current"] { color: var(--sh-text-strong); font-weight: 700; }
+
+/* Color choice: round swatches, the chosen one checked. */
+:where([data-sh-plugin]) .sh-colors { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-swatch {
+  position: relative; width: var(--sh-btn-h); height: var(--sh-btn-h); padding: 0; border: 0; border-radius: 50%;
+  background: var(--sh-swatch); box-shadow: inset 0 0 0 1px var(--sh-border-strong);
+}
+:where([data-sh-plugin]) .sh-swatch[data-sh-chosen="true"]::after {
+  content: "✓"; position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  color: #fff; font-weight: 700; text-shadow: 0 0 3px rgba(0, 0, 0, 0.8);
+}
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-swatch { width: var(--sh-hit-min); height: var(--sh-hit-min); }
+
+/* Pickers. The color area and the hue bar are blocks: the white ring on focus, no fill. Nothing in
+ * them moves by itself, and nothing in them is clipped. */
+:where([data-sh-plugin]) .sh-picker-place { display: flex; flex-direction: column; gap: var(--sh-gap-md); padding-block: var(--sh-gap-md); }
+/* A list of rows in the place keeps the rows' own inset; everything else takes it. */
+:where([data-sh-plugin]) .sh-picker-place > :not(.sh-tag-list) { margin-inline: var(--sh-pad-x); }
+:where([data-sh-plugin]) .sh-color-picker { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-color-area {
+  position: relative; height: calc(var(--sh-row-h) * 3.5); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
+  background: linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, var(--sh-hue)); touch-action: none;
+}
+:where([data-sh-plugin]) .sh-color-area__cursor {
+  position: absolute; width: var(--sh-look-slider-knob, var(--sh-slider-knob)); height: var(--sh-look-slider-knob, var(--sh-slider-knob));
+  transform: translate(-50%, -50%); border-radius: 50%; background: var(--sh-color); box-shadow: 0 0 0 2px #fff, 0 0 0 3px rgba(0, 0, 0, 0.4); pointer-events: none;
+}
+:where([data-sh-plugin]) .sh-hue {
+  position: relative; height: calc(var(--sh-slider-track) * 2); border-radius: var(--sh-radius-pill); touch-action: none;
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-hue { height: var(--sh-slider-knob); }
+:where([data-sh-plugin]) .sh-hue__thumb {
+  position: absolute; top: 50%; left: calc(var(--sh-at) * 100%); width: var(--sh-look-slider-knob, var(--sh-slider-knob)); height: var(--sh-look-slider-knob, var(--sh-slider-knob));
+  transform: translate(calc(var(--sh-at) * -100%), -50%); border-radius: 50%; background: var(--sh-hue); box-shadow: 0 0 0 2px #fff, var(--sh-knob-shadow); pointer-events: none;
+}
+:where([data-sh-plugin]) .sh-color-line { display: flex; align-items: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-color-line > .sh-input { flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-color-preview {
+  display: flex; flex: 0 0 auto; width: calc(var(--sh-btn-h) * 1.6); height: var(--sh-btn-h);
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); box-shadow: 0 0 0 1px var(--sh-border-strong);
+}
+:where([data-sh-plugin]) .sh-color-preview > * { flex: 1 1 0; }
+:where([data-sh-plugin]) .sh-color-preview > :first-child { border-start-start-radius: inherit; border-end-start-radius: inherit; }
+:where([data-sh-plugin]) .sh-color-preview > :last-child { border-start-end-radius: inherit; border-end-end-radius: inherit; }
+:where([data-sh-plugin]) .sh-color-mark { width: var(--sh-icon); height: var(--sh-icon); flex: 0 0 auto; border-radius: 50%; box-shadow: inset 0 0 0 1px var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-pill:has(> .sh-color-mark) { justify-content: flex-start; font-family: var(--sh-font-mono); }
+:where([data-sh-plugin]) .sh-pill > .sh-pill__caret { margin-inline-start: auto; }
+:where([data-sh-plugin]) .sh-flip { transform: scaleX(-1); }
+
+/* Date picker: the cursor fills white only while the days hold the focus; today has a ring and the
+ * chosen day the accent. */
+:where([data-sh-plugin]) .sh-date-picker { display: flex; flex-direction: column; gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-date-picker__head { display: flex; align-items: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-date-picker__month { flex: 1 1 auto; text-align: center; font-weight: 700; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-days { display: flex; flex-direction: column; gap: 2px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-days__week { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 2px; }
+:where([data-sh-plugin]) .sh-days__names > * {
+  padding-block: 4px; text-align: center; font-size: var(--sh-fs-xs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint));
+}
+:where([data-sh-plugin]) .sh-day {
+  display: flex; align-items: center; justify-content: center; height: var(--sh-circle-sm); cursor: pointer;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); font-variant-numeric: tabular-nums;
+}
+:where([data-sh-plugin]) .sh-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-day[aria-selected="true"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
+:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-cursor] {
+  background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus)); box-shadow: var(--sh-ctl-focus-ring, none);
+}
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-day { height: var(--sh-hit-min); }
+
+/* Range: the fill between the two ends' centers; only the active end carries the ring. */
+:where([data-sh-plugin]) .sh-range-row .sh-slider__fill {
+  left: calc(var(--sh-lo) * (100% - var(--sh-slider-knob)) + var(--sh-slider-knob) / 2);
+  width: calc((var(--sh-hi) - var(--sh-lo)) * (100% - var(--sh-slider-knob)));
+}
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-idle] { box-shadow: var(--sh-knob-shadow); }
+
+/* Tags, rating and the help balloon. */
+:where([data-sh-plugin]) .sh-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-tags__add { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-rating { display: inline-flex; gap: 2px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-rating__mark {
+  width: var(--sh-icon); height: var(--sh-icon); fill: none; stroke: var(--sh-look-text-faint, var(--sh-text-faint)); stroke-width: 1.5; stroke-linejoin: round;
+}
+:where([data-sh-plugin]) .sh-rating__mark[data-sh-on] { fill: var(--sh-warning); stroke: var(--sh-warning); }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-rating__mark { width: var(--sh-circle-sm); height: var(--sh-circle-sm); cursor: pointer; }
+:where([data-sh-plugin]) .sh-help { position: relative; display: inline-flex; }
+:where([data-sh-plugin]) .sh-help__button { font-weight: 700; }
+:where([data-sh-plugin]) .sh-help__balloon {
+  position: absolute; z-index: 4; top: calc(100% + 8px); inset-inline-end: 0; width: max-content; max-width: min(260px, 80vw);
+  padding: var(--sh-gap-md) 12px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-menu-bg, var(--sh-menu-bg));
+  color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); box-shadow: 0 0 8px rgba(0, 0, 0, 0.5);
+}
+:where([data-sh-plugin]) .sh-help__balloon::before {
+  content: ""; position: absolute; bottom: 100%; inset-inline-end: calc(var(--sh-circle-sm) / 2 - 6px);
+  border: 6px solid transparent; border-bottom-color: var(--sh-look-menu-bg, var(--sh-menu-bg));
+}
+
+/* Code: the text as written, in the monospaced font on the row panel. */
+:where([data-sh-plugin]) .sh-code { display: flex; flex-direction: column; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
+:where([data-sh-plugin]) .sh-code__head { display: flex; align-items: center; gap: var(--sh-gap-md); padding: 4px 4px 4px 12px; border-bottom: 1px solid var(--sh-border); }
+:where([data-sh-plugin]) .sh-code__title { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-code__body {
+  --sh-code-lh: calc(var(--sh-fs-sm) * 1.5);
+  max-height: calc(var(--sh-code-lines) * var(--sh-code-lh) + 2 * var(--sh-gap-md)); overflow: auto;
+  line-height: var(--sh-code-lh);
+}
+:where([data-sh-plugin]) .sh-code__text { margin: 0; padding: var(--sh-gap-md) 12px; font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); line-height: inherit; white-space: pre; tab-size: 2; color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-code__body[data-sh-wrap] .sh-code__text { white-space: pre-wrap; overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-copy { display: inline-flex; }
+:where([data-sh-plugin]) .sh-copy[data-sh-answer="failed"] .sh-btn { color: var(--sh-danger); }
+
+/* Layout: an area that scrolls itself, the letter rail, the block grid. */
+:where([data-sh-plugin]) .sh-scroll-area { overflow-y: auto; overscroll-behavior: contain; }
+:where([data-sh-plugin]) .sh-letter-rail { display: flex; flex-direction: column; align-items: center; width: 28px; }
+:where([data-sh-plugin]) .sh-letter-rail__letter {
+  display: flex; align-items: center; justify-content: center; width: 24px; height: 20px; padding: 0; border: 0;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: none; font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-look-text-dim, var(--sh-text-dim));
+}
+:where([data-sh-plugin]) .sh-letter-rail__letter[data-sh-empty] { color: var(--sh-text-disabled); }
+:where([data-sh-plugin]) .sh-letter-rail__letter[aria-current="true"] { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-letter-rail__letter:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: none; }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-letter-rail__letter { width: var(--sh-hit-min); height: 28px; }
+:where([data-sh-plugin]) .sh-block-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sh-gap-lg); }
+:where([data-sh-plugin]) .sh-block { grid-column: span 6; min-width: 0; }
+@container sh-page (min-width: 960px) {
+  :where([data-sh-plugin]) .sh-block[data-sh-span="half"] { grid-column: span 3; }
+  :where([data-sh-plugin]) .sh-block[data-sh-span="third"] { grid-column: span 2; }
+}
+
+/* Status bar, progress rows, feed items: a detail page's band and the client's item lines. */
+:where([data-sh-plugin]) .sh-status-bar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sh-gap-lg) 32px;
+  padding: var(--sh-pad-y) var(--sh-pad-x); background: var(--sh-surface-overlay);
+}
+:where([data-sh-plugin]) .sh-status-bar__facts { display: flex; flex-wrap: wrap; gap: var(--sh-gap-lg) 32px; flex: 1 1 auto; margin: 0; }
+:where([data-sh-plugin]) .sh-status-bar__fact { display: grid; grid-template-columns: auto auto; column-gap: 8px; align-items: center; }
+:where([data-sh-plugin]) .sh-status-bar__icon { grid-row: span 2; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-status-bar__label { font-size: var(--sh-fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-status-bar__value { margin: 0; font-size: var(--sh-fs-sm); color: var(--sh-look-text, var(--sh-text)); }
+@container sh-page (max-width: 599px) {
+  :where([data-sh-plugin]) .sh-status-bar__facts { flex-basis: 100%; }
+}
+:where([data-sh-plugin]) :is(.sh-progress-row, .sh-feed-item) {
+  display: flex; align-items: flex-start; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x);
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
+}
+:where([data-sh-plugin]) :is(.sh-progress-row, .sh-feed-item):is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) :is(.sh-progress-row__art, .sh-feed-item__avatar) { flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-progress-row__art :is(.sh-art, .sh-icon-tile) { width: var(--sh-thumb-w); }
+:where([data-sh-plugin]) .sh-progress-row[data-sh-locked] .sh-progress-row__art { opacity: 0.4; filter: grayscale(1); }
+:where([data-sh-plugin]) :is(.sh-progress-row__text, .sh-feed-item__text) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-progress-row__title { font-weight: 700; overflow-wrap: anywhere; }
+:where([data-sh-plugin]) :is(.sh-progress-row__desc, .sh-feed-item__body) { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-progress-row__line { display: flex; align-items: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-progress-row__line .sh-progress { flex: 1 1 auto; }
+:where([data-sh-plugin]) :is(.sh-progress-row__value, .sh-progress-row__meta, .sh-progress-row__done, .sh-feed-item__time) { flex: 0 0 auto; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-feed-item__head { display: flex; align-items: baseline; gap: 8px; }
+:where([data-sh-plugin]) .sh-feed-item__headline { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-feed-item__media { margin-top: 4px; }
+
+/* Price and date mark. */
+:where([data-sh-plugin]) .sh-price { display: inline-flex; align-items: center; gap: 6px; font-size: var(--sh-fs-sm); }
+:where([data-sh-plugin]) .sh-price__discount { padding: 0 4px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-ok-soft); color: var(--sh-ok); font-weight: 700; }
+:where([data-sh-plugin]) .sh-price__original { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-price__final { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-date-mark {
+  display: inline-flex; flex-direction: column; align-items: center; min-width: 36px; padding: 2px 6px;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-surface-overlay); color: var(--sh-text-strong); line-height: 1.1;
+}
+:where([data-sh-plugin]) .sh-date-mark__month { font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-date-mark__day { font-size: var(--sh-fs-lg); font-weight: 700; }
+:where([data-sh-plugin]) .sh-date-mark[data-sh-live] { background: var(--sh-danger-fill); }
+:where([data-sh-plugin]) .sh-date-mark__live { font-size: var(--sh-fs-xs); font-weight: 700; text-transform: uppercase; }
+
+/* People: avatars with the presence edge, rows and lists. */
+:where([data-sh-plugin]) .sh-avatar {
+  --sh-avatar: 32px; position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
+  width: var(--sh-avatar); height: var(--sh-avatar); border-radius: var(--sh-radius-sm); background: var(--sh-surface-hi);
+}
+:where([data-sh-plugin]) .sh-avatar[data-sh-size="md"] { --sh-avatar: 40px; }
+:where([data-sh-plugin]) .sh-avatar[data-sh-size="lg"] { --sh-avatar: 64px; }
+:where([data-sh-plugin][data-sh-density="compact"]) .sh-avatar { --sh-avatar: 24px; }
+:where([data-sh-plugin]) .sh-avatar__img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+:where([data-sh-plugin]) .sh-avatar__initials { font-size: calc(var(--sh-avatar) * 0.4); font-weight: 700; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-avatar[data-sh-presence]::after {
+  content: ""; position: absolute; inset: auto 0 -3px; height: 3px; border-radius: 2px; background: var(--sh-presence);
+}
+:where([data-sh-plugin]) [data-sh-presence="online"] { --sh-presence: var(--sh-accent); }
+:where([data-sh-plugin]) [data-sh-presence="active"] { --sh-presence: var(--sh-ok); }
+:where([data-sh-plugin]) [data-sh-presence="away"] { --sh-presence: color-mix(in srgb, var(--sh-accent) 50%, transparent); }
+:where([data-sh-plugin]) [data-sh-presence="offline"] { --sh-presence: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-person-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-row-h); padding: 6px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-person-row:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) .sh-person-row__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-person-row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-presence); font-weight: 600; }
+:where([data-sh-plugin]) .sh-person-row__status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-person-row[data-sh-presence="active"] .sh-person-row__status { color: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-person-list { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-person-list__head { display: flex; align-items: center; gap: 8px; padding: 4px var(--sh-pad-x); font-size: var(--sh-fs-sm); font-weight: 700; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-person-list__head::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-person-list__empty { padding: 4px var(--sh-pad-x); font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+
+/* QR code: white around the modules, whatever the theme. */
+:where([data-sh-plugin]) .sh-qr { display: block; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+
 /* Charts: numbers drawn for the D-pad, each value a focus stop; nothing in them moves. */
-:where([data-sh-plugin]) .sh-metric { display: flex; flex-direction: column; gap: 2px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-radius-xs); background: var(--sh-row-panel); }
+:where([data-sh-plugin]) .sh-metric { display: flex; flex-direction: column; gap: 2px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
 :where([data-sh-plugin]) .sh-metric:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background: var(--sh-card-focus); }
-:where([data-sh-plugin]) .sh-metric__label { font-size: var(--sh-fs-sm); color: var(--sh-text-dim); }
+:where([data-sh-plugin]) .sh-metric__label { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-metric__value { font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; }
-:where([data-sh-plugin]) .sh-metric__detail { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-metric__detail { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-column-chart { display: flex; align-items: stretch; gap: var(--sh-gap-xs); height: var(--sh-chart-h); }
 :where([data-sh-plugin]) .sh-column-chart__column { display: flex; flex-direction: column; align-items: center; gap: var(--sh-gap-xs); flex: 1 1 0; min-width: 0; outline: none; }
 :where([data-sh-plugin]) .sh-column-chart__plot { position: relative; flex: 1 1 auto; width: 100%; }
-:where([data-sh-plugin]) .sh-column-chart__bar { position: absolute; inset: auto 0 0; height: var(--sh-share, 0%); border-radius: var(--sh-radius-xs) var(--sh-radius-xs) 0 0; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-column-chart__bar { position: absolute; inset: auto 0 0; height: var(--sh-share, 0%); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)) var(--sh-look-radius-xs, var(--sh-radius-xs)) 0 0; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-column-chart__value { font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; opacity: 0; }
-:where([data-sh-plugin]) .sh-column-chart__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-text-faint); }
+:where([data-sh-plugin]) .sh-column-chart__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__value { opacity: 1; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__bar { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-bar-list { display: flex; flex-direction: column; }
-:where([data-sh-plugin]) .sh-bar-list__item { display: flex; flex-direction: column; gap: 6px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-radius-xs); outline: none; }
-:where([data-sh-plugin]) .sh-bar-list__item:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-focus-bg); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-bar-list__item { display: flex; flex-direction: column; gap: 6px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; }
+:where([data-sh-plugin]) .sh-bar-list__item:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-bar-list__head { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-bar-list__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-:where([data-sh-plugin]) .sh-bar-list__meta { font-size: var(--sh-fs-desc); color: var(--sh-text-faint); }
-:where([data-sh-plugin]) .sh-bar-list__value { color: var(--sh-text-dim); font-variant-numeric: tabular-nums; }
-:where([data-sh-plugin]) .sh-bar-list__track { position: relative; height: var(--sh-slider-track); overflow: hidden; border-radius: var(--sh-radius-pill); background: var(--sh-control-bg); }
+:where([data-sh-plugin]) .sh-bar-list__meta { font-size: var(--sh-fs-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-bar-list__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-bar-list__track { position: relative; height: var(--sh-slider-track); overflow: hidden; border-radius: var(--sh-radius-pill); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-bar-list__bar { position: absolute; inset: 0 auto 0 0; width: var(--sh-share, 0%); background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-meter { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-meter__bar { display: flex; height: var(--sh-meter-h); overflow: hidden; border-radius: var(--sh-radius-pill); background: var(--sh-control-bg); }
+:where([data-sh-plugin]) .sh-meter__bar { display: flex; height: var(--sh-meter-h); overflow: hidden; border-radius: var(--sh-radius-pill); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-meter__part { flex: 0 0 var(--sh-share, 0%); background: var(--sh-tone); }
 :where([data-sh-plugin]) .sh-meter__legend { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm) var(--sh-gap-lg); margin: 0; padding: 0; list-style: none; }
 :where([data-sh-plugin]) .sh-meter__item { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); font-size: var(--sh-fs-sm); }
 :where([data-sh-plugin]) .sh-meter__dot { width: 8px; height: 8px; border-radius: 50%; background: var(--sh-tone); }
-:where([data-sh-plugin]) .sh-meter__value { color: var(--sh-text-dim); font-variant-numeric: tabular-nums; }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone] { --sh-tone: var(--sh-tag-neutral); }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone="accent"] { --sh-tone: var(--sh-accent); }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone="info"] { --sh-tone: var(--sh-tag-info); }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
-:where([data-sh-plugin]) .sh-meter [data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-meter__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-metric__change { display: inline-flex; align-items: baseline; gap: 4px; font-size: var(--sh-fs-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-metric__change[data-sh-tone="ok"] { color: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-metric__change[data-sh-tone="danger"] { color: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-chart { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-column-chart { position: relative; }
+:where([data-sh-plugin]) .sh-column-chart__bar:has(.sh-column-chart__part) { display: flex; flex-direction: column-reverse; background: none; }
+:where([data-sh-plugin]) .sh-column-chart__part { flex: 0 0 var(--sh-share, 0%); background: var(--sh-tone); }
+:where([data-sh-plugin]) .sh-column-chart__part:last-child { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)) var(--sh-look-radius-xs, var(--sh-radius-xs)) 0 0; }
+:where([data-sh-plugin]) .sh-chart-line { position: absolute; inset: 0 0 var(--sh-lh-desc); width: 100%; height: calc(100% - var(--sh-lh-desc) - var(--sh-lh-desc)); margin-top: var(--sh-lh-desc); overflow: visible; pointer-events: none; }
+:where([data-sh-plugin]) .sh-chart-line polyline { fill: none; stroke: var(--sh-text-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
+:where([data-sh-plugin]) .sh-chart-line__area { fill: color-mix(in srgb, var(--sh-accent) 30%, transparent); }
+:where([data-sh-plugin]) .sh-trend-chart { position: relative; display: flex; align-items: stretch; gap: var(--sh-gap-xs); height: var(--sh-chart-h); }
+:where([data-sh-plugin]) .sh-trend-chart .sh-chart-line polyline { stroke: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-trend-chart__point { position: absolute; left: 50%; bottom: var(--sh-share, 0%); width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: var(--sh-accent); opacity: 0; }
+:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-trend-chart__point { opacity: 1; background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-level { display: inline-flex; align-items: center; gap: 6px; }
+:where([data-sh-plugin]) .sh-level__body {
+  position: relative; display: inline-block; width: 24px; height: 12px; margin-inline-end: 2px;
+  border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--sh-look-text-dim, var(--sh-text-dim));
+}
+:where([data-sh-plugin]) .sh-level__body::after { content: ""; position: absolute; inset: 3px -3px 3px auto; width: 2px; border-radius: 0 1px 1px 0; background: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-level__fill { position: absolute; inset: 3px; border-radius: 1px; background: var(--sh-tone); clip-path: inset(0 calc(100% - var(--sh-share, 0%)) 0 0); }
+:where([data-sh-plugin]) .sh-level__bolt { position: absolute; inset: 0; margin: auto; width: 6px; height: 8px; background: var(--sh-text-strong); clip-path: polygon(60% 0, 0 55%, 45% 55%, 35% 100%, 100% 40%, 55% 40%); }
+:where([data-sh-plugin]) .sh-level__text { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-level [data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-level [data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
+:where([data-sh-plugin]) .sh-level-meter { display: inline-flex; gap: 2px; height: 12px; }
+:where([data-sh-plugin]) .sh-level-meter__part { width: 4px; border-radius: 1px; background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-level-meter__part[data-sh-lit="true"] { background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-level-meter__part[data-sh-lit="warning"] { background: var(--sh-warning); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone] { --sh-tone: var(--sh-tag-neutral); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="accent"] { --sh-tone: var(--sh-accent); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="info"] { --sh-tone: var(--sh-tag-info); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
 
 /* Narrow pages: under 960 px of page width; the dropdown box narrows under 600. */
 @container sh-page (max-width: 959px) {
@@ -1111,9 +1551,9 @@
   min-height: var(--sh-hit-min); min-width: var(--sh-hit-min);
 }
 :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-row, .sh-collapsible__header) { min-height: max(var(--sh-row-h), var(--sh-hit-min)); }
-:where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-focusable, .sh-capsule, .sh-tile):focus:not(:focus-visible) { box-shadow: none; }
+:where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-focusable, .sh-tile):focus:not(:focus-visible) { box-shadow: none; }
 @media (hover: hover) {
-  :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification):hover { background-color: var(--sh-focus-bg); }
+  :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification):hover { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
   :where([data-sh-plugin][data-sh-input="pointer"][data-sh-surface="page"]) .sh-row:hover { background-color: var(--sh-card-focus); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-row:hover .sh-switch { box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.3); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice:hover { background: var(--sh-menu-selected); color: var(--sh-text-strong); }
@@ -1133,7 +1573,7 @@
     background: color-mix(in srgb, var(--sh-accent) 49%, transparent);
   }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice-card:hover { background: rgba(61, 68, 80, 0.31); box-shadow: 0 6px 8px rgba(0, 0, 0, 0.16); }
-  :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-capsule, .sh-tile):hover { box-shadow: 0 0 0 2px var(--sh-focus); }
+  :where([data-sh-plugin][data-sh-input="pointer"]) .sh-tile:hover { box-shadow: 0 0 0 2px var(--sh-focus); }
 }
 
 /* Labels that do not fit. A row's label wider than its place wraps onto as many lines as it takes,
@@ -1141,7 +1581,7 @@
  * a list (a row to reorder, a plugin, a result) stays on one line, cut with an ellipsis, and so
  * does a label left less than 120 px beside its control, where wrapping would break its words
  * apart. Nothing moves with focus. */
-:where([data-sh-plugin]) :is(.sh-reorder, .sh-plugin-row, .sh-result-row) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-sh-plugin]) :is(.sh-reorder, .sh-entry-row, .sh-result-row) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (width < 120px) {
   :where([data-sh-plugin]) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }

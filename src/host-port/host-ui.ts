@@ -1,3 +1,5 @@
+import type { ShLook } from "../kernel";
+
 /** The client's numbers for the physical controls, under the client's names; a control the host
  *  cannot read is absent. `OK`, `CANCEL`, `SECONDARY` and `OPTIONS` are A, B, X and Y.
  *  The library names a press by them. */
@@ -79,4 +81,10 @@ export interface HostUiPort {
    *  one of its wrappers or of its own components drew; the host then keeps that member off the
    *  port while the plugin's activation lasts. */
   readonly reportFailure?: (path: string, detail: string) => void;
+  /** The look the user forces on every plugin, or null while each keeps its own; a root draws
+   *  in it whatever look it is given, and follows each change in place. */
+  readonly look?: {
+    readonly current: () => ShLook | null;
+    readonly onChange: (listener: (look: ShLook | null) => void) => () => void;
+  };
 }

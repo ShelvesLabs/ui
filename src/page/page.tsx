@@ -14,6 +14,9 @@ export type ShPageShellProps = ShBackProps & {
   strip?: ReactNode;
   /** Usually a ShPillTabs. */
   tabs?: ReactNode;
+  /** The header, the strip and the tabs stay together at the top while the body scrolls under
+   *  them; without it only the strip stays. */
+  fixedTop?: boolean;
   /** Usually a ShNavList: a column at the page's start, as the client's settings have. */
   nav?: ReactNode;
   /** L1 (-1) / R1 (+1) anywhere on the page; return true when handled. Unhandled, they switch
@@ -26,7 +29,7 @@ export type ShPageShellProps = ShBackProps & {
  *  `sh-page` size container, with an optional navigation column beside them. */
 export function ShPageShell(p: ShPageShellProps) {
   const tabs = useTabArea();
-  const content = (
+  const top = (
     <>
       <header className="sh-page__header">
         {p.onBack ? (
@@ -43,6 +46,11 @@ export function ShPageShell(p: ShPageShellProps) {
       </header>
       {p.strip ? <div className="sh-page__strip">{p.strip}</div> : null}
       {p.tabs ? <nav className="sh-page__tabs">{p.tabs}</nav> : null}
+    </>
+  );
+  const content = (
+    <>
+      {p.fixedTop ? <div className="sh-page__top">{top}</div> : top}
       <div className="sh-page__body">{p.children}</div>
     </>
   );

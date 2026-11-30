@@ -5,7 +5,7 @@ import { act, cloneElement, useEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 import * as library from "../src";
-import { ShProvider } from "../src";
+import { ShIndent, ShProvider, ShSection } from "../src";
 import type { HostUiPort } from "../src";
 import * as client from "../src/client";
 import {
@@ -32,7 +32,7 @@ import {
 import type { Recorded } from "./helpers";
 
 type Kind = "component" | "helper" | "data";
-type Families = Exclude<keyof HostUiPort, "revisions" | "reportFailure">;
+type Families = Exclude<keyof HostUiPort, "revisions" | "reportFailure" | "look">;
 
 // Every member of the port with its kind; the type keeps the list in step with the port.
 const PORT: { [F in Families]-?: Record<keyof NonNullable<HostUiPort[F]>, Kind> } = {
@@ -330,6 +330,60 @@ describe("Client entry", () => {
     expect(container.querySelector(".sh-section, .sh-slider-row")).toBeNull();
   });
 
+  it("insets a lent row, button and text input as the library's own pieces beside them", () => {
+    const lent = [
+      "controls.ToggleRow",
+      "controls.SliderRow",
+      "controls.ActionButton",
+      "controls.TextInput",
+    ];
+    const panel = (
+      <ShSection title="Network">
+        <ToggleRow label="Wi-Fi" checked onChange={noop} />
+        <SliderRow label="Volume" value={4} min={0} max={10} onChange={noop} />
+        <ActionButton onActivate={noop}>Check now</ActionButton>
+        <TextInput value="deck" onChange={noop} />
+        <ShIndent level={2}>
+          <ToggleRow label="Roaming" checked onChange={noop} />
+        </ShIndent>
+        <ShIndent level={5}>
+          <SliderRow label="Balance" value={4} min={0} max={10} onChange={noop} />
+        </ShIndent>
+      </ShSection>
+    );
+    const { seen, ui } = port(lent);
+    const { container } = render(withProvider(panel, ui));
+    const framed = (path: string) =>
+      container.querySelectorAll(`section.sh-section > div > [data-member='${path}']`);
+    const frames = (path: string) =>
+      Array.from(framed(path), (member) => {
+        const frame = member.parentElement as HTMLElement;
+        expect(frame.childElementCount).toBe(1);
+        return `${frame.className}:${frame.dataset.shIndent ?? "-"}`;
+      });
+
+    expect(frames("controls.ToggleRow")).toEqual([
+      "sh-member-row sh-member-row--switch:-",
+      "sh-member-row sh-member-row--switch:2",
+    ]);
+    expect(frames("controls.SliderRow")).toEqual(["sh-member-row:-", "sh-member-row:3"]);
+    expect(frames("controls.ActionButton")).toEqual(["sh-member-button:-"]);
+    expect(frames("controls.TextInput")).toEqual(["sh-input:-"]);
+    // The frame carries the inset: the row and button members get no class or style for it.
+    for (const path of lent.slice(0, 3)) {
+      for (const props of seen[path]) expect(props, path).not.toHaveProperty("className");
+      for (const props of seen[path]) expect(props, path).not.toHaveProperty("style");
+    }
+
+    // Without the members, the library's pieces sit straight in the section, with no frame.
+    const fallback = render(withProvider(panel, {})).container;
+    expect(fallback.querySelector(".sh-member-row, .sh-member-button")).toBeNull();
+    const straight = fallback.querySelectorAll(
+      "section.sh-section > :is(.sh-row[role='switch'], .sh-slider-row, .sh-btn, .sh-input)",
+    );
+    expect(straight).toHaveLength(6);
+  });
+
   it("keeps every other member when one is at a later revision", () => {
     const later = "controls.SliderRow";
     const { seen, ui } = port(WRAPPERS.map((wrapper) => wrapper.path));
@@ -368,7 +422,11 @@ describe("Client entry", () => {
       const fallback = container.querySelector(wrapper.fallback);
       expect(fallback).not.toBeNull();
       // The fallback takes the member's place and its frame's, never a place inside the frame.
-      expect(container.querySelector("[data-member], .sh-input .sh-input")).toBeNull();
+      expect(
+        container.querySelector(
+          "[data-member], .sh-input .sh-input, .sh-member-row, .sh-member-button",
+        ),
+      ).toBeNull();
       expect(reportFailure.mock.calls).toEqual([[wrapper.path, THROWN]]);
 
       broken.now = false;

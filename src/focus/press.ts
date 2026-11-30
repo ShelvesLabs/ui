@@ -19,6 +19,20 @@ export type ShPressButton =
   | "START"
   | "OTHER";
 
+/** Footer texts for the buttons without a text prop of their own on the focus wrapper. */
+export type ShHints = Partial<
+  Record<
+    | "DIR_LEFT"
+    | "DIR_RIGHT"
+    | "BUMPER_LEFT"
+    | "BUMPER_RIGHT"
+    | "TRIGGER_LEFT"
+    | "TRIGGER_RIGHT"
+    | "SELECT",
+    string
+  >
+>;
+
 /** One press: the button, whether the client flagged it as a repeat, and the delivered event. */
 export interface ShPress {
   readonly button: ShPressButton;
@@ -106,17 +120,29 @@ export function pressOf(
   return { button: button ?? "OTHER", repeat: Boolean(evt?.detail?.is_repeat), event: evt };
 }
 
-export function hostPressProps(p: ShPressProps, gb: ButtonCodesPort): Record<string, unknown> {
+export function hostPressProps(
+  p: ShPressProps,
+  gb: ButtonCodesPort,
+  hints: ShHints = {},
+): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const { onOk, onRelease } = p;
   if (onOk) out.onOKButton = (evt: GamepadEventLike) => onOk(pressOf(evt, gb, "OK"));
   if (onRelease) out.onButtonUp = (evt: GamepadEventLike) => onRelease(pressOf(evt, gb));
   if (p.okLabel) out.onOKActionDescription = p.okLabel;
   if (p.cancelLabel) out.onCancelActionDescription = p.cancelLabel;
-  const map: Record<number, string> = {};
-  if (p.upLabel && gb.DIR_UP !== undefined) map[gb.DIR_UP] = p.upLabel;
-  if (p.downLabel && gb.DIR_DOWN !== undefined) map[gb.DIR_DOWN] = p.downLabel;
-  if (Object.keys(map).length > 0) out.actionDescriptionMap = map;
+  const texts: Record<string, string | undefined> = {
+    ...hints,
+    DIR_UP: p.upLabel,
+    DIR_DOWN: p.downLabel,
+  };
+  let map: Record<number, string> | undefined;
+  for (const button in texts) {
+    const text = texts[button];
+    const code = gb[button as keyof ButtonCodesPort];
+    if (text && code !== undefined) (map ??= {})[code] = text;
+  }
+  if (map) out.actionDescriptionMap = map;
   return out;
 }
 

@@ -18,7 +18,7 @@ export interface ShLogDetailField {
 export interface ShLogDetail {
   /** First line ("get_sync_folder failed after 3 ms"). */
   summary?: ReactNode;
-  /** plugin, process, error, at, effect... */
+  /** Named parts of the detail, in the caller's words. */
   fields?: ReadonlyArray<ShLogDetailField>;
 }
 
@@ -26,7 +26,7 @@ export interface ShLogLineProps {
   level: ShLogLevel;
   /** Visible level text; defaults to the level in capitals (INFO, WARNING...). */
   levelLabel?: string;
-  /** frontend, backend, host, rpc. */
+  /** Where the line came from, in the caller's words. */
   source: string;
   message: ReactNode;
   time: ReactNode;
@@ -99,8 +99,8 @@ export interface ShLogEntry {
   source: string;
   message: ReactNode;
   time: ReactNode;
-  /** pluginId the line belongs to (for the plugin filter). */
-  plugin?: string;
+  /** What the line belongs to, in the caller's words (a plugin, a module), for the scope filter. */
+  scope?: string;
   detail?: ShLogDetail;
 }
 
@@ -112,7 +112,7 @@ export interface ShLogFilterOption extends ShChoiceOption {
 export interface ShLogFilter {
   levels?: ReadonlyArray<string>;
   sources?: ReadonlyArray<string>;
-  plugin?: string;
+  scope?: string;
 }
 
 /** Keeps the entries that pass every given criterion; order is preserved. */
@@ -124,7 +124,7 @@ export function filterLogEntries<E extends ShLogEntry>(
     (e) =>
       (!f.levels || f.levels.includes(e.level)) &&
       (!f.sources || f.sources.includes(e.source)) &&
-      (!f.plugin || e.plugin === f.plugin),
+      (!f.scope || e.scope === f.scope),
   );
 }
 
@@ -135,11 +135,12 @@ function matchOf(
   return options.find((o) => o.value === value)?.match;
 }
 
-export interface ShLogPluginFilter {
+/** The scope the view shows, as a chip. */
+export interface ShLogScopeFilter {
   id: string;
   label: ReactNode;
   icon?: ReactNode;
-  /** Accessible name of the remove action ("Show all plugins"). */
+  /** Accessible name of the remove action ("Show every line"). */
   removeLabel: string;
 }
 
@@ -162,9 +163,9 @@ export interface ShLogViewProps {
   /** Titles of the two pickers. */
   levelMenuTitle: string;
   sourceMenuTitle: string;
-  /** The plugin filter, shown as a chip while it applies; removable only with `onClearPlugin`. */
-  plugin?: ShLogPluginFilter | null;
-  onClearPlugin?: () => void;
+  /** The scope filter, shown as a chip while it applies; removable only with `onClearScope`. */
+  scope?: ShLogScopeFilter | null;
+  onClearScope?: () => void;
   /** Counter text, e.g. (3, 142) => "3 of 142 · live" or "142 lines · live". */
   countText: (shown: number, total: number) => ReactNode;
   /** Lines in the whole log; defaults to `entries.length`. */
@@ -200,25 +201,25 @@ function useLineWindow(w: ShLogWindow | undefined): [number, () => void] {
   return [size * pages, () => setPages((n) => n + 1)];
 }
 
-// The active plugin filter: always shown while it applies, removable when it can be cleared.
-function PluginChip(p: { plugin: ShLogPluginFilter; onClear?: () => void }) {
+// The active scope filter: always shown while it applies, removable when it can be cleared.
+function ScopeChip(p: { scope: ShLogScopeFilter; onClear?: () => void }) {
   return p.onClear ? (
     <ShChip
-      icon={p.plugin.icon}
-      label={p.plugin.label}
+      icon={p.scope.icon}
+      label={p.scope.label}
       selected
       onRemove={p.onClear}
-      removeLabel={p.plugin.removeLabel}
+      removeLabel={p.scope.removeLabel}
     />
   ) : (
-    <ShChip icon={p.plugin.icon} label={p.plugin.label} selected />
+    <ShChip icon={p.scope.icon} label={p.scope.label} selected />
   );
 }
 
 function LogToolbar(p: ShLogViewProps & { shown: number }) {
   return (
     <ShFocusable className="sh-log-view__toolbar" flow="horizontal">
-      {p.plugin ? <PluginChip plugin={p.plugin} onClear={p.onClearPlugin} /> : null}
+      {p.scope ? <ScopeChip scope={p.scope} onClear={p.onClearScope} /> : null}
       <ShDropdownChip
         options={p.levelOptions}
         value={p.level}
@@ -238,7 +239,7 @@ function LogToolbar(p: ShLogViewProps & { shown: number }) {
   );
 }
 
-/** The log view: plugin chip, level and source pickers, counter, then the lines filtered here.
+/** The log view: scope chip, level and source pickers, counter, then the lines filtered here.
  *  New lines arrive through `entries`; nothing polls. */
 export function ShLogView(p: ShLogViewProps) {
   const [expandedId, toggle] = useExpanded(p);
@@ -246,7 +247,7 @@ export function ShLogView(p: ShLogViewProps) {
   const visible = filterLogEntries(p.entries, {
     levels: matchOf(p.levelOptions, p.level),
     sources: matchOf(p.sourceOptions, p.source),
-    plugin: p.plugin?.id,
+    scope: p.scope?.id,
   });
   const drawn = visible.length > limit ? visible.slice(0, limit) : visible;
   return (

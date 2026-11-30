@@ -1,9 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../kernel";
-import { IconTile, hasText } from "./tile";
+import { IconTile, hasText } from "./sender-tile";
 
 export interface ShToastProps {
-  /** The sender's icon (a plugin's or the hub's). */
+  /** The sender's icon. */
   icon: ReactNode;
   /** Icon tile background (CSS color or gradient). */
   iconBg?: string;

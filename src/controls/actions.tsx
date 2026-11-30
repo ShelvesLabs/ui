@@ -17,6 +17,10 @@ export interface ShHeaderAction {
   /** Counter inside the button (e.g. unread notifications). */
   count?: number;
   disabled?: boolean;
+  /** Drawn in the accent at rest, as an update waiting. */
+  highlight?: boolean;
+  /** The page already open: faded, announced as current, and runs nothing. */
+  current?: boolean;
 }
 
 export interface ShCircleButtonProps {
@@ -29,8 +33,11 @@ export interface ShCircleButtonProps {
   /** `sm`: rounded square in rows and cards. `lg`: round page-header button. */
   size?: "sm" | "lg";
   round?: boolean;
-  tone?: "default" | "danger";
+  /** `accent` fills it with the accent at rest, as an update waiting. */
+  tone?: "default" | "danger" | "accent";
   disabled?: boolean;
+  /** Stands for the page already open: faded, announced as current, and runs nothing. */
+  current?: boolean;
 }
 
 /** Icon-only action used in item cards, plugin rows and page headers. */
@@ -41,12 +48,13 @@ export function ShCircleButton(p: ShCircleButtonProps) {
       className="sh-circle-btn"
       data-sh-size={p.size === "lg" ? "lg" : undefined}
       data-sh-round={p.round ? "true" : undefined}
-      data-sh-tone={p.tone === "danger" ? "danger" : undefined}
+      data-sh-tone={p.tone && p.tone !== "default" ? p.tone : undefined}
+      aria-current={p.current ? "page" : undefined}
       aria-label={p.label}
       aria-pressed={p.pressed}
       title={p.label}
       disabled={p.disabled}
-      onActivate={p.onActivate}
+      onActivate={p.current ? undefined : p.onActivate}
     >
       {p.icon}
     </ShFocusable>
@@ -70,6 +78,8 @@ export function ShActionGroup(p: {
             label={a.label}
             onActivate={a.onActivate}
             size="lg"
+            tone={a.highlight ? "accent" : undefined}
+            current={a.current}
             disabled={a.disabled}
           />
         ) : (
@@ -78,6 +88,8 @@ export function ShActionGroup(p: {
             icon={a.icon}
             ariaLabel={a.label}
             shape="square"
+            variant={a.highlight ? "primary" : undefined}
+            current={a.current}
             count={a.count}
             onActivate={a.onActivate}
             disabled={a.disabled}

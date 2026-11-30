@@ -1,6 +1,14 @@
 import { describe, expect, it } from "vitest";
 import * as charts from "../src/charts";
-import { ShBarList, ShColumnChart, ShMeter, ShMetric } from "../src/charts";
+import {
+  ShBarList,
+  ShColumnChart,
+  ShLevelIndicator,
+  ShLevelMeter,
+  ShMeter,
+  ShMetric,
+  ShTrendChart,
+} from "../src/charts";
 import * as library from "../src";
 import { createMockFocusable, readCss, recordListeners, render, withProvider } from "./helpers";
 
@@ -11,12 +19,15 @@ const DAYS = [
 ];
 
 describe("Charts", () => {
-  it("offers the four pieces on their own entry, apart from the package entry", () => {
+  it("offers its pieces on their own entry, apart from the package entry", () => {
     expect(Object.keys(charts).sort()).toEqual([
       "ShBarList",
       "ShColumnChart",
+      "ShLevelIndicator",
+      "ShLevelMeter",
       "ShMeter",
       "ShMetric",
+      "ShTrendChart",
     ]);
     for (const name of Object.keys(charts)) expect(name in library, name).toBe(false);
   });
@@ -151,5 +162,138 @@ describe("Charts", () => {
     expect(base).toMatch(
       /\.sh-meter__bar \{[^}]*height: var\(--sh-meter-h\);[^}]*border-radius: var\(--sh-radius-pill\);/,
     );
+  });
+
+  it("marks a metric's change by direction and tone, the direction written", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShMetric
+            label="Played"
+            value="12 h"
+            change={{ direction: "up", text: "+2 h", good: true, directionText: "Up" }}
+          />
+          <ShMetric
+            label="Crashes"
+            value="3"
+            change={{ direction: "up", text: "+1", good: false, directionText: "Up" }}
+          />
+          <ShMetric
+            label="Games"
+            value="40"
+            change={{ direction: "flat", text: "same", directionText: "No change" }}
+          />
+        </>,
+      ),
+    );
+    const changes = container.querySelectorAll(".sh-metric__change");
+    expect([...changes].map((c) => c.getAttribute("data-sh-tone"))).toEqual(["ok", "danger", null]);
+    expect(changes[0]?.textContent).toBe("▲Up+2 h");
+    expect(changes[2]?.querySelector(".sh-sr-only")?.textContent).toBe("No change");
+  });
+
+  it("stacks a column's parts at their shares and names their tones in a legend", () => {
+    const { container } = render(
+      withProvider(
+        <ShColumnChart
+          label="Play time by day"
+          legend={[
+            { tone: "accent", label: "Games" },
+            { tone: "ok", label: "Apps" },
+          ]}
+          columns={[
+            {
+              id: "mon",
+              label: "Mon",
+              value: 100,
+              valueText: "100 min",
+              parts: [
+                { tone: "accent", value: 75 },
+                { tone: "ok", value: 25 },
+              ],
+            },
+            { id: "tue", label: "Tue", value: 50, valueText: "50 min", trend: 40 },
+          ]}
+        />,
+      ),
+    );
+    const parts = container.querySelectorAll(".sh-column-chart__part");
+    expect([...parts].map((p) => (p as HTMLElement).style.getPropertyValue("--sh-share"))).toEqual([
+      "75%",
+      "25%",
+    ]);
+    expect(container.querySelectorAll(".sh-meter__item")).toHaveLength(2);
+    expect(container.querySelector(".sh-chart-line")).toBeNull();
+  });
+
+  it("draws a trend over the columns when each has a point, and a trend chart with an area", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShColumnChart
+            label="Sessions"
+            columns={DAYS.map((d, at) => ({ ...d, trend: 60 * (at + 1) }))}
+          />
+          <ShTrendChart label="Frame time" points={DAYS} area />
+        </>,
+      ),
+    );
+    const lines = container.querySelectorAll(".sh-chart-line polyline");
+    expect(lines).toHaveLength(2);
+    expect(lines[0]?.getAttribute("points")?.split(" ")).toHaveLength(3);
+    expect(container.querySelector(".sh-chart-line__area")).not.toBeNull();
+    const points = container.querySelectorAll(".sh-trend-chart [role='listitem']");
+    expect(points[1]?.getAttribute("aria-label")).toBe("Tue: 2 h");
+  });
+
+  it("heads a meter with its title and total, and leaves the legend out when asked", () => {
+    const { container } = render(
+      withProvider(
+        <ShMeter
+          label="Storage"
+          title="Internal storage"
+          totalText="12 GB of 64 GB"
+          legend={false}
+          segments={[{ id: "used", label: "Used", value: 12, valueText: "12 GB", tone: "accent" }]}
+          total={64}
+        />,
+      ),
+    );
+    expect(container.querySelector(".sh-bar-list__head")?.textContent).toBe(
+      "Internal storage12 GB of 64 GB",
+    );
+    expect(container.querySelector(".sh-meter__legend")).toBeNull();
+  });
+
+  it("draws a level as a battery in the warning tone when low, with a bolt while charging", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShLevelIndicator level={0.8} label="Battery" text="80%" />
+          <ShLevelIndicator level={0.15} label="Controller" charging />
+        </>,
+      ),
+    );
+    const [full, low] = container.querySelectorAll(".sh-level__body");
+    expect(full?.getAttribute("aria-label")).toBe("Battery: 80%");
+    expect(full?.getAttribute("data-sh-tone")).toBe("ok");
+    expect(low?.getAttribute("data-sh-tone")).toBe("warning");
+    expect(low?.querySelector(".sh-level__bolt")).not.toBeNull();
+    expect(container.querySelector(".sh-level__text")?.textContent).toBe("80%");
+  });
+
+  it("lights a level meter up to the level, the top fifth in the warning tone", () => {
+    const { container, rerender } = render(
+      withProvider(<ShLevelMeter level={0.5} label="Microphone" />),
+    );
+    const meter = container.querySelector("[role='meter']");
+    expect(meter?.getAttribute("aria-valuenow")).toBe("50");
+    const lit = () =>
+      [...container.querySelectorAll(".sh-level-meter__part")].map((p) =>
+        p.getAttribute("data-sh-lit"),
+      );
+    expect(lit().filter(Boolean)).toHaveLength(5);
+    rerender(withProvider(<ShLevelMeter level={1} label="Microphone" />));
+    expect(lit().slice(8)).toEqual(["warning", "warning"]);
   });
 });

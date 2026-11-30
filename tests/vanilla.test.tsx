@@ -4,7 +4,6 @@ import { describe, expect, it, vi } from "vitest";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import {
-  ShBadge,
   ShButtonMark,
   ShCount,
   ShHairline,
@@ -16,7 +15,8 @@ import {
   ShTag,
   ensureStyles,
 } from "../src";
-import { ShNotificationEntry, ShToast, ShToastStack } from "../src/hub";
+import { ShBadge } from "../src";
+import { ShNotificationEntry, ShToast, ShToastStack } from "../src";
 import { createH, ensureStyles as vanillaEnsureStyles, h, shKit } from "../src/vanilla";
 import { render, withProvider } from "./helpers";
 

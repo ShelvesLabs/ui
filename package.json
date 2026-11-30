@@ -17,16 +17,6 @@
         "default": "./dist/index.cjs"
       }
     },
-    "./hub": {
-      "import": {
-        "types": "./dist/hub.d.ts",
-        "default": "./dist/hub.js"
-      },
-      "require": {
-        "types": "./dist/hub.d.cts",
-        "default": "./dist/hub.cjs"
-      }
-    },
     "./client": {
       "import": {
         "types": "./dist/client.d.ts",
@@ -45,6 +35,56 @@
       "require": {
         "types": "./dist/charts.d.cts",
         "default": "./dist/charts.cjs"
+      }
+    },
+    "./items": {
+      "import": {
+        "types": "./dist/items.d.ts",
+        "default": "./dist/items.js"
+      },
+      "require": {
+        "types": "./dist/items.d.cts",
+        "default": "./dist/items.cjs"
+      }
+    },
+    "./people": {
+      "import": {
+        "types": "./dist/people.d.ts",
+        "default": "./dist/people.js"
+      },
+      "require": {
+        "types": "./dist/people.d.cts",
+        "default": "./dist/people.cjs"
+      }
+    },
+    "./qr-code": {
+      "import": {
+        "types": "./dist/qr-code.d.ts",
+        "default": "./dist/qr-code.js"
+      },
+      "require": {
+        "types": "./dist/qr-code.d.cts",
+        "default": "./dist/qr-code.cjs"
+      }
+    },
+    "./pickers": {
+      "import": {
+        "types": "./dist/pickers.d.ts",
+        "default": "./dist/pickers.js"
+      },
+      "require": {
+        "types": "./dist/pickers.d.cts",
+        "default": "./dist/pickers.cjs"
+      }
+    },
+    "./code": {
+      "import": {
+        "types": "./dist/code.d.ts",
+        "default": "./dist/code.js"
+      },
+      "require": {
+        "types": "./dist/code.d.cts",
+        "default": "./dist/code.cjs"
       }
     },
     "./host-react": {
@@ -111,9 +151,9 @@
     "format": "biome format --write",
     "format:check": "biome format",
     "test": "vitest run",
-    "test:watch": "vitest",
+    "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./hub ./client ./charts ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

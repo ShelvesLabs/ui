@@ -5,8 +5,8 @@ import {
   ShToast,
   ShToastStack,
   filterNotifications,
-} from "../src/hub";
-import type { ShNotification } from "../src/hub";
+} from "../src";
+import type { ShNotification } from "../src";
 import {
   click,
   createMockFocusable,
@@ -59,7 +59,8 @@ describe("Notification components", () => {
     );
     const toast = container.querySelector(".sh-toast") as HTMLElement;
     const [tile, text] = Array.from(toast.children) as HTMLElement[];
-    expect(tile.className).toBe("sh-plugin-icon sh-toast__icon");
+    expect(tile.classList.contains("sh-icon-tile")).toBe(true);
+    expect(tile.classList.contains("sh-toast__icon")).toBe(true);
     expect(tile.style.getPropertyValue("--sh-icon-bg")).toBe("#2f6fd6");
     expect(tile.querySelector("[data-icon]")).not.toBeNull();
     expect(Array.from(text.children, (c) => [c.className, c.textContent])).toEqual([
@@ -160,7 +161,7 @@ describe("Notification components", () => {
     const chip = toolbar.querySelector(".sh-chip") as HTMLElement;
     expect(chip.getAttribute("data-sh-selected")).toBe("true");
     expect(chip.getAttribute("aria-label")).toBe("Show all plugins");
-    const tile = chip.querySelector(".sh-plugin-icon") as HTMLElement;
+    const tile = chip.querySelector(".sh-icon-tile") as HTMLElement;
     expect(tile.style.getPropertyValue("--sh-icon-bg")).toBe("#2f6fd6");
     expect(chip.textContent).toContain("Game Notes");
     const list = container.querySelector("ul.sh-notification-list__items") as HTMLElement;

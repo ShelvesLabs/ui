@@ -6,4 +6,4 @@ export { BUTTON_MARKS } from "./marks";
 export type { ShMarkButton } from "./marks";
 export { progressShare } from "./progress";
 export { ensureStyles, holdStyles } from "./styles";
-export type { ShBadgeKind, ShDensity, ShInputMode, ShState, ShSurface } from "./types";
+export type { ShBadgeKind, ShDensity, ShInputMode, ShLook, ShState, ShSurface } from "./types";

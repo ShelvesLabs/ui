@@ -14,6 +14,8 @@ License). Both license texts follow this section.
 
 - Source names the upstream icon a drawing follows. "Lucide/Tabler <name>"
   means both sets draw that icon the same way, or the drawing combines the two.
+  "Feather <name>" means the drawing of Feather 4.29.2, and "Lucide/Feather
+  <name>" a Feather drawing that Lucide carries unchanged.
 - Change says how the drawing differs from the upstream one, in grid units.
 - Lucide drawings are those of lucide-static 0.339.0, the last release that
   has all of them. Later releases redrew shield (0.340.0), eye and eye-off
@@ -43,12 +45,24 @@ Built-in icons: src/icons/icons.tsx (ShIcon), shipped in dist/
   trash       Tabler trash                     no inner bars, square corners,
                                                slightly narrower body
   more        Lucide more-horizontal           none (dots listed left to right)
-  logs        Lucide list                      none (drawn as one path)
-  bell        Lucide bell                      none (drawn as one path)
+  logs        Lucide/Feather list              none (drawn as one path)
+  bell        Lucide/Feather bell              none (drawn as one path, traced the
+                                               other way)
   sliders     Lucide sliders-vertical          none (drawn as one path)
   download    Lucide download                  none (drawn as one path)
-  notes       Lucide file-text                 none (drawn as one path)
+  notes       Feather file-text                none (drawn as one path; the square
+                                               fold of Feather's drawing)
   link        Lucide link                      none (drawn as one path)
+
+Controller button marks: src/kernel/marks.ts, shipped in dist/
+
+  Mark        Source                           Change
+  ----------  -------------------------------  ------------------------------------
+  L           Tabler letter-l-small            none
+  R           Tabler letter-r-small            bowl and leg reshaped
+  1           Tabler number-1-small            moved 8 units
+
+The other marks are the organization's own drawings.
 
 -------------------------------------------------------------------------------
 Lucide icons (ISC License), including portions from Feather (MIT License)
@@ -80,7 +94,8 @@ The following Lucide icons are derived from the Feather project:
 
 airplay, alert-circle, alert-octagon, alert-triangle, aperture, arrow-down-circle, arrow-down-left, arrow-down-right, arrow-down, arrow-left-circle, arrow-left, arrow-right-circle, arrow-right, arrow-up-circle, arrow-up-left, arrow-up-right, arrow-up, at-sign, calendar, cast, check, chevron-down, chevron-left, chevron-right, chevron-up, chevrons-down, chevrons-left, chevrons-right, chevrons-up, circle, clipboard, clock, code, columns, command, compass, corner-down-left, corner-down-right, corner-left-down, corner-left-up, corner-right-down, corner-right-up, corner-up-left, corner-up-right, crosshair, database, divide-circle, divide-square, dollar-sign, download, external-link, feather, frown, hash, headphones, help-circle, info, italic, key, layout, life-buoy, link-2, link, loader, lock, log-in, log-out, maximize, meh, minimize, minimize-2, minus-circle, minus-square, minus, monitor, moon, more-horizontal, more-vertical, move, music, navigation-2, navigation, octagon, pause-circle, percent, plus-circle, plus-square, plus, power, radio, rss, search, server, share, shopping-bag, sidebar, smartphone, smile, square, table-2, tablet, target, terminal, trash-2, trash, triangle, tv, type, upload, x-circle, x-octagon, x-square, x, zoom-in, zoom-out
 
-The MIT License (MIT) (for the icons listed above)
+The MIT License (MIT) (for the icons listed above, and for the Feather 4.29.2
+drawings of bell, list and file-text)
 
 Copyright (c) 2013-present Cole Bemis
 

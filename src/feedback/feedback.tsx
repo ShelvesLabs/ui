@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import type { ShState } from "../kernel";
-import { ShButton } from "../controls";
+import { ShFocusable } from "../focus";
+import { ShButton, ShButtonSet } from "../controls";
 
 export interface ShAction {
   label: ReactNode;
@@ -16,26 +17,54 @@ export interface ShBannerProps {
   title: ReactNode;
   /** What was already done about it. */
   children?: ReactNode;
-  /** The one main action. */
+  /** The main action. */
   action?: ShAction;
+  /** Up to three more, as secondary buttons after the main one. */
+  more?: ReadonlyArray<ShAction>;
+  /** Without an action, a focus stop of its own, so the D-pad reaches it in a page of text. */
+  focusable?: boolean;
 }
 
 /** The client's warning box: what happened, what was done, one main button. */
 export function ShBanner(p: ShBannerProps) {
   const state = p.state && p.state !== "info" ? p.state : undefined;
-  return (
-    <div className="sh-banner" data-sh-state={state} role={state === "danger" ? "alert" : "status"}>
+  const attrs = {
+    className: "sh-banner",
+    "data-sh-state": state,
+    role: state === "danger" ? "alert" : "status",
+  };
+  const content = (
+    <>
       {p.icon ? <span className="sh-banner__icon">{p.icon}</span> : null}
       <span className="sh-banner__content">
         <span className="sh-banner__title">{p.title}</span>
         {p.children ? <span className="sh-banner__body">{p.children}</span> : null}
-        {p.action ? (
+        {p.action && p.more?.length ? (
+          <ShButtonSet align="start">
+            <ShButton variant="primary" onActivate={p.action.onActivate}>
+              {p.action.label}
+            </ShButton>
+            {p.more.slice(0, 3).map((a, at) => (
+              <ShButton key={at} onActivate={a.onActivate}>
+                {a.label}
+              </ShButton>
+            ))}
+          </ShButtonSet>
+        ) : p.action ? (
           <ShButton variant="primary" onActivate={p.action.onActivate}>
             {p.action.label}
           </ShButton>
         ) : null}
       </span>
-    </div>
+    </>
+  );
+  // A banner with an action is reached by its button.
+  return p.focusable && !p.action ? (
+    <ShFocusable {...attrs} focusable>
+      {content}
+    </ShFocusable>
+  ) : (
+    <div {...attrs}>{content}</div>
   );
 }
 
@@ -49,6 +78,8 @@ export interface ShStatusLineProps {
   detail?: ReactNode;
   /** Button on the right ("Check now"). */
   action?: ReactNode;
+  /** Drawn in the state's tone in place of the dot, as a sync line's cloud. */
+  icon?: ReactNode;
 }
 
 /** A dot and a text state, with an optional detail line and action; the state text is the dot's
@@ -59,7 +90,13 @@ export function ShStatusLine(p: ShStatusLineProps) {
     <div className="sh-status" data-sh-state={p.state}>
       <div className="sh-status__text">
         <span className="sh-status__label">
-          <span className="sh-dot" data-sh-state={p.state} aria-hidden="true" title={text} />
+          {p.icon ? (
+            <span className="sh-status__icon" aria-hidden="true" title={text}>
+              {p.icon}
+            </span>
+          ) : (
+            <span className="sh-dot" data-sh-state={p.state} aria-hidden="true" title={text} />
+          )}
           {text !== p.label ? <span className="sh-sr-only">{text}</span> : null}
           <span>{p.label}</span>
         </span>

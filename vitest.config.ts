@@ -1,6 +1,11 @@
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { cssModulesPlugin } from "./scripts/css-modules.mjs";
 import { VERSION_DEFINE } from "./scripts/version.mjs";
+
+// React 18 stays a supported peer, so every test runs on it too, from its own small package.
+const react18 = (name: string) =>
+  fileURLToPath(new URL(`./tests/react-18/node_modules/${name}`, import.meta.url));
 
 export default defineConfig({
   // `sh-css:<name>` imports (the css-text entry) load the unminified file text in tests.
@@ -10,6 +15,19 @@ export default defineConfig({
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],
-    setupFiles: ["tests/setup.ts"],
+    setupFiles: ["tests/prepare.ts"],
+    projects: [
+      { extends: true, test: { name: "react 19" } },
+      {
+        extends: true,
+        test: { name: "react 18" },
+        resolve: {
+          alias: [
+            { find: /^react-dom(\/.*)?$/, replacement: `${react18("react-dom")}$1` },
+            { find: /^react(\/.*)?$/, replacement: `${react18("react")}$1` },
+          ],
+        },
+      },
+    ],
   },
 });

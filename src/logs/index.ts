@@ -7,7 +7,7 @@ export type {
   ShLogFilterOption,
   ShLogLevel,
   ShLogLineProps,
-  ShLogPluginFilter,
+  ShLogScopeFilter,
   ShLogViewProps,
   ShLogWindow,
 } from "./logs";

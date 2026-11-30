@@ -7,19 +7,43 @@ const share = (value: number, max: number) =>
 
 const most = (values: ReadonlyArray<number>) => Math.max(0, ...values);
 
+export interface ShMetricChange {
+  direction: "up" | "down" | "flat";
+  /** The change as written ("+12% on last week"). */
+  text: ReactNode;
+  /** Whether the change is good news; neutral when not said. */
+  good?: boolean;
+  /** The direction in words for assistive technology ("Up"). */
+  directionText: string;
+}
+
 export interface ShMetricProps {
   label: ReactNode;
   /** The number as the caller writes it. */
   value: ReactNode;
   detail?: ReactNode;
+  change?: ShMetricChange;
 }
+
+const MARKS = { up: "▲", down: "▼", flat: "–" };
 
 /** A number with its label on the row panel; a focus stop, so the D-pad reads it. */
 export function ShMetric(p: ShMetricProps) {
+  const c = p.change;
   return (
     <ShFocusable className="sh-metric" focusable>
       <span className="sh-metric__label">{p.label}</span>
       <span className="sh-metric__value">{p.value}</span>
+      {c ? (
+        <span
+          className="sh-metric__change"
+          data-sh-tone={c.good === undefined ? undefined : c.good ? "ok" : "danger"}
+        >
+          <span aria-hidden="true">{MARKS[c.direction]}</span>
+          <span className="sh-sr-only">{c.directionText}</span>
+          {c.text}
+        </span>
+      ) : null}
       {p.detail ? <span className="sh-metric__detail">{p.detail}</span> : null}
     </ShFocusable>
   );
@@ -33,8 +57,51 @@ export interface ShChartValue {
   valueText: ReactNode;
 }
 
+export interface ShColumn extends ShChartValue {
+  /** The column split into parts stacked from the bottom, each a share of `value`. */
+  parts?: ReadonlyArray<{ tone: ShTone; value: number }>;
+  /** This column's point of the trend line. */
+  trend?: number;
+}
+
+/** The tones a series part, a segment or a dot may take. */
+export type ShTone = "neutral" | "accent" | "info" | "ok" | "warning" | "danger";
+
+/** A legend line: a tone and what it stands for. */
+export interface ShLegendItem {
+  tone: ShTone;
+  label: ReactNode;
+}
+
+function Legend(p: { items?: ReadonlyArray<ShLegendItem> }) {
+  if (!p.items?.length) return null;
+  return (
+    <ul className="sh-meter__legend">
+      {p.items.map((item, at) => (
+        <li key={at} className="sh-meter__item">
+          <span className="sh-meter__dot" data-sh-tone={item.tone} aria-hidden="true" />
+          <span className="sh-meter__label">{item.label}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+// The points of a line over `count` equal slots, in a 100 by 100 box, the top at `max`.
+function linePoints(values: ReadonlyArray<number>, max: number): string {
+  const slot = 100 / Math.max(1, values.length);
+  return values
+    .map((v, at) => {
+      const y = 100 - (max > 0 ? Math.min(1, Math.max(0, v / max)) : 0) * 100;
+      return `${(at + 0.5) * slot},${Math.round(y * 10) / 10}`;
+    })
+    .join(" ");
+}
+
 export interface ShColumnChartProps {
-  columns: ReadonlyArray<ShChartValue>;
+  columns: ReadonlyArray<ShColumn>;
+  /** Names the parts' tones, under the chart. */
+  legend?: ReadonlyArray<ShLegendItem>;
   /** The value a full column stands for; the tallest value by default. */
   max?: number;
   /** Accessible name of the chart. */
@@ -43,16 +110,95 @@ export interface ShColumnChartProps {
 
 /** One series as columns in the accent, each a focus stop that shows its value while focused. */
 export function ShColumnChart(p: ShColumnChartProps) {
-  const max = p.max ?? most(p.columns.map((c) => c.value));
-  return (
+  const trend = p.columns.every((c) => typeof c.trend === "number")
+    ? p.columns.map((c) => c.trend as number)
+    : undefined;
+  const max = p.max ?? most([...p.columns.map((c) => c.value), ...(trend ?? [])]);
+  const chart = (
     <ShFocusable className="sh-column-chart" role="list" aria-label={p.label} flow="horizontal">
       {p.columns.map((c) => (
         <ShFocusable key={c.id} className="sh-column-chart__column" role="listitem" focusable>
           <span className="sh-column-chart__value">{c.valueText}</span>
           <span className="sh-column-chart__plot">
-            <span className="sh-column-chart__bar" style={share(c.value, max)} />
+            <span className="sh-column-chart__bar" style={share(c.value, max)}>
+              {c.parts?.map((part, at) => (
+                <span
+                  key={at}
+                  className="sh-column-chart__part"
+                  data-sh-tone={part.tone}
+                  style={share(part.value, c.value)}
+                />
+              ))}
+            </span>
           </span>
           <span className="sh-column-chart__label">{c.label}</span>
+        </ShFocusable>
+      ))}
+      {trend ? (
+        <svg
+          className="sh-chart-line"
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        >
+          <polyline points={linePoints(trend, max)} />
+        </svg>
+      ) : null}
+    </ShFocusable>
+  );
+  return p.legend?.length ? (
+    <div className="sh-chart">
+      {chart}
+      <Legend items={p.legend} />
+    </div>
+  ) : (
+    chart
+  );
+}
+
+export interface ShTrendChartProps {
+  points: ReadonlyArray<ShChartValue>;
+  max?: number;
+  /** Fills under the line. */
+  area?: boolean;
+  label: string;
+}
+
+/** One series as a line over the axis, each point a focus stop that shows its value. */
+export function ShTrendChart(p: ShTrendChartProps) {
+  const values = p.points.map((pt) => pt.value);
+  const max = p.max ?? most(values);
+  const line = linePoints(values, max);
+  const slot = 100 / Math.max(1, values.length);
+  return (
+    <ShFocusable className="sh-trend-chart" role="list" aria-label={p.label} flow="horizontal">
+      <svg
+        className="sh-chart-line"
+        viewBox="0 0 100 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {p.area && values.length ? (
+          <polygon
+            className="sh-chart-line__area"
+            points={`${slot / 2},100 ${line} ${100 - slot / 2},100`}
+          />
+        ) : null}
+        <polyline points={line} />
+      </svg>
+      {p.points.map((pt) => (
+        <ShFocusable
+          key={pt.id}
+          className="sh-column-chart__column"
+          role="listitem"
+          aria-label={typeof pt.label === "string" ? `${pt.label}: ${pt.valueText}` : undefined}
+          focusable
+        >
+          <span className="sh-column-chart__value">{pt.valueText}</span>
+          <span className="sh-column-chart__plot">
+            <span className="sh-trend-chart__point" style={share(pt.value, max)} />
+          </span>
+          <span className="sh-column-chart__label">{pt.label}</span>
         </ShFocusable>
       ))}
     </ShFocusable>
@@ -93,11 +239,16 @@ export function ShBarList(p: ShBarListProps) {
 }
 
 export interface ShMeterSegment extends ShChartValue {
-  tone?: "neutral" | "accent" | "info" | "ok" | "warning" | "danger";
+  tone?: ShTone;
 }
 
 export interface ShMeterProps {
   segments: ReadonlyArray<ShMeterSegment>;
+  /** A head line over the bar: the title, and the whole at its end ("12 GB of 64 GB"). */
+  title?: ReactNode;
+  totalText?: ReactNode;
+  /** Leaves the legend out, when the title already names the one segment. */
+  legend?: false;
   /** The whole the segments are shares of; their sum by default. */
   total?: number;
   /** Accessible name of the meter. */
@@ -110,6 +261,12 @@ export function ShMeter(p: ShMeterProps) {
   const total = p.total ?? p.segments.reduce((sum, s) => sum + Math.max(0, s.value), 0);
   return (
     <div className="sh-meter" role="group" aria-label={p.label}>
+      {p.title || p.totalText ? (
+        <span className="sh-bar-list__head">
+          <span className="sh-bar-list__label">{p.title}</span>
+          <span className="sh-bar-list__value">{p.totalText}</span>
+        </span>
+      ) : null}
       <span className="sh-meter__bar" aria-hidden="true">
         {p.segments.map((s) => (
           <span
@@ -120,15 +277,21 @@ export function ShMeter(p: ShMeterProps) {
           />
         ))}
       </span>
-      <ul className="sh-meter__legend">
-        {p.segments.map((s) => (
-          <li key={s.id} className="sh-meter__item">
-            <span className="sh-meter__dot" data-sh-tone={s.tone ?? "neutral"} aria-hidden="true" />
-            <span className="sh-meter__label">{s.label}</span>
-            <span className="sh-meter__value">{s.valueText}</span>
-          </li>
-        ))}
-      </ul>
+      {p.legend === false ? null : (
+        <ul className="sh-meter__legend">
+          {p.segments.map((s) => (
+            <li key={s.id} className="sh-meter__item">
+              <span
+                className="sh-meter__dot"
+                data-sh-tone={s.tone ?? "neutral"}
+                aria-hidden="true"
+              />
+              <span className="sh-meter__label">{s.label}</span>
+              <span className="sh-meter__value">{s.valueText}</span>
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
   );
 }

@@ -3,8 +3,49 @@ import type { ChangeEvent, ReactNode } from "react";
 import { ShButton, ShSliderRow, ShToggleRow, useTextFocus } from "../controls";
 import { ShSection } from "../feedback";
 import { ShFocusable } from "../focus";
-import { callerContent, useMember, useSh } from "../provider";
+import { callerContent, useMember, useSh, useShIndent } from "../provider";
 import { memberOf, useClientMember } from "./member";
+
+// The client's rows and buttons take their side inset from what holds them, so a lent one sits in
+// the library's frame, which the stylesheet insets as the library's own row or button. A toggle
+// row's frame says so, for the room the client's switch keeps at the row's end.
+type FrameKind = "row" | "switch" | "button";
+
+const FRAME_CLASS: Record<FrameKind, string> = {
+  row: "sh-member-row",
+  switch: "sh-member-row sh-member-row--switch",
+  button: "sh-member-button",
+};
+
+function Frame(p: { kind: FrameKind; children: ReactNode }) {
+  const level = useShIndent();
+  return (
+    <div
+      className={FRAME_CLASS[p.kind]}
+      data-sh-indent={p.kind !== "button" && level > 0 ? String(Math.min(level, 3)) : undefined}
+    >
+      {p.children}
+    </div>
+  );
+}
+
+// The client's member at `path` in its frame. It repeats `useClientMember` rather than extend it,
+// so the release notes view, which shares that hook, keeps within its size budget.
+function useFramedMember(
+  kind: FrameKind,
+  path: string,
+  props: Record<string, unknown>,
+  fallback: ReactNode,
+): ReactNode {
+  const { ui } = useSh();
+  const member = memberOf(ui, path);
+  return useMember(
+    ui,
+    path,
+    member && <Frame kind={kind}>{createElement(member, props)}</Frame>,
+    () => fallback,
+  );
+}
 
 export interface ToggleRowProps {
   label: string;
@@ -16,7 +57,8 @@ export interface ToggleRowProps {
 
 /** A labeled on/off row: the client's own when the host lends it, else the library's. */
 export function ToggleRow(p: ToggleRowProps) {
-  return useClientMember(
+  return useFramedMember(
+    "switch",
     "controls.ToggleRow",
     {
       label: p.label,
@@ -46,7 +88,8 @@ export interface SliderRowProps {
  *  library's. */
 export function SliderRow(p: SliderRowProps) {
   const step = p.step ?? 1;
-  return useClientMember(
+  return useFramedMember(
+    "row",
     "controls.SliderRow",
     {
       label: p.label,
@@ -71,7 +114,8 @@ export interface ActionButtonProps {
 
 /** A button that runs an action: the client's own when the host lends it, else the library's. */
 export function ActionButton(p: ActionButtonProps) {
-  return useClientMember(
+  return useFramedMember(
+    "button",
     "controls.ActionButton",
     { onClick: () => p.onActivate(), disabled: p.disabled, children: callerContent(p.children) },
     <ShButton {...p} />,
@@ -109,7 +153,8 @@ export function TextInput(p: TextInputProps) {
   return useMember(
     ui,
     "controls.TextInput",
-    // The client's field takes its look from the class it is given: the library's box and field.
+    // The client's field takes its look from the class it is given, and its place from the
+    // library's box around it, which a section insets as the fallback's.
     field && (
       <div className="sh-input">
         {createElement(field, {

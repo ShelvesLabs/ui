@@ -10,7 +10,7 @@ import type { ShDeclaredField } from "./types";
 export interface ShDeclaredSettingProps {
   /** The declared field, as the manifest gives it. */
   field: ShDeclaredField;
-  /** Where the value is read, watched and written: the host's settings member fits as it is. */
+  /** Where the value is read, observed and written: the host's settings member fits as it is. */
   port: ShSettingsPort;
   /** The caller's language tag, to pick the plugin's text (default `en-US`). */
   locale?: string;

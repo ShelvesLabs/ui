@@ -1,8 +1,16 @@
 import { createElement, useCallback, useId, useState } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
-import { ShFocusable, TabArea, useTabArea } from "../focus";
-import { callerContent, openInHostModal, useMember, useSh } from "../provider";
-import type { ShContextValue } from "../provider";
+import { ShFocusable, TabArea, hasFocusTarget, useTabArea } from "../focus";
+import type { ShPress } from "../focus";
+import {
+  callerContent,
+  openInHostModal,
+  showInHostModal,
+  useDialogClose,
+  useMember,
+  useSh,
+} from "../provider";
+import type { ShContextValue, ShDialogContent, ShDialogHandle, ShDialogPlace } from "../provider";
 
 export interface ShModalProps {
   title: ReactNode;
@@ -20,10 +28,12 @@ export interface ShModalProps {
   size?: "narrow" | "regular" | "wide" | "full";
   /** B, Escape or the host closing the modal. */
   onCancel?: () => void;
+  /** The main action, which ≡ (`START`) runs from anywhere in the modal. */
+  onConfirm?: () => void;
+  /** Footer text for ≡. */
+  confirmHint?: string;
   /** Passed by the host's modal stack. */
   closeModal?: () => void;
-  /** @deprecated Use `size="wide"`. */
-  wide?: boolean;
 }
 
 /** A modal with free content, inside the host's dialog frame when it has one. */
@@ -31,11 +41,22 @@ export function ShModal(p: ShModalProps) {
   const ctx = useSh();
   const titleId = useId();
   const tabs = useTabArea();
-  const size = p.size ?? (p.wide ? "wide" : undefined);
+  const { size } = p;
+  const closeModal = useDialogClose(p.closeModal);
   const cancel = () => {
     p.onCancel?.();
-    p.closeModal?.();
+    closeModal?.();
   };
+  const { onConfirm } = p;
+  // ≡ reaches the modal only through the client's focus target; a keyboard has no such key.
+  const onPress =
+    onConfirm && hasFocusTarget(ctx.ui)
+      ? (press: ShPress) => {
+          if (press.button !== "START") return false;
+          onConfirm();
+          return true;
+        }
+      : undefined;
   const dialog = (
     <ShFocusable
       className="sh-modal"
@@ -44,6 +65,8 @@ export function ShModal(p: ShModalProps) {
       aria-labelledby={titleId}
       onCancel={cancel}
       onBumper={tabs.step}
+      onPress={onPress}
+      menuLabel={onConfirm ? p.confirmHint : undefined}
     >
       <TabArea slot={tabs.slot}>
         <h2 className="sh-modal__title" id={titleId}>
@@ -61,7 +84,7 @@ export function ShModal(p: ShModalProps) {
       </TabArea>
     </ShFocusable>
   );
-  return useFramed(ctx, dialog, p.closeModal, p.onCancel);
+  return useFramed(ctx, dialog, closeModal, p.onCancel);
 }
 
 // Steam's modal stack sits outside the plugin's tree: what the library draws there needs a root
@@ -75,6 +98,8 @@ export const scoped = (ctx: ShContextValue, content: ReactNode) =>
       "data-sh-surface": "modal",
       "data-sh-input": ctx.input,
       "data-sh-density": ctx.density,
+      "data-sh-look": ctx.look,
+      "data-sh-look-forced": ctx.lookForced ? ctx.look : undefined,
     },
     content,
   );
@@ -107,4 +132,13 @@ export function useShModal(): (element: ReactElement) => boolean {
     (element: ReactElement) => openInHostModal(ctx, element, Boolean(ctx.ui.dialogs?.DialogFrame)),
     [ctx],
   );
+}
+
+/**
+ * Shows a modal through the host's `dialogs.open` from anywhere, a root's context or the host's
+ * port with the plugin id giving the place. `dialog` may be a function of the dialog's close.
+ * Null when the host has no modal stack.
+ */
+export function openShModal(place: ShDialogPlace, dialog: ShDialogContent): ShDialogHandle | null {
+  return showInHostModal(place, dialog, Boolean(place.ui.dialogs?.DialogFrame));
 }

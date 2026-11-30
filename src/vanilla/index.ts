@@ -3,13 +3,14 @@ import type {
   ShBadgeKind,
   ShDensity,
   ShInputMode,
+  ShLook,
   ShMarkButton,
   ShState,
   ShSurface,
 } from "../kernel";
 
 export { ensureStyles };
-export type { ShBadgeKind, ShDensity, ShInputMode, ShMarkButton, ShState, ShSurface };
+export type { ShBadgeKind, ShDensity, ShInputMode, ShLook, ShMarkButton, ShState, ShSurface };
 
 export type HChild = Node | string | number | boolean | null | undefined | HChild[];
 export type HProps = Record<string, unknown> | null | undefined;
@@ -180,7 +181,14 @@ export function shKit<N>(createElement: CreateElement<N>) {
   const kit = {
     root(
       pluginId: string,
-      opts: { surface?: ShSurface; input?: ShInputMode; density?: ShDensity },
+      opts: {
+        surface?: ShSurface;
+        input?: ShInputMode;
+        density?: ShDensity;
+        look?: ShLook;
+        /** The look the host forces (`host.ui.look.current()`), which wins over `look`. */
+        forcedLook?: ShLook | null;
+      },
       ...children: unknown[]
     ): N {
       return ce(
@@ -191,6 +199,8 @@ export function shKit<N>(createElement: CreateElement<N>) {
           "data-sh-surface": opts.surface,
           "data-sh-input": opts.input ?? "gamepad",
           "data-sh-density": opts.density,
+          "data-sh-look": opts.forcedLook ?? opts.look,
+          "data-sh-look-forced": opts.forcedLook ?? undefined,
         },
         ...children,
       );
@@ -359,7 +369,7 @@ export function shKit<N>(createElement: CreateElement<N>) {
     toast(o: KitToastOptions): N {
       const icon = ce(
         "span",
-        { className: "sh-plugin-icon sh-toast__icon", style: tileStyle(o.iconBg) },
+        { className: "sh-icon-tile sh-toast__icon", style: tileStyle(o.iconBg) },
         o.icon,
       );
       const text = ce(
@@ -399,7 +409,10 @@ export function shKit<N>(createElement: CreateElement<N>) {
       );
       const icon = ce(
         "span",
-        { className: "sh-plugin-icon sh-notification__icon", style: tileStyle(o.iconBg) },
+        {
+          className: "sh-icon-tile sh-notification__icon",
+          style: tileStyle(o.iconBg),
+        },
         o.icon,
       );
       const props = { tabIndex: 0, ...o.props, className: "sh-notification__main" };

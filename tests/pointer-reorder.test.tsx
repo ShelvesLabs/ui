@@ -21,6 +21,7 @@ import {
   timers,
   unmountAll,
 } from "./reorder-helpers";
+import { reactErrorListener } from "./helpers";
 
 let timer: ReturnType<typeof timers>;
 let frame: ReturnType<typeof frames>;
@@ -47,17 +48,24 @@ interface PlainProps {
   onActivate?: (id: string) => void;
   onAction?: (id: string) => void;
   onRender?: (drag: ReturnType<typeof useShPointerReorder>) => void;
+  onMoveTo?: (id: string, place: string) => void;
+  flow?: "vertical" | "horizontal";
 }
 
 // A caller's own container of rows, using the hold-drag directly.
 function Plain(p: PlainProps) {
-  const drag = useShPointerReorder({ ids: p.ids, onReorder: p.onReorder ?? (() => undefined) });
+  const drag = useShPointerReorder({
+    ids: p.ids,
+    onReorder: p.onReorder ?? (() => undefined),
+    onMoveTo: p.onMoveTo,
+    flow: p.flow,
+  });
   p.onRender?.(drag);
   return (
     <div
       className="plain"
       onPointerDown={drag.onPointerDown}
-      style={{ display: "flex", flexDirection: "column" }}
+      style={{ display: "flex", flexDirection: p.flow === "horizontal" ? "row" : "column" }}
     >
       {p.ids.map((id) => {
         const order = drag.positionOf(id);
@@ -135,23 +143,36 @@ function render(element: ReactElement, doc: Document = document) {
 // a document once.
 const REACT_OWN = ["selectionchange", "mouseover", "mouseout"];
 
+// The listener methods a target had before any spy, kept from the first look at it, since a test
+// may record a target twice.
+const OWN_METHODS = new WeakMap<EventTarget, { add: Function; remove: Function }>();
+function ownMethods(target: EventTarget) {
+  let methods = OWN_METHODS.get(target);
+  if (!methods) {
+    methods = { add: target.addEventListener, remove: target.removeEventListener };
+    OWN_METHODS.set(target, methods);
+  }
+  return methods;
+}
+
 // Records listener registration on the document and the window, passing it through.
 function listeners(doc: Document = document, win: Window = window) {
   const added: Array<[string, unknown, unknown]> = [];
   const removed: Array<[string, unknown, unknown]> = [];
-  const spies = [doc, win].flatMap((target) => [
-    vi.spyOn(target, "addEventListener").mockImplementation(function (this: EventTarget, ...args) {
-      if (!REACT_OWN.includes(args[0])) added.push([args[0], args[1], args[2]]);
-      return EventTarget.prototype.addEventListener.apply(this, args);
-    }),
-    vi.spyOn(target, "removeEventListener").mockImplementation(function (
-      this: EventTarget,
-      ...args
-    ) {
-      removed.push([args[0], args[1], args[2]]);
-      return EventTarget.prototype.removeEventListener.apply(this, args);
-    }),
-  ]);
+  const spies = [doc, win].flatMap((target) => {
+    const { add, remove } = ownMethods(target);
+    return [
+      vi.spyOn(target, "addEventListener").mockImplementation((...args) => {
+        if (!REACT_OWN.includes(args[0]) && !reactErrorListener(args[0], args[1]))
+          added.push([args[0], args[1], args[2]]);
+        add.apply(target, args);
+      }),
+      vi.spyOn(target, "removeEventListener").mockImplementation((...args) => {
+        if (!reactErrorListener(args[0], args[1])) removed.push([args[0], args[1], args[2]]);
+        remove.apply(target, args);
+      }),
+    ];
+  });
   cleanups.push(() => {
     for (const s of spies) s.mockRestore();
   });
@@ -281,6 +302,29 @@ describe("Pointer reorder", () => {
       ["pointerdown", true],
     ]);
     expect(timer.waiting()).toBe(0);
+  });
+
+  it("hands a row dropped on another list's place to the caller, and keeps the order", () => {
+    const onReorder = vi.fn();
+    const onMoveTo = vi.fn();
+    const other = document.createElement("div");
+    other.setAttribute("data-sh-drop-place", "smart");
+    document.body.appendChild(other);
+    const at = vi.fn((_x: number, y: number) => (y > 500 ? other : null));
+    Object.defineProperty(document, "elementFromPoint", { value: at, configurable: true });
+    const h = render(<Plain ids={["a", "b", "c"]} onReorder={onReorder} onMoveTo={onMoveTo} />);
+    lift(h);
+    fire(document, "pointermove", { y: 600 });
+    fire(document, "pointerup", { y: 600 });
+    expect(onMoveTo).toHaveBeenCalledWith("a", "smart");
+    expect(onReorder).not.toHaveBeenCalled();
+    lift(h);
+    fire(document, "pointermove", { y: 110 });
+    fire(document, "pointerup", { y: 110 });
+    expect(onMoveTo).toHaveBeenCalledTimes(1);
+    expect(onReorder).toHaveBeenCalledTimes(1);
+    Reflect.deleteProperty(document, "elementFromPoint");
+    other.remove();
   });
 
   it("stops the click that follows a drag, and only that one", () => {
@@ -524,6 +568,45 @@ describe("Pointer reorder", () => {
     const list = mount({ items: items("a", "b"), pointer: true }, { ui: false });
     expect(list.root.style.display).toBe("flex");
     expect(list.root.style.flexDirection).toBe("column");
+  });
+
+  it("places a row of items side by side by the pointer's left offset, across their gaps", () => {
+    box.mockRestore();
+    box = boxes({}, { wide: 60, gap: 12 });
+    const onReorder = vi.fn();
+    const h = render(<Plain ids={["a", "b", "c", "d"]} onReorder={onReorder} flow="horizontal" />);
+    fire(h.area("a"), "pointerdown", { x: 20, y: 10 });
+    timer.run();
+    fire(document, "pointermove", { x: 100, y: 10 });
+    expect(h.visual()).toEqual(["a", "b", "c", "d"]);
+    fire(document, "pointermove", { x: 105, y: 10 });
+    expect(h.visual()).toEqual(["b", "a", "c", "d"]);
+    fire(document, "pointermove", { x: 105, y: 300 });
+    expect(h.visual()).toEqual(["b", "a", "c", "d"]);
+    fire(document, "pointermove", { x: 175, y: 10 });
+    expect(h.visual()).toEqual(["b", "c", "a", "d"]);
+    fire(document, "pointermove", { x: 110, y: 10 });
+    expect(h.visual()).toEqual(["b", "c", "a", "d"]);
+    fire(document, "pointermove", { x: 95, y: 10 });
+    expect(h.visual()).toEqual(["b", "a", "c", "d"]);
+    fire(document, "pointermove", { x: 25, y: 10 });
+    expect(h.visual()).toEqual(["a", "b", "c", "d"]);
+    fire(document, "pointermove", { x: 260, y: 10 });
+    expect(h.visual()).toEqual(["b", "c", "d", "a"]);
+    fire(document, "pointerup", { x: 260, y: 10 });
+    expect(onReorder).toHaveBeenCalledTimes(1);
+    expect(onReorder).toHaveBeenCalledWith(["b", "c", "d", "a"]);
+  });
+
+  it("counts the even gap between stacked rows", () => {
+    box.mockRestore();
+    box = boxes({}, { gap: 20 });
+    const h = render(<Plain ids={["a", "b", "c"]} />);
+    lift(h);
+    fire(document, "pointermove", { y: 75 });
+    expect(h.visual()).toEqual(["a", "b", "c"]);
+    fire(document, "pointermove", { y: 85 });
+    expect(h.visual()).toEqual(["b", "a", "c"]);
   });
 
   it("gives a caller's own container the positions and the lifted id", () => {

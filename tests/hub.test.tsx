@@ -1,75 +1,69 @@
 import { describe, expect, it, vi } from "vitest";
-import { ShCapabilityList, ShPluginRow } from "../src";
 import {
-  ShCapsule,
-  ShHeroHeader,
-  ShHubRow,
+  ShCapabilityList,
+  ShEntryList,
+  ShEntryRow,
+  ShHero,
+  ShIconTile,
   ShIdentity,
-  ShPluginList,
+  ShNavRow,
   ShSidecarPanel,
-} from "../src/hub";
-import type { ShPluginListItem, ShPluginListProps } from "../src/hub";
-import * as packageEntry from "../src";
-import * as hubEntry from "../src/hub";
+} from "../src";
+import type { ShEntryListItem, ShEntryListProps } from "../src";
 import { click, createMockFocusable, render, withProvider } from "./helpers";
 import { A, B, DOWN, MENU, UP, X, absorbed, deliver, hostPort, press } from "./reorder-helpers";
 
 const Icon = () => <svg data-icon="" />;
 
-describe("Hub components", () => {
-  it("renders a plugin row with tile, dot, eye and chevron, opening on A", () => {
+describe("List, catalog and detail pieces", () => {
+  it("renders an entry row with tile, dot, eye and chevron, opening on A", () => {
     const onOpen = vi.fn();
     const onToggleTab = vi.fn();
     const { container } = render(
       withProvider(
-        <ShPluginRow
+        <ShEntryRow
           icon={<Icon />}
           iconBg="#2f6fd6"
           name="Game Notes"
           subtitle="update ready"
-          state="warning"
-          stateLabel="Update ready"
-          tabShown
-          onToggleTab={onToggleTab}
-          tabLabel="Show tab in QAM"
+          mark={{ state: "warning", label: "Update ready" }}
+          toggle={{ on: true, label: "Show tab in QAM" }}
+          onToggle={onToggleTab}
           onOpen={onOpen}
           selected
         />,
       ),
     );
-    const row = container.querySelector(".sh-row.sh-plugin-row") as HTMLElement;
-    const tile = row.querySelector(".sh-row__icon .sh-plugin-icon") as HTMLElement;
+    const row = container.querySelector(".sh-row.sh-entry-row") as HTMLElement;
+    const tile = row.querySelector(".sh-row__icon .sh-icon-tile") as HTMLElement;
     expect(tile.style.getPropertyValue("--sh-icon-bg")).toBe("#2f6fd6");
     expect(row.querySelector(".sh-row__label")?.textContent).toBe("Game Notes");
     expect(row.querySelector(".sh-row__desc")?.textContent).toBe("update ready");
-    expect(row.querySelector(".sh-row__control .sh-dot")?.getAttribute("data-sh-state")).toBe(
-      "warning",
-    );
-    expect(row.querySelector(".sh-row__control .sh-sr-only")?.textContent).toBe("Update ready");
+    expect(
+      row.querySelector(".sh-row__icon .sh-marked-icon__mark")?.getAttribute("data-sh-state"),
+    ).toBe("warning");
+    expect(row.querySelector(".sh-row__icon .sh-sr-only")?.textContent).toBe("Update ready");
+    expect(row.querySelector(".sh-row__control")).toBeNull();
     const eye = row.querySelector(".sh-row__after button") as HTMLElement;
     expect(eye.getAttribute("aria-label")).toBe("Show tab in QAM");
     expect(eye.getAttribute("aria-pressed")).toBe("true");
     expect(row.querySelector(".sh-row__after .sh-chevron")).not.toBeNull();
     expect(row.getAttribute("data-sh-selected")).toBe("true");
-    expect(row.getAttribute("data-sh-state")).toBe("warning");
     click(row.querySelector(".sh-row__main"));
     expect(onOpen).toHaveBeenCalledTimes(1);
     click(eye);
     expect(onToggleTab).toHaveBeenCalledTimes(1);
   });
 
-  it("makes a plugin row's two targets host focus targets, with no options action", () => {
+  it("makes an entry row's two targets host focus targets, with no options action", () => {
     const { MockFocusable, calls } = createMockFocusable();
     const { container } = render(
       withProvider(
-        <ShPluginRow
+        <ShEntryRow
           icon={<Icon />}
           name="Game Notes"
-          state="ok"
-          stateLabel="Up to date"
-          tabShown={false}
-          onToggleTab={vi.fn()}
-          tabLabel="Show tab"
+          toggle={{ on: false, label: "Show tab" }}
+          onToggle={vi.fn()}
           onOpen={vi.fn()}
         />,
         { focus: { FocusTarget: MockFocusable } },
@@ -84,32 +78,22 @@ describe("Hub components", () => {
     expect(calls.every((c) => c.onOptionsButton === undefined)).toBe(true);
   });
 
-  it("draws the hub row, a catalog capsule, the hero band, an identity block and the sidecar frame", () => {
+  it("draws a navigation row with a tile, the hero band, an identity block and the sidecar frame", () => {
     const onHub = vi.fn();
-    const onCapsule = vi.fn();
     const { container } = render(
       withProvider(
         <>
-          <ShHubRow
-            icon={<Icon />}
-            title="ShelvesHub"
-            subtitle="Up to date"
+          <ShNavRow
+            className="sh-hub-row"
+            icon={<ShIconTile icon={<Icon />} />}
+            label="ShelvesHub"
+            description="Up to date"
             state="ok"
             stateLabel="Up to date"
+            line="top"
             onActivate={onHub}
           />
-          <ShCapsule
-            title="Game Notes"
-            description="Notes per game"
-            icon={<Icon />}
-            iconBg="#2f6fd6"
-            art="linear-gradient(red, blue)"
-            tags={<span>tag</span>}
-            cornerTag="INSTALLED"
-            onActivate={onCapsule}
-          />
-          <ShCapsule title="Bare" />
-          <ShHeroHeader
+          <ShHero
             title="Game Notes"
             icon={<Icon />}
             meta="Example Author"
@@ -135,21 +119,13 @@ describe("Hub components", () => {
     );
     const hub = container.querySelector(".sh-hub-row") as HTMLElement;
     expect(hub.querySelector(".sh-row__label")?.textContent).toBe("ShelvesHub");
-    expect(hub.querySelector(".sh-row__meta .sh-dot")?.getAttribute("data-sh-state")).toBe("ok");
-    expect(hub.querySelector(".sh-row__icon .sh-plugin-icon [data-icon]")).not.toBeNull();
+    expect(hub.querySelector(".sh-row__control > .sh-dot")?.getAttribute("data-sh-state")).toBe(
+      "ok",
+    );
+    expect(hub.getAttribute("data-sh-line")).toBe("top");
+    expect(hub.querySelector(".sh-row__icon .sh-icon-tile [data-icon]")).not.toBeNull();
     click(hub);
     expect(onHub).toHaveBeenCalledTimes(1);
-
-    const [capsule, bare] = Array.from(container.querySelectorAll<HTMLElement>(".sh-capsule"));
-    expect(capsule.style.getPropertyValue("--sh-art")).toBe("linear-gradient(red, blue)");
-    expect(capsule.style.getPropertyValue("--sh-icon-bg")).toBe("#2f6fd6");
-    expect(capsule.querySelector(".sh-capsule__corner")?.textContent).toBe("INSTALLED");
-    expect(capsule.querySelector(".sh-capsule__desc")?.textContent).toBe("Notes per game");
-    expect(capsule.querySelector(".sh-capsule__tags")?.textContent).toBe("tag");
-    click(capsule);
-    expect(onCapsule).toHaveBeenCalledTimes(1);
-    expect(bare.getAttribute("style")).toBeNull();
-    expect(bare.querySelector(".sh-capsule__desc, .sh-capsule__tags, .sh-plugin-icon")).toBeNull();
 
     const hero = container.querySelector(".sh-hero") as HTMLElement;
     expect(hero.querySelector("h2.sh-hero__title")?.textContent).toBe("Game Notes");
@@ -190,55 +166,30 @@ describe("Hub components", () => {
         />,
       ),
     );
-    const list = container.querySelector("ul.sh-caps") as HTMLElement;
+    const list = container.querySelector("dl.sh-caps") as HTMLElement;
     expect(list.getAttribute("aria-label")).toBe("Capabilities");
-    const rows = Array.from(list.querySelectorAll("li.sh-caps__row"));
+    const rows = Array.from(list.querySelectorAll(".sh-kv__row"));
     expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.getAttribute("tabindex") === "0")).toBe(true);
     expect(rows[0].textContent).toContain("Overlay left of the QAM");
-    expect(rows[0].querySelector(".sh-caps__note")?.textContent).toBe("While a game runs");
-    expect(rows[1].querySelector(".sh-caps__note")).toBeNull();
-    expect(rows[0].querySelector(".sh-caps__id")?.textContent).toBe("ui.overlay");
+    expect(rows[0].querySelector(".sh-kv__note")?.textContent).toBe("While a game runs");
+    expect(rows[1].querySelector(".sh-kv__note")).toBeNull();
+    expect(rows[0].querySelector(".sh-kv__value")?.textContent).toBe("ui.overlay");
     expect(container.querySelector(".sh-section__note")?.textContent).toBe(
       "Declared by the author",
     );
   });
-
-  it("exports every composite from ./hub, the first seven from the root", () => {
-    const seven = [
-      "ShCapabilityList",
-      "ShCapsule",
-      "ShHeroHeader",
-      "ShHubRow",
-      "ShIdentity",
-      "ShPluginRow",
-      "ShSidecarPanel",
-    ] as const;
-    const added = [
-      "ShNotificationEntry",
-      "ShNotificationList",
-      "ShPluginList",
-      "ShToast",
-      "ShToastStack",
-      "filterNotifications",
-    ] as const;
-    expect(Object.keys(hubEntry).sort()).toEqual([...seven, ...added].sort());
-    for (const name of seven) expect(packageEntry[name], name).toBe(hubEntry[name]);
-    for (const name of added) expect(name in packageEntry, name).toBe(false);
-  });
 });
 
-describe("Plugin list", () => {
-  const PLUGINS: ShPluginListItem[] = [
+describe("Entry list", () => {
+  const PLUGINS: ShEntryListItem[] = [
     {
       id: "notes",
       icon: <Icon />,
       iconBg: "#2f6fd6",
       name: "Game Notes",
       subtitle: "1.2.0",
-      state: "ok",
-      stateLabel: "Running",
-      tab: { shown: true, label: "Own tab" },
+      toggle: { on: true, label: "Own tab" },
       selected: true,
     },
     {
@@ -246,8 +197,7 @@ describe("Plugin list", () => {
       icon: <Icon />,
       name: "Clock",
       subtitle: "failed",
-      state: "danger",
-      stateLabel: "Failed",
+      mark: { state: "danger", label: "Failed" },
       retry: "Retry",
     },
     {
@@ -255,9 +205,7 @@ describe("Plugin list", () => {
       icon: <Icon />,
       name: "Radio",
       subtitle: "0.3.0",
-      state: "ok",
-      stateLabel: "Running",
-      tab: { shown: false, label: "Own tab" },
+      toggle: { on: false, label: "Own tab" },
     },
   ];
   const TEXTS = {
@@ -270,17 +218,17 @@ describe("Plugin list", () => {
     menu: "Options",
   };
 
-  function drawn(props: Partial<ShPluginListProps> = {}, moveTo?: (el: Element) => boolean) {
+  function drawn(props: Partial<ShEntryListProps> = {}, moveTo?: (el: Element) => boolean) {
     const host = hostPort(moveTo ? { focus: { moveTo } } : {});
-    const all: ShPluginListProps = {
-      plugins: PLUGINS,
+    const all: ShEntryListProps = {
+      entries: PLUGINS,
       texts: TEXTS,
       onOpen: vi.fn(),
-      onToggleTab: vi.fn(),
+      onToggle: vi.fn(),
       onReorder: vi.fn(),
       ...props,
     };
-    const view = render(withProvider(<ShPluginList {...all} />, host.ui));
+    const view = render(withProvider(<ShEntryList {...all} />, host.ui));
     const row = (id: string) =>
       view.container.querySelector(`[data-sh-reorder-row="${id}"]`) as HTMLElement;
     const target = (id: string) => row(id).querySelector("[data-sh-reorder-target]") as HTMLElement;
@@ -289,16 +237,17 @@ describe("Plugin list", () => {
     return { ...view, props: all, ui: host.ui, row, target, send, inputs: host.inputs };
   }
 
-  it("draws each plugin as a row with tile, name, state, dot, the eye when it declares a tab, and the chevron", () => {
+  it("draws each entry with its tile and mark, name, the eye when it has a toggle, and the chevron", () => {
     const list = drawn({ label: "Plugins" });
     expect(list.container.querySelector("ul")?.getAttribute("aria-label")).toBe("Plugins");
     const notes = list.row("notes");
-    expect(notes.querySelector(".sh-plugin-icon")?.getAttribute("style")).toContain("#2f6fd6");
+    expect(notes.querySelector(".sh-icon-tile")?.getAttribute("style")).toContain("#2f6fd6");
     expect(notes.querySelector(".sh-row__label")?.textContent).toBe("Game Notes");
     expect(notes.querySelector(".sh-row__desc")?.textContent).toBe("1.2.0");
-    expect(notes.querySelector(".sh-row__control .sh-dot")?.getAttribute("data-sh-state")).toBe(
-      "ok",
-    );
+    expect(notes.querySelector(".sh-marked-icon__mark, .sh-dot")).toBeNull();
+    expect(
+      list.row("clock").querySelector(".sh-marked-icon__mark")?.getAttribute("data-sh-state"),
+    ).toBe("danger");
     expect(notes.querySelector(".sh-row")?.getAttribute("data-sh-selected")).toBe("true");
     const eye = notes.querySelector(".sh-row__after .sh-circle-btn") as HTMLElement;
     expect(eye.getAttribute("aria-label")).toBe("Own tab");
@@ -321,9 +270,9 @@ describe("Plugin list", () => {
     click(list.target("radio"));
     expect(list.props.onOpen).toHaveBeenNthCalledWith(1, "clock");
     expect(list.props.onOpen).toHaveBeenNthCalledWith(2, "radio");
-    expect(list.props.onToggleTab).not.toHaveBeenCalled();
+    expect(list.props.onToggle).not.toHaveBeenCalled();
     click(list.row("radio").querySelector(".sh-circle-btn"));
-    expect(list.props.onToggleTab).toHaveBeenCalledWith("radio");
+    expect(list.props.onToggle).toHaveBeenCalledWith("radio");
     expect(list.props.onOpen).toHaveBeenCalledTimes(2);
   });
 
@@ -383,7 +332,7 @@ describe("Plugin list", () => {
     const hide = (id: string) =>
       list?.rerender(
         withProvider(
-          <ShPluginList {...list.props} plugins={PLUGINS.filter((p) => p.id !== id)} />,
+          <ShEntryList {...list.props} entries={PLUGINS.filter((p) => p.id !== id)} />,
           list.ui,
         ),
       );
@@ -401,7 +350,7 @@ describe("Plugin list", () => {
   it("opens no menu by itself on a row that comes back after its own menu took it out", () => {
     let list: ReturnType<typeof drawn> | null = null;
     const show = (plugins: typeof PLUGINS) =>
-      list?.rerender(withProvider(<ShPluginList {...list.props} plugins={plugins} />, list.ui));
+      list?.rerender(withProvider(<ShEntryList {...list.props} entries={plugins} />, list.ui));
     list = drawn({
       menu: (id) => [
         { id: "hide", label: "Hide", onSelect: () => show(PLUGINS.filter((p) => p.id !== id)) },

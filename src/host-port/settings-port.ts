@@ -10,7 +10,7 @@ export interface ShSettingWriteResult {
   readonly reason?: string;
 }
 
-/** Where declared settings are read, watched and written; the host's `settings` fits as is. */
+/** Where declared settings are read, observed and written; the host's `settings` fits as is. */
 export interface ShSettingsPort {
   /** The current values. */
   get(): ShSettingsSnapshot;

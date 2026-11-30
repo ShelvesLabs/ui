@@ -84,7 +84,7 @@ describe("Dialogs", () => {
           description="65 types in 6 groups"
           onCancel={() => calls.push("cancel")}
           closeModal={() => calls.push("close")}
-          wide
+          size="wide"
           actions={
             <ShButton shape="wide" onActivate={() => undefined}>
               Cancel
