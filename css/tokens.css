@@ -1,4 +1,4 @@
-/* @shelveshub/ui tokens, declared under :where(:root) (zero specificity): a theme that sets any
+/* @shelveslabs/ui tokens, declared under :where(:root) (zero specificity): a theme that sets any
  * --sh-* token on :root, or on [data-sh-plugin="<id>"] for one plugin, wins. Where Steam has an
  * equivalent variable, it is read first with a fixed fallback. The fixed values are the client's
  * own colors and sizes.

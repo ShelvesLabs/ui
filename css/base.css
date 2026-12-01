@@ -1,4 +1,4 @@
-/* @shelveshub/ui base classes; requires tokens.css. Every rule is scoped under
+/* @shelveslabs/ui base classes; requires tokens.css. Every rule is scoped under
  * :where([data-sh-plugin]), which adds no specificity: a component's own rule is one class, so a
  * theme rule such as `.sh-row { ... }` loaded later wins over it, and a state, part or focus rule
  * adds only what selects it (a theme repeats that selector to change it). No ids; importance only

@@ -11,8 +11,8 @@ const source = (path: string) => fileURLToPath(new URL(`../src/${path}`, import.
 // A plugin as an author writes it: React imported as usual, the panel drawn with the library.
 const PLUGIN = `
 import { useState } from "react";
-import { bindHostReact } from "@shelveshub/ui/host-react";
-import { ShProvider, ShToggleRow } from "@shelveshub/ui";
+import { bindHostReact } from "@shelveslabs/ui/host-react";
+import { ShProvider, ShToggleRow } from "@shelveslabs/ui";
 
 const NOTE = <em>built early</em>;
 
@@ -44,8 +44,8 @@ it("draws a plugin bundled with React aliased to the stand-in", async () => {
     alias: {
       react: source("host-react/index.ts"),
       "react/jsx-runtime": source("host-react/jsx-runtime.ts"),
-      "@shelveshub/ui/host-react": source("host-react/index.ts"),
-      "@shelveshub/ui": source("index.ts"),
+      "@shelveslabs/ui/host-react": source("host-react/index.ts"),
+      "@shelveslabs/ui": source("index.ts"),
     },
   });
   // The bundle is evaluated before any React exists for it, as a host evaluates a plugin.

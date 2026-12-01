@@ -1,4 +1,4 @@
-// The `@shelveshub/ui/pickers` entry: what chooses a value one row cannot (a color, a date, a
+// The `@shelveslabs/ui/pickers` entry: what chooses a value one row cannot (a color, a date, a
 // range, several items as tags, a rating) and the help balloon of a setting, apart from the
 // package entry as only the plugins with such settings draw them. Their rules are in the two
 // stylesheets.
