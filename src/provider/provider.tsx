@@ -14,6 +14,9 @@ import { IndentContext, ShContext } from "./context";
 import { forcedLookOf } from "./look";
 import type { ShContextValue } from "./context";
 
+/** Whether the element is a root the library draws, a provider's or a dialog's. */
+export const isShRoot = (element: Element): boolean => element.hasAttribute("data-sh-plugin");
+
 export interface ShProviderProps {
   /** Sets `data-sh-plugin` on the root; every library rule is scoped under it. */
   pluginId: string;

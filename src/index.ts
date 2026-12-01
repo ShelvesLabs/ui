@@ -23,6 +23,7 @@ export {
   ShContextBridge,
   ShIndent,
   ShProvider,
+  isShRoot,
   openInHostModal,
   useSh,
   useShIndent,

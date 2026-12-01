@@ -11,6 +11,7 @@ import {
   ShToggleRow,
   ensureStyles,
   focusElement,
+  isShRoot,
   openInHostModal,
   useSh,
 } from "../src";
@@ -264,6 +265,27 @@ describe("Host port", () => {
     expect(root?.querySelector("[data-probe='game-notes']")).not.toBeNull();
     expect(own.firstElementChild?.hasAttribute("data-sh-plugin")).toBe(false);
     expect(own.querySelector("[data-probe='game-notes']")).not.toBeNull();
+  });
+
+  it("tells the elements its roots draw, a dialog's root too", () => {
+    const opened: React.ReactElement[] = [];
+    const ui: HostUiPort = { dialogs: { open: (d) => void opened.push(d as React.ReactElement) } };
+    function Opener() {
+      const ctx = useSh();
+      return <button onClick={() => void openInHostModal(ctx, <Probe />, false)} />;
+    }
+    const { container } = render(
+      <ShProvider pluginId="game-notes" ui={ui}>
+        <Opener />
+      </ShProvider>,
+    );
+    click(container.querySelector("button"));
+    const dialog = render(opened[0] as React.ReactElement).container;
+
+    expect(isShRoot(container.firstElementChild as Element)).toBe(true);
+    expect(isShRoot(dialog.firstElementChild as Element)).toBe(true);
+    expect(isShRoot(container)).toBe(false);
+    expect(isShRoot(container.querySelector("button") as Element)).toBe(false);
   });
 
   it("imports neither the DOM renderer nor the host package", () => {
