@@ -24,7 +24,7 @@ export interface ButtonCodesPort {
  * The client members a host passes as `ShProvider`'s `ui`, in the host contract's families.
  * Structural, so a host's `ui` object fits as is; each family and member is optional, and a
  * missing one switches only its readers to their fallback. A component takes the client's own
- * props; the wrappers of `@shelveshub/ui/client` pass them.
+ * props; the wrappers of `@shelveslabs/ui/client` pass them.
  */
 export interface HostUiPort {
   readonly focus?: {

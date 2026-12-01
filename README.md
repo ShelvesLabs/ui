@@ -1,9 +1,10 @@
-# @shelveshub/ui
+# @shelveslabs/ui
 
-Optional visual library for ShelvesHub and the plugins that follow the ShelvesHub Plugin Spec
-(SHPS): design tokens, CSS scoped to a plugin root, React components that join Steam's gamepad
-navigation through the host, and the same markup for code without JSX. Using it grants no
-privilege.
+Optional visual library for plugins that draw inside the Steam client: design tokens, CSS scoped to
+a plugin root, React components that join Steam's gamepad navigation, and the same markup for code
+without JSX. A host that follows the ShelvesHub Plugin Spec (SHPS), such as ShelvesHub, lends it
+React and the client's components; without one, see [Outside a host](#outside-a-host). Using it
+grants no privilege.
 
 The library has no texts of its own: every label comes from the plugin, which keeps its own i18n.
 It schedules nothing outside a gesture in progress (a row held or grabbed for reordering), and
@@ -14,32 +15,32 @@ pointer mode enlarges targets to 44 px.
 ## Install
 
 ```sh
-npm install @shelveshub/ui   # or: pnpm add @shelveshub/ui
+npm install @shelveslabs/ui   # or: pnpm add @shelveslabs/ui
 ```
 
 React 18 or newer is an optional peer dependency, provided by the host.
 
 | Entry | What it is |
 |---|---|
-| `@shelveshub/ui/tokens.css`, `@shelveshub/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveshub/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts and the notification centre, button marks, keys and art |
-| `@shelveshub/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
-| `@shelveshub/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
-| `@shelveshub/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
-| `@shelveshub/ui/people` | Avatars, person rows and lists, from the plugin's own data |
-| `@shelveshub/ui/qr-code` | A QR code drawn from a text, and its encoder |
-| `@shelveshub/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
-| `@shelveshub/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
-| `@shelveshub/ui/host-react`, `@shelveshub/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
-| `@shelveshub/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
-| `@shelveshub/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
+| `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
+| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts and the notification centre, button marks, keys and art |
+| `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
+| `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
+| `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
+| `@shelveslabs/ui/people` | Avatars, person rows and lists, from the plugin's own data |
+| `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
+| `@shelveslabs/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
+| `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
+| `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
+| `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
+| `@shelveslabs/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
 
 ## Example
 
 ```tsx
-import "@shelveshub/ui/tokens.css";
-import "@shelveshub/ui/base.css";
-import { ShCollapsible, ShDeclaredSettings, ShProvider, ShQamHeader, ShToggleRow } from "@shelveshub/ui";
+import "@shelveslabs/ui/tokens.css";
+import "@shelveslabs/ui/base.css";
+import { ShCollapsible, ShDeclaredSettings, ShProvider, ShQamHeader, ShToggleRow } from "@shelveslabs/ui";
 
 export function Panel({ host, manifest, settings, set }) {
   return (
@@ -58,8 +59,8 @@ With the host's `FocusTarget` in `host.ui.focus`, every row, button, chip, tab a
 gamepad navigation; without it, they fall back to plain elements reached by Tab. A component of
 the client's that throws while it is drawn gives its place to the library's own piece, and the
 library tells the host through `host.ui.reportFailure` when the host has it. If the bundler
-cannot import CSS, pass `css={libraryCss}` (from `@shelveshub/ui/css-text`) to `ShProvider`, or
-call `ensureStyles(document, libraryCss)` from `@shelveshub/ui/vanilla` without React.
+cannot import CSS, pass `css={libraryCss}` (from `@shelveslabs/ui/css-text`) to `ShProvider`, or
+call `ensureStyles(document, libraryCss)` from `@shelveslabs/ui/vanilla` without React.
 
 ## Looks and corners
 
@@ -106,7 +107,7 @@ never taken for the client's:
 
 ```tsx
 import { createClientUi } from "@open-gaming-tools/steam";
-import { isShRoot } from "@shelveshub/ui";
+import { isShRoot } from "@shelveslabs/ui";
 
 const clientUi = createClientUi({ react: React, pluginRoot: isShRoot });
 clientUi.read();
@@ -131,15 +132,15 @@ Alias `react` to the stand-in when bundling, so the bundle carries no React of i
 
 ```sh
 esbuild src/index.tsx --bundle --format=iife --jsx=automatic \
-  --alias:react=@shelveshub/ui/host-react \
-  --alias:react/jsx-runtime=@shelveshub/ui/host-react/jsx-runtime
+  --alias:react=@shelveslabs/ui/host-react \
+  --alias:react/jsx-runtime=@shelveslabs/ui/host-react/jsx-runtime
 ```
 
 Then bind the host's React first thing at boot:
 
 ```tsx
 import { bootPlugin } from "@shelveshub/host";
-import { bindHostReact } from "@shelveshub/ui/host-react";
+import { bindHostReact } from "@shelveslabs/ui/host-react";
 
 bootPlugin("org.example.weather", (host) => {
   bindHostReact(host.React, host.jsx);

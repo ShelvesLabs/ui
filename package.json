@@ -1,7 +1,7 @@
 {
-  "name": "@shelveshub/ui",
+  "name": "@shelveslabs/ui",
   "version": "0.0.0",
-  "description": "Optional shared visual library for ShelvesHub and its plugins: CSS tokens, scoped classes, React components and DOM helpers.",
+  "description": "Optional visual library for Steam client plugins: CSS tokens, scoped classes, React components and DOM helpers.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

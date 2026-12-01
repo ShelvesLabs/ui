@@ -1,6 +1,6 @@
 # Provenance
 
-`@shelveshub/ui` is original work written from the organization's UI specifications. Where it
+`@shelveslabs/ui` is original work written from the organization's UI specifications. Where it
 hands its controls to the components a host lends, it uses the client's own property names and
 focus-flow values, and it names the controller's buttons as the client does; its accent follows
 the client's own theme variables. Where it draws a control in the client's look, it follows the

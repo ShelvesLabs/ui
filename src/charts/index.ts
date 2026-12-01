@@ -1,4 +1,4 @@
-// The `@shelveshub/ui/charts` entry: numbers drawn for the D-pad, apart from the package entry as
+// The `@shelveslabs/ui/charts` entry: numbers drawn for the D-pad, apart from the package entry as
 // few plugins use them. Their rules are in the two stylesheets.
 export { ShBarList, ShColumnChart, ShMeter, ShMetric, ShTrendChart } from "./charts";
 export type {
