@@ -100,13 +100,15 @@ const icon = (
 
 ## Outside a host
 
-Without a host, give the library the client's components that `@shelveshub/steam` finds in what the
-client has mounted:
+Without a host, give the library the client's components that `@open-gaming-tools/steam` finds in
+what the client has mounted, with `isShRoot` as its plugin-root rule so the library's own pieces are
+never taken for the client's:
 
 ```tsx
-import { createClientUi } from "@shelveshub/steam";
+import { createClientUi } from "@open-gaming-tools/steam";
+import { isShRoot } from "@shelveshub/ui";
 
-const clientUi = createClientUi({ react: React });
+const clientUi = createClientUi({ react: React, pluginRoot: isShRoot });
 clientUi.read();
 
 <ShProvider pluginId="my-plugin" ui={clientUi.map}>…</ShProvider>
