@@ -119,10 +119,12 @@
   /* Pointer targets, the same in both densities */
   --sh-hit-min: 44px;
 
-  /* Modal widths; a modal never grows past the space it has. */
+  /* Modal widths; a modal never grows past the space it has. The client's large modal is the full
+   * modal in the client's look. */
   --sh-modal-narrow: 440px;
   --sh-modal-regular: 640px;
   --sh-modal-wide: 960px;
+  --sh-modal-client: 660px;
 
   --sh-font: inherit;
   --sh-font-mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
@@ -405,6 +407,11 @@
   --sh-tab-count-pad: 0 6px;
   --sh-tab-count-bg: var(--sh-accent);
   --sh-tab-count-text: #fff;
+  --sh-modal-band-display: contents;
+  --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
+  --sh-modal-full-h: calc(100cqh - 2 * var(--sh-gap-lg));
+  --sh-modal-full-pad: 24px;
+  --sh-modal-actions-gap: var(--sh-gap-md);
 }
 :where([data-sh-look="client"]),
 :where([data-sh-look-forced="client"]) [data-sh-look] {
@@ -496,4 +503,9 @@
   --sh-tab-count-pad: initial;
   --sh-tab-count-bg: initial;
   --sh-tab-count-text: initial;
+  --sh-modal-band-display: initial;
+  --sh-modal-full-w: initial;
+  --sh-modal-full-h: initial;
+  --sh-modal-full-pad: initial;
+  --sh-modal-actions-gap: initial;
 }

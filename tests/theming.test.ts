@@ -576,6 +576,17 @@ describe("Theming", () => {
     );
   });
 
+  it("insets a tag picker, a rating and a copy button straight in a section as rows are", () => {
+    const holders = ":is(.sh-section, .sh-collapsible__content)";
+    const boxed = ".sh-collapsible--box .sh-collapsible__content";
+    expect(base).toContain(
+      `${holders} > :is(.sh-tags, .sh-rating) { margin-inline: var(--sh-pad-x); }`,
+    );
+    expect(base).toContain(`${boxed} > :is(.sh-tags, .sh-rating) { margin-inline: 0; }`);
+    expect(base).toContain(`${holders} > .sh-copy { margin: 10px var(--sh-pad-x); }`);
+    expect(base).toContain(`${boxed} > .sh-copy { margin: 0; }`);
+  });
+
   it("leaves 40 px at a page's top and end and scrolls focus clear of both", () => {
     expect(base).toMatch(/\.sh-page__header \{[^}]*padding: 40px 24px 8px;/);
     expect(base).toMatch(/\.sh-page__body \{[^}]*padding: 8px 36px 40px;/);

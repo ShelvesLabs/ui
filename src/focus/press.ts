@@ -146,6 +146,15 @@ export function hostPressProps(
   return out;
 }
 
+/** A press handler that runs `run` for `button` alone and consumes that press. */
+export const takePress =
+  (button: ShPressButton, run: () => void) =>
+  (press: ShPress): boolean => {
+    if (press.button !== button) return false;
+    run();
+    return true;
+  };
+
 // Hands a fallback key to `onPress`; a handled key is consumed.
 export function keyPress(onPress: (press: ShPress) => boolean, e: KeyboardEvent<HTMLElement>) {
   const button = KEY_BUTTONS[e.key];

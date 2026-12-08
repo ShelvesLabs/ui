@@ -1,10 +1,12 @@
-import { act, cloneElement } from "react";
+import { act, cloneElement, useState } from "react";
 import type { ReactElement } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
+  ShButton,
   ShConfirm,
   ShModal,
   ShProvider,
+  ShRow,
   ShToggleRow,
   openShConfirm,
   openShModal,
@@ -18,8 +20,10 @@ import {
   click,
   createMockFocusable,
   key,
+  otherDocument,
   press,
   render,
+  stylesIn,
   withProvider,
 } from "./helpers";
 import type { Recorded } from "./helpers";
@@ -101,6 +105,21 @@ describe("Opening a dialog without a hook", () => {
     expect(root?.getAttribute("data-sh-input")).toBe("pointer");
     expect(root?.getAttribute("data-sh-density")).toBe("compact");
     expect(root?.querySelector(".sh-modal")).not.toBeNull();
+  });
+
+  it("holds the place's stylesheet where the dialog is drawn until it closes", () => {
+    const main = otherDocument();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => void shown.push(dialog as ReactElement);
+    openShModal(
+      { ui: { dialogs: { open } }, pluginId: "shelves", css: ".x{}" },
+      <ShModal title="Rename" />,
+    );
+    main.show(shown[0]);
+    expect(main.container.querySelector("[data-sh-plugin='shelves'] .sh-modal")).not.toBeNull();
+    expect(stylesIn(main.doc)).toEqual([".x{}"]);
+    main.close();
+    expect(stylesIn(main.doc)).toEqual([]);
   });
 
   it("gives the opener's close to a modal and a confirm opened by the hooks", () => {
@@ -286,5 +305,109 @@ describe("Looks", () => {
     ).toBe("own");
     const plain = render(<ShProvider pluginId="p" />).container.firstElementChild;
     expect(plain?.hasAttribute("data-sh-look")).toBe(false);
+  });
+});
+
+describe("Focus after a dialog drawn in place", () => {
+  const dialogOf = (confirm: boolean | undefined, close: () => void) =>
+    confirm ? (
+      <ShConfirm {...CONFIRM} onConfirm={close} onCancel={close} />
+    ) : (
+      <ShModal
+        title="Rename"
+        onCancel={close}
+        actions={<ShButton onActivate={close}>Done</ShButton>}
+      >
+        <ShRow label="Name" focusable autoFocus />
+      </ShModal>
+    );
+
+  // A button that draws a dialog in place, the dialog's first stop taking the focus; with `swap`
+  // the dialog takes the button's place.
+  function Opener(p: { confirm?: boolean; swap?: boolean; onClose?: () => void }) {
+    const [open, setOpen] = useState(false);
+    const close = () => {
+      p.onClose?.();
+      setOpen(false);
+    };
+    const swapped = open && p.swap;
+    return (
+      <>
+        {swapped ? null : <button data-opener="" onClick={() => setOpen(true)} />}
+        {open ? dialogOf(p.confirm, close) : null}
+      </>
+    );
+  }
+
+  const openFrom = (container: HTMLElement) => {
+    const opener = container.querySelector<HTMLElement>("[data-opener]");
+    opener?.focus();
+    click(opener);
+    const first = container.querySelector<HTMLElement>(".sh-row, .sh-confirm .sh-btn");
+    first?.focus();
+    return { opener, first };
+  };
+
+  it("gives focus back to the opening button when a modal or a confirm goes", () => {
+    const modal = render(withProvider(<Opener />));
+    let { opener } = openFrom(modal.container);
+    key(modal.container.querySelector(".sh-modal"), "Escape");
+    expect(document.activeElement).toBe(opener);
+    openFrom(modal.container);
+    click(modal.container.querySelector(".sh-modal__actions .sh-btn"));
+    expect(document.activeElement).toBe(opener);
+
+    const confirm = render(withProvider(<Opener confirm />));
+    ({ opener } = openFrom(confirm.container));
+    click(confirm.container.querySelectorAll(".sh-confirm__actions .sh-btn")[0]);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("gives focus back through the host's focus request", () => {
+    const moveTo = vi.fn((el: Element) => {
+      (el as HTMLElement).focus();
+      return true;
+    });
+    const { container } = render(withProvider(<Opener />, { focus: { moveTo } }));
+    const { opener } = openFrom(container);
+    key(container.querySelector(".sh-modal"), "Escape");
+    expect(moveTo).toHaveBeenLastCalledWith(opener);
+    expect(document.activeElement).toBe(opener);
+  });
+
+  it("leaves focus where the caller puts it, and moves none without the opening button", () => {
+    const elsewhere = document.createElement("button");
+    document.body.appendChild(elsewhere);
+    const kept = render(withProvider(<Opener onClose={() => elsewhere.focus()} />));
+    openFrom(kept.container);
+    key(kept.container.querySelector(".sh-modal"), "Escape");
+    expect(document.activeElement).toBe(elsewhere);
+    elsewhere.remove();
+
+    const swapped = render(withProvider(<Opener swap />));
+    openFrom(swapped.container);
+    key(swapped.container.querySelector(".sh-modal"), "Escape");
+    expect(document.activeElement).toBe(document.body);
+  });
+
+  it("moves no focus for a dialog on the host's modal stack", () => {
+    const opener = document.createElement("button");
+    document.body.appendChild(opener);
+    opener.focus();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => void shown.push(dialog as ReactElement);
+    openShModal(
+      { ui: { dialogs: { open } }, pluginId: "shelves" },
+      <ShModal title="Rename">
+        <ShRow label="Name" focusable autoFocus />
+      </ShModal>,
+    );
+    const view = render(
+      cloneElement(shown[0], { closeModal: () => undefined } as Record<string, unknown>),
+    );
+    expect(document.activeElement?.closest(".sh-modal")).not.toBeNull();
+    view.unmount();
+    expect(document.activeElement).not.toBe(opener);
+    opener.remove();
   });
 });

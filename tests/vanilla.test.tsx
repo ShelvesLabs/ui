@@ -67,13 +67,13 @@ describe("Vanilla", () => {
       state: "warning" as const,
     };
     const dom = shKit(h).root(
-      "shelveshub",
+      "example",
       { surface: "qam", density: "compact" },
       shKit(h).row(options),
     );
     const { container } = render(
       shKit(createElement).root(
-        "shelveshub",
+        "example",
         { surface: "qam", density: "compact" },
         shKit(createElement).row(options),
       ),

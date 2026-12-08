@@ -13,7 +13,7 @@ const LIMIT = 25 * KB;
 // plugins that draw them, and the React stand-in into every plugin that aliases it, so they stay
 // small.
 const ENTRY_LIMITS = {
-  index: LIMIT,
+  index: 26 * KB,
   client: 20 * KB,
   charts: 8 * KB,
   items: 4 * KB,

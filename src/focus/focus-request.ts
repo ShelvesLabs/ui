@@ -1,9 +1,26 @@
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import type { RefObject } from "react";
 import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
+import { takePress } from "./press";
 
 // Whether the host gives a focus target, so the gamepad navigation is the client's.
 export const hasFocusTarget = (ui: HostUiPort): boolean => Boolean(ui.focus?.FocusTarget);
+
+/**
+ * B or Escape closing what is open: under a host it is taken on the press too, since the callback
+ * alone leaves the client free to go back out of the panel as well.
+ */
+export const closeOnCancel = (ui: HostUiPort, close: () => void) => ({
+  onCancel: close,
+  onPress: hasFocusTarget(ui) ? takePress("CANCEL", close) : undefined,
+});
+
+/** The same for the trigger of a list or menu, only while it is open. */
+export function useCloseOnCancel(open: boolean, close: () => void) {
+  const { ui } = useSh();
+  return open ? closeOnCancel(ui, close) : {};
+}
 
 /**
  * Puts focus on `element` through the host's focus request, or through the element's own focus
@@ -36,4 +53,43 @@ export function useShFocusAtMount(ask = true): (element: HTMLElement | null) => 
     if (asked && element) focusElement(ui, element);
   }, [asked, element === null]);
   return setElement;
+}
+
+/**
+ * Moves focus to the first `entry` inside `list` each time `opened` turns to a new truthy value: a
+ * new port while it stays open keeps the entry the user is on.
+ */
+export function useFocusOnOpen(
+  opened: unknown,
+  list: RefObject<HTMLElement | null>,
+  entry: string,
+) {
+  const { ui } = useSh();
+  const last = useRef<unknown>(null);
+  useEffect(() => {
+    if (opened && opened !== last.current) focusElement(ui, list.current?.querySelector(entry));
+    last.current = opened;
+  }, [opened, ui]);
+}
+
+/**
+ * A reference for a dialog drawn in place: when it goes with focus inside it, focus moves back to
+ * the element that held it when the dialog came, if that one is still in the document.
+ */
+export function useFocusReturn(inPlace: boolean) {
+  const { ui } = useSh();
+  const ref = useRef<HTMLElement>(null);
+  useLayoutEffect(() => {
+    const own = ref.current;
+    const before = own?.ownerDocument.activeElement;
+    // The body, or anything around the dialog or in it, is no focus to give back.
+    if (!inPlace || !own || !before || before.contains(own) || own.contains(before)) {
+      return undefined;
+    }
+    return () => {
+      if (before.isConnected && own.contains(own.ownerDocument.activeElement))
+        focusElement(ui, before);
+    };
+  }, []);
+  return ref;
 }

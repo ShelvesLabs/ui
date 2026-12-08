@@ -14,11 +14,9 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 
-# In a private repository the jobs run on pull requests only; pushes run them once it is public.
 jobs:
   node:
     name: node ${{ matrix.node }}
-    if: github.event_name != 'push' || github.event.repository.visibility == 'public'
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
@@ -39,6 +37,14 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
 
+      # The client entry is tested against the contract's table of members, read from the host's build.
+      - name: Checkout and build host
+        uses: shelveslabs/.github/.github/actions/checkout-siblings@main
+        with:
+          repositories: host
+          app-client-id: ${{ vars.ORG_BOT_CLIENT_ID }}
+          app-private-key: ${{ secrets.ORG_BOT_PRIVATE_KEY }}
+
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
@@ -52,7 +58,9 @@ jobs:
         run: pnpm run lint
 
       - name: Unit tests
-        run: pnpm run test
+        run: |
+          [ -f ../host/dist/index.cjs ] || { echo "::error::No ../host/dist/index.cjs: the tests against the contract table would skip."; exit 1; }
+          pnpm run test
 
       - name: Build
         run: pnpm run build
@@ -67,7 +75,7 @@ jobs:
   validate:
     name: ci / validate
     needs: node
-    if: always() && (github.event_name != 'push' || github.event.repository.visibility == 'public')
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: All matrix jobs passed
@@ -79,5 +87,4 @@ jobs:
 
   # Required status check: `compliance / validate` (dependency licenses and the guard).
   compliance:
-    if: github.event_name != 'push' || github.event.repository.visibility == 'public'
     uses: shelveslabs/.github/.github/workflows/compliance.yml@main

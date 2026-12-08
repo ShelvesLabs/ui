@@ -1,4 +1,5 @@
 import { act, useState } from "react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ShButton, ShComboDialog, ShConfirm, ShModal, ShPillTabs } from "../src";
 import type { ShComboKey } from "../src";
@@ -21,6 +22,12 @@ const TABS = [
   { id: "place", label: "Place" },
   { id: "rules", label: "Rules" },
 ];
+
+// The own look's token block.
+const ownLook = () => {
+  const tokens = readCss("tokens.css");
+  return tokens.slice(tokens.indexOf(':where([data-sh-look="own"])')).split("}")[0];
+};
 
 function keyUp(el: Element | null, keyName: string) {
   act(() => {
@@ -58,10 +65,85 @@ describe("Modal", () => {
     const base = readCss("base.css");
     expect(base).toMatch(/\.sh-modal \{[^}]*max-height: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\);/);
     expect(base).toMatch(
-      /\.sh-modal\[data-sh-size="full"\] \{ width: calc\(100cqw - 2 \* var\(--sh-gap-lg\)\); height: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\); \}/,
+      /\.sh-modal\[data-sh-size="full"\] \{\s*width: var\(--sh-modal-full-w, [^;]*; height: var\(--sh-modal-full-h, auto\);/,
     );
+    const own = ownLook();
+    expect(own).toMatch(/--sh-modal-full-w: calc\(100cqw - 2 \* var\(--sh-gap-lg\)\);/);
+    expect(own).toMatch(/--sh-modal-full-h: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\);/);
     const modalRules = base.match(/[^{}]*\.sh-modal[^{}]*\{[^}]*\}/g) ?? [];
-    expect(modalRules.join("\n")).not.toMatch(/\d(vh|vw|dvh|svh|lvh)\b/);
+    expect([...modalRules, own].join("\n")).not.toMatch(/\d(vh|vw|dvh|svh|lvh)\b/);
+  });
+
+  it("draws a full modal alone in a band and the other sizes without one", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShModal title="Edit shelf" size="full" />
+          <ShModal title="Rename" size="wide" />
+          <ShModal title="Remove" />
+        </>,
+      ),
+    );
+    const bands = container.querySelectorAll(".sh-modal-band");
+    expect(bands).toHaveLength(1);
+    expect(Array.from(bands[0].children, (c) => c.getAttribute("data-sh-size"))).toEqual(["full"]);
+    const unbanded = container.querySelectorAll(":not(.sh-modal-band) > .sh-modal");
+    expect(Array.from(unbanded, (m) => m.querySelector("h2")?.textContent)).toEqual([
+      "Rename",
+      "Remove",
+    ]);
+  });
+
+  it("scrolls the full modal whole by the client's measures in the client's look", () => {
+    const base = readCss("base.css");
+    expect(readCss("tokens.css")).toMatch(/--sh-modal-client: 660px;/);
+    expect(base).toMatch(
+      /\.sh-modal\[data-sh-size="full"\] \{\s*width: var\(--sh-modal-full-w, var\(--sh-modal-client\)\); height: var\(--sh-modal-full-h, auto\); max-height: var\(--sh-modal-full-h, none\);/,
+    );
+    expect(base).toMatch(
+      /\.sh-modal-band \{\s*display: var\(--sh-modal-band-display, block\); max-height: 100cqh; padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;/,
+    );
+    expect(base).toMatch(
+      /\.sh-modal\[data-sh-size="full"\] \.sh-modal__actions \{ gap: var\(--sh-modal-actions-gap, 28px\); \}/,
+    );
+  });
+
+  it("keeps the content 26 px inside a full card in the client's look, 24 in the own", () => {
+    expect(readCss("base.css")).toMatch(
+      /\.sh-modal\[data-sh-size="full"\] \{[^}]*padding: var\(--sh-modal-full-pad, 26px\);/,
+    );
+    expect(readCss("base.css")).toMatch(/\.sh-modal \{[^}]*padding: 24px;/);
+    expect(ownLook()).toMatch(/--sh-modal-full-pad: 24px;/);
+  });
+
+  it("gives the buttons of a modal and a confirm equal shares of their row", () => {
+    const base = readCss("base.css");
+    for (const actions of ["sh-modal__actions", "sh-confirm__actions"]) {
+      expect(base).toMatch(
+        new RegExp(`\\.${actions} \\{[^}]*grid-auto-columns: minmax\\(0, 1fr\\);`),
+      );
+    }
+  });
+
+  it("draws no band box in the own look, where the body scrolls", () => {
+    const own = ownLook();
+    expect(own).toMatch(/--sh-modal-band-display: contents;/);
+    expect(own).toMatch(/--sh-modal-actions-gap: var\(--sh-gap-md\);/);
+    expect(readCss("base.css")).toMatch(
+      /\.sh-modal__body \{[^}]*flex: 1 1 auto; min-height: 0; overflow-y: auto;/,
+    );
+  });
+
+  it("keeps the band inside the plugin root a host's frame holds", () => {
+    const DialogFrame = (props: { children?: ReactNode }) => (
+      <div data-frame="">{props.children}</div>
+    );
+    const { container } = render(
+      withProvider(<ShModal title="Edit shelf" size="full" />, { dialogs: { DialogFrame } }),
+    );
+    expect(
+      container.querySelector("[data-frame] > .sh-root > .sh-modal-band > .sh-modal"),
+    ).not.toBeNull();
   });
 
   it("puts the strip after the title and the tabs before the body", () => {

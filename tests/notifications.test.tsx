@@ -26,7 +26,7 @@ const NOTES = {
   icon: <Icon />,
   iconBg: "#2f6fd6",
 };
-const HUB = { senderId: "shelveshub", sender: "ShelvesHub", icon: <Icon /> };
+const HUB = { senderId: "example", sender: "Example", icon: <Icon /> };
 const LIST: ShNotification[] = [
   { id: "3", ...NOTES, title: "Notebook synced", body: "34 notes", time: "17:42" },
   { id: "2", ...HUB, body: "Game Notes was updated", time: "17:40" },

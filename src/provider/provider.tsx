@@ -35,7 +35,7 @@ export interface ShProviderProps {
    *  host forces through the port wins over it. */
   look?: ShLook;
   /** CSS text held in the root's own document: one element per text, shared by the roots that pass
-   *  it, removed with the last of them. */
+   *  it, removed with the last of them. Inherited when omitted, also by the dialogs it opens. */
   css?: string;
   className?: string;
   style?: CSSProperties;
@@ -61,26 +61,40 @@ function useForcedLook(ui: HostUiPort): ShLook | null {
   return useSyncExternalStore(subscribe, read, read);
 }
 
+/** A reference for a root's element: `css` is held in the element's document before that document
+ *  first draws it, since without the rules a hidden label shows as text. */
+export function useHeldStyles(css: string | undefined) {
+  const ref = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const doc = ref.current?.ownerDocument;
+    if (!css || !doc) return undefined;
+    return holdStyles(doc, css);
+  }, [css]);
+  return ref;
+}
+
 /** The plugin root: the library's rules are scoped under it, and its children read its port. */
 export function ShProvider(props: ShProviderProps) {
   const parent = useContext(ShContext);
-  const rootRef = useRef<HTMLDivElement>(null);
   const ui = props.ui ?? parent.ui;
   const input = props.input ?? parent.input;
   const density = props.density ?? parent.density;
+  const css = props.css ?? parent.css;
   const forced = useForcedLook(ui);
   const look = forced ?? props.look ?? parent.look;
+  const rootRef = useHeldStyles(css);
   const value = useMemo<ShContextValue>(
-    () => ({ pluginId: props.pluginId, ui, input, density, look, lookForced: forced !== null }),
-    [props.pluginId, ui, input, density, look, forced],
+    () => ({
+      pluginId: props.pluginId,
+      ui,
+      input,
+      density,
+      css,
+      look,
+      lookForced: forced !== null,
+    }),
+    [props.pluginId, ui, input, density, css, look, forced],
   );
-
-  // Before the document first draws the root: without the rules, a hidden label shows as text.
-  useLayoutEffect(() => {
-    const doc = rootRef.current?.ownerDocument;
-    if (!props.css || !doc) return undefined;
-    return holdStyles(doc, props.css);
-  }, [props.css]);
 
   return (
     <ShContext.Provider value={value}>
@@ -94,7 +108,7 @@ export function ShProvider(props: ShProviderProps) {
           data-sh-input={input}
           data-sh-density={density}
           data-sh-look={look}
-          data-sh-look-forced={forced ?? undefined}
+          data-sh-look-forced={forced}
         >
           {props.children}
         </div>

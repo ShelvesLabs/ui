@@ -209,6 +209,41 @@ describe("Action menus", () => {
     listeners.restore();
   });
 
+  it("gives focus to the trigger or the branch item before its menu or submenu goes", () => {
+    const { container } = render(withProvider(menu(withSubmenu())));
+    const leftFor: (Element | null)[] = [];
+    container.addEventListener("focusout", (e) => {
+      if ((e.target as Element).matches("[role='menuitem']"))
+        leftFor.push(e.relatedTarget as Element);
+    });
+    const button = trigger(container);
+    click(button);
+    key(document.activeElement, "Escape");
+    click(button);
+    key(document.activeElement, "Enter");
+    click(button);
+    const branch = items(container)[1];
+    key(document.activeElement, "ArrowDown");
+    key(branch, "ArrowRight");
+    key(document.activeElement, "ArrowLeft");
+    key(branch, "ArrowRight");
+    key(document.activeElement, "Escape");
+    const named = new Map<Element | null, string>([
+      [button, "trigger"],
+      [branch, "branch item"],
+    ]);
+    const names = leftFor.map((to) => named.get(to) ?? to?.textContent);
+    expect(names).toEqual([
+      "trigger",
+      "trigger",
+      "branch item",
+      "Top",
+      "branch item",
+      "Top",
+      "branch item",
+    ]);
+  });
+
   it("closes a submenu with B; a submenu action runs once and closes the menu", () => {
     const run = vi.fn();
     const { container } = render(withProvider(menu(withSubmenu(run))));

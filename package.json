@@ -147,7 +147,7 @@
   "scripts": {
     "build": "tsdown",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint \"src/**/*.{ts,tsx}\"",
+    "lint": "biome lint && eslint \"src/**/*.{ts,tsx}\"",
     "format": "biome format --write",
     "format:check": "biome format",
     "test": "vitest run",
@@ -158,7 +158,6 @@
     "prepublishOnly": "npm run check && npm run build"
   },
   "keywords": [
-    "shelveshub",
     "steam-deck",
     "steam",
     "ui",

@@ -86,7 +86,7 @@ describe("List, catalog and detail pieces", () => {
           <ShNavRow
             className="sh-hub-row"
             icon={<ShIconTile icon={<Icon />} />}
-            label="ShelvesHub"
+            label="Example"
             description="Up to date"
             state="ok"
             stateLabel="Up to date"
@@ -118,7 +118,7 @@ describe("List, catalog and detail pieces", () => {
       ),
     );
     const hub = container.querySelector(".sh-hub-row") as HTMLElement;
-    expect(hub.querySelector(".sh-row__label")?.textContent).toBe("ShelvesHub");
+    expect(hub.querySelector(".sh-row__label")?.textContent).toBe("Example");
     expect(hub.querySelector(".sh-row__control > .sh-dot")?.getAttribute("data-sh-state")).toBe(
       "ok",
     );

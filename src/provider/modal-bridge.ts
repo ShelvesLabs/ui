@@ -3,11 +3,12 @@ import type { ReactElement, ReactNode } from "react";
 import { ShContextBridge } from "./context";
 import type { ShContextValue } from "./context";
 import { forcedLookOf } from "./look";
+import { useHeldStyles } from "./provider";
 
 /** Where a dialog opens from outside a render: a root's context (`useSh()`), or the host's port
- *  with the plugin id. */
+ *  with the plugin id and the stylesheet text the dialog holds where the host draws it. */
 export type ShDialogPlace = Pick<ShContextValue, "ui" | "pluginId"> &
-  Partial<Pick<ShContextValue, "input" | "density" | "look">>;
+  Partial<Pick<ShContextValue, "input" | "density" | "css" | "look">>;
 
 /** A dialog on the host's modal stack. */
 export interface ShDialogHandle {
@@ -50,6 +51,27 @@ function closeSlot() {
 
 type Slot = ReturnType<typeof closeSlot>;
 
+/** The plugin root of library markup on the host's modal stack, outside the plugin's tree: the
+ *  context's attributes, and its stylesheet held in the document the host draws it in. */
+export function DialogRoot(p: { value: ShContextValue; children?: ReactNode }) {
+  const { value } = p;
+  const ref = useHeldStyles(value.css);
+  return createElement(
+    "div",
+    {
+      ref,
+      className: "sh-root",
+      "data-sh-plugin": value.pluginId ?? "",
+      "data-sh-surface": "modal",
+      "data-sh-input": value.input,
+      "data-sh-density": value.density,
+      "data-sh-look": value.look,
+      "data-sh-look-forced": value.lookForced ? value.look : undefined,
+    },
+    p.children,
+  );
+}
+
 interface OpenedProps {
   value: ShContextValue;
   slot: Slot;
@@ -63,21 +85,7 @@ function Opened(p: OpenedProps) {
   const { slot } = p;
   useLayoutEffect(() => slot.take(p.closeModal));
   const element = typeof p.content === "function" ? p.content(slot.close) : p.content;
-  // Library markup gets a root of its own, so its scoped styles apply on the host's stack.
-  const content: ReactNode = p.native
-    ? element
-    : createElement(
-        "div",
-        {
-          "data-sh-plugin": p.value.pluginId ?? "",
-          "data-sh-surface": "modal",
-          "data-sh-input": p.value.input,
-          "data-sh-density": p.value.density,
-          "data-sh-look": p.value.look,
-          "data-sh-look-forced": p.value.lookForced ? p.value.look : undefined,
-        },
-        element,
-      );
+  const content = p.native ? element : createElement(DialogRoot, { value: p.value }, element);
   return createElement(
     ShContextBridge,
     { value: p.value },
@@ -99,10 +107,8 @@ export function showInHostModal(
   if (!open) return null;
   const forced = forcedLookOf(place.ui);
   const value: ShContextValue = {
-    pluginId: place.pluginId,
-    ui: place.ui,
+    ...place,
     input: place.input ?? "gamepad",
-    density: place.density,
     look: forced ?? place.look,
     lookForced: forced !== null,
   };
