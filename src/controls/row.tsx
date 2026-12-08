@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cx } from "../kernel";
 import type { ShState } from "../kernel";
 import { ShFocusable, useShFocusAtMount } from "../focus";
-import type { ShDirection } from "../focus";
+import type { ShDirection, ShPress } from "../focus";
 import { ShIndent, useShIndent } from "../provider";
 import { ShIcon } from "../icons";
 import { ShButton } from "./button";
@@ -43,6 +43,10 @@ export interface ShRowProps {
   onActivate?: () => void;
   onSecondary?: () => void;
   onOptions?: () => void;
+  /** B or Escape on the activation target. */
+  onCancel?: () => void;
+  /** Every press on the activation target through the host, as `ShFocusable` takes it. */
+  onPress?: (press: ShPress) => boolean;
   secondaryLabel?: string;
   optionsLabel?: string;
   /** Footer text for A on the activation target. */
@@ -92,6 +96,8 @@ function activationProps(p: ShRowProps, focusRef: (element: HTMLElement | null) 
     onActivate: p.onActivate,
     onSecondary: p.onSecondary,
     onOptions: p.onOptions,
+    onCancel: p.onCancel,
+    onPress: p.onPress,
     secondaryLabel: p.secondaryLabel,
     optionsLabel: p.optionsLabel,
     okLabel: p.okLabel,

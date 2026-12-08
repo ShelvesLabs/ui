@@ -1,8 +1,16 @@
 import { createElement, useCallback, useId, useState } from "react";
 import type { ComponentType, ReactElement, ReactNode } from "react";
-import { ShFocusable, TabArea, hasFocusTarget, useTabArea } from "../focus";
-import type { ShPress } from "../focus";
 import {
+  ShFocusable,
+  TabArea,
+  hasFocusTarget,
+  takePress,
+  useFocusReturn,
+  useTabArea,
+} from "../focus";
+import type { HostUiPort } from "../host-port";
+import {
+  DialogRoot,
   callerContent,
   openInHostModal,
   showInHostModal,
@@ -15,7 +23,8 @@ import type { ShContextValue, ShDialogContent, ShDialogHandle, ShDialogPlace } f
 export interface ShModalProps {
   title: ReactNode;
   description?: ReactNode;
-  /** Free content (search, list of choices, fields); it scrolls while the rest stays. */
+  /** Free content (search, list of choices, fields); it scrolls while the rest stays, but for a
+   *  full modal in the client's look, which scrolls whole. */
   children?: ReactNode;
   /** Wide buttons side by side at the bottom (ShButton shape="wide", or a ShButtonSet). */
   actions?: ReactNode;
@@ -24,7 +33,8 @@ export interface ShModalProps {
   /** Usually a ShPillTabs, under the title and the strip; L1 and R1 switch them while focus is in
    *  the modal. */
   tabs?: ReactNode;
-  /** `regular` by default; `full` takes all the space there is. */
+  /** `regular` by default; `full` is the client's large modal in the client's look and takes all
+   *  the space there is in the library's own. */
   size?: "narrow" | "regular" | "wide" | "full";
   /** B, Escape or the host closing the modal. */
   onCancel?: () => void;
@@ -41,68 +51,57 @@ export function ShModal(p: ShModalProps) {
   const ctx = useSh();
   const titleId = useId();
   const tabs = useTabArea();
-  const { size } = p;
   const closeModal = useDialogClose(p.closeModal);
+  const returnRef = useFocusReturn(!closeModal);
   const cancel = () => {
     p.onCancel?.();
     closeModal?.();
   };
-  const { onConfirm } = p;
-  // ≡ reaches the modal only through the client's focus target; a keyboard has no such key.
-  const onPress =
-    onConfirm && hasFocusTarget(ctx.ui)
-      ? (press: ShPress) => {
-          if (press.button !== "START") return false;
-          onConfirm();
-          return true;
-        }
-      : undefined;
-  const dialog = (
+  const card = (
     <ShFocusable
+      elementRef={returnRef}
       className="sh-modal"
-      data-sh-size={size && size !== "regular" ? size : undefined}
+      data-sh-size={p.size === "regular" ? undefined : p.size}
       role="dialog"
       aria-labelledby={titleId}
       onCancel={cancel}
       onBumper={tabs.step}
-      onPress={onPress}
-      menuLabel={onConfirm ? p.confirmHint : undefined}
+      onPress={confirmOnStart(ctx.ui, p.onConfirm)}
+      menuLabel={p.onConfirm ? p.confirmHint : undefined}
     >
-      <TabArea slot={tabs.slot}>
-        <h2 className="sh-modal__title" id={titleId}>
-          {p.title}
-        </h2>
-        {p.description ? <div className="sh-modal__desc">{p.description}</div> : null}
-        {p.strip ? <div className="sh-modal__strip">{p.strip}</div> : null}
-        {p.tabs ? <div className="sh-modal__tabs">{p.tabs}</div> : null}
-        {p.children ? <div className="sh-modal__body">{p.children}</div> : null}
-        {p.actions ? (
-          <ShFocusable className="sh-modal__actions" flow="horizontal">
-            {p.actions}
-          </ShFocusable>
-        ) : null}
-      </TabArea>
+      <TabArea slot={tabs.slot}>{modalParts(p, titleId)}</TabArea>
     </ShFocusable>
   );
+  // The band scrolls a full modal whole in the client's look and draws no box in the library's own.
+  const dialog = p.size === "full" ? <div className="sh-modal-band">{card}</div> : card;
   return useFramed(ctx, dialog, closeModal, p.onCancel);
 }
 
-// Steam's modal stack sits outside the plugin's tree: what the library draws there needs a root
-// of its own for the scoped CSS.
-export const scoped = (ctx: ShContextValue, content: ReactNode) =>
-  createElement(
-    "div",
-    {
-      className: "sh-root",
-      "data-sh-plugin": ctx.pluginId ?? "",
-      "data-sh-surface": "modal",
-      "data-sh-input": ctx.input,
-      "data-sh-density": ctx.density,
-      "data-sh-look": ctx.look,
-      "data-sh-look-forced": ctx.lookForced ? ctx.look : undefined,
-    },
-    content,
+// ≡ reaches a dialog only through the client's focus target; a keyboard has no such key.
+export const confirmOnStart = (ui: HostUiPort, onConfirm?: () => void) =>
+  onConfirm && hasFocusTarget(ui) ? takePress("START", onConfirm) : undefined;
+
+const part = (className: string, content: ReactNode) =>
+  content ? <div className={className}>{content}</div> : null;
+
+function modalParts(p: ShModalProps, titleId: string) {
+  return (
+    <>
+      <h2 className="sh-modal__title" id={titleId}>
+        {p.title}
+      </h2>
+      {part("sh-modal__desc", p.description)}
+      {part("sh-modal__strip", p.strip)}
+      {part("sh-modal__tabs", p.tabs)}
+      {part("sh-modal__body", p.children)}
+      {p.actions ? (
+        <ShFocusable className="sh-modal__actions" flow="horizontal">
+          {p.actions}
+        </ShFocusable>
+      ) : null}
+    </>
   );
+}
 
 // The dialog inside the host's frame when it has one, else the dialog alone. A frame that throws,
 // or that the port holds no more, leaves the dialog where it was, in the root the frame held.
@@ -117,8 +116,13 @@ export function useFramed(
   return useMember(
     ctx.ui,
     "dialogs.DialogFrame",
-    Root && createElement(Root, { closeModal, onCancel }, scoped(ctx, callerContent(dialog))),
-    () => (framed ? scoped(ctx, dialog) : dialog),
+    Root &&
+      createElement(
+        Root,
+        { closeModal, onCancel },
+        <DialogRoot value={ctx}>{callerContent(dialog)}</DialogRoot>,
+      ),
+    () => (framed ? <DialogRoot value={ctx}>{dialog}</DialogRoot> : dialog),
   );
 }
 

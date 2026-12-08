@@ -2,7 +2,7 @@
 
 Optional visual library for plugins that draw inside the Steam client: design tokens, CSS scoped to
 a plugin root, React components that join Steam's gamepad navigation, and the same markup for code
-without JSX. A host that follows the ShelvesHub Plugin Spec (SHPS), such as ShelvesHub, lends it
+without JSX. A host that loads the plugin lends it
 React and the client's components; without one, see [Outside a host](#outside-a-host). Using it
 grants no privilege.
 
@@ -60,7 +60,9 @@ gamepad navigation; without it, they fall back to plain elements reached by Tab.
 the client's that throws while it is drawn gives its place to the library's own piece, and the
 library tells the host through `host.ui.reportFailure` when the host has it. If the bundler
 cannot import CSS, pass `css={libraryCss}` (from `@shelveslabs/ui/css-text`) to `ShProvider`, or
-call `ensureStyles(document, libraryCss)` from `@shelveslabs/ui/vanilla` without React.
+call `ensureStyles(document, libraryCss)` from `@shelveslabs/ui/vanilla` without React. Nested
+roots, and the dialogs a root opens on the host's modal stack, hold the same stylesheet in the
+document they are drawn in.
 
 ## Looks and corners
 
@@ -122,8 +124,10 @@ its own form, so the panel works either way.
 
 `openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
 host's modal stack from code that runs outside a render, such as a menu action or a route: `place`
-is a root's context (`useSh()`) or `{ ui: host.ui, pluginId }`. Each returns a handle whose `close()`
-takes the dialog off the stack, or `null` when the host has no modal stack.
+is a root's context (`useSh()`) or `{ ui: host.ui, pluginId, css: libraryCss }`. Each returns a
+handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack.
+A modal or a confirm drawn in place gives focus back to what had it when it opened, if that is
+still there and the caller does not move focus as it closes.
 
 ## Using the components without bundling React
 
@@ -139,13 +143,13 @@ esbuild src/index.tsx --bundle --format=iife --jsx=automatic \
 Then bind the host's React first thing at boot:
 
 ```tsx
-import { bootPlugin } from "@shelveshub/host";
 import { bindHostReact } from "@shelveslabs/ui/host-react";
 
-bootPlugin("org.example.weather", (host) => {
+// `host` is whatever object the loading host passes to the plugin when it boots.
+export function boot(host) {
   bindHostReact(host.React, host.jsx);
   return host.qam?.registerPanel({ id: "weather", title: "Weather", content: () => <Panel /> });
-});
+}
 ```
 
 Your own `import { useState } from "react"` and JSX go through the same stand-in. Contexts, `memo`

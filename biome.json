@@ -16,7 +16,43 @@
     "lineEnding": "lf"
   },
   "linter": {
-    "enabled": false
+    "enabled": true,
+    "rules": {
+      "a11y": {
+        "noNoninteractiveTabindex": "off",
+        "noStaticElementInteractions": "off",
+        "useAriaPropsSupportedByRole": "off",
+        "useFocusableInteractive": "off",
+        "useKeyWithClickEvents": "off",
+        "useSemanticElements": "off"
+      },
+      "complexity": {
+        "noCommaOperator": "off",
+        "noExcessiveCognitiveComplexity": {
+          "level": "error",
+          "options": {
+            "maxAllowedComplexity": 5
+          }
+        },
+        "noImportantStyles": "off",
+        "useMathMinMax": "off"
+      },
+      "correctness": {
+        "noVoidTypeReturn": "off",
+        "useHookAtTopLevel": "error"
+      },
+      "style": {
+        "noDescendingSpecificity": "off"
+      },
+      "suspicious": {
+        "noAssignInExpressions": "off",
+        "noConfusingVoidType": "off",
+        "noDuplicateProperties": "off",
+        "noExplicitAny": "error",
+        "noImportCycles": "error",
+        "useIterableCallbackReturn": "off"
+      }
+    }
   },
   "assist": {
     "enabled": false
@@ -40,5 +76,107 @@
     "formatter": {
       "enabled": false
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["tests/**"],
+      "linter": {
+        "rules": {
+          "a11y": {
+            "useButtonType": "off"
+          },
+          "complexity": {
+            "noBannedTypes": "off",
+            "noUselessFragments": "off"
+          },
+          "correctness": {
+            "noUnsafeOptionalChaining": "off"
+          },
+          "performance": {
+            "noDynamicNamespaceImportAccess": "off"
+          },
+          "style": {
+            "noNonNullAssertion": "off"
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/charts/charts.tsx",
+        "src/choice/action-menu.tsx",
+        "src/client/notes.ts",
+        "src/client/rich-text.tsx",
+        "src/code/code-block.tsx",
+        "src/code/copy-button.tsx",
+        "src/controls/actions.tsx",
+        "src/controls/button-set.tsx",
+        "src/controls/button.tsx",
+        "src/controls/chip.tsx",
+        "src/controls/marked-icon.tsx",
+        "src/controls/number-field.tsx",
+        "src/controls/row.tsx",
+        "src/controls/search.tsx",
+        "src/controls/segmented.tsx",
+        "src/controls/slider.tsx",
+        "src/controls/text-field.tsx",
+        "src/dialogs/combo-dialog.tsx",
+        "src/dialogs/confirm.tsx",
+        "src/dialogs/steps.tsx",
+        "src/feedback/feedback.tsx",
+        "src/feedback/placeholder.tsx",
+        "src/feedback/progress.tsx",
+        "src/feedback/section.tsx",
+        "src/focus/focusable.tsx",
+        "src/focus/press.ts",
+        "src/host-react/core.ts",
+        "src/items/items.tsx",
+        "src/kernel/styles.ts",
+        "src/logs/logs.tsx",
+        "src/media/art-box.tsx",
+        "src/media/icon-tile.tsx",
+        "src/media/media-card.tsx",
+        "src/navigation/collapsible.tsx",
+        "src/navigation/nav-list.tsx",
+        "src/page/item-card.tsx",
+        "src/page/page.tsx",
+        "src/page/tile.tsx",
+        "src/people/people.tsx",
+        "src/pickers/color-picker.tsx",
+        "src/pickers/color.ts",
+        "src/pickers/date-picker.tsx",
+        "src/pickers/range.tsx",
+        "src/qr-code/blocks.ts",
+        "src/qr-code/grid.ts",
+        "src/qr-code/masks.ts",
+        "src/reorder/entry-list.tsx",
+        "src/reorder/grab.ts",
+        "src/reorder/list.tsx",
+        "src/reorder/pointer.ts",
+        "src/settings/declared-setting.tsx",
+        "src/vanilla/index.ts",
+        "tests/button-set.test.tsx",
+        "tests/client.test.tsx",
+        "tests/controls-feedback.test.tsx",
+        "tests/helpers.tsx",
+        "tests/host-port.test.tsx",
+        "tests/pointer-reorder.test.tsx",
+        "tests/reorder-helpers.tsx",
+        "tests/reorder.test.tsx",
+        "tests/theming.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "complexity": {
+            "noExcessiveCognitiveComplexity": {
+              "level": "warn",
+              "options": {
+                "maxAllowedComplexity": 5
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

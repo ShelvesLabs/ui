@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, it, vi } from "vitest";
 import { ShButton, ShConfirm, ShModal, ShProvider, useShConfirm, useShModal } from "../src";
 import type { HostUiPort } from "../src";
@@ -7,9 +8,11 @@ import {
   caughtIn,
   click,
   key,
+  otherDocument,
   recordListeners,
   render,
   silenced,
+  stylesIn,
   withProvider,
 } from "./helpers";
 
@@ -19,7 +22,7 @@ describe("Dialogs", () => {
   it("draws its own dialog when the host has no confirm prompt", () => {
     const onConfirm = vi.fn();
     const { container } = render(
-      <ShProvider pluginId="shelveshub">
+      <ShProvider pluginId="example">
         <ShConfirm {...base} onConfirm={onConfirm} />
       </ShProvider>,
     );
@@ -42,7 +45,7 @@ describe("Dialogs", () => {
       return null;
     };
     render(
-      <ShProvider pluginId="shelveshub" ui={{ dialogs: { ConfirmPrompt } }}>
+      <ShProvider pluginId="example" ui={{ dialogs: { ConfirmPrompt } }}>
         <ShConfirm {...base} destructive onConfirm={() => undefined} />
       </ShProvider>,
     );
@@ -143,7 +146,7 @@ describe("Dialogs", () => {
     const middle = { label: "Details", onActivate: vi.fn() };
     const [onConfirm, onCancel, closeModal] = [vi.fn(), vi.fn(), vi.fn()];
     render(
-      <ShProvider pluginId="shelveshub" ui={{ dialogs: { ConfirmPrompt } }}>
+      <ShProvider pluginId="example" ui={{ dialogs: { ConfirmPrompt } }}>
         <ShConfirm
           {...base}
           description="It adds a plugin."
@@ -234,6 +237,21 @@ describe("Dialogs", () => {
     expect(root?.getAttribute("data-sh-surface")).toBe("modal");
     expect(root?.getAttribute("data-sh-density")).toBe("compact");
     expect(root?.querySelector("[role='dialog']")).not.toBeNull();
+  });
+
+  it("holds the opening root's stylesheet where the host's frame draws the modal", () => {
+    const main = otherDocument();
+    const DialogFrame = (props: { children?: ReactNode }) =>
+      createPortal(props.children, main.container);
+    const { unmount } = render(
+      <ShProvider pluginId="game-notes" css=".x{}" ui={{ dialogs: { DialogFrame } }}>
+        <ShModal title="Rename" />
+      </ShProvider>,
+    );
+    expect(main.container.querySelector(".sh-root [role='dialog']")).not.toBeNull();
+    expect(stylesIn(main.doc)).toEqual([".x{}"]);
+    unmount();
+    expect(stylesIn(main.doc)).toEqual([]);
   });
 
   it("adds no listener on the document or the window", () => {

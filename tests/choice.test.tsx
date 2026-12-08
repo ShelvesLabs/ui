@@ -1,8 +1,26 @@
-import { useState } from "react";
+import { act, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ShActionMenu, ShDropdownChip, ShDropdownRow, useShActionMenu, useShChoice } from "../src";
+import {
+  ShActionMenu,
+  ShButton,
+  ShDropdownBox,
+  ShDropdownChip,
+  ShDropdownRow,
+  useShActionMenu,
+  useShChoice,
+} from "../src";
 import type { HostUiPort, ShMenuAction } from "../src";
-import { click, key, recordListeners, render, withProvider } from "./helpers";
+import {
+  BUTTON_CODES,
+  click,
+  createMockFocusable,
+  key,
+  press,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+import type { Recorded } from "./helpers";
 
 const OPTIONS = [
   { value: "auto", label: "Auto · 1–5" },
@@ -84,6 +102,137 @@ describe("Choice", () => {
     click(container.querySelector(".sh-row"));
     key(container.querySelector("[role='option']"), "Escape");
     expect(container.querySelector("[role='listbox']")).toBeNull();
+  });
+
+  it("moves focus into its own list on opening and back to the row on B or a pick", () => {
+    const onChange = vi.fn();
+    const { container, rerender } = render(withProvider(<Row onChange={onChange} />, {}));
+    const row = container.querySelector(".sh-row");
+    const options = () => Array.from(container.querySelectorAll<HTMLElement>("[role='option']"));
+    click(row);
+    expect(document.activeElement).toBe(options()[0]);
+    options()[2].focus();
+    rerender(withProvider(<Row onChange={onChange} />, {}));
+    expect(document.activeElement).toBe(options()[2]);
+    key(options()[2], "Escape");
+    expect(container.querySelector("[role='listbox']")).toBeNull();
+    expect(document.activeElement).toBe(row);
+    click(row);
+    click(options()[2]);
+    expect(onChange).toHaveBeenCalledWith("5");
+    expect(document.activeElement).toBe(row);
+  });
+
+  it("gives focus back to a row's own target when buttons follow it", () => {
+    const { container } = render(
+      withProvider(
+        <ShDropdownRow
+          label="Notes per game"
+          options={OPTIONS}
+          value="auto"
+          menuTitle="Notes per game"
+          onChange={() => undefined}
+          after={<ShButton onActivate={() => undefined}>Reset</ShButton>}
+        />,
+      ),
+    );
+    const target = container.querySelector(".sh-row__main");
+    click(target);
+    expect(document.activeElement?.getAttribute("role")).toBe("option");
+    key(document.activeElement, "Escape");
+    expect(document.activeElement).toBe(target);
+  });
+
+  it("takes B on the press under a host that lends no menu, focus going back to the row", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const moveTo = vi.fn(() => true);
+    const ui: HostUiPort = {
+      focus: { FocusTarget: MockFocusable, moveTo, buttonCodes: BUTTON_CODES },
+    };
+    const onChange = vi.fn();
+    const { container } = render(withProvider(<Row onChange={onChange} />, ui));
+    const row = container.querySelector(".sh-row");
+    const first = () => calls.filter((c) => c.role === "option").slice(-4)[0];
+    type PressHandler = (e: ReturnType<typeof press>["event"]) => boolean;
+    click(row);
+    expect(moveTo).toHaveBeenLastCalledWith(container.querySelector("[role='option']"));
+    const down = press(BUTTON_CODES.DIR_DOWN);
+    expect((first().onButtonDown as PressHandler)(down.event)).toBe(false);
+    expect(down.stop).not.toHaveBeenCalled();
+    const back = press(BUTTON_CODES.CANCEL);
+    let taken = false;
+    act(() => {
+      taken = (first().onButtonDown as PressHandler)(back.event);
+    });
+    expect(taken).toBe(true);
+    expect(back.stop).toHaveBeenCalled();
+    expect(container.querySelector("[role='listbox']")).toBeNull();
+    expect(moveTo).toHaveBeenLastCalledWith(row);
+    click(row);
+    click(container.querySelectorAll("[role='option']")[1]);
+    expect(onChange).toHaveBeenCalledWith("3");
+    expect(moveTo).toHaveBeenLastCalledWith(row);
+    expect(container.querySelector("[role='listbox']")).toBeNull();
+  });
+
+  it("closes its open list or menu by B on the trigger, focus staying on the trigger", () => {
+    const pick = { options: OPTIONS, value: "auto", menuTitle: "Notes", onChange: () => undefined };
+    const { container } = render(
+      withProvider(
+        <>
+          <Row />
+          <ShDropdownChip {...pick} />
+          <ShDropdownBox {...pick} />
+          <ShActionMenu label="More" menuTitle="Note" actions={[{ id: "edit", label: "Edit" }]} />
+        </>,
+      ),
+    );
+    const triggers = Array.from(container.querySelectorAll<HTMLElement>("[aria-haspopup]"));
+    expect(triggers).toHaveLength(4);
+    for (const trigger of triggers) {
+      key(trigger, "Escape");
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      click(trigger);
+      trigger.focus();
+      key(trigger, "Escape");
+      expect(trigger.getAttribute("aria-expanded")).toBe("false");
+      expect(document.activeElement).toBe(trigger);
+    }
+  });
+
+  it("takes B on the trigger's press under a host only while its list or menu is open", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const moveTo = vi.fn(() => true);
+    const ui: HostUiPort = {
+      focus: { FocusTarget: MockFocusable, moveTo, buttonCodes: BUTTON_CODES },
+    };
+    const { container } = render(
+      withProvider(
+        <>
+          <Row />
+          <ShActionMenu label="More" menuTitle="Note" actions={[{ id: "edit", label: "Edit" }]} />
+        </>,
+        ui,
+      ),
+    );
+    type PressHandler = (e: ReturnType<typeof press>["event"]) => boolean;
+    for (const popup of ["listbox", "menu"]) {
+      const element = container.querySelector(`[aria-haspopup='${popup}']`);
+      const props = () => calls.filter((c: Recorded) => c["aria-haspopup"] === popup).slice(-1)[0];
+      expect(props()?.onButtonDown).toBeUndefined();
+      click(element);
+      expect(props()?.["aria-expanded"]).toBe(true);
+      const back = press(BUTTON_CODES.CANCEL);
+      let taken = false;
+      act(() => {
+        taken = (props()?.onButtonDown as PressHandler)(back.event);
+      });
+      expect(taken).toBe(true);
+      expect(back.stop).toHaveBeenCalled();
+      expect(props()?.["aria-expanded"]).toBe(false);
+      expect(props()?.onButtonDown).toBeUndefined();
+      expect(moveTo).toHaveBeenLastCalledWith(element);
+    }
   });
 
   it("uses the host context menu when the host has one", () => {

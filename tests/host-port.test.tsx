@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import {
   ShConfirm,
@@ -16,7 +17,7 @@ import {
   useSh,
 } from "../src";
 import type { HostUiPort } from "../src";
-import { click, render } from "./helpers";
+import { click, otherDocument, render, stylesIn } from "./helpers";
 
 // The library's own stylesheet marker: its name and the package version.
 const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
@@ -131,7 +132,7 @@ describe("Host port", () => {
       focus: { FocusTarget: (p: { children?: React.ReactNode }) => <div>{p.children}</div> },
     };
     const { container } = render(
-      <ShProvider pluginId="shelveshub" ui={ui} input="pointer">
+      <ShProvider pluginId="example" ui={ui} input="pointer">
         <Probe />
         <ShProvider pluginId="org.example.clock">
           <Probe />
@@ -139,7 +140,7 @@ describe("Host port", () => {
       </ShProvider>,
     );
     const probes = container.querySelectorAll("[data-probe]");
-    expect(probes[0].getAttribute("data-probe")).toBe("shelveshub");
+    expect(probes[0].getAttribute("data-probe")).toBe("example");
     expect(probes[1].getAttribute("data-probe")).toBe("org.example.clock");
     expect(probes[1].getAttribute("data-has-focusable")).toBe("yes");
     expect(probes[1].getAttribute("data-input")).toBe("pointer");
@@ -159,7 +160,7 @@ describe("Host port", () => {
         <ShProvider pluginId="a">
           <Probe />
         </ShProvider>
-        <ShProvider pluginId="shelveshub" density="compact">
+        <ShProvider pluginId="example" density="compact">
           <ShProvider pluginId="org.example.clock">
             <Inner />
           </ShProvider>
@@ -170,7 +171,7 @@ describe("Host port", () => {
     const density = (id: string) =>
       container.querySelector(`[data-sh-plugin='${id}']`)?.getAttribute("data-sh-density");
     expect(density("a")).toBeNull();
-    expect(density("shelveshub")).toBe("compact");
+    expect(density("example")).toBe("compact");
     expect(density("org.example.clock")).toBe("compact");
     expect(density("org.example.wide")).toBe("native");
     expect(inner?.density).toBe("compact");
@@ -233,6 +234,54 @@ describe("Host port", () => {
     expect(document.head.contains(own)).toBe(true);
     other.remove();
     own.remove();
+  });
+
+  it("holds the text a nested root inherits in the other document it is drawn in", () => {
+    const main = otherDocument();
+    const { unmount } = render(
+      <ShProvider pluginId="a" css=".x{}">
+        {createPortal(<ShProvider pluginId="b" />, main.container)}
+      </ShProvider>,
+    );
+    expect(stylesIn(main.doc)).toEqual([".x{}"]);
+    unmount();
+    expect(stylesIn(main.doc)).toEqual([]);
+  });
+
+  it("holds the opening root's text where the host draws its dialog, until the dialog closes", () => {
+    const main = otherDocument();
+    let seen: (string | null)[] = [];
+    function Inside() {
+      useEffect(() => {
+        seen = stylesIn(main.doc);
+      }, []);
+      return null;
+    }
+    const opened: React.ReactElement[] = [];
+    const ui: HostUiPort = { dialogs: { open: (d) => void opened.push(d as React.ReactElement) } };
+    function Opener() {
+      const ctx = useSh();
+      return (
+        <button
+          onClick={() => {
+            openInHostModal(ctx, <Probe />, true);
+            openInHostModal(ctx, <Inside />, false);
+          }}
+        />
+      );
+    }
+    const { container } = render(
+      <ShProvider pluginId="game-notes" css=".x{}" ui={ui}>
+        <Opener />
+      </ShProvider>,
+    );
+    click(container.querySelector("button"));
+    main.show(opened[0]);
+    expect(stylesIn(main.doc)).toEqual([]);
+    main.show(opened[1]);
+    expect(seen).toEqual([".x{}"]);
+    main.close();
+    expect(stylesIn(main.doc)).toEqual([]);
   });
 
   it("opens an element through the host's opener, wrapped as library markup unless it is the host's own", () => {
@@ -305,7 +354,7 @@ describe("Host port", () => {
         (m) => m[1] ?? m[2],
       );
       for (const name of imports) {
-        expect(name, file).not.toMatch(/^react-dom(\/|$)|^@shelveshub\/host|^@deck-shelves\/host/);
+        expect(name, file).not.toMatch(/^react-dom(\/|$)|^@[^/]+\/host/);
       }
     }
   });

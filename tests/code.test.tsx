@@ -45,13 +45,13 @@ describe("Copy button", () => {
   it("passes the text once and is busy until the copy answers", async () => {
     const { copy, answer } = pending();
     const { container } = render(
-      withProvider(<ShCopyButton text="shps send deck" copy={copy} texts={TEXTS} />),
+      withProvider(<ShCopyButton text="npm run build" copy={copy} texts={TEXTS} />),
     );
     expect(button(container).textContent).toBe("Copy");
     click(button(container));
     click(button(container));
     expect(copy).toHaveBeenCalledTimes(1);
-    expect(copy).toHaveBeenCalledWith("shps send deck");
+    expect(copy).toHaveBeenCalledWith("npm run build");
     expect(button(container).getAttribute("aria-busy")).toBe("true");
     await answer("resolve");
     expect(button(container).textContent).toBe("✓Copied");

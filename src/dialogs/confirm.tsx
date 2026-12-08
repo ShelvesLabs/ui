@@ -1,11 +1,17 @@
 import { createElement, useCallback, useId, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
-import { ShFocusable, hasFocusTarget } from "../focus";
-import type { ShPress } from "../focus";
+import { ShFocusable, useFocusReturn } from "../focus";
 import { ShButton } from "../controls";
-import { openInHostModal, showInHostModal, useDialogClose, useMember, useSh } from "../provider";
+import {
+  DialogRoot,
+  openInHostModal,
+  showInHostModal,
+  useDialogClose,
+  useMember,
+  useSh,
+} from "../provider";
 import type { ShDialogHandle, ShDialogPlace } from "../provider";
-import { scoped } from "./modal";
+import { confirmOnStart } from "./modal";
 
 export interface ShConfirmProps {
   /** The question ("Install Clock Overlay?"). */
@@ -58,6 +64,7 @@ export function ShConfirm(p: ShConfirmProps) {
   const ctx = useSh();
   const titleId = useId();
   const closeModal = useDialogClose(p.closeModal);
+  const returnRef = useFocusReturn(!closeModal);
   const own = ownParts(p);
   const HostConfirm = own
     ? undefined
@@ -70,17 +77,10 @@ export function ShConfirm(p: ShConfirmProps) {
     closeModal?.();
   };
   const confirm = p.confirmDisabled ? () => undefined : finish(p.onConfirm);
-  // ≡ reaches the dialog only through the client's focus target; a keyboard has no such key.
-  const onPress =
-    p.confirmHint && hasFocusTarget(ctx.ui)
-      ? (press: ShPress) => {
-          if (press.button !== "START") return false;
-          confirm();
-          return true;
-        }
-      : undefined;
+  const onPress = confirmOnStart(ctx.ui, p.confirmHint ? confirm : undefined);
   const layout = () => (
     <ShFocusable
+      elementRef={returnRef}
       className="sh-confirm"
       role="dialog"
       aria-labelledby={titleId}
@@ -125,7 +125,7 @@ export function ShConfirm(p: ShConfirmProps) {
     "dialogs.ConfirmPrompt",
     HostConfirm && createElement(HostConfirm, hostConfirmProps({ ...p, closeModal })),
     // The prompt opens on the host's modal stack, outside the plugin's root.
-    () => (prompted ? scoped(ctx, layout()) : layout()),
+    () => (prompted ? <DialogRoot value={ctx}>{layout()}</DialogRoot> : layout()),
   );
 }
 

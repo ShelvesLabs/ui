@@ -10,6 +10,9 @@ export interface ShContextValue {
   readonly input: ShInputMode;
   /** The density of the closest provider that sets one; unset, the page's own applies. */
   readonly density?: ShDensity;
+  /** The stylesheet text of the closest provider that passes one, which the dialogs it opens hold
+   *  where the host draws them. */
+  readonly css?: string;
   /** The look that applies: the host's forced look, else that of the closest provider that sets
    *  one; unset, the page's own applies. */
   readonly look?: ShLook;

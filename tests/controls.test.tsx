@@ -144,7 +144,7 @@ describe("Controls", () => {
     const { container } = render(
       withProvider(
         <ShNavRow
-          label="ShelvesHub"
+          label="Example"
           meta="4 plugins"
           state="warning"
           stateLabel="Paused"

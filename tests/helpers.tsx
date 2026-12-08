@@ -35,6 +35,29 @@ export function render(element: ReactElement) {
   };
 }
 
+// A second document, as the main window's is to a Quick Access panel's: a container to draw a
+// portal into, or to show an element in with a root of its own.
+export function otherDocument() {
+  const doc = document.implementation.createHTMLDocument("main");
+  const container = doc.createElement("div");
+  doc.body.appendChild(container);
+  let root: ReturnType<typeof createRoot> | undefined;
+  mounted.push(() => act(() => root?.unmount()));
+  return {
+    doc,
+    container,
+    show: (element: ReactElement) => {
+      root ??= createRoot(container);
+      act(() => root?.render(element));
+    },
+    close: () => act(() => root?.render(null)),
+  };
+}
+
+// The texts of the library's stylesheet elements in `doc`.
+export const stylesIn = (doc: Document) =>
+  Array.from(doc.querySelectorAll("style[data-sh-styles^='sh-ui@']"), (el) => el.textContent);
+
 export function withProvider(children: ReactNode, ui?: HostUiPort) {
   return (
     <ShProvider pluginId="test-plugin" ui={ui}>

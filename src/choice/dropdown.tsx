@@ -1,6 +1,12 @@
-import { createElement, useId, useState } from "react";
-import type { ComponentType, ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import { createElement, useId, useRef, useState } from "react";
+import type { ComponentType, ReactNode, Ref } from "react";
+import {
+  ShFocusable,
+  closeOnCancel,
+  focusElement,
+  useCloseOnCancel,
+  useFocusOnOpen,
+} from "../focus";
 import { useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 import { ShIcon } from "../icons";
@@ -51,18 +57,41 @@ export function choiceLabel<T>(options: ReadonlyArray<ShChoiceOption<T>>, value:
   return options.find((o) => Object.is(o.value, value))?.label ?? String(value);
 }
 
-/** Picker behavior: `open()` shows the host's context menu, else toggles the inline `list`. */
+const OPTION = '[role="option"]:not([aria-disabled="true"])';
+
+// The trigger is the element right before the list; a row with buttons after it holds its
+// activation target inside.
+function triggerBefore(list: HTMLElement | null): Element | null {
+  const before = list?.previousElementSibling ?? null;
+  return before?.querySelector("[aria-haspopup]") ?? before;
+}
+
+/**
+ * Picker behavior: `open()` shows the host's context menu, else toggles the inline `list`, which
+ * takes focus when it opens and gives it back to the element right before it when it closes.
+ * `triggerProps` go on the trigger: B on it closes the open list.
+ */
 export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   const ctx = useSh();
+  const { ui } = ctx;
   const [expanded, setExpanded] = useState(false);
-  const close = () => setExpanded(false);
+  const listRef = useRef<HTMLElement>(null);
+  useFocusOnOpen(expanded, listRef, OPTION);
+
+  // Focus goes back while the list is still there, so it never sits on a removed option.
+  const close = () => {
+    focusElement(ui, triggerBefore(listRef.current));
+    setExpanded(false);
+  };
   const open = () => {
-    if (!openHostMenu(ctx, p)) setExpanded(!expanded);
+    if (expanded) close();
+    else if (!openHostMenu(ctx, p)) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList
       {...p}
       popover={popover}
+      listRef={listRef}
       onChange={(v) => {
         p.onChange(v);
         close();
@@ -70,46 +99,66 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
       onClose={close}
     />
   ) : null;
-  return { open, expanded, list };
+  const triggerProps = useCloseOnCancel(expanded, close);
+  return { open, expanded, list, triggerProps };
 }
 
 /** Inline list of options (fallback for hosts without a context menu). */
-export function ShChoiceList<T>(p: ShChoiceProps<T> & { onClose?: () => void; popover?: boolean }) {
+export function ShChoiceList<T>(
+  p: ShChoiceProps<T> & { onClose?: () => void; popover?: boolean; listRef?: Ref<HTMLElement> },
+) {
+  const { ui } = useSh();
+  const cancel = p.onClose ? closeOnCancel(ui, p.onClose) : {};
   return (
     <ShFocusable
       className={p.popover ? "sh-choice-list sh-choice-list--popover" : "sh-choice-list"}
       role="listbox"
       aria-label={p.menuTitle}
       onCancel={p.onClose}
+      elementRef={p.listRef}
     >
       {p.showTitle ? (
         <div className="sh-choice-list__title" aria-hidden="true">
           {p.menuTitle}
         </div>
       ) : null}
-      {p.options.map((o, i) => {
-        const selected = Object.is(o.value, p.value);
-        return (
-          <ShFocusable
-            key={i}
-            className="sh-choice"
-            role="option"
-            aria-selected={selected}
-            disabled={o.disabled}
-            onActivate={() => p.onChange(o.value)}
-            onCancel={p.onClose}
-          >
-            <span className="sh-choice__check" aria-hidden="true">
-              {selected ? "✓" : ""}
-            </span>
-            {o.icon ? <span className="sh-choice__icon">{o.icon}</span> : null}
-            <span className="sh-choice__text">
-              <span className="sh-choice__label">{o.label}</span>
-              {o.description ? <span className="sh-choice__desc">{o.description}</span> : null}
-            </span>
-          </ShFocusable>
-        );
-      })}
+      {p.options.map((o, i) => (
+        <ChoiceOption
+          key={i}
+          option={o}
+          selected={Object.is(o.value, p.value)}
+          onPick={p.onChange}
+          cancel={cancel}
+        />
+      ))}
+    </ShFocusable>
+  );
+}
+
+function ChoiceOption<T>(p: {
+  option: ShChoiceOption<T>;
+  selected: boolean;
+  onPick: (value: T) => void;
+  cancel: Partial<ReturnType<typeof closeOnCancel>>;
+}) {
+  const o = p.option;
+  return (
+    <ShFocusable
+      className="sh-choice"
+      role="option"
+      aria-selected={p.selected}
+      disabled={o.disabled}
+      onActivate={() => p.onPick(o.value)}
+      {...p.cancel}
+    >
+      <span className="sh-choice__check" aria-hidden="true">
+        {p.selected ? "✓" : ""}
+      </span>
+      {o.icon ? <span className="sh-choice__icon">{o.icon}</span> : null}
+      <span className="sh-choice__text">
+        <span className="sh-choice__label">{o.label}</span>
+        {o.description ? <span className="sh-choice__desc">{o.description}</span> : null}
+      </span>
     </ShFocusable>
   );
 }
@@ -129,6 +178,7 @@ export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
         onActivate={choice.open}
         ariaHasPopup="listbox"
         ariaExpanded={choice.expanded}
+        {...choice.triggerProps}
       />
       {choice.list}
     </>
@@ -152,6 +202,7 @@ export function ShDropdownChip<T>(p: ShDropdownChipProps<T>) {
         aria-haspopup="listbox"
         aria-expanded={choice.expanded}
         onActivate={choice.open}
+        {...choice.triggerProps}
       >
         {p.icon}
         {p.label ? <span className="sh-chip__label">{p.label}</span> : null}
@@ -187,6 +238,7 @@ export function ShDropdownBox<T>(p: ShDropdownBoxProps<T>) {
         aria-labelledby={`${id}-title ${id}-value`}
         disabled={p.disabled}
         onActivate={choice.open}
+        {...choice.triggerProps}
       >
         <span className="sh-sr-only" id={`${id}-title`}>
           {p.menuTitle}

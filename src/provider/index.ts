@@ -2,6 +2,6 @@ export { ShContextBridge, ShIndent, useSh, useShIndent } from "./context";
 export type { ShContextValue } from "./context";
 export { ShProvider, isShRoot } from "./provider";
 export type { ShProviderProps } from "./provider";
-export { openInHostModal, showInHostModal, useDialogClose } from "./modal-bridge";
+export { DialogRoot, openInHostModal, showInHostModal, useDialogClose } from "./modal-bridge";
 export type { ShDialogContent, ShDialogHandle, ShDialogPlace } from "./modal-bridge";
 export { callerContent, useMember } from "./member";

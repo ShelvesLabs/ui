@@ -1,6 +1,12 @@
-import { Fragment, createElement, useEffect, useRef, useState } from "react";
+import { Fragment, createElement, useRef, useState } from "react";
 import type { ComponentType, ReactNode, RefObject } from "react";
-import { ShFocusable, focusElement, hasFocusTarget } from "../focus";
+import {
+  ShFocusable,
+  focusElement,
+  hasFocusTarget,
+  useCloseOnCancel,
+  useFocusOnOpen,
+} from "../focus";
 import type { ShDirection } from "../focus";
 import { ShIcon } from "../icons";
 import { useSh } from "../provider";
@@ -68,30 +74,21 @@ function stepIn(list: HTMLElement | null, dir: ShDirection): boolean {
 /**
  * Action-menu behavior for any trigger: `open()` shows the host's context menu, else toggles the
  * library's own `list`, which takes focus when it opens and gives it back to `triggerRef`'s
- * element when it closes.
+ * element when it closes. `triggerProps` go on the trigger: B on it closes the open menu.
  */
 export function useShActionMenu(p: ShActionMenuOptions) {
   const ctx = useSh();
   const [expanded, setExpanded] = useState(false);
   const triggerRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
-  const opened = useRef(false);
   const { ui } = ctx;
+  useFocusOnOpen(expanded, listRef, ITEM);
 
-  useEffect(() => {
-    // Only the opening focuses the first item: a new port while the menu is open keeps the item
-    // the user is on.
-    if (expanded) {
-      if (opened.current) return;
-      opened.current = true;
-      focusElement(ui, enabledItems(listRef.current)[0]);
-    } else if (opened.current) {
-      opened.current = false;
-      focusElement(ui, triggerRef.current);
-    }
-  }, [expanded, ui]);
-
-  const close = () => setExpanded(false);
+  // Focus goes back while the menu is still there, so it never sits on a removed item.
+  const close = () => {
+    focusElement(ui, triggerRef.current);
+    setExpanded(false);
+  };
   const open = () => {
     if (expanded) close();
     else if (!openHostMenu(ctx, p)) setExpanded(true);
@@ -103,7 +100,14 @@ export function useShActionMenu(p: ShActionMenuOptions) {
   const list = expanded ? (
     <ShActionList {...p} listRef={listRef} onPick={pick} onClose={close} />
   ) : null;
-  return { open, expanded, list, triggerRef: triggerRef as RefObject<HTMLElement | null> };
+  const triggerProps = useCloseOnCancel(expanded, close);
+  return {
+    open,
+    expanded,
+    list,
+    triggerRef: triggerRef as RefObject<HTMLElement | null>,
+    triggerProps,
+  };
 }
 
 function MenuItems(p: {
@@ -153,14 +157,7 @@ function ShActionList(
   const [branch, setBranch] = useState<Branch | null>(null);
   const subRef = useRef<HTMLElement>(null);
   const branchItem = useRef<HTMLElement | null>(null);
-
-  useEffect(() => {
-    if (branch) focusElement(ui, enabledItems(subRef.current)[0]);
-    else if (branchItem.current) {
-      focusElement(ui, branchItem.current);
-      branchItem.current = null;
-    }
-  }, [branch, ui]);
+  useFocusOnOpen(branch, subRef, ITEM);
 
   const openBranch = (a: ShMenuAction) => {
     const item = Array.from(
@@ -169,7 +166,10 @@ function ShActionList(
     branchItem.current = item ?? null;
     setBranch({ action: a, top: item?.offsetTop ?? 0 });
   };
-  const closeBranch = () => setBranch(null);
+  const closeBranch = () => {
+    focusElement(ui, branchItem.current);
+    setBranch(null);
+  };
   const activate = (a: ShMenuAction) => (a.actions ? openBranch(a) : p.onPick(a));
   const move = (a: ShMenuAction, dir: ShDirection) => {
     if (dir === "right" && a.actions) {
@@ -262,6 +262,7 @@ export function ShActionMenu(p: ShActionMenuProps) {
         disabled={p.disabled}
         onActivate={menu.open}
         elementRef={menu.triggerRef}
+        {...menu.triggerProps}
       >
         {p.icon ?? <ShIcon name="more" />}
       </ShFocusable>
