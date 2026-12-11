@@ -31,7 +31,7 @@ export function ShPageShell(p: ShPageShellProps) {
   const tabs = useTabArea();
   const top = (
     <>
-      <header className="sh-page__header">
+      <ShFocusable className="sh-page__header" flow="horizontal">
         {p.onBack ? (
           <ShCircleButton
             icon={<ShIcon name="back" />}
@@ -43,7 +43,7 @@ export function ShPageShell(p: ShPageShellProps) {
         <h1 className="sh-page__title">{p.title}</h1>
         {p.headerExtra ? <div className="sh-page__extra">{p.headerExtra}</div> : null}
         <ShActionGroup actions={p.actions} variant="round" />
-      </header>
+      </ShFocusable>
       {p.strip ? <div className="sh-page__strip">{p.strip}</div> : null}
       {p.tabs ? <nav className="sh-page__tabs">{p.tabs}</nav> : null}
     </>
