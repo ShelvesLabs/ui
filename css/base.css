@@ -41,7 +41,8 @@
 /* Focus. Controls and tabs fill white further down, under "Focus on controls". */
 :where([data-sh-plugin]) .sh-focusable { outline: none; cursor: pointer; transition: background var(--sh-ease), color var(--sh-ease), box-shadow var(--sh-ease); }
 /* Tiles, the pickers' areas and a code block's body are focus stops even without an action, so they
- * get the ring without .sh-focusable. */
+ * get the ring without .sh-focusable; a search box takes its input's ring around the whole box. */
+:where([data-sh-plugin]) .sh-search:has(> .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible)),
 :where([data-sh-plugin]) :is(.sh-focusable, .sh-tile, .sh-color-area, .sh-hue, .sh-rating, .sh-code__body):is(.sh-focus, .gpfocus, :focus-visible) {
   outline: none;
   box-shadow: 0 0 0 2px var(--sh-focus), var(--sh-focus-glow, 0 0 transparent);
@@ -1028,6 +1029,9 @@
 }
 :where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) :is(.sh-search__input, .sh-search__icon, .sh-circle-btn) { color: var(--sh-menu-text-on-focus); }
+/* The input's stop fills the box, which draws its ring. */
+:where([data-sh-plugin]) .sh-search__field { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; align-self: stretch; }
+:where([data-sh-plugin]) .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
 :where([data-sh-plugin]) .sh-search__icon { color: var(--sh-look-text-dim, var(--sh-text-dim)); width: 18px; height: 18px; }
 :where([data-sh-plugin]) .sh-search__input {
   flex: 1 1 auto; min-width: 0; height: calc(var(--sh-btn-h) - 4px); border: 0; outline: none; background: transparent;

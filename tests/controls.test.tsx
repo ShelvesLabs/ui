@@ -542,25 +542,63 @@ describe("Controls", () => {
     expect(input.value).toBe("");
   });
 
-  it("makes the search box the focus stop, and its activation focuses the input", () => {
+  it("gives the search box no stop of its own: the input's box is the stop and focuses the input", () => {
     const { container } = render(withProvider(<Search />));
     const box = container.querySelector(".sh-search") as HTMLElement;
+    const field = container.querySelector(".sh-search__field") as HTMLElement;
     const input = container.querySelector("input") as HTMLInputElement;
-    expect(box.tabIndex).toBe(-1);
-    expect(box.getAttribute("role")).toBe("group");
-    click(box);
+    expect(box.hasAttribute("tabindex")).toBe(false);
+    expect(field.tabIndex).toBe(-1);
+    expect(field.getAttribute("role")).toBe("group");
+    click(field);
     expect(document.activeElement).toBe(input);
 
     const { MockFocusable, calls } = createMockFocusable();
     const host = render(
-      withProvider(<Search />, {
+      withProvider(<Search initial="logo" />, {
         focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
       }),
     );
-    const props = calls.find((c) => c.className === "sh-focusable sh-search");
-    expect(props?.tabIndex).toBeUndefined();
-    act(() => (props?.onActivate as () => void)());
+    const group = calls.find((c) => c.className === "sh-search");
+    expect(group?.onActivate).toBeUndefined();
+    expect(group?.["flow-children"]).toBe("row");
+    const stop = calls.find((c) => c.className === "sh-focusable sh-search__field");
+    expect(stop?.tabIndex).toBeUndefined();
+    act(() => (stop?.onActivate as () => void)());
     expect(document.activeElement).toBe(host.container.querySelector("input"));
+    const row = host.container.querySelector(".sh-search") as HTMLElement;
+    expect(
+      Array.from(row.children, (c) => c.getAttribute("class")?.replace("sh-focusable ", "")),
+    ).toEqual(["sh-icon sh-search__icon", "sh-search__field", "sh-circle-btn"]);
+  });
+
+  it("hands the focus back to the input's stop when up or down leaves the typed text", () => {
+    const moveTo = vi.fn(() => true);
+    const { MockFocusable, calls } = createMockFocusable();
+    const { container } = render(
+      withProvider(<Search initial="logo" />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES, moveTo },
+      }),
+    );
+    const field = container.querySelector(".sh-search__field");
+    const input = container.querySelector("input") as HTMLInputElement;
+    const direction = (button: number) => {
+      const stops = calls.filter((c) => c.className === "sh-focusable sh-search__field");
+      const stop = stops[stops.length - 1];
+      const { event } = press(button);
+      return (stop?.onGamepadDirection as (e: unknown) => boolean)(event);
+    };
+
+    expect(direction(BUTTON_CODES.DIR_DOWN)).toBe(false);
+    expect(moveTo).not.toHaveBeenCalled();
+    act(() => input.focus());
+    expect(direction(BUTTON_CODES.DIR_LEFT)).toBe(false);
+    expect(direction(BUTTON_CODES.DIR_RIGHT)).toBe(false);
+    expect(moveTo).not.toHaveBeenCalled();
+    expect(direction(BUTTON_CODES.DIR_DOWN)).toBe(false);
+    expect(moveTo).toHaveBeenCalledExactlyOnceWith(field);
+    expect(direction(BUTTON_CODES.DIR_UP)).toBe(false);
+    expect(moveTo).toHaveBeenCalledTimes(2);
   });
 
   it("draws a slider's end marks under the track, with no arrow hint", () => {

@@ -116,6 +116,46 @@ describe("Page shell", () => {
     expect(flat.querySelector(".sh-page")?.hasAttribute("data-sh-nav")).toBe(false);
   });
 
+  it("lays the header out as a row, so left and right move between its buttons", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const { container } = render(
+      withProvider(
+        <ShPageShell
+          title="Settings"
+          onBack={noop}
+          backLabel="Back"
+          headerExtra={<span>Level</span>}
+          actions={[
+            { id: "about", icon: null, label: "About", onActivate: noop },
+            { id: "help", icon: null, label: "Help", onActivate: noop },
+          ]}
+          tabs={<span>tabs</span>}
+        >
+          body
+        </ShPageShell>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const header = container.querySelector(".sh-page__header") as HTMLElement;
+    expect(header.getAttribute("data-layout")).toBe("row");
+    expect(calls.find((c) => c.className === "sh-page__header")?.onActivate).toBeUndefined();
+    expect(
+      Array.from(header.children, (c) => c.getAttribute("class")?.replace("sh-focusable ", "")),
+    ).toEqual(["sh-circle-btn", "sh-page__title", "sh-page__extra", "sh-btn-group"]);
+    const buttons = header.querySelectorAll("[aria-label]");
+    expect(Array.from(buttons, (b) => b.getAttribute("aria-label"))).toEqual([
+      "Back",
+      "About",
+      "Help",
+    ]);
+    expect(header.nextElementSibling?.className).toBe("sh-page__tabs");
+
+    const fallback = render(withProvider(<ShPageShell title="Plain">body</ShPageShell>)).container;
+    const plain = fallback.querySelector(".sh-page__header") as HTMLElement;
+    expect(plain.getAttribute("role")).toBe("group");
+    expect(plain.hasAttribute("tabindex")).toBe(false);
+  });
+
   it("paints the client's page gradient", () => {
     expect(readCss("base.css")).toMatch(
       /background-image: var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\);/,
