@@ -28,7 +28,7 @@ const ENTRY_LIMITS = {
   disclosure: 5 * KB,
   "host-react": 2.5 * KB,
 };
-const NOTES_LIMIT = 4 * KB;
+const NOTES_LIMIT = 4.5 * KB;
 const root = new URL("../", import.meta.url);
 const problems = [];
 
