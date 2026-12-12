@@ -30,8 +30,19 @@ export function ShKey(p: { children: string }) {
   return <kbd className="sh-key">{p.children}</kbd>;
 }
 
-/** One part of a combination: a controller button or a keyboard key. */
-export type ShComboKey = { button: ShMarkButton } | { key: string };
+/** One part of a combination: a controller button or a keyboard key, pressed twice in a row when
+ *  `twice` says so. */
+export type ShComboKey = ({ button: ShMarkButton } | { key: string }) & { twice?: boolean };
+
+function ComboPart(p: { part: ShComboKey }) {
+  const { part } = p;
+  return (
+    <>
+      {"button" in part ? <ShButtonMark button={part.button} /> : <ShKey>{part.key}</ShKey>}
+      {part.twice ? <span className="sh-key-combo__twice">×2</span> : null}
+    </>
+  );
+}
 
 export interface ShKeyComboProps {
   keys: ReadonlyArray<ShComboKey>;
@@ -52,7 +63,7 @@ export function ShKeyCombo(p: ShKeyComboProps) {
         // The parts of a combination never move, so their place is their key.
         <Fragment key={at}>
           {at > 0 ? <span className="sh-key-combo__plus" /> : null}
-          {"button" in part ? <ShButtonMark button={part.button} /> : <ShKey>{part.key}</ShKey>}
+          <ComboPart part={part} />
         </Fragment>
       ))}
     </span>

@@ -92,6 +92,26 @@ describe("Focus", () => {
     expect(calls.length).toBeGreaterThan(0);
   });
 
+  it("keeps the focus class names a theme selects", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(
+        <>
+          <ShRow label="Sources" onActivate={() => undefined} />
+          <ShItemCard title="Card" onActivate={() => undefined} />
+          <ShButton onActivate={() => undefined}>Go</ShButton>
+          <ShFocusable focusWithin flow="horizontal">
+            <ShButton onActivate={() => undefined}>In</ShButton>
+          </ShFocusable>
+        </>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    expect(new Set(calls.map((c) => c.focusClassName))).toEqual(new Set(["sh-focus"]));
+    const within = calls.filter((c) => c.focusWithinClassName).map((c) => c.focusWithinClassName);
+    expect(new Set(within)).toEqual(new Set(["sh-focus-within"]));
+  });
+
   it("groups trailing targets and asks for the focus-within class", () => {
     const { MockFocusable } = createMockFocusable();
     const { container } = render(

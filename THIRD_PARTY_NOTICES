@@ -61,6 +61,8 @@ Controller button marks: src/kernel/marks.ts, shipped in dist/
   L           Tabler letter-l-small            none
   R           Tabler letter-r-small            bowl and leg reshaped
   1           Tabler number-1-small            moved 8 units
+  4           Tabler number-4                  scaled to 8 units high, narrower
+                                               diagonal, moved
 
 The other marks are the organization's own drawings.
 

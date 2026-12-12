@@ -389,6 +389,87 @@ describe("Combo dialog", () => {
   });
 });
 
+describe("Combo dialog fed by the caller", () => {
+  const host = () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const last = () =>
+      [...calls].reverse().find((c) => c.className === "sh-combo__keys") as Recorded;
+    const send = (handler: string, code: number) => {
+      let handled = false;
+      act(() => {
+        handled = (last()[handler] as (e: unknown) => boolean)(press(code).event) ?? false;
+      });
+      return handled;
+    };
+    return {
+      ui: { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      down: (code: number) => send("onButtonDown", code),
+      up: (code: number) => send("onButtonUp", code),
+    };
+  };
+  function Fed(p: {
+    parts: ShComboKey[];
+    complete?: boolean;
+    onDone: (c: ShComboKey[]) => void;
+    onCancel?: () => void;
+    closeModal?: () => void;
+  }) {
+    return (
+      <ShComboDialog
+        title="Screenshot"
+        cancelLabel="Cancel"
+        parts={p.parts}
+        complete={p.complete}
+        onDone={p.onDone}
+        onCancel={p.onCancel ?? noop}
+        closeModal={p.closeModal}
+      />
+    );
+  }
+
+  it("shows the caller's parts, takes none of its own, and reports them once whole", () => {
+    const onDone = vi.fn();
+    const closeModal = vi.fn();
+    const { ui, down, up } = host();
+    const parts: ShComboKey[] = [{ button: "L4" }, { button: "OK", twice: true }];
+    const view = render(withProvider(<Fed parts={[]} onDone={onDone} />, ui));
+    expect(down(BUTTON_CODES.OK)).toBe(true);
+    up(BUTTON_CODES.OK);
+    expect(view.container.querySelector(".sh-combo__keys")?.children).toHaveLength(0);
+    view.rerender(withProvider(<Fed parts={parts} onDone={onDone} closeModal={closeModal} />, ui));
+    expect(view.container.querySelectorAll(".sh-combo__keys .sh-mark")).toHaveLength(2);
+    expect(onDone).not.toHaveBeenCalled();
+    view.rerender(
+      withProvider(<Fed parts={parts} complete onDone={onDone} closeModal={closeModal} />, ui),
+    );
+    view.rerender(
+      withProvider(<Fed parts={parts} complete onDone={onDone} closeModal={closeModal} />, ui),
+    );
+    expect(onDone).toHaveBeenCalledExactlyOnceWith(parts);
+    expect(closeModal).toHaveBeenCalledTimes(1);
+  });
+
+  it("cancels on B alone while no part shows, and leaves B to the caller's combination", () => {
+    const onDone = vi.fn();
+    const onCancel = vi.fn();
+    const alone = host();
+    render(withProvider(<Fed parts={[]} onDone={onDone} onCancel={onCancel} />, alone.ui));
+    alone.down(BUTTON_CODES.CANCEL);
+    alone.up(BUTTON_CODES.CANCEL);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    const held = host();
+    const view = render(
+      withProvider(<Fed parts={[]} onDone={onDone} onCancel={onCancel} />, held.ui),
+    );
+    held.down(BUTTON_CODES.CANCEL);
+    const parts: ShComboKey[] = [{ button: "CANCEL" }, { button: "R5" }];
+    view.rerender(withProvider(<Fed parts={parts} onDone={onDone} onCancel={onCancel} />, held.ui));
+    held.up(BUTTON_CODES.CANCEL);
+    expect(onCancel).toHaveBeenCalledTimes(1);
+    expect(onDone).not.toHaveBeenCalled();
+  });
+});
+
 describe("Dialog buttons", () => {
   it("runs the modal's actions through its own focus group", () => {
     const onActivate = vi.fn();

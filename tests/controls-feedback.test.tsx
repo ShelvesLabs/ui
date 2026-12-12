@@ -167,6 +167,7 @@ describe("Controls", () => {
           items={[
             { key: "v", label: "Version", value: "1.2.0" },
             { key: "o", label: "Owner", value: "Example", mono: false },
+            { key: "f", label: "Frame time", value: "41 ms", tone: "danger" },
           ]}
         />,
       ),
@@ -174,9 +175,11 @@ describe("Controls", () => {
     const list = container.querySelector("dl.sh-kv") as HTMLElement;
     expect(list.getAttribute("aria-label")).toBe("State");
     const rows = Array.from(list.querySelectorAll(".sh-kv__row"));
-    expect(rows).toHaveLength(2);
+    expect(rows).toHaveLength(3);
     expect(rows.every((r) => r.getAttribute("tabindex") === "0")).toBe(true);
     expect(rows[0].querySelector("dt")?.textContent).toBe("Version");
+    expect(rows[0].querySelector("dd")?.hasAttribute("data-sh-tone")).toBe(false);
+    expect(rows[2].querySelector("dd")?.getAttribute("data-sh-tone")).toBe("danger");
     expect(rows[0].querySelector("dd")?.classList.contains("sh-mono")).toBe(true);
     expect(rows[1].querySelector("dd")?.classList.contains("sh-mono")).toBe(false);
   });

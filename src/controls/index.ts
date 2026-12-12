@@ -30,7 +30,7 @@ export { ShSegmented } from "./segmented";
 export type { ShSegmentedOption, ShSegmentedProps } from "./segmented";
 export { ShSliderRow, snapToStep } from "./slider";
 export type { ShSliderMark, ShSliderRowProps } from "./slider";
-export { ShField, useTextFocus } from "./field";
+export { ShField, useLeaveInput, useTextFocus } from "./field";
 export type { ShFieldProps } from "./field";
 export { ShSearchField } from "./search";
 export type { ShSearchFieldProps } from "./search";

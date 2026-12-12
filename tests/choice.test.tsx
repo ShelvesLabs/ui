@@ -267,7 +267,7 @@ describe("Choice", () => {
       "Notes per game",
     );
     const items = Array.from(menu.container.querySelectorAll("button"));
-    expect(items.map((b) => b.textContent)).toEqual(["Auto · 1–5", "3", "5", "8"]);
+    expect(items.map((b) => b.textContent)).toEqual(["✓\u00a0Auto · 1–5", "3", "5", "8"]);
     expect(items[3].disabled).toBe(true);
     click(items[1]);
     expect(onChange).toHaveBeenCalledWith("3");

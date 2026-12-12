@@ -37,6 +37,10 @@ export interface ShChoiceProps<T = string> {
 
 type AnyComponent = ComponentType<Record<string, unknown>>;
 
+// The client's menu item takes its text alone, so the current option's mark is part of it.
+const markCurrent = <T,>(o: ShChoiceOption<T>, value: T) =>
+  Object.is(o.value, value) ? `✓\u00a0${o.label}` : o.label;
+
 // Needs all three menu members; false when one is missing.
 function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
   const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
@@ -45,7 +49,7 @@ function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
     createElement(
       ActionMenuItem as AnyComponent,
       { key: i, disabled: o.disabled, onSelected: () => p.onChange(o.value) },
-      o.label,
+      markCurrent(o, p.value),
     ),
   );
   openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items));

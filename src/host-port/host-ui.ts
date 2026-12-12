@@ -81,6 +81,11 @@ export interface HostUiPort {
    *  one of its wrappers or of its own components drew; the host then keeps that member off the
    *  port while the plugin's activation lasts. */
   readonly reportFailure?: (path: string, detail: string) => void;
+  /** Tells the host that the library drew its own piece for the component at a member path
+   *  although the port holds it, and why: `compact`, a root in the compact density, which the
+   *  client draws that member at no size of. The library calls it once that draw is over, once
+   *  per member for the port's life; the member stays on the port. */
+  readonly reportFallback?: (path: string, reason: "compact") => void;
   /** The look the user forces on every plugin, or null while each keeps its own; a root draws
    *  in it whatever look it is given, and follows each change in place. */
   readonly look?: {

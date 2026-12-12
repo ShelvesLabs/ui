@@ -30,6 +30,11 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/people` | Avatars, person rows and lists, from the plugin's own data |
 | `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
 | `@shelveslabs/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
+| `@shelveslabs/ui/slides` | Slides shown one at a time with the strip of where they are, moved by the D-pad, the bumpers, A and a pointer; the figures they show and the preview of a picture made from one |
+| `@shelveslabs/ui/inputs` | A secret field with show and hide, a length of time, a search with suggestions, a file row that asks the host for a file, and a button held to confirm |
+| `@shelveslabs/ui/table` | A table of a few columns, each row a focus stop, and the steps through pages with L1 and R1 |
+| `@shelveslabs/ui/gallery` | A carousel of items a page at a time with page dots and L1 and R1, and an image viewer that zooms and pans |
+| `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
 | `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
@@ -164,7 +169,9 @@ Tokens are declared under `:where(:root)` and every rule is scoped under
 `:where([data-sh-plugin])`, so neither adds specificity. A theme overrides a token on `:root`, or
 on `[data-sh-plugin="<id>"]` for one plugin, and a rule with a component's selector loaded later
 wins without `!important`. Text styles come as classes (`sh-text-title`, `sh-text-heading`,
-`sh-text-body`, `sh-text-desc`, `sh-text-note`, `sh-truncate`). The optional `--sh-switch-on` token
+`sh-text-body`, `sh-text-desc`, `sh-text-note`, `sh-truncate`). Under the host's `FocusTarget` the
+focused piece carries `sh-focus`, and a group holding the focus `sh-focus-within`; both names stay
+the same across versions, so a theme can select them. The optional `--sh-switch-on` token
 sets the fill of a switch that is on and falls back to `--sh-accent`:
 
 ```css
@@ -184,6 +191,10 @@ offers `ui.density` sets it on what it draws around a plugin, so a plugin root i
 host's choice; a plugin that draws outside the library reads the same choice from
 `host.density`. The size tokens are declared again under `[data-sh-density]`, so a theme sets them
 on `[data-sh-density="compact"]` to change compact.
+
+The client draws its toggle row, slider row, action button and text input at one size, so under
+a compact root the wrappers of `@shelveslabs/ui/client` draw the library's own piece in their place,
+and tell the host once per member through `host.ui.reportFallback` when the host has it.
 
 ## Development
 

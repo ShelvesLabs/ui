@@ -31,7 +31,7 @@ function measure(body: HTMLElement, setOverflows: (overflows: boolean) => void) 
 }
 
 // Whether the text is taller or wider than the body, read after each render and on resize.
-function useOverflows(ref: RefObject<HTMLElement | null>): boolean {
+export function useOverflows(ref: RefObject<HTMLElement | null>): boolean {
   const [overflows, setOverflows] = useState(false);
   useLayoutEffect(() => {
     if (ref.current) measure(ref.current, setOverflows);

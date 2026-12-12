@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
+import type { ShTagTone } from "../controls";
 
 export interface ShKeyValueItem {
   key: string;
@@ -10,6 +11,8 @@ export interface ShKeyValueItem {
   note?: ReactNode;
   /** Monospaced value (default true, as in the Status tab). */
   mono?: boolean;
+  /** Colors the value, as a reading over or under a limit; the value's text still says it. */
+  tone?: ShTagTone;
 }
 
 export interface ShKeyValueProps {
@@ -30,7 +33,10 @@ export function ShKeyValue(p: ShKeyValueProps) {
             {item.label}
             {item.note ? <span className="sh-kv__note">{item.note}</span> : null}
           </dt>
-          <dd className={item.mono === false ? "sh-kv__value" : "sh-kv__value sh-mono"}>
+          <dd
+            className={item.mono === false ? "sh-kv__value" : "sh-kv__value sh-mono"}
+            data-sh-tone={item.tone}
+          >
             {item.value}
           </dd>
         </ShFocusable>

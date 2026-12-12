@@ -515,6 +515,9 @@
 :where([data-sh-plugin]) .sh-collapsible__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) .sh-collapsible__after { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-collapsible__chevron { font-size: 9px; opacity: 0.75; width: 12px; text-align: center; }
+:where([data-sh-plugin]) .sh-collapsible__status { flex: 0 0 auto; font-weight: 700; line-height: 1; }
+:where([data-sh-plugin]) .sh-collapsible__status[data-sh-state="ok"] { color: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-collapsible__status[data-sh-state="danger"] { color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-collapsible[data-sh-open="true"] > .sh-collapsible__header { box-shadow: inset 0 -1px 0 var(--sh-border-strong); }
 /* A rounded box never clips its content: Chromium can crash when many fading rows sit under rounded
  * clips. Its header takes the corners instead, all four while the box is closed. */
@@ -902,6 +905,7 @@
   flex: 0 0 auto; width: 8px; height: 8px;
   background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat, linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
 }
+:where([data-sh-plugin]) .sh-key-combo__twice { font-size: var(--sh-fs-key); font-weight: 700; line-height: 1; }
 
 /* Media card: art with its text. In a shelf its width follows the shelf's item height and its
  * ratio; in a tile grid a featured card takes two columns, its art cut to the row's height. */
@@ -1039,8 +1043,8 @@
 }
 :where([data-sh-plugin]) .sh-search__input::placeholder { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-search__input::-webkit-search-cancel-button { display: none; }
-:where([data-sh-plugin]) .sh-search .sh-circle-btn { width: calc(var(--sh-btn-h) - 8px); height: calc(var(--sh-btn-h) - 8px); background: transparent; }
-:where([data-sh-plugin]) .sh-search .sh-circle-btn:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-menu-text-on-focus); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) :is(.sh-search, .sh-secret) .sh-circle-btn { width: calc(var(--sh-btn-h) - 8px); height: calc(var(--sh-btn-h) - 8px); background: transparent; }
+:where([data-sh-plugin]) :is(.sh-search, .sh-secret) .sh-circle-btn:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-menu-text-on-focus); color: var(--sh-text-strong); }
 
 /* Declared settings and inputs. A text field is the client's: 10 % white with no radius, its text
  * gray and its placeholder italic; white with black text when focused, with no ring. */
@@ -1552,12 +1556,14 @@
 :where([data-sh-plugin]) .sh-level-meter__part { width: 4px; border-radius: 1px; background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-level-meter__part[data-sh-lit="true"] { background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-level-meter__part[data-sh-lit="warning"] { background: var(--sh-warning); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone] { --sh-tone: var(--sh-tag-neutral); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="accent"] { --sh-tone: var(--sh-accent); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="info"] { --sh-tone: var(--sh-tag-info); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
-:where([data-sh-plugin]) :is(.sh-meter, .sh-chart) [data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone] { --sh-tone: var(--sh-tag-neutral); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone="accent"] { --sh-tone: var(--sh-accent); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone="info"] { --sh-tone: var(--sh-tag-info); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
+:where([data-sh-plugin]) :is(.sh-meter, .sh-chart, .sh-bar-list, .sh-kv) [data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-bar-list__bar[data-sh-tone] { background: var(--sh-tone); }
+:where([data-sh-plugin]) .sh-kv__value[data-sh-tone] { color: var(--sh-tone); }
 
 /* Narrow pages: under 960 px of page width; the dropdown box narrows under 600. */
 @container sh-page (max-width: 959px) {
@@ -1597,6 +1603,91 @@
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice-card:hover { background: rgba(61, 68, 80, 0.31); box-shadow: 0 6px 8px rgba(0, 0, 0, 0.16); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-tile:hover { box-shadow: 0 0 0 2px var(--sh-focus); }
 }
+
+/* Slides: one at a time in its whole place, the strip of where they are over it. The slide fades
+ * in, which reduced motion, the system's or the caller's, leaves out. */
+:where([data-sh-plugin]) .sh-slides { display: flex; flex-direction: column; gap: var(--sh-gap-lg); height: 100%; min-height: 0; padding: var(--sh-gap-lg); outline: none; }
+:where([data-sh-plugin]) .sh-slides__top { display: flex; align-items: center; gap: var(--sh-gap-lg); }
+:where([data-sh-plugin]) .sh-slides__top > .sh-slide-strip { flex: 1 1 auto; }
+:where([data-sh-plugin]) .sh-slides__actions { display: flex; flex: 0 0 auto; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-slides__heading { font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-slides__stage { position: relative; flex: 1 1 auto; min-height: 0; overflow: hidden; }
+:where([data-sh-plugin]) .sh-slides__slide { height: 100%; animation: sh-enter var(--sh-motion-enter); }
+:where([data-sh-plugin]) .sh-slides[data-sh-motion="reduced"] .sh-slides__slide { animation: none; }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-slides__stage { cursor: pointer; }
+:where([data-sh-plugin]) .sh-slide-strip { display: flex; align-items: center; gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-slide-strip__part { flex: 1 1 0; height: 4px; border-radius: var(--sh-radius-pill); background: var(--sh-look-control-bg, var(--sh-control-bg)); transition: background var(--sh-motion-control); }
+:where([data-sh-plugin]) .sh-slide-strip__part:is([data-sh-step="done"], [data-sh-step="current"]) { background: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-slides:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-step="current"] { background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] { justify-content: center; gap: 8px; }
+:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: 0 0 8px; height: 8px; }
+:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] [data-sh-step="done"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-figure { display: flex; flex-direction: column; gap: var(--sh-gap-xs); margin: 0; }
+:where([data-sh-plugin]) .sh-figure__value { font-size: var(--sh-fs-figure); line-height: 1.1; font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-figure[data-sh-size="hero"] .sh-figure__value { font-size: var(--sh-fs-hero); line-height: 1; }
+:where([data-sh-plugin]) .sh-figure__label { font-size: var(--sh-fs-lg); color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-figure__detail { font-size: var(--sh-fs-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-picture-preview {
+  width: min(100%, var(--sh-preview-max-w, 100%)); aspect-ratio: var(--sh-preview-ratio); margin: 0 auto;
+  border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-surface-hi); box-shadow: var(--sh-elevation-1);
+}
+:where([data-sh-plugin]) .sh-picture-preview > * { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+/* Inputs: a secret in the field's box with its button at the end, a search with its suggestions
+ * under it, a file's row and a button held to confirm, whose bar fills along its foot for as long
+ * as the hold takes. Under reduced motion the bar shows whole while it is held. */
+:where([data-sh-plugin]) .sh-secret { gap: 8px; padding-inline-end: 4px; }
+:where([data-sh-plugin]) .sh-secret__box { display: flex; flex: 1 1 auto; align-items: center; align-self: stretch; min-width: 0; }
+:where([data-sh-plugin]) .sh-secret__box:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-secret:is(.sh-focus-within, :focus-within) .sh-circle-btn { color: var(--sh-menu-text-on-focus); }
+:where([data-sh-plugin]) .sh-suggest { display: flex; flex-direction: column; gap: 4px; }
+:where([data-sh-plugin]) .sh-suggest > .sh-choice-list { margin: 0; }
+:where([data-sh-plugin]) .sh-file-row__failed { color: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-hold::before {
+  content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: inherit;
+  background: var(--sh-accent); transform: scaleX(0); transform-origin: left center;
+}
+:where([data-sh-plugin]) .sh-hold[data-sh-variant="danger"]::before { background: var(--sh-danger); }
+/* Focused, the button fills with its own color, so the bar takes the text's. */
+:where([data-sh-plugin]) .sh-hold:is(.sh-focus, .gpfocus, :focus-visible)::before { background: currentColor; }
+:where([data-sh-plugin]) .sh-hold[data-sh-hold]::before { transform: scaleX(1); }
+:where([data-sh-plugin]) .sh-hold[data-sh-hold="held"]::before { transition: transform var(--sh-hold-ms) linear; }
+:where([data-sh-plugin]) .sh-hold__label { position: relative; }
+
+/* Table and pagination: a head row in the description's gray over rows of the library, each cell
+ * in its column's track, the numbers at the end. */
+:where([data-sh-plugin]) .sh-table { display: flex; flex-direction: column; }
+:where([data-sh-plugin]) :is(.sh-table__head, .sh-table__row) { display: grid; grid-template-columns: var(--sh-table-cols); gap: var(--sh-gap-md); align-items: center; }
+:where([data-sh-plugin]) .sh-table__head { padding: var(--sh-gap-sm) var(--sh-pad-x); font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-table__cell { min-width: 0; overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-table__cell[data-sh-align="end"] { text-align: end; font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-table__empty { margin: 0; padding: var(--sh-pad-y) var(--sh-pad-x); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-pagination { display: flex; align-items: center; justify-content: center; gap: var(--sh-gap-md); padding: var(--sh-gap-sm) var(--sh-pad-x); }
+:where([data-sh-plugin]) .sh-pagination__text { min-width: 0; text-align: center; font-variant-numeric: tabular-nums; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-pager-back { transform: scaleX(-1); }
+
+/* Gallery: a carousel's page of items side by side over its dots, and an image that fits its
+ * place, zoomed and panned in it. */
+:where([data-sh-plugin]) .sh-carousel { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-carousel__track { display: grid; grid-template-columns: repeat(var(--sh-per-page), minmax(0, 1fr)); gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-carousel__foot { display: flex; align-items: center; justify-content: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-carousel__foot > .sh-slide-strip { flex: 0 1 auto; }
+:where([data-sh-plugin]) .sh-image-viewer { display: flex; align-items: center; justify-content: center; height: 100%; min-height: 0; overflow: hidden; background: #000; }
+:where([data-sh-plugin]) .sh-image-viewer__image { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-image-viewer { cursor: zoom-in; }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-image-viewer[data-sh-zoomed] { cursor: zoom-out; }
+
+/* Disclosure: a tree's items as rows, a step in per level after the twist that turns open, and a
+ * text cut to its lines with the link-like button under it. */
+:where([data-sh-plugin]) .sh-tree { display: flex; flex-direction: column; }
+:where([data-sh-plugin]) .sh-tree__twist { display: inline-flex; flex: 0 0 auto; width: var(--sh-icon-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-tree__twist .sh-icon { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
+:where([data-sh-plugin]) .sh-tree__item[aria-expanded="true"] .sh-tree__twist { transform: rotate(90deg); }
+:where([data-sh-plugin]) .sh-expandable { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-expandable__text { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-lines); overflow: hidden; line-height: var(--sh-lh-md); }
+:where([data-sh-plugin]) .sh-expandable__text[data-sh-open] { display: block; -webkit-line-clamp: none; overflow: visible; }
+:where([data-sh-plugin]) .sh-expandable__toggle { padding: 2px 0; border: 0; background: transparent; color: var(--sh-look-link, var(--sh-link)); font-size: var(--sh-fs-desc); }
+:where([data-sh-plugin][data-sh-input="pointer"]) .sh-expandable__toggle { min-height: var(--sh-hit-min); }
 
 /* Labels that do not fit. A row's label wider than its place wraps onto as many lines as it takes,
  * as the client's settings rows do, and a word longer than the line breaks. The name of an item in

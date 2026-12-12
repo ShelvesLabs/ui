@@ -159,7 +159,7 @@ describe("Declared settings", () => {
       "Notes per game",
     );
     const items = Array.from(menu.container.querySelectorAll("button"));
-    expect(items.map((b) => b.textContent)).toEqual(["Three", "Five", "Eight"]);
+    expect(items.map((b) => b.textContent)).toEqual(["Three", "✓\u00a0Five", "Eight"]);
     click(items[2] ?? null);
     expect(rec.writes[rec.writes.length - 1]).toEqual(["notes.size", 8]);
   });

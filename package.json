@@ -87,6 +87,56 @@
         "default": "./dist/code.cjs"
       }
     },
+    "./slides": {
+      "import": {
+        "types": "./dist/slides.d.ts",
+        "default": "./dist/slides.js"
+      },
+      "require": {
+        "types": "./dist/slides.d.cts",
+        "default": "./dist/slides.cjs"
+      }
+    },
+    "./inputs": {
+      "import": {
+        "types": "./dist/inputs.d.ts",
+        "default": "./dist/inputs.js"
+      },
+      "require": {
+        "types": "./dist/inputs.d.cts",
+        "default": "./dist/inputs.cjs"
+      }
+    },
+    "./table": {
+      "import": {
+        "types": "./dist/table.d.ts",
+        "default": "./dist/table.js"
+      },
+      "require": {
+        "types": "./dist/table.d.cts",
+        "default": "./dist/table.cjs"
+      }
+    },
+    "./gallery": {
+      "import": {
+        "types": "./dist/gallery.d.ts",
+        "default": "./dist/gallery.js"
+      },
+      "require": {
+        "types": "./dist/gallery.d.cts",
+        "default": "./dist/gallery.cjs"
+      }
+    },
+    "./disclosure": {
+      "import": {
+        "types": "./dist/disclosure.d.ts",
+        "default": "./dist/disclosure.js"
+      },
+      "require": {
+        "types": "./dist/disclosure.d.cts",
+        "default": "./dist/disclosure.cjs"
+      }
+    },
     "./host-react": {
       "import": {
         "types": "./dist/host-react.d.ts",
@@ -136,6 +186,7 @@
     "css",
     "README.md",
     "LICENSE",
+    "PROVENANCE.md",
     "THIRD_PARTY_NOTICES"
   ],
   "sideEffects": [
@@ -153,7 +204,7 @@
     "test": "vitest run",
     "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

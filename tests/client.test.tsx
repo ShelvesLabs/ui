@@ -32,7 +32,10 @@ import {
 import type { Recorded } from "./helpers";
 
 type Kind = "component" | "helper" | "data";
-type Families = Exclude<keyof HostUiPort, "revisions" | "reportFailure" | "look">;
+type Families = Exclude<
+  keyof HostUiPort,
+  "revisions" | "reportFailure" | "reportFallback" | "look"
+>;
 
 // Every member of the port with its kind; the type keeps the list in step with the port.
 const PORT: { [F in Families]-?: Record<keyof NonNullable<HostUiPort[F]>, Kind> } = {
@@ -382,6 +385,93 @@ describe("Client entry", () => {
       "section.sh-section > :is(.sh-row[role='switch'], .sh-slider-row, .sh-btn, .sh-input)",
     );
     expect(straight).toHaveLength(6);
+  });
+
+  it("draws the library's own row, button and field in the compact density", () => {
+    const lent = [
+      "controls.ToggleRow",
+      "controls.SliderRow",
+      "controls.ActionButton",
+      "controls.TextInput",
+      "page.ControlGroup",
+    ];
+    const { seen, ui } = port(lent);
+    const { container } = render(
+      <ShProvider pluginId="test-plugin" ui={ui} density="compact">
+        <ControlGroup title="Network">
+          <ToggleRow label="Wi-Fi" checked onChange={noop} />
+          <SliderRow label="Volume" value={4} min={0} max={10} onChange={noop} />
+          <ActionButton onActivate={noop}>Check now</ActionButton>
+          <TextInput value="deck" onChange={noop} />
+        </ControlGroup>
+      </ShProvider>,
+    );
+    for (const path of lent.slice(0, 4)) expect(seen[path] ?? [], path).toEqual([]);
+    const group = container.querySelector("[data-member='page.ControlGroup']");
+    expect(
+      group?.querySelectorAll(":is(.sh-row[role='switch'], .sh-slider-row, .sh-btn, .sh-input)"),
+    ).toHaveLength(4);
+  });
+
+  it("tells the host once, after the draw, of each control the compact density drew itself", () => {
+    const lent = [
+      "controls.ToggleRow",
+      "controls.SliderRow",
+      "controls.ActionButton",
+      "controls.TextInput",
+      "page.ControlGroup",
+    ];
+    const drawn: boolean[] = [];
+    const reportFallback = vi.fn(() => void drawn.push(!!document.querySelector(".sh-input")));
+    const ui: HostUiPort = { ...port(lent).ui, reportFallback };
+    const controls = (density: "compact" | "native", label: string) => (
+      <ShProvider pluginId="test-plugin" ui={ui} density={density}>
+        <ControlGroup title="Network">
+          <ToggleRow label={label} checked onChange={noop} />
+          <SliderRow label="Volume" value={4} min={0} max={10} onChange={noop} />
+          <ActionButton onActivate={noop}>Check now</ActionButton>
+          <TextInput value="deck" onChange={noop} />
+        </ControlGroup>
+      </ShProvider>
+    );
+    const { rerender } = render(controls("compact", "Wi-Fi"));
+    rerender(controls("compact", "Bluetooth"));
+    render(controls("compact", "Wi-Fi"));
+    render(controls("native", "Wi-Fi"));
+    expect(reportFallback.mock.calls).toEqual(lent.slice(0, 4).map((path) => [path, "compact"]));
+    expect(drawn).toEqual([true, true, true, true]);
+
+    // Nothing to tell for a member the port lacks, nor from a port without the call.
+    const lacking = vi.fn();
+    render(
+      <ShProvider pluginId="test-plugin" ui={{ reportFallback: lacking }} density="compact">
+        <ToggleRow label="Wi-Fi" checked onChange={noop} />
+      </ShProvider>,
+    );
+    expect(lacking).not.toHaveBeenCalled();
+    const without = render(
+      <ShProvider pluginId="test-plugin" ui={port(lent).ui} density="compact">
+        <ToggleRow label="Wi-Fi" checked onChange={noop} />
+      </ShProvider>,
+    ).container;
+    expect(without.querySelector(".sh-row[role='switch']")).not.toBeNull();
+  });
+
+  it("keeps an error of the fallback report from the caller", () => {
+    const reportFallback = vi.fn(() => {
+      throw new Error("host gone");
+    });
+    const { container } = render(
+      <ShProvider
+        pluginId="test-plugin"
+        ui={{ ...port(["controls.ToggleRow"]).ui, reportFallback }}
+        density="compact"
+      >
+        <ToggleRow label="Wi-Fi" checked onChange={noop} />
+      </ShProvider>,
+    );
+    expect(reportFallback).toHaveBeenCalledTimes(1);
+    expect(container.querySelector(".sh-row[role='switch']")).not.toBeNull();
   });
 
   it("keeps every other member when one is at a later revision", () => {

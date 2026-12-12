@@ -21,6 +21,8 @@ const used = (css: string) =>
 
 // Component-local custom properties set inline or by a parent rule, always read with a fallback or set first.
 const LOCAL = new Set([
+  "--sh-preview-ratio",
+  "--sh-preview-max-w",
   "--sh-swatch",
   "--sh-avatar",
   "--sh-presence",
@@ -45,6 +47,10 @@ const LOCAL = new Set([
   "--sh-hi",
   "--sh-code-lines",
   "--sh-code-lh",
+  "--sh-hold-ms",
+  "--sh-table-cols",
+  "--sh-per-page",
+  "--sh-lines",
 ]);
 
 // Optional public tokens: read only with this fallback, documented in tokens.css, never declared

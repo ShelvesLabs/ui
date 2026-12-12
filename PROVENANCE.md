@@ -16,4 +16,4 @@ stand-in forwards React's public API, under its public names, to the React a hos
 The reorder list and its gesture handling are adapted from the author's own Deck Shelves code, the
 built-in icons are the organization's drawings after Lucide, Feather and Tabler icons, credited in
 `THIRD_PARTY_NOTICES`, and the controller button marks are the organization's own drawings except
-the L, R and 1 marks, which follow Tabler letters credited there too.
+the L, R, 1 and 4 marks, which follow Tabler letters and numbers credited there too.

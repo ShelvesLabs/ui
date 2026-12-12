@@ -160,7 +160,8 @@
 /* Native density: the client's sizes, and the hub's own parts at the size its mockups draw them. */
 :where(:root, [data-sh-density="native"]) {
   /* Type: 10 for slider marks, 11 for tags, 12/16 for descriptions, 13 for the hub's small text,
-   * 16/20 for labels and controls, 18/22 for headings, 22/28 for titles */
+   * 16/20 for labels and controls, 18/22 for headings, 22/28 for titles, 40 and 72 for the figures a
+   * slide is about */
   --sh-fs-xxs: 10px;
   --sh-fs-xs: 11px;
   --sh-fs-desc: 12px;
@@ -173,6 +174,8 @@
   --sh-fs-heading: 18px;
   --sh-fs-xl: 22px;
   --sh-fs-xxl: 30px;
+  --sh-fs-figure: 40px;
+  --sh-fs-hero: 72px;
   --sh-lh-desc: 16px;
   --sh-lh-md: 20px;
   --sh-lh-area: 20px;
@@ -251,6 +254,8 @@
   --sh-fs-heading: 15px;
   --sh-fs-xl: 18px;
   --sh-fs-xxl: 22px;
+  --sh-fs-figure: 30px;
+  --sh-fs-hero: 52px;
   --sh-lh-desc: 14px;
   --sh-lh-md: 17px;
   --sh-lh-area: 17px;

@@ -8,9 +8,10 @@ import { click, readCss, recordListeners, render, withProvider } from "./helpers
 const BUTTONS = Object.keys(BUTTON_MARKS) as ShMarkButton[];
 
 describe("Media", () => {
-  it("has a mark for every button the contract names, and for Steam", () => {
-    expectTypeOf<keyof ButtonCodesPort | "STEAM">().toEqualTypeOf<ShMarkButton>();
-    expect(BUTTONS).toHaveLength(15);
+  it("has a mark for every button the contract names, for Steam, the sticks and the back buttons", () => {
+    type Printed = "L3" | "R3" | "L4" | "R4" | "L5" | "R5";
+    expectTypeOf<keyof ButtonCodesPort | "STEAM" | Printed>().toEqualTypeOf<ShMarkButton>();
+    expect(BUTTONS).toHaveLength(21);
   });
 
   it("draws each button by its own outline, its letters part of the drawing", () => {
@@ -39,6 +40,9 @@ describe("Media", () => {
     ]);
     expect(width("BUMPER_LEFT")).toBe("32");
     expect(width("STEAM")).toBe("44");
+    expect(["L3", "R3", "L4", "R4", "L5", "R5"].map((b) => width(b as ShMarkButton))).toEqual(
+      Array(6).fill("32"),
+    );
   });
 
   it("names a mark by its label as an image, and hides one without a label", () => {
@@ -101,6 +105,15 @@ describe("Media", () => {
     ]);
     expect(combo.textContent).toBe("Shift");
     expect(container.querySelector("p")?.textContent).toBe("Press Shift to open it");
+    const twice = render(
+      withProvider(<ShKeyCombo keys={[{ button: "L4", twice: true }, { key: "F2" }]} />),
+    ).container;
+    expect(
+      Array.from(twice.querySelector(".sh-key-combo")?.children ?? [], (c) =>
+        c.getAttribute("class"),
+      ),
+    ).toEqual(["sh-mark", "sh-key-combo__twice", "sh-key-combo__plus", "sh-key"]);
+    expect(twice.querySelector(".sh-key-combo__twice")?.textContent).toBe("×2");
     const hidden = render(withProvider(<ShKeyCombo keys={[{ key: "F5" }]} />)).container;
     expect(hidden.querySelector(".sh-key-combo")?.getAttribute("aria-hidden")).toBe("true");
   });

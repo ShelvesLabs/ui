@@ -86,12 +86,16 @@ describe("Charts", () => {
           label="By game"
           items={[
             { id: "a", label: "Tidewater", meta: "Puzzle", value: 3, valueText: "3 h" },
-            { id: "b", label: "Ember Hollow", value: 1, valueText: "1 h" },
+            { id: "b", label: "Ember Hollow", value: 1, valueText: "1 h", tone: "warning" },
           ]}
         />,
       ),
     );
     const lines = Array.from(container.querySelectorAll<HTMLElement>(".sh-bar-list__item"));
+    const tones = lines.map((l) =>
+      l.querySelector(".sh-bar-list__bar")?.getAttribute("data-sh-tone"),
+    );
+    expect(tones).toEqual([null, "warning"]);
     expect(lines.map((l) => l.tabIndex)).toEqual([0, 0]);
     expect(lines[0].querySelector(".sh-bar-list__meta")?.textContent).toBe("Puzzle");
     expect(lines[1].querySelector(".sh-bar-list__meta")).toBeNull();
