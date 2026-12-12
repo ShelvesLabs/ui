@@ -71,7 +71,7 @@ describe("Pickers", () => {
     expect(fine.querySelector(".sh-choice__desc")).toBeNull();
   });
 
-  it("gives the client's menu each option's label alone", () => {
+  it("gives the client's menu each option's label alone, the current one marked", () => {
     const { ui, opened } = hostMenu();
     const { container } = render(
       withProvider(
@@ -87,7 +87,7 @@ describe("Pickers", () => {
     );
     click(container.querySelector(".sh-row"));
     const shown = render(opened[0]).container;
-    expect(shown.querySelector("button")?.textContent).toBe("Fast");
+    expect(shown.querySelector("button")?.textContent).toBe("✓\u00a0Fast");
   });
 
   it("puts a small label before a dropdown chip's value", () => {

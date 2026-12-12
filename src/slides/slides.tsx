@@ -1,0 +1,116 @@
+import type { MouseEvent, ReactNode, Ref } from "react";
+import { ShFocusable } from "../focus";
+import type { ShDirection, ShHints } from "../focus";
+
+export interface ShSlideStripProps {
+  count: number;
+  /** The slide shown; the ones before it are done. */
+  index: number;
+  /** `bars`, one segment per slide filling as they are seen, or `dots`. */
+  variant?: "bars" | "dots";
+}
+
+/** Where a run of slides is, by shape alone: hidden from assistive technology, which hears the
+ *  position from the slides' own text. Never a stop. */
+export function ShSlideStrip(p: ShSlideStripProps) {
+  return (
+    <span className="sh-slide-strip" data-sh-variant={p.variant ?? "bars"} aria-hidden="true">
+      {Array.from({ length: p.count }, (_, at) => (
+        <span
+          // The parts only count the slides, so their place is their key.
+          key={at}
+          className="sh-slide-strip__part"
+          data-sh-step={at < p.index ? "done" : at === p.index ? "current" : undefined}
+        />
+      ))}
+    </span>
+  );
+}
+
+export interface ShSlidesProps {
+  count: number;
+  index: number;
+  /** Gets the slide to show next, one before or after the current one. */
+  onIndexChange: (index: number) => void;
+  /** The slides' name as a whole ("Your year in games"). */
+  label: string;
+  /** Where the current slide is, in the caller's words ("3 of 10"), read with each change. */
+  positionText: string;
+  /** The current slide. Its figures go as text, so a screen reader reads them. */
+  children: ReactNode;
+  /** A title over the slide, such as the chapter it belongs to. */
+  heading?: ReactNode;
+  /** Buttons at the end of the top line, such as a skip to the end. */
+  actions?: ReactNode;
+  variant?: ShSlideStripProps["variant"];
+  /** B: leave the slides. */
+  onCancel?: () => void;
+  /** Y, with its footer text: an action on the current slide. */
+  onOptions?: () => void;
+  optionsLabel?: string;
+  /** Footer texts of A and the bumpers, in the caller's words. */
+  okLabel?: string;
+  hints?: ShHints;
+  /** Changes the slide without the slide's entrance, also when the system asks for no motion. */
+  reducedMotion?: boolean;
+  elementRef?: Ref<HTMLElement>;
+}
+
+const STEPS: Partial<Record<ShDirection, -1 | 1>> = { left: -1, right: 1 };
+
+// A step to a slide that exists; false at either end, so the press goes on.
+function stepper(p: ShSlidesProps) {
+  return (by: -1 | 1 | undefined): boolean => {
+    const next = p.index + (by ?? 0);
+    if (!by || next < 0 || next >= p.count) return false;
+    p.onIndexChange(next);
+    return true;
+  };
+}
+
+// A click or a tap on the right half moves on, on the left half back.
+function halves(step: (by: -1 | 1) => boolean) {
+  return (e: MouseEvent<HTMLElement>) => {
+    e.stopPropagation();
+    const box = e.currentTarget.getBoundingClientRect();
+    step(e.clientX - box.left < box.width / 2 ? -1 : 1);
+  };
+}
+
+/**
+ * One slide at a time, full in its place, with a strip of where it is: right, R1 and A move on,
+ * left and L1 go back, and a pointer moves by the half of the slide it touches. The slide comes in
+ * with a short entrance unless motion is reduced.
+ */
+export function ShSlides(p: ShSlidesProps) {
+  const step = stepper(p);
+  return (
+    <ShFocusable
+      className="sh-slides"
+      role="region"
+      aria-label={p.label}
+      data-sh-motion={p.reducedMotion ? "reduced" : undefined}
+      onActivate={() => step(1)}
+      onDirection={(dir) => step(STEPS[dir])}
+      onBumper={step}
+      onCancel={p.onCancel}
+      onOptions={p.onOptions}
+      optionsLabel={p.optionsLabel}
+      okLabel={p.okLabel}
+      hints={p.hints}
+      elementRef={p.elementRef}
+    >
+      <div className="sh-slides__top">
+        <ShSlideStrip count={p.count} index={p.index} variant={p.variant} />
+        {p.actions ? <div className="sh-slides__actions">{p.actions}</div> : null}
+      </div>
+      {p.heading ? <div className="sh-slides__heading">{p.heading}</div> : null}
+      <div className="sh-slides__stage" aria-live="polite" onClick={halves(step)}>
+        <span className="sh-sr-only">{p.positionText}</span>
+        <div className="sh-slides__slide" key={p.index}>
+          {p.children}
+        </div>
+      </div>
+    </ShFocusable>
+  );
+}

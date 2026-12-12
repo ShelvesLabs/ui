@@ -23,6 +23,10 @@ export interface ShCollapsibleProps {
   extra?: ReactNode;
   /** Focus targets after the header (refresh, reset), each a stop of its own beside the toggle. */
   after?: ReactNode;
+  /** A ✓ or ✗ before the chevron, inside the toggle, for what the section holds; it needs
+   *  `statusLabel`, which names it to assistive technology. */
+  status?: "ok" | "danger";
+  statusLabel?: string;
   children?: ReactNode;
   className?: string;
 }
@@ -38,24 +42,43 @@ function useOpenState(p: ShCollapsibleProps): [boolean, () => void] {
   return [open, toggle];
 }
 
-/** A section with a focusable header (icon, count, ▲/▼); the content unmounts while closed. */
-export function ShCollapsible(p: ShCollapsibleProps) {
-  const [open, toggle] = useOpenState(p);
-  const contentId = useId();
-  const showCount = p.count != null && !(p.countOnlyClosed && open);
-  const toggleParts = (
+function StatusMark(p: { status: "ok" | "danger"; label?: string }) {
+  return (
+    <span className="sh-collapsible__status" data-sh-state={p.status}>
+      <span aria-hidden="true">{p.status === "ok" ? "✓" : "✗"}</span>
+      {p.label ? <span className="sh-sr-only">{p.label}</span> : null}
+    </span>
+  );
+}
+
+const countShown = (p: ShCollapsibleProps, open: boolean) =>
+  p.count != null && !(p.countOnlyClosed && open);
+
+function ToggleParts(p: ShCollapsibleProps & { isOpen: boolean }) {
+  return (
     <>
       {p.icon ? <span className="sh-row__icon">{p.icon}</span> : null}
       <span className="sh-collapsible__title">
         <span>{p.title}</span>
         {p.extra}
       </span>
-      {showCount ? <ShCount value={p.count as number | string} label={p.countLabel} /> : null}
+      {countShown(p, p.isOpen) ? (
+        <ShCount value={p.count as number | string} label={p.countLabel} />
+      ) : null}
+      {p.status ? <StatusMark status={p.status} label={p.statusLabel} /> : null}
       <span className="sh-collapsible__chevron" aria-hidden="true">
-        {open ? "▲" : "▼"}
+        {p.isOpen ? "▲" : "▼"}
       </span>
     </>
   );
+}
+
+/** A section with a focusable header (icon, count, status, ▲/▼); the content unmounts while
+ *  closed. */
+export function ShCollapsible(p: ShCollapsibleProps) {
+  const [open, toggle] = useOpenState(p);
+  const contentId = useId();
+  const toggleParts = <ToggleParts {...p} isOpen={open} />;
   const toggleProps = { onActivate: toggle, "aria-expanded": open, "aria-controls": contentId };
   return (
     <section

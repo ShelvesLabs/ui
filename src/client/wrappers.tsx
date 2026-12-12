@@ -1,9 +1,11 @@
-import { createElement, useRef } from "react";
+import { createElement, useEffect, useRef } from "react";
 import type { ChangeEvent, ReactNode } from "react";
 import { ShButton, ShSliderRow, ShToggleRow, useTextFocus } from "../controls";
 import { ShSection } from "../feedback";
 import { ShFocusable } from "../focus";
+import type { HostUiPort } from "../host-port";
 import { callerContent, useMember, useSh, useShIndent } from "../provider";
+import type { ShContextValue } from "../provider";
 import { memberOf, useClientMember } from "./member";
 
 // The client's rows and buttons take their side inset from what holds them, so a lent one sits in
@@ -29,6 +31,36 @@ function Frame(p: { kind: FrameKind; children: ReactNode }) {
   );
 }
 
+// The client draws its rows, buttons and fields at one size, so in the compact density the
+// library's own piece takes their place.
+function sizedMember(ctx: ShContextValue, path: string) {
+  return ctx.density === "compact" ? undefined : memberOf(ctx.ui, path);
+}
+
+// The members each port was told of, so the host hears of each once for the port's life.
+const toldCompact = new WeakMap<HostUiPort, Set<string>>();
+
+function tellCompact(ui: HostUiPort, path: string) {
+  const told = toldCompact.get(ui) ?? new Set<string>();
+  if (told.has(path)) return;
+  toldCompact.set(ui, told.add(path));
+  try {
+    ui.reportFallback?.(path, "compact");
+  } catch {
+    // The piece is drawn, whatever the report does.
+  }
+}
+
+// Tells the host, after the draw, that a compact root drew the library's piece for a member the
+// port holds; the member stays good for the plugin's other roots.
+function useCompactReport(ctx: ShContextValue, path: string) {
+  const { ui } = ctx;
+  const replaced = ctx.density === "compact" && memberOf(ui, path) !== undefined;
+  useEffect(() => {
+    if (replaced) tellCompact(ui, path);
+  }, [ui, path, replaced]);
+}
+
 // The client's member at `path` in its frame. It repeats `useClientMember` rather than extend it,
 // so the release notes view, which shares that hook, keeps within its size budget.
 function useFramedMember(
@@ -37,8 +69,10 @@ function useFramedMember(
   props: Record<string, unknown>,
   fallback: ReactNode,
 ): ReactNode {
-  const { ui } = useSh();
-  const member = memberOf(ui, path);
+  const ctx = useSh();
+  const { ui } = ctx;
+  const member = sizedMember(ctx, path);
+  useCompactReport(ctx, path);
   return useMember(
     ui,
     path,
@@ -148,8 +182,10 @@ function InputBox(p: TextInputProps) {
 
 /** A one-line text field: the client's own when the host lends it, else the library's. */
 export function TextInput(p: TextInputProps) {
-  const { ui } = useSh();
-  const field = memberOf(ui, "controls.TextInput");
+  const ctx = useSh();
+  const { ui } = ctx;
+  const field = sizedMember(ctx, "controls.TextInput");
+  useCompactReport(ctx, "controls.TextInput");
   return useMember(
     ui,
     "controls.TextInput",

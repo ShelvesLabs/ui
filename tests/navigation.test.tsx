@@ -66,6 +66,31 @@ describe("Navigation", () => {
     expect(count()?.textContent).toBe("4");
   });
 
+  it("marks the section's state before the chevron, inside the toggle, named in words", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShCollapsible title="Rules" status="ok" statusLabel="Valid">
+            x
+          </ShCollapsible>
+          <ShCollapsible title="Filters" status="danger" statusLabel="Has errors" after={<i />}>
+            y
+          </ShCollapsible>
+          <ShCollapsible title="Plain">z</ShCollapsible>
+        </>,
+      ),
+    );
+    const [ok, danger, plain] = Array.from(container.querySelectorAll(".sh-collapsible"));
+    const mark = (section: Element) => section.querySelector(".sh-collapsible__status");
+    expect(mark(ok)?.getAttribute("data-sh-state")).toBe("ok");
+    expect(mark(ok)?.querySelector("[aria-hidden='true']")?.textContent).toBe("✓");
+    expect(mark(ok)?.querySelector(".sh-sr-only")?.textContent).toBe("Valid");
+    expect(mark(ok)?.nextElementSibling?.className).toBe("sh-collapsible__chevron");
+    expect(mark(danger)?.closest(".sh-collapsible__main")).not.toBeNull();
+    expect(mark(danger)?.textContent).toBe("✗Has errors");
+    expect(mark(plain)).toBeNull();
+  });
+
   it("follows the open prop when controlled and reports toggles", () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(

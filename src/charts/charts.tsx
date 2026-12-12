@@ -207,6 +207,8 @@ export function ShTrendChart(p: ShTrendChartProps) {
 
 export interface ShBarListItem extends ShChartValue {
   meta?: ReactNode;
+  /** Colors the bar, as a reading over or under a limit; the accent by default. */
+  tone?: ShTone;
 }
 
 export interface ShBarListProps {
@@ -230,7 +232,11 @@ export function ShBarList(p: ShBarListProps) {
             <span className="sh-bar-list__value">{item.valueText}</span>
           </span>
           <span className="sh-bar-list__track">
-            <span className="sh-bar-list__bar" style={share(item.value, max)} />
+            <span
+              className="sh-bar-list__bar"
+              style={share(item.value, max)}
+              data-sh-tone={item.tone}
+            />
           </span>
         </ShFocusable>
       ))}

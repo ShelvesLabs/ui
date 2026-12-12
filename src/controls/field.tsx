@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from "react";
-import { hasFocusTarget } from "../focus";
+import { focusElement, hasFocusTarget } from "../focus";
+import type { ShDirection } from "../focus";
 import { useSh } from "../provider";
 
 export interface ShFieldProps {
@@ -22,6 +23,25 @@ export function useTextFocus(input: RefObject<HTMLElement | null>, disabled?: bo
     role: "group",
     tabIndex: hasFocusTarget(ui) ? undefined : -1,
     onActivate: disabled ? undefined : () => input.current?.focus(),
+  };
+}
+
+/**
+ * The direction handler of the stop around an input. The client moves on from its focus stop, not
+ * from the input inside it: with the caret in the input, up or down would first bring the focus
+ * back to the stop. Handing it back before the move lets one press reach what is above or below.
+ */
+export function useLeaveInput(
+  input: RefObject<HTMLElement | null>,
+  stop: RefObject<HTMLElement | null>,
+) {
+  const { ui } = useSh();
+  return (dir: ShDirection) => {
+    const el = input.current;
+    if ((dir === "up" || dir === "down") && el && el.ownerDocument.activeElement === el) {
+      focusElement(ui, stop.current);
+    }
+    return false;
   };
 }
 
