@@ -32,8 +32,8 @@ export interface ShFocusableProps
   onDirection?: (dir: ShDirection) => boolean;
   /** L1 (-1) or R1 (+1); return true when handled. */
   onBumper?: (dir: -1 | 1) => boolean;
-  /** Group children for D-pad navigation. */
-  flow?: "horizontal" | "vertical";
+  /** Group children for D-pad navigation; `grid` moves between them by where they sit. */
+  flow?: "horizontal" | "vertical" | "grid";
   /** Focusable even without an action (read-only rows). */
   focusable?: boolean;
   /** Focusable but inert; announced as disabled. */
@@ -45,9 +45,9 @@ export interface ShFocusableProps
 
 const noop = () => undefined;
 
-// The client's focus target lays children out by its own two words; any other value leaves the
-// layout to the element's style, where only a flex row reads as a row.
-const CLIENT_FLOW = { horizontal: "row", vertical: "column" } as const;
+// The client's focus target lays children out by its own words; any other value leaves the layout
+// to the element's style, where only a flex row reads as a row.
+const CLIENT_FLOW = { horizontal: "row", vertical: "column", grid: "grid" } as const;
 
 // Steam's navigation skips a focus target without onActivate: a stop with no action gets a no-op.
 function activationOf(p: ShFocusableProps): ((evt?: unknown) => void) | undefined {

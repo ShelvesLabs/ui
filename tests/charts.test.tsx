@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as charts from "../src/charts";
 import {
   ShBarList,
@@ -10,7 +10,16 @@ import {
   ShTrendChart,
 } from "../src/charts";
 import * as library from "../src";
-import { createMockFocusable, readCss, recordListeners, render, withProvider } from "./helpers";
+import {
+  click,
+  createMockFocusable,
+  key,
+  readCss,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+import type { Recorded } from "./helpers";
 
 const DAYS = [
   { id: "mon", label: "Mon", value: 30, valueText: "30 min" },
@@ -110,6 +119,73 @@ describe("Charts", () => {
     expect(Number.parseFloat(shares[1])).toBeCloseTo(100 / 3);
   });
 
+  it("draws text lines with their places and art, the list no stop without an action", () => {
+    const { container } = render(
+      withProvider(
+        <ShBarList
+          label="Most launched"
+          lines="text"
+          ranked
+          items={[
+            { id: "a", label: "Tidewater", value: 12, valueText: "12", art: <i className="art" /> },
+            { id: "b", label: "Ember Hollow", value: 6, valueText: "6" },
+          ]}
+        />,
+      ),
+    );
+    const list = container.querySelector(".sh-bar-list") as HTMLElement;
+    expect(list.getAttribute("role")).toBe("list");
+    expect(container.querySelector("[tabindex]")).toBeNull();
+    const lines = Array.from(list.querySelectorAll<HTMLElement>(".sh-bar-list__item"));
+    expect(lines.map((l) => l.getAttribute("role"))).toEqual(["listitem", "listitem"]);
+    const places = lines.map((l) => l.querySelector(".sh-bar-list__place"));
+    expect(places.map((p) => p?.textContent)).toEqual(["1", "2"]);
+    expect(places.every((p) => p?.getAttribute("aria-hidden") === "true")).toBe(true);
+    expect(lines[0].querySelector(".sh-bar-list__lead .art")).not.toBeNull();
+    expect(lines.map((l) => l.dataset.shLead)).toEqual(["true", "true"]);
+    expect(lines[1].querySelector(".sh-bar-list__value")?.textContent).toBe("6");
+  });
+
+  it("makes a list of text lines one stop when it has an action", () => {
+    const onActivate = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShBarList label="Most launched" lines="text" items={DAYS} onActivate={onActivate} />,
+      ),
+    );
+    const list = container.querySelector(".sh-bar-list") as HTMLElement;
+    expect(list.tabIndex).toBe(0);
+    expect(list.getAttribute("role")).toBe("list");
+    expect(container.querySelectorAll("[tabindex]")).toHaveLength(1);
+    expect(list.querySelector(".sh-bar-list__lead")).toBeNull();
+    click(list.querySelector(".sh-bar-list__label"));
+    key(list, "Enter");
+    expect(onActivate).toHaveBeenCalledTimes(2);
+  });
+
+  it("gives the host one target for text lines, acting only with an action", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const ui = { focus: { FocusTarget: MockFocusable } };
+    const named = (name: string) => calls.filter((c) => String(c.className).includes(name));
+    render(withProvider(<ShBarList label="A" lines="text" items={DAYS} />, ui));
+    expect(named("sh-bar-list__item")).toHaveLength(0);
+    const [still] = named("sh-bar-list") as Recorded[];
+    expect(still.onActivate).toBeUndefined();
+    expect(still["flow-children"]).toBeUndefined();
+    calls.length = 0;
+    const onActivate = vi.fn();
+    render(
+      withProvider(
+        <ShBarList label="B" lines="text" items={DAYS} onActivate={onActivate} okLabel="All" />,
+        ui,
+      ),
+    );
+    const [acting] = named("sh-bar-list") as Recorded[];
+    expect(acting.onOKActionDescription).toBe("All");
+    (acting.onActivate as () => void)();
+    expect(onActivate).toHaveBeenCalledTimes(1);
+  });
+
   it("splits a meter by share and tone, its legend naming every segment", () => {
     const { container } = render(
       withProvider(
@@ -163,6 +239,7 @@ describe("Charts", () => {
     expect(tokens).toMatch(/--sh-meter-h: 8px;[\s\S]*--sh-meter-h: 6px;/);
     const base = readCss("base.css");
     expect(base).toMatch(/\.sh-bar-list__track \{[^}]*height: var\(--sh-slider-track\);/);
+    expect(base).toMatch(/\.sh-bar-list__lead \{ grid-row: 1 \/ span 2;/);
     expect(base).toMatch(
       /\.sh-meter__bar \{[^}]*height: var\(--sh-meter-h\);[^}]*border-radius: var\(--sh-radius-pill\);/,
     );

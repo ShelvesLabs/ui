@@ -68,6 +68,26 @@ describe("Layout", () => {
     );
   });
 
+  it("moves the focus between blocks as they sit, through the client's grid flow", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(
+        <ShBlockGrid>
+          <ShBlock span="half">a</ShBlock>
+          <ShBlock span="half">b</ShBlock>
+        </ShBlockGrid>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const grid = calls.find((c) => String(c.className).includes("sh-block-grid"));
+    expect(grid?.["flow-children"]).toBe("grid");
+    const blocks = calls.filter((c) => String(c.className).split(" ").includes("sh-block"));
+    expect(blocks.map((c) => [c["flow-children"], c["data-sh-span"]])).toEqual([
+      ["column", "half"],
+      ["column", "half"],
+    ]);
+  });
+
   it("draws a long list a window at a time until every item is drawn", () => {
     const items = Array.from({ length: 5 }, (_, at) => `item ${at}`);
     const { container } = render(

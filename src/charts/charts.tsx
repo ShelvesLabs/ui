@@ -209,6 +209,8 @@ export interface ShBarListItem extends ShChartValue {
   meta?: ReactNode;
   /** Colors the bar, as a reading over or under a limit; the accent by default. */
   tone?: ShTone;
+  /** An art box or an icon at the line's start. */
+  art?: ReactNode;
 }
 
 export interface ShBarListProps {
@@ -217,29 +219,85 @@ export interface ShBarListProps {
   max?: number;
   /** Accessible name of the list. */
   label: string;
+  /** Leads each line with its place from 1. */
+  ranked?: boolean;
+  /** `text` draws the lines as text, never stops, where `stops` (the default) makes each a stop. */
+  lines?: "stops" | "text";
+  /** With text lines: the list is one stop that runs it, and no stop without it. */
+  onActivate?: () => void;
+  okLabel?: string;
 }
 
-/** One line per item, its share as a bar on the slider's track; each line a focus stop. */
+function BarLine(p: { item: ShBarListItem; max: number; place?: number }) {
+  const { item } = p;
+  const lead = p.place !== undefined || item.art;
+  return (
+    <>
+      {lead ? (
+        <span className="sh-bar-list__lead">
+          {p.place === undefined ? null : (
+            <span className="sh-bar-list__place" aria-hidden="true">
+              {p.place}
+            </span>
+          )}
+          {item.art}
+        </span>
+      ) : null}
+      <span className="sh-bar-list__head">
+        <span className="sh-bar-list__label">{item.label}</span>
+        {item.meta ? <span className="sh-bar-list__meta">{item.meta}</span> : null}
+        <span className="sh-bar-list__value">{item.valueText}</span>
+      </span>
+      <span className="sh-bar-list__track">
+        <span
+          className="sh-bar-list__bar"
+          style={share(item.value, p.max)}
+          data-sh-tone={item.tone}
+        />
+      </span>
+    </>
+  );
+}
+
+function Line(p: { text: boolean; lead: boolean; children: ReactNode }) {
+  const line = {
+    className: "sh-bar-list__item",
+    role: "listitem",
+    "data-sh-lead": p.lead ? "true" : undefined,
+  };
+  if (p.text) return <div {...line}>{p.children}</div>;
+  return (
+    <ShFocusable {...line} focusable>
+      {p.children}
+    </ShFocusable>
+  );
+}
+
+function BarLines(p: ShBarListProps & { max: number }) {
+  const text = p.lines === "text";
+  const lines = p.items.map((item, at) => (
+    <Line key={item.id} text={text} lead={Boolean(p.ranked || item.art)}>
+      <BarLine item={item} max={p.max} place={p.ranked ? at + 1 : undefined} />
+    </Line>
+  ));
+  return <>{lines}</>;
+}
+
+/** One line per item, its share as a bar on the slider's track: each line a focus stop, or with
+ *  text lines the list one stop at most, so the D-pad moves past it. */
 export function ShBarList(p: ShBarListProps) {
   const max = p.max ?? most(p.items.map((i) => i.value));
+  const text = p.lines === "text";
+  const action = text ? { onActivate: p.onActivate, okLabel: p.okLabel } : {};
   return (
-    <ShFocusable className="sh-bar-list" role="list" aria-label={p.label} flow="vertical">
-      {p.items.map((item) => (
-        <ShFocusable key={item.id} className="sh-bar-list__item" role="listitem" focusable>
-          <span className="sh-bar-list__head">
-            <span className="sh-bar-list__label">{item.label}</span>
-            {item.meta ? <span className="sh-bar-list__meta">{item.meta}</span> : null}
-            <span className="sh-bar-list__value">{item.valueText}</span>
-          </span>
-          <span className="sh-bar-list__track">
-            <span
-              className="sh-bar-list__bar"
-              style={share(item.value, max)}
-              data-sh-tone={item.tone}
-            />
-          </span>
-        </ShFocusable>
-      ))}
+    <ShFocusable
+      className="sh-bar-list"
+      role="list"
+      aria-label={p.label}
+      flow={text ? undefined : "vertical"}
+      {...action}
+    >
+      <BarLines {...p} max={max} />
     </ShFocusable>
   );
 }

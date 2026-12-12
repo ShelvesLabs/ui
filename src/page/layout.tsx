@@ -69,16 +69,22 @@ export function ShLetterRail(p: ShLetterRailProps) {
   );
 }
 
-/** Blocks on a page in rows, each `span` of the width; every block whole under 960 px. */
+/** Blocks side by side; the D-pad moves between them as they sit, across and down. */
 export function ShBlockGrid(p: { children?: ReactNode }) {
-  return <div className="sh-block-grid">{p.children}</div>;
+  return (
+    <ShFocusable className="sh-block-grid" flow="grid">
+      {p.children}
+    </ShFocusable>
+  );
 }
 
+/** One block of a grid; the D-pad goes through what it holds top to bottom, and to the block
+ *  beside it as a whole. */
 export function ShBlock(p: { span?: "third" | "half" | "whole"; children?: ReactNode }) {
   return (
-    <div className="sh-block" data-sh-span={p.span ?? "whole"}>
+    <ShFocusable className="sh-block" data-sh-span={p.span ?? "whole"} flow="vertical">
       {p.children}
-    </div>
+    </ShFocusable>
   );
 }
 

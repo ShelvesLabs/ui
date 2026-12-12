@@ -1002,6 +1002,38 @@ describe("Reorder list", () => {
       expect(h.row("a").querySelector('[role="menu"]')).toBeNull();
       expect(focus).toHaveBeenLastCalledWith(h.target("a"));
     });
+
+    it("opens the row menu on A, a tap and Enter without a row action, and grabs on X", () => {
+      const opened = vi.fn();
+      const h = hosted(["a", "b"], {
+        grabButton: "x",
+        rowMenu: (i: Item) => opened(i.id),
+        rowActionText: "Actions",
+      });
+      expect(footer(h.target("a"), h.t("a")).a).toBe("Actions");
+      const titled = hosted(["c"], {
+        grabButton: "x",
+        rowMenu: () => [{ id: "pin", label: "Pin", onSelect: vi.fn() }],
+        rowMenuTitle: (i: Item) => `Shelf ${i.id}`,
+      });
+      titled.send("c", "onOKButton", press(A));
+      expect(titled.row("c").querySelector("[role='menu']")?.getAttribute("aria-label")).toBe(
+        "Shelf c",
+      );
+      const a = press(A);
+      h.send("a", "onOKButton", a);
+      h.send("a", "onActivate", a.detail.event);
+      act(() => h.target("b").click());
+      expect(opened.mock.calls).toEqual([["a"], ["b"]]);
+      h.send("a", "onButtonDown", press(X));
+      expect(h.grabbed()).toEqual(["a"]);
+      const keys = mount(
+        { items: items("a", "b"), grabButton: "x", rowMenu: (i: Item) => opened(i.id) },
+        { ui: false },
+      );
+      expect(key(keys.target("b"), "Enter").defaultPrevented).toBe(true);
+      expect(opened).toHaveBeenLastCalledWith("b");
+    });
   });
 
   describe("Keyboard fallback", () => {

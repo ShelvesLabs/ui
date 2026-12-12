@@ -1,10 +1,12 @@
 import { act, useState } from "react";
 import { describe, expect, it, vi } from "vitest";
 import * as library from "../src";
+import { ShButton } from "../src";
 import * as entry from "../src/slides";
 import { ShFigure, ShPicturePreview, ShSlideStrip, ShSlides } from "../src/slides";
 import {
   BUTTON_CODES,
+  click,
   createMockFocusable,
   key,
   press,
@@ -112,6 +114,40 @@ describe("Slides", () => {
     expect(shown(container)).toBe("0");
   });
 
+  it("leaves a click on a stop inside to that stop alone", () => {
+    const skip = vi.fn();
+    const more = vi.fn();
+    const onIndexChange = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShSlides
+          count={3}
+          index={1}
+          onIndexChange={onIndexChange}
+          label="Your year"
+          positionText="2 of 3"
+          actions={<ShButton onActivate={skip}>Skip</ShButton>}
+        >
+          <ShButton onActivate={more}>
+            <span className="inner">More</span>
+          </ShButton>
+          <button type="button" className="native">
+            Native
+          </button>
+        </ShSlides>,
+      ),
+    );
+    const stage = container.querySelector(".sh-slides__stage") as HTMLElement;
+    stage.getBoundingClientRect = () => ({ left: 0, width: 400 }) as DOMRect;
+    click(container.querySelector(".sh-slides__actions .sh-btn"));
+    click(stage.querySelector(".inner"));
+    click(stage.querySelector(".native"));
+    expect([skip.mock.calls.length, more.mock.calls.length]).toEqual([1, 1]);
+    expect(onIndexChange).not.toHaveBeenCalled();
+    click(container.querySelector(".sh-slides__heading") ?? container.querySelector(".sh-slides"));
+    expect(onIndexChange.mock.calls).toEqual([[2]]);
+  });
+
   it("reads the position and the slide as they change, the slide drawn anew", () => {
     const { container } = render(withProvider(<Run />));
     const stage = container.querySelector(".sh-slides__stage") as HTMLElement;
@@ -158,6 +194,40 @@ describe("Slides", () => {
     expect(onIndexChange.mock.calls).toEqual([[2], [0], [2], [2]]);
     (props.onOptionsButton as () => void)();
     expect(onOptions).toHaveBeenCalledTimes(1);
+  });
+
+  it("lets a stop inside take OK and clicks through the host, moving only on its own", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const skip = vi.fn();
+    const onIndexChange = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShSlides
+          count={3}
+          index={0}
+          onIndexChange={onIndexChange}
+          label="Your year"
+          positionText="1 of 3"
+          actions={<ShButton onActivate={skip}>Skip</ShButton>}
+        >
+          x
+        </ShSlides>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const root = container.querySelector(".sh-slides") as HTMLElement;
+    const button = container.querySelector(".sh-slides__actions .sh-btn") as HTMLElement;
+    const props = calls.find((c) =>
+      String(c.className).split(" ").includes("sh-slides"),
+    ) as Recorded;
+    const activate = props.onActivate as (evt?: unknown) => void;
+    activate({ target: button });
+    click(button);
+    expect(skip).toHaveBeenCalledTimes(1);
+    expect(onIndexChange).not.toHaveBeenCalled();
+    activate({ target: root });
+    activate();
+    expect(onIndexChange.mock.calls).toEqual([[1], [1]]);
   });
 
   it("leaves the entrance out under reduced motion, the caller's or the system's", () => {

@@ -44,7 +44,7 @@ export interface ShReorderListProps<T> {
   texts: ShReorderTexts;
   /** The button that grabs a row from its target: A (default), Y or X. */
   grabButton?: GrabMode;
-  /** What A on a target does in the Y and X modes. */
+  /** What A on a target does in the Y and X modes; without it, A opens the row menu. */
   rowAction?: (item: T) => void;
   /** The footer text of the row action. */
   rowActionText?: string;
@@ -53,8 +53,8 @@ export interface ShReorderListProps<T> {
   rowMenu?: (item: T, grab: () => void) => ReadonlyArray<ShMenuAction> | void;
   /** The footer text of the row menu. */
   rowMenuText?: string;
-  /** The title of the row's menu; defaults to its footer text. */
-  rowMenuTitle?: string;
+  /** The title of the row's menu, or of each row's; defaults to its footer text. */
+  rowMenuTitle?: string | ((item: T) => string);
   /** Adds the touch and mouse hold-drag. */
   pointer?: boolean;
   /** Names this list as a place rows of another list may be dropped on. */
@@ -184,6 +184,11 @@ function footerOf(
   return idle;
 }
 
+function menuTitleOf<T>(p: ShReorderListProps<T>, item: T): string {
+  const title = typeof p.rowMenuTitle === "function" ? p.rowMenuTitle(item) : p.rowMenuTitle;
+  return title ?? p.rowMenuText ?? "";
+}
+
 // Without the host's footer, the texts of the buttons that act on a target describe it; only the
 // A mode grabs from the keyboard.
 function describe(f: Footer, host: boolean, mode: GrabMode): string | undefined {
@@ -298,7 +303,7 @@ export function ShReorderList<T>(p: ShReorderListProps<T>) {
                 <RowMenu
                   key={menu.press}
                   actions={menu.actions}
-                  title={p.rowMenuTitle ?? p.rowMenuText ?? ""}
+                  title={menuTitleOf(p, item)}
                   onClose={closeMenu}
                 />
               ) : undefined

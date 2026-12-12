@@ -747,10 +747,21 @@
  * no longer sticks on its own. */
 :where([data-sh-plugin]) .sh-page__top { position: sticky; top: 0; z-index: 3; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
 :where([data-sh-plugin]) .sh-page__top > .sh-page__strip { position: static; }
-:where([data-sh-plugin]) .sh-page__body { container: sh-page / inline-size; padding: 8px 36px 40px; }
+/* The client's button hints cover the page's last 40 px: what sits under them counts as out of
+ * view, so the focus scrolls a row there into the clear. */
+:where([data-sh-plugin]) .sh-page__body { container: sh-page / inline-size; padding: 8px 36px 40px; scroll-padding-block-end: 48px; }
 :where([data-sh-plugin]) .sh-page__body :where(*) { scroll-margin-block: 48px 48px; }
-:where([data-sh-plugin]) .sh-pill-tabs { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
-:where([data-sh-plugin]) .sh-pill-tabs > .sh-mark { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-pill-tabs { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; }
+:where([data-sh-plugin]) .sh-pill-tabs > .sh-mark {
+  margin-block: calc((var(--sh-tab-h) - var(--sh-mark-h)) / 2); color: var(--sh-look-text-faint, var(--sh-text-faint));
+}
+:where([data-sh-plugin]) .sh-pill-tabs__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
+/* A page's tabs keep one line, as the client's page tabs do, and scroll sideways when they do not fit. */
+:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list {
+  position: relative; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none;
+}
+:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list::-webkit-scrollbar { display: none; }
+:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tab { flex: 0 0 auto; }
 
 /* Focus on controls: buttons, chips and tabs fill white with dark text, as the client's focused
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
@@ -806,12 +817,14 @@
 :where([data-sh-plugin]) .sh-item-card__meta { margin-inline-start: auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-size: var(--sh-fs-sm); }
 :where([data-sh-plugin]) .sh-item-card__actions { display: inline-flex; gap: var(--sh-gap-sm); flex: 0 0 auto; }
 
-/* Tiles and their grid (media cards sit in it too); a grid's group headers stick to the top. */
+/* Tiles and their grid (media cards sit in it too); a grid's group headers stick to the top of a
+ * page, and in a dialog, whose surface is not the page's, scroll with the tiles. */
 :where([data-sh-plugin]) .sh-tile-grid { container: sh-grid / inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--sh-tile-min, 180px), 100%), 1fr)); gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-tile-grid__header {
   grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--sh-gap-md);
   padding-block: 8px; background: var(--sh-look-page-bg, var(--sh-page-bg));
 }
+:where([data-sh-plugin]) .sh-modal .sh-tile-grid__header { position: static; background: none; }
 :where([data-sh-plugin]) .sh-tile-grid__title { flex: 0 0 auto; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-tile-grid__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-tile {
@@ -1511,7 +1524,11 @@
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__value { opacity: 1; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__bar { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-bar-list { display: flex; flex-direction: column; }
-:where([data-sh-plugin]) .sh-bar-list__item { display: flex; flex-direction: column; gap: 6px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; }
+:where([data-sh-plugin]) .sh-bar-list__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px var(--sh-gap-md); align-items: center; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; }
+:where([data-sh-plugin]) .sh-bar-list__item[data-sh-lead] { grid-template-columns: auto minmax(0, 1fr); }
+:where([data-sh-plugin]) .sh-bar-list__item[data-sh-lead] > :not(.sh-bar-list__lead) { grid-column: 2; }
+:where([data-sh-plugin]) .sh-bar-list__lead { grid-row: 1 / span 2; display: flex; align-items: center; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-bar-list__place { min-width: 2ch; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-bar-list__item:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-bar-list__head { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-bar-list__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
