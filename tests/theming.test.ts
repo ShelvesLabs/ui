@@ -593,9 +593,11 @@ describe("Theming", () => {
     expect(base).toContain(`${boxed} > .sh-copy { margin: 0; }`);
   });
 
-  it("leaves 40 px at a page's top and end and scrolls focus clear of both", () => {
+  it("leaves 40 px at a page's top and end and scrolls focus clear of both and of the hints", () => {
     expect(base).toMatch(/\.sh-page__header \{[^}]*padding: 40px 24px 8px;/);
-    expect(base).toMatch(/\.sh-page__body \{[^}]*padding: 8px 36px 40px;/);
+    expect(base).toMatch(
+      /\.sh-page__body \{[^}]*padding: 8px 36px 40px; scroll-padding-block-end: 48px;/,
+    );
     expect(base).toMatch(/\.sh-page__body :where\(\*\) \{ scroll-margin-block: 48px 48px; \}/);
   });
 

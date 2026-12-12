@@ -6,7 +6,10 @@ import { ShButton } from "./button";
 
 export interface ShComboAction {
   id: string;
+  /** The button's text, or its accessible name when it shows an icon. */
   label: string;
+  /** Draws the action as a square icon button. */
+  icon?: ReactNode;
   onActivate: () => void;
   disabled?: boolean;
 }
@@ -36,11 +39,22 @@ export function ShComboRow(p: ShComboRowProps) {
         {p.combo.length > 0 ? <ShKeyCombo keys={p.combo} label={p.comboLabel} /> : p.unsetLabel}
       </span>
       <span className="sh-row__after">
-        {p.actions.map((a) => (
-          <ShButton key={a.id} disabled={a.disabled} onActivate={a.onActivate}>
-            {a.label}
-          </ShButton>
-        ))}
+        {p.actions.map((a) =>
+          a.icon ? (
+            <ShButton
+              key={a.id}
+              shape="square"
+              icon={a.icon}
+              ariaLabel={a.label}
+              disabled={a.disabled}
+              onActivate={a.onActivate}
+            />
+          ) : (
+            <ShButton key={a.id} disabled={a.disabled} onActivate={a.onActivate}>
+              {a.label}
+            </ShButton>
+          ),
+        )}
       </span>
     </ShFocusable>
   );

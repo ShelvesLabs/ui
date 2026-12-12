@@ -572,6 +572,27 @@ describe("Controls", () => {
     ).toEqual(["sh-icon sh-search__icon", "sh-search__field", "sh-circle-btn"]);
   });
 
+  it("asks the host's keyboard for the input its stop focuses, the search's and a field's", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const show = vi.fn();
+    const ui = {
+      focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      keyboard: { show },
+    };
+    const search = render(withProvider(<Search />, ui));
+    const stop = calls.find((c) => c.className === "sh-focusable sh-search__field");
+    act(() => (stop?.onActivate as () => void)());
+    const input = search.container.querySelector("input");
+    expect(document.activeElement).toBe(input);
+    expect(show.mock.calls).toEqual([[input]]);
+    const field = render(
+      withProvider(<ShTextField id="name" label="Name" value="" onChange={() => {}} />, ui),
+    );
+    const box = calls.filter((c) => c.className === "sh-focusable sh-input").pop();
+    act(() => (box?.onActivate as () => void)());
+    expect(show).toHaveBeenLastCalledWith(field.container.querySelector("input"));
+  });
+
   it("hands the focus back to the input's stop when up or down leaves the typed text", () => {
     const moveTo = vi.fn(() => true);
     const { MockFocusable, calls } = createMockFocusable();

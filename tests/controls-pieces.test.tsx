@@ -643,4 +643,21 @@ describe("Combo rows", () => {
     expect(unset.querySelector(".sh-combo-row__combo")?.textContent).toBe("None");
     expect(unset.querySelector(".sh-key-combo")).toBeNull();
   });
+
+  it("draws an action with an icon as a square button named by its label", () => {
+    const { container } = render(
+      withProvider(
+        <ShComboRow
+          label="Screenshot"
+          combo={[]}
+          unsetLabel="None"
+          actions={[{ id: "clear", label: "Clear", icon: <svg />, onActivate: noop }]}
+        />,
+      ),
+    );
+    const button = container.querySelector(".sh-row__after button") as HTMLElement;
+    expect(button.getAttribute("data-sh-shape")).toBe("square");
+    expect(button.getAttribute("aria-label")).toBe("Clear");
+    expect(button.textContent).toBe("");
+  });
 });

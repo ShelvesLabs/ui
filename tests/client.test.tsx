@@ -34,7 +34,7 @@ import type { Recorded } from "./helpers";
 type Kind = "component" | "helper" | "data";
 type Families = Exclude<
   keyof HostUiPort,
-  "revisions" | "reportFailure" | "reportFallback" | "look"
+  "revisions" | "reportFailure" | "reportFallback" | "look" | "keyboard"
 >;
 
 // Every member of the port with its kind; the type keeps the list in step with the port.

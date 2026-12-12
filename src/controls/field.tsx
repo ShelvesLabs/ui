@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from "react";
 import { focusElement, hasFocusTarget } from "../focus";
 import type { ShDirection } from "../focus";
+import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
 
 export interface ShFieldProps {
@@ -10,6 +11,14 @@ export interface ShFieldProps {
   children: ReactNode;
   /** Id of the input; the description gets `<id>-desc` for aria-describedby. */
   htmlFor?: string;
+}
+
+// The caret goes into the input, and the client's keyboard comes up for it where the host has one:
+// a controller has no other way to type.
+function startTyping(ui: HostUiPort, input: HTMLElement | null) {
+  if (!input) return;
+  input.focus();
+  ui.keyboard?.show?.(input);
 }
 
 /**
@@ -22,7 +31,7 @@ export function useTextFocus(input: RefObject<HTMLElement | null>, disabled?: bo
   return {
     role: "group",
     tabIndex: hasFocusTarget(ui) ? undefined : -1,
-    onActivate: disabled ? undefined : () => input.current?.focus(),
+    onActivate: disabled ? undefined : () => startTyping(ui, input.current),
   };
 }
 

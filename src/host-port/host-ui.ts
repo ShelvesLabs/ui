@@ -73,6 +73,11 @@ export interface HostUiPort {
   readonly text?: {
     readonly RichText?: unknown;
   };
+  /** The client's on-screen keyboard, from a host that has one; not a component. */
+  readonly keyboard?: {
+    /** Shows it for a text field that has just taken the focus; its keys go into that field. */
+    readonly show?: (field: Element) => void;
+  };
   /** The revision the host confirmed for each member above revision 1, by member path
    *  (`controls.ToggleRow`); a member without an entry is at revision 1. */
   readonly revisions?: Readonly<Record<string, number>>;

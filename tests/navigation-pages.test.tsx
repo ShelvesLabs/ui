@@ -1,4 +1,5 @@
 import { act } from "react";
+import { createRoot } from "react-dom/client";
 import { describe, expect, it, vi } from "vitest";
 import {
   ShArtBox,
@@ -20,6 +21,11 @@ import {
 } from "./helpers";
 
 const noop = () => undefined;
+const THREE = [
+  { id: "a", label: "A" },
+  { id: "b", label: "B" },
+  { id: "c", label: "C" },
+];
 
 describe("Navigation lists", () => {
   const items = [
@@ -84,6 +90,127 @@ describe("Pill tabs", () => {
       ),
     ).container;
     expect(plain.querySelector(".sh-mark")).toBeNull();
+  });
+
+  it("keeps the tabs in a list of their own between the marks", () => {
+    const { container } = render(
+      withProvider(<ShPillTabs bumperMarks active="a" onChange={noop} tabs={THREE} />),
+    );
+    const strip = container.querySelector("[role='tablist']") as HTMLElement;
+    const list = strip.querySelector(":scope > .sh-pill-tabs__list") as HTMLElement;
+    expect(list.querySelectorAll(":scope > [role='tab']")).toHaveLength(3);
+    expect(strip.children).toHaveLength(3);
+  });
+
+  it("keeps a page's tabs on one line, scrolling sideways, and lets a dialog's wrap", () => {
+    const css = readCss("base.css");
+    expect(css).toMatch(/\.sh-pill-tabs \{[^}]*flex-wrap: nowrap;/);
+    expect(css).toMatch(/\.sh-pill-tabs__list \{[^}]*flex-wrap: wrap;/);
+    expect(css).toMatch(
+      /\.sh-page__tabs \.sh-pill-tabs__list \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/,
+    );
+  });
+
+  it("scrolls its list just enough to show the selected tab", () => {
+    const view = (active: string) =>
+      withProvider(<ShPillTabs active={active} onChange={noop} tabs={THREE} />);
+    const { container, rerender } = render(view("a"));
+    const list = container.querySelector(".sh-pill-tabs__list") as HTMLElement;
+    const last = list.querySelectorAll("[role='tab']")[2] as HTMLElement;
+    Object.defineProperty(list, "clientWidth", { value: 300 });
+    Object.defineProperty(list, "scrollLeft", { value: 0, writable: true });
+    Object.defineProperty(last, "offsetLeft", { value: 500 });
+    Object.defineProperty(last, "offsetWidth", { value: 100 });
+    rerender(view("c"));
+    expect(list.scrollLeft).toBe(300);
+    rerender(view("a"));
+    expect(list.scrollLeft).toBe(0);
+  });
+
+  it("scrolls to the selected tab in a window other than the library's", () => {
+    const frame = document.body.appendChild(document.createElement("iframe"));
+    const other = frame.contentDocument as Document;
+    const container = other.body.appendChild(other.createElement("div"));
+    const root = createRoot(container);
+    const view = (active: string) =>
+      withProvider(<ShPillTabs active={active} onChange={noop} tabs={THREE} />);
+    act(() => root.render(view("a")));
+    const list = container.querySelector(".sh-pill-tabs__list") as HTMLElement;
+    const last = list.querySelectorAll("[role='tab']")[2] as HTMLElement;
+    expect(last).not.toBeInstanceOf(HTMLElement);
+    Object.defineProperty(list, "clientWidth", { value: 300 });
+    Object.defineProperty(list, "scrollLeft", { value: 0, writable: true });
+    Object.defineProperty(last, "offsetLeft", { value: 500 });
+    Object.defineProperty(last, "offsetWidth", { value: 100 });
+    act(() => root.render(view("c")));
+    expect(list.scrollLeft).toBe(300);
+    act(() => root.unmount());
+    frame.remove();
+  });
+
+  it("shows the selected tab again once the strip is laid out, as when it shows after being hidden", () => {
+    const laidOut: (() => void)[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(tell: () => void) {
+          laidOut.push(tell);
+        }
+        observe() {}
+        disconnect() {}
+      },
+    );
+    const view = (tabs: typeof THREE, active: string) =>
+      withProvider(<ShPillTabs active={active} onChange={noop} tabs={tabs} />);
+    const { container, rerender } = render(view(THREE.slice(0, 2), "c"));
+    const list = container.querySelector(".sh-pill-tabs__list") as HTMLElement;
+    Object.defineProperty(list, "scrollLeft", { value: 0, writable: true });
+    rerender(view(THREE, "c"));
+    const last = list.querySelectorAll("[role='tab']")[2] as HTMLElement;
+    Object.defineProperty(last, "offsetLeft", { value: 500 });
+    Object.defineProperty(last, "offsetWidth", { value: 100 });
+    // Hidden, the strip has no width; once shown, it scrolls to the tab.
+    Object.defineProperty(list, "clientWidth", { value: 300 });
+    act(() => laidOut[laidOut.length - 1]?.());
+    expect(list.scrollLeft).toBe(300);
+    vi.unstubAllGlobals();
+  });
+});
+
+describe("Pill tabs and the focus", () => {
+  const tabsOf = (container: HTMLElement) =>
+    Array.from(container.querySelectorAll<HTMLElement>("[role='tab']"));
+
+  it("moves the focus to the selected tab when it was on the one before", () => {
+    const view = (active: string) =>
+      withProvider(<ShPillTabs active={active} onChange={noop} tabs={THREE} />);
+    const { container, rerender } = render(view("a"));
+    tabsOf(container)[0].focus();
+    rerender(view("b"));
+    expect(document.activeElement).toBe(tabsOf(container)[1]);
+  });
+
+  it("leaves the focus in the page's content, and takes it back when the content took it away", () => {
+    const view = (active: string, extra: boolean) =>
+      withProvider(
+        <ShPageShell
+          title="Stats"
+          tabs={<ShPillTabs active={active} onChange={noop} tabs={THREE} />}
+        >
+          <button type="button">kept</button>
+          {extra ? <button type="button">gone</button> : null}
+        </ShPageShell>,
+      );
+    const { container, rerender } = render(view("a", true));
+    const [kept, gone] = Array.from(
+      container.querySelectorAll<HTMLElement>(".sh-page__body button"),
+    );
+    kept.focus();
+    rerender(view("b", true));
+    expect(document.activeElement).toBe(kept);
+    gone.focus();
+    rerender(view("c", false));
+    expect(document.activeElement).toBe(tabsOf(container)[2]);
   });
 });
 

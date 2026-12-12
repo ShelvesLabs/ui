@@ -68,10 +68,24 @@ function stepper(p: ShSlidesProps) {
   };
 }
 
+// The stops that take their own presses and clicks: the library's with an action and native
+// controls. The slides are one of them, so a target in none of the others is theirs.
+const STOPS = ".sh-focusable, button, a[href], input, select, textarea";
+
+function insideStop(evt: unknown): boolean {
+  const target = (evt as { target?: Partial<Element> } | undefined)?.target;
+  const stop = target?.closest?.(STOPS);
+  return Boolean(stop) && !stop?.classList.contains("sh-slides");
+}
+
+// The top line's clicks belong to its buttons.
+const keep = (e: MouseEvent) => e.stopPropagation();
+
 // A click or a tap on the right half moves on, on the left half back.
 function halves(step: (by: -1 | 1) => boolean) {
   return (e: MouseEvent<HTMLElement>) => {
     e.stopPropagation();
+    if (insideStop(e)) return;
     const box = e.currentTarget.getBoundingClientRect();
     step(e.clientX - box.left < box.width / 2 ? -1 : 1);
   };
@@ -79,8 +93,9 @@ function halves(step: (by: -1 | 1) => boolean) {
 
 /**
  * One slide at a time, full in its place, with a strip of where it is: right, R1 and A move on,
- * left and L1 go back, and a pointer moves by the half of the slide it touches. The slide comes in
- * with a short entrance unless motion is reduced.
+ * left and L1 go back, and a pointer moves by the half of the slide it touches. A button or a stop
+ * inside keeps its own presses and clicks. The slide comes in with a short entrance unless motion
+ * is reduced.
  */
 export function ShSlides(p: ShSlidesProps) {
   const step = stepper(p);
@@ -90,7 +105,7 @@ export function ShSlides(p: ShSlidesProps) {
       role="region"
       aria-label={p.label}
       data-sh-motion={p.reducedMotion ? "reduced" : undefined}
-      onActivate={() => step(1)}
+      onActivate={(evt) => insideStop(evt) || step(1)}
       onDirection={(dir) => step(STEPS[dir])}
       onBumper={step}
       onCancel={p.onCancel}
@@ -102,7 +117,11 @@ export function ShSlides(p: ShSlidesProps) {
     >
       <div className="sh-slides__top">
         <ShSlideStrip count={p.count} index={p.index} variant={p.variant} />
-        {p.actions ? <div className="sh-slides__actions">{p.actions}</div> : null}
+        {p.actions ? (
+          <div className="sh-slides__actions" onClick={keep}>
+            {p.actions}
+          </div>
+        ) : null}
       </div>
       {p.heading ? <div className="sh-slides__heading">{p.heading}</div> : null}
       <div className="sh-slides__stage" aria-live="polite" onClick={halves(step)}>

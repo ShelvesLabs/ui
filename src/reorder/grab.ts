@@ -23,7 +23,7 @@ export interface GrabInputs {
   keys: readonly string[];
   onReorder: (ids: string[]) => void;
   mode: GrabMode;
-  // Runs the row action of the item at an index; absent without one.
+  // Runs the row action of the item at an index; without one, A opens the row menu.
   rowAction?: (index: number) => void;
   // Opens the row menu of the item at an index; `grab` picks that row up.
   rowMenu?: (index: number, grab: () => void) => void;
@@ -177,14 +177,22 @@ export function createGrabControl(setGrab: (grab: Grab | null) => void) {
     if (grab) commit(null);
   }
 
+  // A on a target in the Y and X modes: the row action, else the row menu.
+  function act(index: number): void {
+    if (input.rowAction) input.rowAction(index);
+    else openMenu(index);
+  }
+
+  const acts = () => input.rowAction !== undefined || input.rowMenu !== undefined;
+
   // A from the keyboard fallback: Enter or Space.
   function keyA(index: number, press: ShPress): boolean {
     if (input.mode === "a") {
       if (!press.repeat) ok(index, press);
       return true;
     }
-    if (!input.rowAction) return false;
-    if (!press.repeat) input.rowAction(index);
+    if (!acts()) return false;
+    if (!press.repeat) act(index);
     return true;
   }
 
@@ -196,7 +204,7 @@ export function createGrabControl(setGrab: (grab: Grab | null) => void) {
       if (handled.has(key)) return;
       handled.add(key);
     }
-    input.rowAction?.(index);
+    act(index);
   }
 
   // The A callback: grabs and drops in the A mode; in the others drops, or runs the row action.
