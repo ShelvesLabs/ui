@@ -196,6 +196,49 @@ describe("Slides", () => {
     expect(onOptions).toHaveBeenCalledTimes(1);
   });
 
+  it("reaches the top line by up and comes back by down, the slide left as it is", () => {
+    const { container } = render(withProvider(<Run />));
+    const slides = container.querySelector(".sh-slides") as HTMLElement;
+    const skip = container.querySelector(".sh-slides__actions button") as HTMLElement;
+    expect(key(slides, "ArrowUp").defaultPrevented).toBe(true);
+    expect(document.activeElement).toBe(skip);
+
+    const { MockFocusable, calls } = createMockFocusable();
+    const moveTo = vi.fn((el: Element) => {
+      (el as HTMLElement).focus();
+      return true;
+    });
+    const onIndexChange = vi.fn();
+    const host = render(
+      withProvider(
+        <ShSlides
+          count={3}
+          index={1}
+          onIndexChange={onIndexChange}
+          label="Your year"
+          positionText="2 of 3"
+          actions={<button type="button">Skip</button>}
+        >
+          x
+        </ShSlides>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES, moveTo } },
+      ),
+    );
+    const props = calls.find((c) =>
+      String(c.className).split(" ").includes("sh-slides"),
+    ) as Recorded;
+    const direction = (code: number) => (props.onGamepadDirection as Handler)(press(code).event);
+    expect(direction(BUTTON_CODES.DIR_UP)).toBe(true);
+    expect(moveTo).toHaveBeenLastCalledWith(
+      host.container.querySelector(".sh-slides__actions button"),
+    );
+    expect(direction(BUTTON_CODES.DIR_LEFT)).toBe(false);
+    expect(direction(BUTTON_CODES.DIR_RIGHT)).toBe(false);
+    expect(direction(BUTTON_CODES.DIR_DOWN)).toBe(true);
+    expect(moveTo).toHaveBeenLastCalledWith(host.container.querySelector(".sh-slides"));
+    expect(onIndexChange).not.toHaveBeenCalled();
+  });
+
   it("lets a stop inside take OK and clicks through the host, moving only on its own", () => {
     const { MockFocusable, calls } = createMockFocusable();
     const skip = vi.fn();
