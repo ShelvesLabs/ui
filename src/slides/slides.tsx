@@ -1,6 +1,8 @@
-import type { MouseEvent, ReactNode, Ref } from "react";
-import { ShFocusable } from "../focus";
+import { type MouseEvent, type ReactNode, type Ref, useRef } from "react";
+import { ShFocusable, focusElement } from "../focus";
 import type { ShDirection, ShHints } from "../focus";
+import type { HostUiPort } from "../host-port";
+import { useSh } from "../provider";
 
 export interface ShSlideStripProps {
   count: number;
@@ -91,14 +93,30 @@ function halves(step: (by: -1 | 1) => boolean) {
   };
 }
 
+const focusedIn = (el: HTMLElement | null) => Boolean(el?.contains(el.ownerDocument.activeElement));
+
+// Up from the slides goes to the top line's first stop and down from there comes back; while the
+// focus is up there, left and right move along it and leave the slide as it is.
+function directions(p: ShSlidesProps, ui: HostUiPort) {
+  const step = stepper(p);
+  return (dir: ShDirection, line: HTMLElement | null): boolean => {
+    if (focusedIn(line)) return dir === "down" && focusElement(ui, line?.closest(".sh-slides"));
+    if (dir === "up") return focusElement(ui, line?.querySelector(STOPS));
+    return step(STEPS[dir]);
+  };
+}
+
 /**
  * One slide at a time, full in its place, with a strip of where it is: right, R1 and A move on,
- * left and L1 go back, and a pointer moves by the half of the slide it touches. A button or a stop
- * inside keeps its own presses and clicks. The slide comes in with a short entrance unless motion
- * is reduced.
+ * left and L1 go back, up reaches the top line's actions, and a pointer moves by the half of the
+ * slide it touches. A button or a stop inside keeps its own presses and clicks. The slide comes in
+ * with a short entrance unless motion is reduced.
  */
 export function ShSlides(p: ShSlidesProps) {
+  const { ui } = useSh();
+  const top = useRef<HTMLDivElement>(null);
   const step = stepper(p);
+  const move = directions(p, ui);
   return (
     <ShFocusable
       className="sh-slides"
@@ -106,7 +124,7 @@ export function ShSlides(p: ShSlidesProps) {
       aria-label={p.label}
       data-sh-motion={p.reducedMotion ? "reduced" : undefined}
       onActivate={(evt) => insideStop(evt) || step(1)}
-      onDirection={(dir) => step(STEPS[dir])}
+      onDirection={(dir) => move(dir, top.current)}
       onBumper={step}
       onCancel={p.onCancel}
       onOptions={p.onOptions}
@@ -118,7 +136,7 @@ export function ShSlides(p: ShSlidesProps) {
       <div className="sh-slides__top">
         <ShSlideStrip count={p.count} index={p.index} variant={p.variant} />
         {p.actions ? (
-          <div className="sh-slides__actions" onClick={keep}>
+          <div ref={top} className="sh-slides__actions" onClick={keep}>
             {p.actions}
           </div>
         ) : null}
