@@ -283,6 +283,12 @@ describe("Page shell", () => {
     expect(plain.hasAttribute("tabindex")).toBe(false);
   });
 
+  it("scrolls the header's controls clear of the client's header when they take the focus", () => {
+    expect(readCss("base.css")).toMatch(
+      /\.sh-page__header :where\(\*\) \{ scroll-margin-block-start: 48px; \}/,
+    );
+  });
+
   it("paints the client's page gradient", () => {
     expect(readCss("base.css")).toMatch(
       /background-image: var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\);/,

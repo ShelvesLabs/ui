@@ -274,6 +274,24 @@ describe("Declared settings", () => {
     ).toHaveLength(2);
   });
 
+  it("leaves out a field while its condition does not hold, and draws it once it does", () => {
+    const sized = { ...select, shownWhen: { field: "notes.enabled", is: [true] } };
+    const declaration: ShSettingsDeclaration = {
+      sections: [{ id: "general", label: "General", fields: [toggle, sized] }],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(<ShDeclaredSettings declaration={declaration} port={rec.port} />);
+    const drawn = () =>
+      Array.from(container.querySelectorAll("[data-sh-setting]"), (e) =>
+        e.getAttribute("data-sh-setting"),
+      );
+    expect(drawn()).toEqual(["notes.enabled"]);
+    rec.change("notes.enabled", true);
+    expect(drawn()).toEqual(["notes.enabled", "notes.size"]);
+    rec.change("notes.size", 5);
+    expect(drawn()).toEqual(["notes.enabled", "notes.size"]);
+  });
+
   it("fits a copy of the host member's shape as it is", () => {
     interface HostSettings {
       get(): Readonly<Record<string, boolean | number | string>>;

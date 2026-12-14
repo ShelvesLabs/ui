@@ -9,6 +9,12 @@ export interface ShDeclaredOption {
   readonly label: ShLocalizedText;
 }
 
+/** Holds while the declaration's field `field` has one of the values in `is`. */
+export interface ShDeclaredCondition {
+  readonly field: string;
+  readonly is: readonly ShSettingValue[];
+}
+
 /** One declared setting as the manifest describes it; the manifest's field fits as it is. */
 export interface ShDeclaredField {
   readonly id: string;
@@ -21,6 +27,9 @@ export interface ShDeclaredField {
   readonly max?: number;
   readonly step?: number;
   readonly maxLength?: number;
+  /** Drawn only while this holds, for a setting that means nothing in another mode; always
+   *  drawn without it. */
+  readonly shownWhen?: ShDeclaredCondition;
 }
 
 export interface ShDeclaredSection {

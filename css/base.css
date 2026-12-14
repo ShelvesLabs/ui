@@ -736,6 +736,7 @@
 :where([data-sh-plugin]) .sh-page__nav { flex: 0 0 var(--sh-nav-col-w); align-self: stretch; min-width: 0; background: var(--sh-nav-bg); }
 :where([data-sh-plugin]) .sh-page__main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-page__header { display: flex; align-items: center; gap: var(--sh-gap-lg); padding: 40px 24px 8px; }
+:where([data-sh-plugin]) .sh-page__header :where(*) { scroll-margin-block-start: 48px; }
 :where([data-sh-plugin]) .sh-page__title {
   flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -1116,6 +1117,14 @@
  * no box. */
 :where([data-sh-plugin]) .sh-modal-band {
   display: var(--sh-modal-band-display, block); max-height: 100cqh; padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;
+  scroll-padding-block-start: calc(var(--sh-lh-xl) + 24px);
+}
+/* The band's title stays at its top while the rest scrolls under it, so focus moving up never
+ * leaves it cut; its painted room above takes the band's padding. In the own look, where the body
+ * scrolls, it stays in place. */
+:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title {
+  position: var(--sh-modal-title-position, sticky); top: -24px; z-index: 1; margin-block-start: -24px; padding-block-start: 24px;
+  background: inherit;
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="full"] .sh-modal__actions { gap: var(--sh-modal-actions-gap, 28px); }
 

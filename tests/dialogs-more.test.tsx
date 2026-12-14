@@ -108,6 +108,16 @@ describe("Modal", () => {
     );
   });
 
+  it("keeps the full modal's title at the band's top while the rest scrolls, not in the own look", () => {
+    expect(readCss("base.css")).toMatch(
+      /\.sh-modal-band > \.sh-modal > \.sh-modal__title \{\s*position: var\(--sh-modal-title-position, sticky\); top: -24px;/,
+    );
+    expect(readCss("base.css")).toMatch(
+      /\.sh-modal-band \{[^}]*scroll-padding-block-start: calc\(var\(--sh-lh-xl\) \+ 24px\);/,
+    );
+    expect(ownLook()).toMatch(/--sh-modal-title-position: static;/);
+  });
+
   it("keeps the content 26 px inside a full card in the client's look, 24 in the own", () => {
     expect(readCss("base.css")).toMatch(
       /\.sh-modal\[data-sh-size="full"\] \{[^}]*padding: var\(--sh-modal-full-pad, 26px\);/,

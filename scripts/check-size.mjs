@@ -13,7 +13,7 @@ const LIMIT = 25 * KB;
 // table, the gallery and the disclosure pieces go only into the few plugins that draw them, and the React stand-in into every plugin that aliases it, so they
 // stay small.
 const ENTRY_LIMITS = {
-  index: 26 * KB,
+  index: 27 * KB,
   client: 20 * KB,
   charts: 8 * KB,
   items: 4 * KB,

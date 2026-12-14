@@ -294,8 +294,14 @@ export type {
   ShLogWindow,
 } from "./logs";
 
-export { ShDeclaredSetting, ShDeclaredSettings, pickLocalizedText } from "./settings";
+export {
+  ShDeclaredSetting,
+  ShDeclaredSettings,
+  pickLocalizedText,
+  useShHiddenSettings,
+} from "./settings";
 export type {
+  ShDeclaredCondition,
   ShDeclaredField,
   ShDeclaredFieldType,
   ShDeclaredOption,

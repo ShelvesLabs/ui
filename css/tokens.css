@@ -416,6 +416,7 @@
   --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
   --sh-modal-full-h: calc(100cqh - 2 * var(--sh-gap-lg));
   --sh-modal-full-pad: 24px;
+  --sh-modal-title-position: static;
   --sh-modal-actions-gap: var(--sh-gap-md);
 }
 :where([data-sh-look="client"]),
@@ -512,5 +513,6 @@
   --sh-modal-full-w: initial;
   --sh-modal-full-h: initial;
   --sh-modal-full-pad: initial;
+  --sh-modal-title-position: initial;
   --sh-modal-actions-gap: initial;
 }
