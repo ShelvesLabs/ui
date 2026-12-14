@@ -4,7 +4,7 @@ import type { ShSettingsPort } from "../host-port";
 import { ShDeclaredSetting } from "./declared-setting";
 import type { ShDeclaredSettingProps } from "./declared-setting";
 import { pickLocalizedText } from "./text";
-import type { ShDeclaredField, ShSettingsDeclaration } from "./types";
+import type { ShDeclaredCondition, ShDeclaredField, ShSettingsDeclaration } from "./types";
 
 export interface ShDeclaredSettingsProps extends Omit<ShDeclaredSettingProps, "field"> {
   /** The manifest's `settings`. */
@@ -20,8 +20,9 @@ function hiddenNow(declaration: ShSettingsDeclaration, port: ShSettingsPort): st
   const fields = fieldsOf(declaration);
   const values = port.get();
   const current = (id: string) => values[id] ?? fields.find((field) => field.id === id)?.default;
+  const holds = (condition: ShDeclaredCondition) => condition.is.includes(current(condition.field));
   const hidden = (field: ShDeclaredField) =>
-    field.shownWhen !== undefined && !field.shownWhen.is.includes(current(field.shownWhen.field));
+    field.shownWhen !== undefined && ![field.shownWhen].flat().every(holds);
   return fields
     .filter(hidden)
     .map((field) => field.id)
@@ -37,24 +38,25 @@ export function useShHiddenSettings(
   const subscribe = useCallback((changed: () => void) => port.subscribe(() => changed()), [port]);
   const read = () => hiddenNow(declaration, port);
   const joined = useSyncExternalStore(subscribe, read, read);
-  return useMemo(() => new Set(joined.split("\n")), [joined]);
+  return useMemo(() => (joined ? new Set(joined.split("\n")) : new Set<string>()), [joined]);
 }
 
 /** Every declared setting: the sections in the manifest's order, titled by their labels, with
- *  their fields in order, a field whose condition does not hold left out. The host and a plugin
- *  that draws its own settings use it alike. */
+ *  their fields in order, a field whose condition does not hold left out, and a section with
+ *  none left out whole. The host and a plugin that draws its own settings use it alike. */
 export function ShDeclaredSettings(p: ShDeclaredSettingsProps) {
   const { declaration, ...shared } = p;
   const hidden = useShHiddenSettings(declaration, p.port);
+  const shown = declaration.sections
+    .map((section) => ({ ...section, fields: section.fields.filter((f) => !hidden.has(f.id)) }))
+    .filter((section) => section.fields.length > 0);
   return (
     <>
-      {declaration.sections.map((section) => (
+      {shown.map((section) => (
         <ShSection key={section.id} title={pickLocalizedText(section.label, p.locale)}>
-          {section.fields
-            .filter((field) => !hidden.has(field.id))
-            .map((field) => (
-              <ShDeclaredSetting key={field.id} field={field} {...shared} />
-            ))}
+          {section.fields.map((field) => (
+            <ShDeclaredSetting key={field.id} field={field} {...shared} />
+          ))}
         </ShSection>
       ))}
     </>

@@ -27,9 +27,9 @@ export interface ShDeclaredField {
   readonly max?: number;
   readonly step?: number;
   readonly maxLength?: number;
-  /** Drawn only while this holds, for a setting that means nothing in another mode; always
-   *  drawn without it. */
-  readonly shownWhen?: ShDeclaredCondition;
+  /** Drawn only while this holds, or every one of these, for a setting that means nothing in
+   *  another mode; always drawn without it. */
+  readonly shownWhen?: ShDeclaredCondition | readonly ShDeclaredCondition[];
 }
 
 export interface ShDeclaredSection {

@@ -292,6 +292,32 @@ describe("Declared settings", () => {
     expect(drawn()).toEqual(["notes.enabled", "notes.size"]);
   });
 
+  it("draws a field only while every one of its conditions holds, and a section only with a field", () => {
+    const sized = {
+      ...select,
+      shownWhen: [
+        { field: "notes.enabled", is: [true] },
+        { field: "notes.title", is: ["", "Mine"] },
+      ],
+    };
+    const declaration: ShSettingsDeclaration = {
+      sections: [
+        { id: "general", label: "General", fields: [toggle, text] },
+        { id: "size", label: "Size", fields: [sized] },
+      ],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(<ShDeclaredSettings declaration={declaration} port={rec.port} />);
+    const sections = () => container.querySelectorAll(".sh-section").length;
+    expect(sections()).toBe(1);
+    rec.change("notes.enabled", true);
+    expect(sections()).toBe(2);
+    rec.change("notes.title", "Other");
+    expect(sections()).toBe(1);
+    rec.change("notes.title", "Mine");
+    expect(container.querySelector('[data-sh-setting="notes.size"]')).not.toBeNull();
+  });
+
   it("fits a copy of the host member's shape as it is", () => {
     interface HostSettings {
       get(): Readonly<Record<string, boolean | number | string>>;
