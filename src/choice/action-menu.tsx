@@ -9,6 +9,7 @@ import {
 } from "../focus";
 import type { ShDirection } from "../focus";
 import { ShIcon } from "../icons";
+import { anchorOf } from "./dropdown";
 import { useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 
@@ -45,7 +46,7 @@ const noop = () => undefined;
 
 // Needs all three menu members; false when one is missing. A submenu needs the client's branch
 // member, which the port does not hold, so a menu with one is always the library's own.
-function openHostMenu(ctx: ShContextValue, p: ShActionMenuOptions): boolean {
+function openHostMenu(ctx: ShContextValue, p: ShActionMenuOptions, target: unknown): boolean {
   const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
   if (!openMenu || !ActionMenu || !ActionMenuItem) return false;
   if (p.actions.some((a) => a.actions)) return false;
@@ -53,7 +54,7 @@ function openHostMenu(ctx: ShContextValue, p: ShActionMenuOptions): boolean {
     createElement(ActionMenuItem as AnyComponent, { key, disabled, onSelected }, label);
   const items = p.actions.map((a) => item(a.id, a.label, () => a.onSelect?.(), a.disabled));
   if (p.closeLabel) items.push(item("close", p.closeLabel, noop));
-  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items));
+  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items), target);
   return true;
 }
 
@@ -89,9 +90,9 @@ export function useShActionMenu(p: ShActionMenuOptions) {
     focusElement(ui, triggerRef.current);
     setExpanded(false);
   };
-  const open = () => {
+  const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, p)) setExpanded(true);
+    else if (!openHostMenu(ctx, p, triggerRef.current ?? anchorOf(evt))) setExpanded(true);
   };
   const pick = (a: ShMenuAction) => {
     close();

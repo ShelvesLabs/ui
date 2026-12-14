@@ -25,6 +25,7 @@ const trigger = (el: HTMLElement) => el.querySelector(".sh-circle-btn") as HTMLE
 // The client's three menu members, recording the menu it is asked to open.
 function hostMenu() {
   const opened: ReactElement[] = [];
+  const targets: unknown[] = [];
   const ActionMenu = (p: { label?: string; children?: ReactNode }) => (
     <div data-title={p.label}>{p.children}</div>
   );
@@ -35,10 +36,13 @@ function hostMenu() {
     choice: {
       ActionMenu,
       ActionMenuItem,
-      openMenu: (m: unknown) => void opened.push(m as ReactElement),
+      openMenu: (m: unknown, target?: unknown) => {
+        opened.push(m as ReactElement);
+        targets.push(target);
+      },
     },
   };
-  return { ui, opened };
+  return { ui, opened, targets };
 }
 
 describe("Pickers", () => {
@@ -259,6 +263,27 @@ describe("Action menus", () => {
     expect(run.mock.calls).toEqual([["top"]]);
     expect(container.querySelector("[role='menu']")).toBeNull();
     expect(document.activeElement).toBe(trigger(container));
+  });
+
+  it("opens the client's menu at the element the activation came from", () => {
+    const { ui, opened, targets } = hostMenu();
+    const { calls, MockFocusable } = createMockFocusable();
+    const focus = { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES };
+    const { container } = render(
+      withProvider(
+        <>
+          <ShDropdownRow label="Mode" menuTitle="Mode" value="a" onChange={noop} options={[]} />
+          {menu([{ id: "edit", label: "Edit" }])}
+        </>,
+        { ...ui, focus },
+      ),
+    );
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    const openRow = calls.find((c) => c["aria-haspopup"] === "listbox")?.onActivate;
+    act(() => (openRow as (e: unknown) => void)({ currentTarget: row }));
+    act(() => (calls.find((c) => c["aria-haspopup"] === "menu")?.onActivate as () => void)());
+    expect(opened).toHaveLength(2);
+    expect(targets).toEqual([row, trigger(container)]);
   });
 
   it("opens its own menu for a submenu even with the client's menu members", () => {

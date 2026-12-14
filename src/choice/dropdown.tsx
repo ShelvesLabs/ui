@@ -41,8 +41,15 @@ type AnyComponent = ComponentType<Record<string, unknown>>;
 const markCurrent = <T,>(o: ShChoiceOption<T>, value: T) =>
   Object.is(o.value, value) ? `✓\u00a0${o.label}` : o.label;
 
+// The element an activation came from: the client's menu opens there, as its own dropdown's
+// list does.
+export function anchorOf(evt: unknown): unknown {
+  const target = (evt as { currentTarget?: unknown } | undefined)?.currentTarget;
+  return typeof target === "object" && target !== null ? target : undefined;
+}
+
 // Needs all three menu members; false when one is missing.
-function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
+function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>, target: unknown): boolean {
   const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
   if (!openMenu || !ActionMenu || !ActionMenuItem) return false;
   const items = p.options.map((o, i) =>
@@ -52,7 +59,7 @@ function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
       markCurrent(o, p.value),
     ),
   );
-  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items));
+  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items), target);
   return true;
 }
 
@@ -71,7 +78,8 @@ function triggerBefore(list: HTMLElement | null): Element | null {
 }
 
 /**
- * Picker behavior: `open()` shows the host's context menu, else toggles the inline `list`, which
+ * Picker behavior: `open()` shows the host's context menu at the element the activation came
+ * from, else toggles the inline `list`, which
  * takes focus when it opens and gives it back to the element right before it when it closes.
  * `triggerProps` go on the trigger: B on it closes the open list.
  */
@@ -87,9 +95,9 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
     focusElement(ui, triggerBefore(listRef.current));
     setExpanded(false);
   };
-  const open = () => {
+  const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, p)) setExpanded(true);
+    else if (!openHostMenu(ctx, p, anchorOf(evt))) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList
