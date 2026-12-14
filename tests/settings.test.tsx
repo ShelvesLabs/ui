@@ -1,7 +1,12 @@
 import { act } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { ShDeclaredSetting, ShDeclaredSettings, pickLocalizedText } from "../src";
+import {
+  ShDeclaredSetting,
+  ShDeclaredSettings,
+  pickLocalizedText,
+  useShShownSections,
+} from "../src";
 import type {
   HostUiPort,
   ShDeclaredField,
@@ -316,6 +321,25 @@ describe("Declared settings", () => {
     expect(sections()).toBe(1);
     rec.change("notes.title", "Mine");
     expect(container.querySelector('[data-sh-setting="notes.size"]')).not.toBeNull();
+  });
+
+  it("gives a caller that draws the sections itself the ones with a field to show", () => {
+    const sized = { ...select, shownWhen: { field: "notes.enabled", is: [true] } };
+    const declaration: ShSettingsDeclaration = {
+      sections: [
+        { id: "general", label: "General", fields: [toggle] },
+        { id: "size", label: "Size", fields: [sized] },
+      ],
+    };
+    const rec = recordingPort({});
+    function Own() {
+      const sections = useShShownSections(declaration, rec.port);
+      return <p>{sections.map((section) => `${section.id}:${section.fields.length}`).join(" ")}</p>;
+    }
+    const { container } = draw(<Own />);
+    expect(container.textContent).toBe("general:1");
+    rec.change("notes.enabled", true);
+    expect(container.textContent).toBe("general:1 size:1");
   });
 
   it("fits a copy of the host member's shape as it is", () => {

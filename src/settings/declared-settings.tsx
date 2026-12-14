@@ -41,15 +41,24 @@ export function useShHiddenSettings(
   return useMemo(() => (joined ? new Set(joined.split("\n")) : new Set<string>()), [joined]);
 }
 
+/** The declared sections in the manifest's order, each with the fields whose `shownWhen` holds now
+ *  and none left empty, for a caller that draws the sections itself; redrawn when that changes. */
+export function useShShownSections(
+  declaration: ShSettingsDeclaration,
+  port: ShSettingsPort,
+): ShSettingsDeclaration["sections"] {
+  const hidden = useShHiddenSettings(declaration, port);
+  return declaration.sections
+    .map((section) => ({ ...section, fields: section.fields.filter((f) => !hidden.has(f.id)) }))
+    .filter((section) => section.fields.length > 0);
+}
+
 /** Every declared setting: the sections in the manifest's order, titled by their labels, with
  *  their fields in order, a field whose condition does not hold left out, and a section with
  *  none left out whole. The host and a plugin that draws its own settings use it alike. */
 export function ShDeclaredSettings(p: ShDeclaredSettingsProps) {
   const { declaration, ...shared } = p;
-  const hidden = useShHiddenSettings(declaration, p.port);
-  const shown = declaration.sections
-    .map((section) => ({ ...section, fields: section.fields.filter((f) => !hidden.has(f.id)) }))
-    .filter((section) => section.fields.length > 0);
+  const shown = useShShownSections(declaration, p.port);
   return (
     <>
       {shown.map((section) => (

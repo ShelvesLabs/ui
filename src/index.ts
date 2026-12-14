@@ -299,6 +299,7 @@ export {
   ShDeclaredSettings,
   pickLocalizedText,
   useShHiddenSettings,
+  useShShownSections,
 } from "./settings";
 export type {
   ShDeclaredCondition,
