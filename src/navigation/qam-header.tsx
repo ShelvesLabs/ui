@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { ShActionGroup } from "../controls";
 import type { ShHeaderAction } from "../controls";
 
+/** Props of {@link ShQamHeader}. */
 export interface ShQamHeaderProps {
+  /** The panel's title. */
   title: ReactNode;
   /** Square icon buttons on the right (list, bell with counter, settings...). */
   actions?: ReadonlyArray<ShHeaderAction>;

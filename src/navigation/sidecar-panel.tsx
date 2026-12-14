@@ -2,13 +2,17 @@ import type { ReactNode } from "react";
 import { ShFocusable, TabArea, useTabArea } from "../focus";
 import { cx } from "../kernel";
 
+/** Props of {@link ShSidecarPanel}. */
 export interface ShSidecarPanelProps {
   /** Usually a ShSidecarTabs. */
   tabs: ReactNode;
   /** Optional row under the tabs (filters, search); its controls form one D-pad row. */
   toolbar?: ReactNode;
+  /** The scrolling body under the toolbar. */
   children?: ReactNode;
+  /** Accessible name of the panel region. */
   ariaLabel?: string;
+  /** Extra class on the panel. */
   className?: string;
 }
 

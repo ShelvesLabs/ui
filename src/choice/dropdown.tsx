@@ -13,21 +13,27 @@ import { ShIcon } from "../icons";
 import { ShRow, ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
 
+/** One option of a dropdown or an action list; `value` is what {@link ShChoiceProps} reports. */
 export interface ShChoiceOption<T = string> {
   /** Any value; the current option is the one whose value is the same value (`Object.is`). */
   value: T;
+  /** The option's text. */
   label: string;
   /** Drawn before the label in the library's own list; the client's menu shows the label alone. */
   icon?: ReactNode;
   /** Up to two lines under the label, in the library's own list only. */
   description?: string;
+  /** Shown but not selectable. */
   disabled?: boolean;
 }
 
+/** What the dropdowns share: the options, the current value and the change. */
 export interface ShChoiceProps<T = string> {
   /** Usually more than 4 options; 2 to 4 belong in ShSegmented. */
   options: ReadonlyArray<ShChoiceOption<T>>;
+  /** The current value, matched to an option's value with `Object.is`. */
   value: T;
+  /** Gets the value of the option picked. */
   onChange: (value: T) => void;
   /** Title of the host context menu and accessible name of the inline list. */
   menuTitle: string;
@@ -175,6 +181,7 @@ function ChoiceOption<T>(p: {
   );
 }
 
+/** Props of {@link ShDropdownRow}: the choice and a row's props. */
 export type ShDropdownRowProps<T = string> = ShChoiceProps<T> &
   Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
 
@@ -197,7 +204,9 @@ export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
   );
 }
 
+/** Props of {@link ShDropdownChip}. */
 export interface ShDropdownChipProps<T = string> extends ShChoiceProps<T> {
+  /** Drawn before the label and the value. */
   icon?: ReactNode;
   /** A small uppercase label before the value ("Order by"). */
   label?: ReactNode;
@@ -228,9 +237,11 @@ export function ShDropdownChip<T>(p: ShDropdownChipProps<T>) {
   );
 }
 
+/** Props of {@link ShDropdownBox}. */
 export interface ShDropdownBoxProps<T = string> extends ShChoiceProps<T> {
   /** Width in px; the value's width by default. */
   width?: number;
+  /** The box runs nothing. */
   disabled?: boolean;
 }
 

@@ -4,19 +4,33 @@ import type { ShLook } from "../kernel";
  *  cannot read is absent. `OK`, `CANCEL`, `SECONDARY` and `OPTIONS` are A, B, X and Y.
  *  The library names a press by them. */
 export interface ButtonCodesPort {
+  /** A, the confirm press. */
   readonly OK?: number;
+  /** B, the cancel press. */
   readonly CANCEL?: number;
+  /** X. */
   readonly SECONDARY?: number;
+  /** Y. */
   readonly OPTIONS?: number;
+  /** D-pad up. */
   readonly DIR_UP?: number;
+  /** D-pad down. */
   readonly DIR_DOWN?: number;
+  /** D-pad left. */
   readonly DIR_LEFT?: number;
+  /** D-pad right. */
   readonly DIR_RIGHT?: number;
+  /** L1. */
   readonly BUMPER_LEFT?: number;
+  /** R1. */
   readonly BUMPER_RIGHT?: number;
+  /** L2. */
   readonly TRIGGER_LEFT?: number;
+  /** R2. */
   readonly TRIGGER_RIGHT?: number;
+  /** The View button. */
   readonly SELECT?: number;
+  /** The menu button (≡). */
   readonly START?: number;
 }
 
@@ -27,6 +41,7 @@ export interface ButtonCodesPort {
  * props; the wrappers of `@shelveslabs/ui/client` pass them.
  */
 export interface HostUiPort {
+  /** Focus and gamepad navigation members. */
   readonly focus?: {
     /** The client's gamepad-focusable wrapper (props: onActivate, focusClassName, flow-children...). */
     readonly FocusTarget?: unknown;
@@ -35,6 +50,7 @@ export interface HostUiPort {
     /** The client's button codes, used to read D-pad and bumper presses. */
     readonly buttonCodes?: unknown;
   };
+  /** Modal stack members. */
   readonly dialogs?: {
     /** Opens a dialog element through the host's modal stack. */
     readonly open?: (dialog: unknown) => unknown;
@@ -43,6 +59,7 @@ export interface HostUiPort {
     /** The client's confirmation dialog (props: strTitle, strDescription, onOK, onCancel...). */
     readonly ConfirmPrompt?: unknown;
   };
+  /** Menu and picker members. */
   readonly choice?: {
     /** Opens an action menu element (an `ActionMenu` with `ActionMenuItem`s), optionally anchored
      *  to a target. */
@@ -55,6 +72,7 @@ export interface HostUiPort {
     readonly Picker?: unknown;
     readonly PickerRow?: unknown;
   };
+  /** The client's rows and buttons, which the wrappers of `@shelveslabs/ui/client` draw. */
   readonly controls?: {
     readonly ActionButton?: unknown;
     readonly LabeledRow?: unknown;
@@ -62,14 +80,17 @@ export interface HostUiPort {
     readonly SliderRow?: unknown;
     readonly TextInput?: unknown;
   };
+  /** The client's page frames. */
   readonly page?: {
     readonly ContentArea?: unknown;
     readonly ControlGroup?: unknown;
     readonly TabStrip?: unknown;
   };
+  /** Loading and progress members. */
   readonly feedback?: {
     readonly LoadingIndicator?: unknown;
   };
+  /** Text members. */
   readonly text?: {
     readonly RichText?: unknown;
   };

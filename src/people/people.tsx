@@ -5,10 +5,13 @@ import { ShFocusable } from "../focus";
 /** `active` is in an activity the caller names, such as a game. */
 export type ShPresence = "online" | "active" | "away" | "offline";
 
+/** Props of {@link ShAvatar}. */
 export interface ShAvatarProps {
   /** The person's name: the initials without an image, and the avatar's name. */
   name: string;
+  /** The picture's address; the initials show when it is absent or fails to load. */
   src?: string;
+  /** Draws an edge in the presence's tone; `offline` draws none. */
   presence?: ShPresence;
   /** The presence in words, added to the avatar's name ("Online"). */
   presenceText?: string;
@@ -48,25 +51,37 @@ export function ShAvatar(p: ShAvatarProps) {
   );
 }
 
+/** A person as the plugin knows them; the library keeps no people of its own. */
 export interface ShPerson {
+  /** Stable key of the person. */
   id: string;
+  /** Display name; the avatar's initials come from it. */
   name: string;
+  /** Address of the picture. */
   avatar?: string;
+  /** The person's presence, which tones the name and the avatar's edge. */
   presence: ShPresence;
   /** The status line: the activity, or when they were last seen. */
   status?: ReactNode;
 }
 
+/** Props of {@link ShPersonRow}. */
 export interface ShPersonRowProps {
+  /** The person the row shows. */
   person: ShPerson;
   /** At the row's end, such as a count or a mark. */
   after?: ReactNode;
+  /** Runs on A; the row is a plain stop without it. */
   onActivate?: () => void;
+  /** Runs on the secondary button (X). */
   onSecondary?: () => void;
+  /** Runs on the options button (Y). */
   onOptions?: () => void;
   /** Footer texts of the buttons that have an action. */
   okLabel?: string;
+  /** Footer text of the secondary button. */
   secondaryLabel?: string;
+  /** Footer text of the options button. */
   optionsLabel?: string;
 }
 
@@ -95,18 +110,25 @@ export function ShPersonRow(p: ShPersonRowProps) {
   );
 }
 
+/** A titled group of people in a {@link ShPersonList}. */
 export interface ShPeopleGroup {
+  /** Stable key of the group. */
   id: string;
+  /** Header text; the group's count follows it. */
   title: ReactNode;
+  /** The people, in the order they are drawn. */
   people: ReadonlyArray<ShPerson>;
   /** Shown when the group has nobody; without it an empty group shows only its header. */
   emptyText?: ReactNode;
 }
 
+/** Props of {@link ShPersonList}. */
 export interface ShPersonListProps {
+  /** The groups, in the order they are drawn. */
   groups: ReadonlyArray<ShPeopleGroup>;
   /** Draws each person's row; a plain row by default. */
   row?: (person: ShPerson) => ReactNode;
+  /** Accessible name of the list. */
   label: string;
 }
 

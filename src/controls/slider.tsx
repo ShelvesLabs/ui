@@ -6,19 +6,29 @@ import { cx } from "../kernel";
 
 /** A labelled stop of a slider. */
 export interface ShSliderMark {
+  /** Where the stop sits, within the slider's range. */
   value: number;
+  /** The text under the stop. */
   label: ReactNode;
 }
 
+/** Props of {@link ShSliderRow}. */
 export interface ShSliderRowProps {
+  /** The row's title. */
   label: ReactNode;
+  /** A line under the title. */
   description?: ReactNode;
   /** Drawn before the track, which gets shorter by its width. */
   icon?: ReactNode;
+  /** The current value, from `min` to `max`. */
   value: number;
+  /** The lowest value. */
   min: number;
+  /** The highest value. */
   max: number;
+  /** The distance between values; any value in range when omitted. */
   step?: number;
+  /** Gets the new value, snapped to `step`. */
   onChange: (value: number) => void;
   /** Text of the value on the first line (e.g. "120%"); defaults to the number. */
   formatValue?: (value: number) => string;
@@ -31,6 +41,7 @@ export interface ShSliderRowProps {
   defaultMark?: number;
   /** The value `SECONDARY` sets back, with `resetLabel` as its footer text. */
   defaultValue?: number;
+  /** Footer text for the press that sets `defaultValue` back. */
   resetLabel?: string;
   /** The line under the row, as a row's. */
   line?: "thin" | "thick" | "none" | "top";
@@ -38,14 +49,18 @@ export interface ShSliderRowProps {
   scale?: "ends" | "none";
   /** The labels under both ends of the track; default to the formatted min and max. */
   minLabel?: ReactNode;
+  /** The label under the end of the track; the formatted `max` by default. */
   maxLabel?: ReactNode;
   /** `inline` draws the track at the row's end, between the label and the value, with no ends or
    *  marks under it. */
   layout?: "inline";
   /** Separate focus targets after the row (the eye that pins it to the QAM). */
   after?: ReactNode;
+  /** Nesting level; defaults to the level set by a parent toggle row. */
   indent?: number;
+  /** The slider runs nothing. */
   disabled?: boolean;
+  /** Added to the row. */
   className?: string;
 }
 

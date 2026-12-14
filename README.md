@@ -15,10 +15,11 @@ pointer mode enlarges targets to 44 px.
 ## Install
 
 ```sh
-npm install @shelveslabs/ui   # or: pnpm add @shelveslabs/ui
+pnpm add @shelveslabs/ui@next   # or: npm install @shelveslabs/ui@next
 ```
 
-React 18 or newer is an optional peer dependency, provided by the host.
+This is a pre-release, so it installs from the `next` tag. React 18 or newer is an optional peer
+dependency, provided by the host.
 
 | Entry | What it is |
 |---|---|
@@ -68,6 +69,34 @@ cannot import CSS, pass `css={libraryCss}` (from `@shelveslabs/ui/css-text`) to 
 call `ensureStyles(document, libraryCss)` from `@shelveslabs/ui/vanilla` without React. Nested
 roots, and the dialogs a root opens on the host's modal stack, hold the same stylesheet in the
 document they are drawn in.
+
+## Declared settings
+
+A plugin that lists its settings in its manifest gets them drawn by `ShDeclaredSettings`: sections,
+labels and rows for each field type. A field with `shownWhen` is drawn only while another field holds
+one of the values it names (or every one of several conditions does), so a setting that means nothing in one mode stays
+out of the way. The field's default counts while nothing is stored.
+
+```ts
+const settings = {
+  sections: [
+    {
+      id: "sync",
+      label: "Sync",
+      fields: [
+        { id: "mode", type: "select", label: "Mode", default: "auto",
+          options: [{ value: "auto", label: "Automatic" }, { value: "manual", label: "Manual" }] },
+        { id: "interval", type: "slider", label: "Interval", default: 10, min: 1, max: 60,
+          shownWhen: { field: "mode", is: ["auto"] } },
+      ],
+    },
+  ],
+};
+```
+
+A caller that draws the settings itself uses `useShShownSections(declaration, port)` for the
+sections with their visible fields, or `useShHiddenSettings(declaration, port)` for the ids of the
+fields to leave out; both redraw when a stored value changes.
 
 ## Looks and corners
 
@@ -212,5 +241,4 @@ the origin of each icon and the license texts. Every built JS file starts with a
 that points to that file, so a bundle that embeds the library must ship the notices too.
 
 More in the JSDoc of each export, the headers of `css/tokens.css` and `css/base.css`, and
-[UI and settings](https://shelveslabs.github.io/developers/new-plugin/ui-and-settings/) on the
-organization's site.
+the [reference](https://shelveslabs.github.io/ui/).

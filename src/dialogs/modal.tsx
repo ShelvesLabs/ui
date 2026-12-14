@@ -20,8 +20,20 @@ import {
 } from "../provider";
 import type { ShContextValue, ShDialogContent, ShDialogHandle, ShDialogPlace } from "../provider";
 
+/**
+ * Props of {@link ShModal}.
+ *
+ * @example
+ * ```tsx
+ * <ShModal title="Rename" onCancel={close} actions={<ShButton shape="wide" onActivate={close}>Done</ShButton>}>
+ *   <ShTextField id="name" label="Name" value={name} onChange={setName} />
+ * </ShModal>
+ * ```
+ */
 export interface ShModalProps {
+  /** The dialog's heading. */
   title: ReactNode;
+  /** A line under the heading. */
   description?: ReactNode;
   /** Free content (search, list of choices, fields); it scrolls while the rest stays, but for a
    *  full modal in the client's look, which scrolls whole. */

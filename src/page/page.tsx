@@ -4,6 +4,7 @@ import { ShIcon } from "../icons";
 import { ShActionGroup, ShCircleButton } from "../controls";
 import type { ShBackProps, ShHeaderAction } from "../controls";
 
+/** Props of {@link ShPageShell}; the back button shows when `onBack` is given. */
 export type ShPageShellProps = ShBackProps & {
   title: ReactNode;
   /** Content between the title and the round buttons (level chip, Save/Discard). */

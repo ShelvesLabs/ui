@@ -7,20 +7,27 @@ import type { ShChoiceOption } from "../choice";
 import { ShModal } from "../dialogs";
 import { useOpening } from "./opening";
 
+/** The texts of a tag picker; the library has none of its own. */
 export interface ShTagPickerTexts {
+  /** Text of the button that opens the list of options. */
   add: string;
   /** The name of a chip's remove action ("Remove Racing"). */
   remove: (label: string) => string;
+  /** Text of the button that closes the list. */
   done: string;
 }
 
+/** Props of {@link ShTagPicker}. */
 export interface ShTagPickerProps<T = string> {
   /** Accessible name of the chips and title of the list. */
   label: string;
+  /** The values that can be chosen, each with its label. */
   options: ReadonlyArray<ShChoiceOption<T>>;
   /** The chosen values, in the order they were added. */
   value: ReadonlyArray<T>;
+  /** Runs with the whole list after each add or remove. */
   onChange: (value: T[]) => void;
+  /** The picker's texts. */
   texts: ShTagPickerTexts;
   /** How many can be chosen at most. */
   max?: number;
@@ -85,7 +92,18 @@ function TagList<T>(p: ShTagPickerProps<T> & { close?: () => void; inPlace?: boo
   );
 }
 
-/** The chosen items as removable chips, and an add chip that opens every option to tick. */
+/**
+ * The chosen items as removable chips, and an add chip that opens every option to tick.
+ *
+ * @example
+ * <ShTagPicker
+ *   label="Genres"
+ *   options={[{ value: "racing", label: "Racing" }]}
+ *   value={genres}
+ *   onChange={setGenres}
+ *   texts={{ add: "Add", remove: (l) => `Remove ${l}`, done: "Done" }}
+ * />
+ */
 export function ShTagPicker<T>(p: ShTagPickerProps<T>) {
   const add = useRef<HTMLElement>(null);
   const opening = useOpening(add);

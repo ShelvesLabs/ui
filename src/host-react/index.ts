@@ -41,5 +41,5 @@ export {
   version,
 } from "./core";
 
-// `import React from "react"` reads the same members.
+/** The same members as a namespace, for `import React from "react"`. */
 export default react;

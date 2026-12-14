@@ -1,8 +1,10 @@
+/** Props of {@link ShHairline}. */
 export interface ShHairlineProps {
   /** `thin` (1 px) by default, or `thick` (1.5 px). */
   weight?: "thin" | "thick";
   /** Inset from both ends by the side inset, as a row's line is. */
   inset?: boolean;
+  /** Draws the line upright, between side-by-side pieces. */
   vertical?: boolean;
 }
 

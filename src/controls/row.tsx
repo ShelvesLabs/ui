@@ -10,16 +10,23 @@ import { ShDot } from "./chip";
 
 /** A button in place of a row's control: the row's only focus stop. */
 export interface ShRowAction {
+  /** The button's text. */
   label: ReactNode;
+  /** Runs when the button is pressed. */
   onActivate: () => void;
+  /** The button's look; `secondary` by default. */
   variant?: "secondary" | "primary" | "danger";
+  /** Still a focus stop, drawn faded, and runs nothing. */
   disabled?: boolean;
 }
 
+/** Props of {@link ShRow}, which the other rows take as well. */
 export interface ShRowProps {
+  /** The row's title. */
   label: ReactNode;
   /** Short line under the label. */
   description?: ReactNode;
+  /** Drawn before the label. */
   icon?: ReactNode;
   /** Right-side control inside the activatable area (switch, value, chevron). */
   control?: ReactNode;
@@ -35,33 +42,49 @@ export interface ShRowProps {
   line?: "thin" | "thick" | "none" | "top";
   /** Nesting level; defaults to the level set by a parent toggle row. */
   indent?: number;
+  /** Draws the row faded, as for something off, but still reachable. */
   dim?: boolean;
+  /** Announced as disabled; the row runs nothing. */
   disabled?: boolean;
+  /** Marks the row as the chosen one of a list. */
   selected?: boolean;
   /** Focusable without an action (read-only rows in long lists). */
   focusable?: boolean;
+  /** A, click, Enter or Space on the row. */
   onActivate?: () => void;
+  /** X on the row. */
   onSecondary?: () => void;
+  /** Y on the row. */
   onOptions?: () => void;
   /** B or Escape on the activation target. */
   onCancel?: () => void;
   /** Every press on the activation target through the host, as `ShFocusable` takes it. */
   onPress?: (press: ShPress) => boolean;
+  /** Footer hint for X. */
   secondaryLabel?: string;
+  /** Footer hint for Y. */
   optionsLabel?: string;
   /** Footer text for A on the activation target. */
   okLabel?: string;
   /** The activation target, or the action's button, takes the focus once when it mounts. */
   autoFocus?: boolean;
+  /** D-pad on the row; return true when handled, which stops focus from moving. */
   onDirection?: (dir: ShDirection) => boolean;
+  /** ARIA role of the row, for a row that is a switch, a checkbox or a radio. */
   role?: string;
+  /** Checked state announced with `role`. */
   ariaChecked?: boolean;
+  /** Accessible name when the label is not plain text. */
   ariaLabel?: string;
   /** For rows that open a picker. */
   ariaHasPopup?: "listbox" | "menu" | "dialog";
+  /** Whether what the row opens is open. */
   ariaExpanded?: boolean;
+  /** A state drawn on the row: `ok`, `warning`, `danger`, `off` or `update`. */
   state?: ShState;
+  /** Added to the row. */
   className?: string;
+  /** Content under the row, inside its group. */
   children?: ReactNode;
 }
 
@@ -170,12 +193,15 @@ export function ShSwitch(props: { checked: boolean }) {
   );
 }
 
+/** Props of {@link ShToggleRow}. */
 export interface ShToggleRowProps
   extends Omit<
     ShRowProps,
     "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"
   > {
+  /** Whether the switch is on. */
   checked: boolean;
+  /** Gets the next value when the row is activated. */
   onChange: (next: boolean) => void;
   /** Child rows, shown one level deeper and only while this toggle is on. */
   children?: ReactNode;
@@ -213,12 +239,15 @@ export function ShTickBox(props: { checked: boolean }) {
   );
 }
 
+/** Props of {@link ShTickRow}. */
 export interface ShTickRowProps
   extends Omit<
     ShRowProps,
     "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"
   > {
+  /** Whether the box is ticked. */
   checked: boolean;
+  /** Gets the next value when the row is activated. */
   onChange: (next: boolean) => void;
 }
 
@@ -236,7 +265,9 @@ export function ShTickRow(props: ShTickRowProps) {
   );
 }
 
+/** Props of {@link ShValueRow}. */
 export interface ShValueRowProps extends Omit<ShRowProps, "control" | "action"> {
+  /** The value shown at the row's end. */
   value: ReactNode;
   /** In a box with an arrow (opens a list); otherwise plain text. */
   pill?: boolean;
@@ -254,6 +285,7 @@ export function ValueBox(props: { children: ReactNode }) {
   );
 }
 
+/** A row that shows a value at its end, as plain text, monospaced or in a box with an arrow. */
 export function ShValueRow(props: ShValueRowProps) {
   const { value, pill, mono, ...row } = props;
   const control = pill ? (
@@ -264,14 +296,17 @@ export function ShValueRow(props: ShValueRowProps) {
   return <ShRow {...row} control={control} />;
 }
 
+/** Props of {@link ShNavRow}. */
 export interface ShNavRowProps extends Omit<ShRowProps, "control" | "action"> {
   /** Short text before the chevron ("2 on", "off"). */
   meta?: ReactNode;
   /** The state of what the row opens, as a dot before the chevron; it needs `stateLabel`. */
   state?: ShState;
+  /** What the dot says in words; the dot is drawn only with it. */
   stateLabel?: string;
 }
 
+/** A row that opens a page: a short text and a state before the chevron. */
 export function ShNavRow(props: ShNavRowProps) {
   const { meta, stateLabel, ...row } = props;
   const control = (

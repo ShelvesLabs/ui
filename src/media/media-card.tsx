@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShArtBox } from "./art-box";
 
+/** Props of {@link ShMediaCard}. */
 export interface ShMediaCardProps {
   /** The art's address; without it, or when it fails, the title is drawn over the box. */
   art?: string;
@@ -18,6 +19,7 @@ export interface ShMediaCardProps {
   caption?: ReactNode;
   /** A body under the art, for a card in a gallery. */
   description?: ReactNode;
+  /** Tags in the card's body; with a description they make a card for a gallery. */
   tags?: ReactNode;
   /** An icon tile over the art's bottom start corner. */
   icon?: ReactNode;
@@ -27,10 +29,15 @@ export interface ShMediaCardProps {
   width?: number;
   /** Accessible name when the title is not plain text. */
   label?: string;
+  /** A, click, Enter or Space on the card. */
   onActivate?: () => void;
+  /** X on the card. */
   onSecondary?: () => void;
+  /** Y on the card. */
   onOptions?: () => void;
+  /** Footer hint for X. */
   secondaryLabel?: string;
+  /** Footer hint for Y. */
   optionsLabel?: string;
 }
 

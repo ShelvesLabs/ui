@@ -54,6 +54,7 @@ const PATHS = {
   ),
 } satisfies Record<string, ReactNode>;
 
+/** The names {@link ShIcon} draws. */
 export type ShIconName = keyof typeof PATHS;
 
 /** A built-in outline icon, hidden from assistive tech; any other icon is passed as a node. */

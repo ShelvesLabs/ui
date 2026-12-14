@@ -3,6 +3,7 @@ import type { CSSProperties, ReactNode } from "react";
 const held = (level: number) => Math.min(1, Math.max(0, Number.isFinite(level) ? level : 0));
 const percent = (level: number) => Math.round(held(level) * 100);
 
+/** Props of {@link ShLevelIndicator}. */
 export interface ShLevelIndicatorProps {
   /** Between 0 and 1. */
   level: number;
@@ -10,6 +11,7 @@ export interface ShLevelIndicatorProps {
   label: string;
   /** At or under it the fill takes the warning tone; 0.2 by default. */
   low?: number;
+  /** Draws a bolt over the fill. */
   charging?: boolean;
   /** Writes the percentage beside it, in the caller's words ("80%"). */
   text?: ReactNode;
@@ -35,9 +37,11 @@ export function ShLevelIndicator(p: ShLevelIndicatorProps) {
   );
 }
 
+/** Props of {@link ShLevelMeter}. */
 export interface ShLevelMeterProps {
   /** Between 0 and 1, as the caller last measured it. */
   level: number;
+  /** Accessible name of the meter. */
   label: string;
   /** How many segments; 10 by default. */
   segments?: number;

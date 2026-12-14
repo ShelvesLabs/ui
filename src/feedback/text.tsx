@@ -7,9 +7,11 @@ const STYLES = {
   paragraph: "sh-text-body",
 } as const;
 
+/** Props of {@link ShTextBlock}. */
 export interface ShTextBlockProps {
   /** `paragraph` by default. */
   kind?: keyof typeof STYLES;
+  /** The text. */
   children?: ReactNode;
 }
 

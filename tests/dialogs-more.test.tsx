@@ -74,6 +74,19 @@ describe("Modal", () => {
     expect([...modalRules, own].join("\n")).not.toMatch(/\d(vh|vw|dvh|svh|lvh)\b/);
   });
 
+  it("centers a dialog the stack holds in its place, not a full one nor one in a host's box", () => {
+    const base = readCss("base.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const stacked = ':where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band))';
+    const rules = base.split(stacked).slice(1);
+    expect(rules).toHaveLength(2);
+    expect(rules[0]).toMatch(/^ \{ min-height: 100cqh; align-content: center; \}/);
+    expect(base).toMatch(/@container \(height >= 0px\) \{\s*$/m);
+    expect(rules[1]).toMatch(/^ \{ min-height: 0; \}/);
+    // The root stays a block: no other rule lays out a root on the modal surface.
+    expect(base).not.toMatch(/data-sh-surface="modal"/);
+    expect(base).toMatch(/\.sh-modal \{[^}]*margin: 0 auto;/);
+  });
+
   it("draws a full modal alone in a band and the other sizes without one", () => {
     const { container } = render(
       withProvider(

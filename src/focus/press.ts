@@ -35,8 +35,11 @@ export type ShHints = Partial<
 
 /** One press: the button, whether the client flagged it as a repeat, and the delivered event. */
 export interface ShPress {
+  /** Which control was pressed, by its name in {@link ButtonCodesPort}. */
   readonly button: ShPressButton;
+  /** True when the client flagged the press as a repeat of a held control. */
   readonly repeat: boolean;
+  /** The client's own event object, as delivered. */
   readonly event: unknown;
 }
 

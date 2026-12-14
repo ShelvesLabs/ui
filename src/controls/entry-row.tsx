@@ -5,10 +5,13 @@ import type { ShIconMark } from "./marked-icon";
 import { ShRow } from "./row";
 import { ShIcon } from "../icons";
 
+/** Props of {@link ShEntryRow}. */
 export interface ShEntryRowProps {
+  /** The icon drawn on the tile. */
   icon: ReactNode;
   /** Icon tile background (CSS color). */
   iconBg?: string;
+  /** The entry's name. */
   name: ReactNode;
   /** A version or a state in words ("3.5.0", "update ready"). */
   subtitle?: ReactNode;
@@ -16,9 +19,11 @@ export interface ShEntryRowProps {
   mark?: ShIconMark;
   /** A shown-or-hidden switch as an eye: whether the entry is shown, and the button's name. */
   toggle?: { on: boolean; label: string };
+  /** Runs when the eye is pressed; the eye shows only with `toggle`. */
   onToggle?: () => void;
   /** A on the row. */
   onOpen: () => void;
+  /** Marks the row as the one whose page is open. */
   selected?: boolean;
 }
 

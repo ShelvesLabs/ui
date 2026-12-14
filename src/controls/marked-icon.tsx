@@ -10,13 +10,16 @@ export type ShIconMark = { label: string } & (
   | { text: string; tone?: Tone }
 );
 
+/** Props of {@link ShMarkedIcon}. */
 export interface ShMarkedIconProps {
+  /** The icon the mark sits on. */
   icon: ReactNode;
   /** `strip` is the client's tab strip (24 px), `tile` an icon tile, `icon` a row's icon (the
    *  default). */
   size?: "strip" | "tile" | "icon";
   /** The tile's background, at the `tile` size. */
   background?: string;
+  /** The mark; without one the icon is drawn alone. */
   mark?: ShIconMark;
   /** The control holding the icon says the label in its own name (see `nameWithMark`), so the
    *  label stays the mark's tooltip and is not repeated as hidden text. */

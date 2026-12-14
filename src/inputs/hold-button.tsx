@@ -3,15 +3,19 @@ import type { CSSProperties, KeyboardEvent, PointerEvent, ReactNode } from "reac
 import { ShFocusable } from "../focus";
 import type { ShPress } from "../focus";
 
+/** Props of {@link ShHoldButton}. */
 export interface ShHoldButtonProps {
+  /** The button's label. */
   children: ReactNode;
   /** Runs once the button has been held for `holdMs`, once per hold. */
   onConfirm: () => void;
   /** How long the hold takes, in ms; a second by default. */
   holdMs?: number;
+  /** Tone of the button; the plain secondary look by default. */
   variant?: "secondary" | "danger";
   /** Footer text for A ("Hold to delete"). */
   okLabel?: string;
+  /** Dims the button and ignores the hold. */
   disabled?: boolean;
 }
 
@@ -46,6 +50,9 @@ const isOk = (press: ShPress) => press.button === "OK";
 const isActivationKey = (e: KeyboardEvent<HTMLElement>) => e.key === "Enter" || e.key === " ";
 
 /** A button that acts only once it has been held, for what cannot be undone: a bar fills along it
+ *
+ * @example
+ * <ShHoldButton variant="danger" onConfirm={removeAll} okLabel="Hold to delete">Delete all</ShHoldButton>
  *  while A, Enter, Space or a pointer holds it, and letting go early does nothing. */
 export function ShHoldButton(p: ShHoldButtonProps) {
   const button = useRef<HTMLElement>(null);

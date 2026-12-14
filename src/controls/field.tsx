@@ -4,8 +4,11 @@ import type { ShDirection } from "../focus";
 import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
 
+/** Props of {@link ShField}. */
 export interface ShFieldProps {
+  /** The field's name, drawn above the control. */
   label: ReactNode;
+  /** A line under the control, tied to it for assistive technology. */
   description?: ReactNode;
   /** The control (input, dropdown, segmented). */
   children: ReactNode;

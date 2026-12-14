@@ -1,6 +1,7 @@
 import type { CSSProperties, ReactNode } from "react";
 import { progressShare } from "../kernel";
 
+/** Props of {@link ShSpinner}. */
 export interface ShSpinnerProps {
   /** Accessible name; without it the spinner is hidden from assistive technology. */
   label?: string;
@@ -21,6 +22,7 @@ export function ShSpinner(p: ShSpinnerProps) {
   );
 }
 
+/** Props of {@link ShProgress}. */
 export interface ShProgressProps {
   /** Accessible name of the bar. */
   label: string;

@@ -3,9 +3,13 @@ import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
 import type { ShTagTone } from "../controls";
 
+/** One pair of {@link ShKeyValue}. */
 export interface ShKeyValueItem {
+  /** Unique key of the row. */
   key: string;
+  /** The name on the left. */
   label: ReactNode;
+  /** The value on the right. */
   value: ReactNode;
   /** A line under the label. */
   note?: ReactNode;
@@ -15,11 +19,15 @@ export interface ShKeyValueItem {
   tone?: ShTagTone;
 }
 
+/** Props of {@link ShKeyValue}. */
 export interface ShKeyValueProps {
+  /** The pairs in order. */
   items: ReadonlyArray<ShKeyValueItem>;
   /** A note under the list. */
   footer?: ReactNode;
+  /** Accessible name of the list. */
   ariaLabel?: string;
+  /** Extra class on the list. */
   className?: string;
 }
 

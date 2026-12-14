@@ -3,11 +3,13 @@ import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShButton } from "../controls";
 
+/** Props of {@link ShScrollArea}. */
 export interface ShScrollAreaProps {
   /** The most it grows to, in px; past it the area scrolls. */
   maxHeight: number;
   /** Names the area as a region. */
   label?: string;
+  /** The scrolling content. */
   children?: ReactNode;
 }
 
@@ -25,6 +27,7 @@ export function ShScrollArea(p: ShScrollAreaProps) {
   );
 }
 
+/** Props of {@link ShLetterRail}. */
 export interface ShLetterRailProps {
   /** Every letter of the rail, in order. */
   letters: ReadonlyArray<string>;
@@ -32,6 +35,7 @@ export interface ShLetterRailProps {
   available: ReadonlyArray<string>;
   /** The letter of the items in view. */
   current?: string;
+  /** Called with the letter that was activated. */
   onJump: (letter: string) => void;
   /** Accessible name of the rail ("Jump to letter"). */
   label: string;
@@ -88,8 +92,11 @@ export function ShBlock(p: { span?: "third" | "half" | "whole"; children?: React
   );
 }
 
+/** Props of {@link ShListWindow}. */
 export interface ShListWindowProps<T> {
+  /** The whole list; only the first `size` (then more) are drawn. */
   items: ReadonlyArray<T>;
+  /** Draws one item, given its place in the whole list. */
   render: (item: T, index: number) => ReactNode;
   /** How many it draws at first, and how many more per press of the button. */
   size: number;

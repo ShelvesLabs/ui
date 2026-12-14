@@ -4,22 +4,31 @@ import { ShFocusable, hasFocusTarget } from "../focus";
 import type { ShDirection } from "../focus";
 import { useSh } from "../provider";
 
+/** One option of {@link ShSegmented}. */
 export interface ShSegmentedOption<T extends string> {
+  /** The value reported when the option is chosen. */
   value: T;
+  /** The option's text. */
   label: ReactNode;
+  /** Drawn before the label. */
   icon?: ReactNode;
   /** Accessible name when `label` is not plain text. */
   ariaLabel?: string;
+  /** Cannot be chosen. */
   disabled?: boolean;
 }
 
+/** Props of {@link ShSegmented}. */
 export interface ShSegmentedProps<T extends string> {
   /** 2 to 4 options; longer lists belong in a dropdown. */
   options: ReadonlyArray<ShSegmentedOption<T>>;
+  /** The chosen option's value. */
   value: T;
+  /** Gets the value of the option chosen. */
   onChange: (value: T) => void;
   /** Accessible name of the group. */
   ariaLabel: string;
+  /** Disables the whole group. */
   disabled?: boolean;
 }
 

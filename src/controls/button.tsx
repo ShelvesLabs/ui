@@ -3,8 +3,11 @@ import { ShFocusable, useShFocusAtMount } from "../focus";
 import type { ShHints } from "../focus";
 import { ShCount } from "./chip";
 
+/** Props of {@link ShButton}. */
 export interface ShButtonProps {
+  /** The button's text. */
   children?: ReactNode;
+  /** Drawn before the text, or alone in a `square` button. */
   icon?: ReactNode;
   /** `primary` and `danger` show their color when focused. */
   variant?: "secondary" | "primary" | "danger" | "ghost";
@@ -22,7 +25,9 @@ export interface ShButtonProps {
   current?: boolean;
   /** While set, a loading ring and this text replace the content and the button runs nothing. */
   busy?: string;
+  /** A, click, Enter or Space; not run while the button is disabled, current or busy. */
   onActivate: () => void;
+  /** X on the button. */
   onSecondary?: () => void;
   /** Footer text for A. */
   okLabel?: string;
@@ -32,6 +37,14 @@ export interface ShButtonProps {
   autoFocus?: boolean;
 }
 
+/**
+ * A button that is a gamepad focus stop; it shows the icon, the text and the count, and a loading ring while busy.
+ *
+ * @example
+ * ```tsx
+ * <ShButton variant="primary" onActivate={save}>Save</ShButton>
+ * ```
+ */
 export function ShButton(props: ShButtonProps) {
   const showCount = typeof props.count === "number" && props.count > 0;
   const busy = Boolean(props.busy);

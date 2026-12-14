@@ -6,6 +6,7 @@ import type { ShDeclaredSettingProps } from "./declared-setting";
 import { pickLocalizedText } from "./text";
 import type { ShDeclaredCondition, ShDeclaredField, ShSettingsDeclaration } from "./types";
 
+/** Props of {@link ShDeclaredSettings}. */
 export interface ShDeclaredSettingsProps extends Omit<ShDeclaredSettingProps, "field"> {
   /** The manifest's `settings`. */
   declaration: ShSettingsDeclaration;

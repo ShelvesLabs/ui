@@ -12,15 +12,21 @@ import { RowMenu } from "./row-menu";
 
 /** The footer texts of a grab, in the user's language. */
 export interface ShReorderTexts {
+  /** Footer text of the button that picks a row up. */
   grab: string;
+  /** Footer text of the button that puts the row down. */
   drop: string;
+  /** Footer text of the button that puts the row back. */
   cancel: string;
+  /** Footer text of moving the row up. */
   up: string;
+  /** Footer text of moving the row down. */
   down: string;
 }
 
 /** The parts of a row besides its label and actions, as the library's row has them. */
 export interface ShReorderRowParts {
+  /** Drawn before the label. */
   icon?: ReactNode;
   /** Short line under the label. */
   description?: ReactNode;
@@ -30,17 +36,21 @@ export interface ShReorderRowParts {
   selected?: boolean;
 }
 
+/** Props of {@link ShReorderList}. */
 export interface ShReorderListProps<T> {
   /** In display order; the list never changes them. */
   items: ReadonlyArray<T>;
   /** Unique within the items and stable across renders. */
   getId: (item: T) => string;
+  /** The row's label. */
   renderLabel: (item: T) => ReactNode;
   /** The item's own controls, on the right of its row. */
   renderActions?: (item: T) => ReactNode;
+  /** The icon, description, control and selected state of an item's row. */
   rowParts?: (item: T) => ShReorderRowParts;
   /** Receives the full new order, once per drop that changed it. */
   onReorder: (ids: string[]) => void;
+  /** The footer texts of a grab. */
   texts: ShReorderTexts;
   /** The button that grabs a row from its target: A (default), Y or X. */
   grabButton?: GrabMode;

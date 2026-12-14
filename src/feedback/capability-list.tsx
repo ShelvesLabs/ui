@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import { ShKeyValue } from "./key-value";
 
+/** One declared capability of a package. */
 export interface ShCapability {
   /** Capability id as declared in the manifest (`ui.overlay`). */
   id: string;
   /** What it means for the user ("Overlay left of the QAM"). */
   label: ReactNode;
+  /** A line under the label. */
   note?: ReactNode;
 }
 

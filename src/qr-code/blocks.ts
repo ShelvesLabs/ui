@@ -1,6 +1,7 @@
 // How a version and a level split the codewords into blocks, and each block's Reed–Solomon check
 // codewords over GF(256), as ISO/IEC 18004 defines them.
 
+/** Error-correction level: how much of the code may be lost and still read, from `L` (about 7%) to `H` (about 30%). */
 export type ShQrLevel = "L" | "M" | "Q" | "H";
 
 const LEVELS: ShQrLevel[] = ["L", "M", "Q", "H"];

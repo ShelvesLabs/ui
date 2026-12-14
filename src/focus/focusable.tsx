@@ -6,13 +6,18 @@ import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
 import type { GamepadEventLike, ShHints, ShPressButton, ShPressProps } from "./press";
 
+/** A D-pad or arrow direction. */
 export type ShDirection = "up" | "down" | "left" | "right";
 
+/**
+ * Props of {@link ShFocusable}: the element's own attributes plus the gamepad buttons it answers.
+ */
 export interface ShFocusableProps
   extends Omit<HTMLAttributes<HTMLElement>, "onClick" | "onKeyDown" | "children">,
     ShPressProps {
   /** Element used by the fallback (the host focus target always renders a div). */
   as?: "div" | "button" | "span" | "li";
+  /** Content of the focus stop. */
   children?: ReactNode;
   /** A (gamepad), click, Enter or Space; through the host it gets the client's event. */
   onActivate?: (evt?: unknown) => void;
@@ -24,7 +29,9 @@ export interface ShFocusableProps
   onCancel?: (evt?: unknown) => void;
   /** Footer hints for X, Y and the menu button (≡), shown by the host. */
   secondaryLabel?: string;
+  /** Footer hint for Y. */
   optionsLabel?: string;
+  /** Footer hint for the menu button (≡). */
   menuLabel?: string;
   /** Footer texts for the buttons without a prop of their own (L1, R1, the triggers, View...). */
   hints?: ShHints;
@@ -40,6 +47,7 @@ export interface ShFocusableProps
   disabled?: boolean;
   /** Highlight this container while a child holds focus. */
   focusWithin?: boolean;
+  /** Receives the DOM element, to move focus to it or measure it. */
   elementRef?: Ref<HTMLElement>;
 }
 

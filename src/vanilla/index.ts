@@ -12,7 +12,9 @@ import type {
 export { ensureStyles };
 export type { ShBadgeKind, ShDensity, ShInputMode, ShLook, ShMarkButton, ShState, ShSurface };
 
+/** What `h()` takes as a child: a node, text or number, or a list of them; `null`, `undefined` and booleans are skipped. */
 export type HChild = Node | string | number | boolean | null | undefined | HChild[];
+/** The props of an element made by `h()`: attributes, `style`, `className` and `on*` handlers; `null` for none. */
 export type HProps = Record<string, unknown> | null | undefined;
 
 const PROP_ALIASES: Record<string, string> = {
@@ -85,17 +87,26 @@ export const h: H = ((tag: string, props?: HProps, ...children: HChild[]) =>
 /** Anything shaped like `React.createElement`: the DOM `h`, or React's own. */
 export type CreateElement<N> = (type: never, props: never, ...children: never[]) => N;
 
+/** Options of the kit's `row()`. */
 export interface KitRowOptions {
+  /** The row's name. */
   label: unknown;
+  /** A line under the name. */
   description?: unknown;
+  /** Content of the icon slot at the row's start. */
   icon?: unknown;
+  /** The control at the row's end, such as a switch. */
   control?: unknown;
   /** Separate focus targets after the row; the row then splits like `ShRow` into a horizontal
    *  group holding the main part (which takes `as` and `props`) and these targets. */
   after?: unknown;
+  /** Indent level, in steps. */
   indent?: number;
+  /** Draws the row faded. */
   dim?: boolean;
+  /** Draws the row as selected. */
   selected?: boolean;
+  /** The row's state, shown by a mark as well as a color. */
   state?: ShState;
   /** Element type for the row (e.g. the host's focus target); defaults to "div". */
   as?: unknown;
@@ -104,24 +115,33 @@ export interface KitRowOptions {
   props?: Record<string, unknown>;
 }
 
+/** Options of the kit's `statusLine()`. */
 export interface KitStatusLineOptions {
+  /** The state the dot and its mark show. */
   state: ShState;
+  /** The line's text. */
   label: unknown;
   /** Plain-text state for the dot's tooltip and assistive tech when `label` is not a string. */
   stateText?: string;
+  /** A secondary text after the label. */
   detail?: unknown;
+  /** A control at the end of the line. */
   action?: unknown;
 }
 
+/** Options of the kit's `progress()`. */
 export interface KitProgressOptions {
+  /** The bar's name for assistive technology. */
   label: string;
   /** Without a value the bar is indeterminate. */
   value?: number;
   /** 100 by default. */
   max?: number;
+  /** The progress in words ("12 of 30"). */
   valueText?: string;
 }
 
+/** Options of the kit's `toast()`. */
 export interface KitToastOptions {
   /** The sender's icon. */
   icon: unknown;
@@ -129,13 +149,17 @@ export interface KitToastOptions {
   iconBg?: string;
   /** The sender's name; the heading when there is no title. */
   sender: unknown;
+  /** The toast's headline, under the sender. */
   title?: unknown;
+  /** The toast's text. */
   body: unknown;
   /** Hidden text read first by assistive technology. */
   announce?: string;
 }
 
+/** Options of the kit's `notification()`: the toast's, plus a time and a dismiss control. */
 export interface KitNotificationOptions extends Omit<KitToastOptions, "announce"> {
+  /** When it arrived, as the caller writes it. */
   time: unknown;
   /** The caller's words when its toast was not shown. */
   notShown?: unknown;

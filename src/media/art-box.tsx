@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShArtBox}. */
 export interface ShArtBoxProps {
   /** The image's address; without it, or when it fails, the title shows instead. */
   src?: string;

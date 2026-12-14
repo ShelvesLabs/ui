@@ -3,12 +3,17 @@ import type { ChangeEvent } from "react";
 import { ShFocusable } from "../focus";
 import { useTextFocus } from "./field";
 
+/** Props of {@link ShTextBox}. */
 export interface ShTextBoxProps {
+  /** The text in the box. */
   value: string;
+  /** Gets the text as it changes. */
   onChange: (value: string) => void;
   /** Accessible name of the text. */
   label: string;
+  /** Shown while the box is empty. */
   placeholder?: string;
+  /** The text area's id, for a label that points to it. */
   id?: string;
 }
 

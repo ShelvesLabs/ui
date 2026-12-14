@@ -10,6 +10,7 @@ type Copying =
   /** The copy button in the head, and `SECONDARY` on the body; `texts.copy` is its footer text. */
   | { copy: ShCopy; texts: ShCopyTexts };
 
+/** Props of {@link ShCodeBlock}: the code, an optional title and the copy button's pieces, which come together or not at all. */
 export type ShCodeBlockProps = Copying & {
   code: string;
   /** A file name or a language, in the head; the block's name. */
@@ -65,7 +66,12 @@ function lineOf(body: HTMLElement): number {
   return Number.parseFloat(style?.lineHeight ?? "") || 20;
 }
 
-/** Code or a configuration as written, which the D-pad scrolls when it does not fit. */
+/**
+ * Code or a configuration as written, which the D-pad scrolls when it does not fit.
+ *
+ * @example
+ * <ShCodeBlock title="config.json" code={json} copy={host.copyText} texts={{ copy: "Copy", done: "Copied", failed: "Could not copy" }} />
+ */
 export function ShCodeBlock(p: ShCodeBlockProps) {
   const body = useRef<HTMLElement>(null);
   const overflows = useOverflows(body);

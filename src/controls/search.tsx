@@ -5,16 +5,23 @@ import { ShIcon } from "../icons";
 import { ShCircleButton } from "./actions";
 import { useLeaveInput, useTextFocus } from "./field";
 
+/** Props of {@link ShSearchField}. */
 export interface ShSearchFieldProps {
+  /** The text in the field. */
   value: string;
+  /**
+   * Gets the text as it changes; also called with an empty string by the clear button and Escape.
+   */
   onChange: (value: string) => void;
   /** Accessible name of the input ("Search toggles"). */
   label: string;
+  /** Shown while the field is empty. */
   placeholder?: string;
   /** Enter in the field. */
   onSubmit?: (value: string) => void;
   /** Shows a clear button while there is text; needs its accessible name. */
   clearLabel?: string;
+  /** The input's id, for a label that points to it. */
   id?: string;
 }
 

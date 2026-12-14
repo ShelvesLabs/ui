@@ -4,8 +4,11 @@ import { focusElement, ShFocusable, useTabStep } from "../focus";
 import { ShButtonMark } from "../media";
 import { useSh } from "../provider";
 
+/** One tab of a {@link ShPillTabs} strip. */
 export interface ShPillTab<T extends string = string> {
+  /** Reported to `onChange` when the tab is chosen. */
   id: T;
+  /** The tab's name. */
   label: string;
   /** Drawn before the label. */
   icon?: ReactNode;
@@ -13,12 +16,17 @@ export interface ShPillTab<T extends string = string> {
   count?: number;
 }
 
+/** Props of {@link ShPillTabs}. */
 export interface ShPillTabsProps<T extends string = string> {
+  /** The tabs in order. */
   tabs: ReadonlyArray<ShPillTab<T>>;
+  /** The id of the chosen tab. */
   active: T;
+  /** Called with the id of the tab the user chose. */
   onChange: (id: T) => void;
   /** The L1 and R1 marks at the strip's ends. */
   bumperMarks?: boolean;
+  /** Accessible name of the tab list. */
   ariaLabel?: string;
 }
 

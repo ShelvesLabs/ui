@@ -84,11 +84,17 @@ function labelled(p: FieldTexts, box: ReactNode) {
   );
 }
 
+/** Props of {@link ShNumberField}. */
 export interface ShNumberFieldProps extends FieldTexts {
+  /** The current number. */
   value: number;
+  /** Gets the new number, kept within `min` and `max`. */
   onChange: (value: number) => void;
+  /** The lowest value; unbounded when omitted. */
   min?: number;
+  /** The highest value; unbounded when omitted. */
   max?: number;
+  /** How much left and right move the value. */
   step?: number;
   /** Written after the value ("%", "GB"). */
   unit?: ReactNode;
@@ -150,9 +156,11 @@ function writeTime(minutes: number, twelve: boolean): string {
   return `${h % 12 || 12}:${mm} ${h < 12 ? "AM" : "PM"}`;
 }
 
+/** Props of {@link ShTimeField}. */
 export interface ShTimeFieldProps extends FieldTexts {
   /** Minutes since midnight. */
   value: number;
+  /** Gets the new time as minutes since midnight, from 0 to 1439. */
   onChange: (minutes: number) => void;
   /** Minutes per left or right press; 15 by default. */
   step?: number;

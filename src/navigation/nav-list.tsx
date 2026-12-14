@@ -3,9 +3,13 @@ import type { ReactNode } from "react";
 import { ShHairline } from "../controls";
 import { ShFocusable } from "../focus";
 
+/** One place in a {@link ShNavList}. */
 export interface ShNavItem<T extends string = string> {
+  /** Reported to `onSelect` when the item is activated. */
   id: T;
+  /** The item's name. */
   label: ReactNode;
+  /** Drawn before the label. */
   icon?: ReactNode;
   /** Short text at the end of the item (a count, "off"). */
   meta?: ReactNode;
@@ -15,11 +19,15 @@ export interface ShNavItem<T extends string = string> {
   disabled?: boolean;
 }
 
+/** Props of {@link ShNavList}. */
 export interface ShNavListProps<T extends string = string> {
+  /** The items in order; a change of `group` between neighbours draws a line. */
   items: ReadonlyArray<ShNavItem<T>>;
   /** The item whose content shows beside the list. */
   selected?: T;
+  /** Called with the id of the activated item. */
   onSelect: (id: T) => void;
+  /** Accessible name of the list. */
   ariaLabel: string;
 }
 

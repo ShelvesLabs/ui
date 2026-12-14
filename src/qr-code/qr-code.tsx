@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { encodeQr } from "./encode";
 import type { ShQrLevel } from "./encode";
 
+/** Props of {@link ShQrCode}. */
 export interface ShQrCodeProps {
   /** What the code holds, such as an address. */
   value: string;
@@ -17,7 +18,12 @@ export interface ShQrCodeProps {
 
 const QUIET = 4;
 
-/** The caller's text as a QR code: dark modules on white, with the quiet zone around them. */
+/**
+ * The caller's text as a QR code: dark modules on white, with the quiet zone around them.
+ *
+ * @example
+ * <ShQrCode value="https://example.com/guide" label="Scan to open the guide" size={192} />
+ */
 export function ShQrCode(p: ShQrCodeProps) {
   const modules = encodeQr(p.value, p.level);
   if (!modules) return <>{p.fallback ?? null}</>;

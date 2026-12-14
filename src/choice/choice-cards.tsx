@@ -1,16 +1,25 @@
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** One card of {@link ShChoiceCards}. */
 export interface ShChoiceCard<T extends string = string> {
+  /** The value reported when the card is chosen. */
   value: T;
+  /** The card's heading. */
   title: ReactNode;
+  /** Text under the heading. */
   body?: ReactNode;
+  /** Cannot be chosen. */
   disabled?: boolean;
 }
 
+/** Props of {@link ShChoiceCards}. */
 export interface ShChoiceCardsProps<T extends string = string> {
+  /** The cards, in order. */
   cards: ReadonlyArray<ShChoiceCard<T>>;
+  /** The chosen card's value. */
   value: T;
+  /** Gets the value of the card activated, only when it differs from the current one. */
   onChange: (value: T) => void;
   /** Accessible name of the group. */
   ariaLabel: string;

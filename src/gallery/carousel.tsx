@@ -6,6 +6,7 @@ import { ShIcon } from "../icons";
 import { useSh } from "../provider";
 import { ShSlideStrip } from "../slides/slides";
 
+/** Props of {@link ShCarousel}. */
 export interface ShCarouselProps {
   /** The items, each with its key and a focus stop of its own, such as media cards. */
   children: ReactNode;
@@ -13,6 +14,7 @@ export interface ShCarouselProps {
   perPage: number;
   /** The page shown, from 0. */
   page: number;
+  /** Runs with the page to show, from 0. */
   onPageChange: (page: number) => void;
   /** The carousel's name ("Recently played"). */
   label: string;
@@ -20,6 +22,7 @@ export interface ShCarouselProps {
   positionText: string;
   /** The names of the buttons, also the footer texts of L1 and R1. */
   previousLabel: string;
+  /** Name of the next button and footer text of R1. */
   nextLabel: string;
 }
 
@@ -46,6 +49,11 @@ function useTurn(p: ShCarouselProps, pages: number, track: RefObject<HTMLElement
 }
 
 /** Items a page at a time, side by side: L1 and R1 turn the page, the buttons around the dots do
+ *
+ * @example
+ * <ShCarousel perPage={3} page={page} onPageChange={setPage} label="Recently played" positionText={`Page ${page + 1} of 4`} previousLabel="Previous" nextLabel="Next">
+ *   {cards}
+ * </ShCarousel>
  *  the same for a pointer, and the dots show where the page is. */
 export function ShCarousel(p: ShCarouselProps) {
   const items = Children.toArray(p.children);

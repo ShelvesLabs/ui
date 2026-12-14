@@ -2,7 +2,9 @@ import { Fragment } from "react";
 import { BUTTON_MARKS } from "../kernel";
 import type { ShMarkButton } from "../kernel";
 
+/** Props of {@link ShButtonMark}. */
 export interface ShButtonMarkProps {
+  /** Which controller button to draw. */
   button: ShMarkButton;
   /** Accessible name; without it the mark is hidden, as the text beside it says it. */
   label?: string;
@@ -44,7 +46,9 @@ function ComboPart(p: { part: ShComboKey }) {
   );
 }
 
+/** Props of {@link ShKeyCombo}. */
 export interface ShKeyComboProps {
+  /** The parts in press order; each is a key or a controller button, and may repeat (`twice`). */
   keys: ReadonlyArray<ShComboKey>;
   /** The name of the whole ("Steam and A"); without it the combination is hidden. */
   label?: string;

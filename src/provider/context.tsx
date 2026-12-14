@@ -3,10 +3,15 @@ import type { ReactNode } from "react";
 import type { HostUiPort } from "../host-port";
 import type { ShDensity, ShInputMode, ShLook } from "../kernel";
 
+/**
+ * What `useSh()` answers: the closest root's plugin id, UI port, input mode and the density and look that apply.
+ */
 export interface ShContextValue {
   /** The id of the closest provider root, or null outside any provider. */
   readonly pluginId: string | null;
+  /** The host's UI port; empty when the host gave none. */
   readonly ui: HostUiPort;
+  /** `gamepad` or `pointer`; `gamepad` outside any provider. */
   readonly input: ShInputMode;
   /** The density of the closest provider that sets one; unset, the page's own applies. */
   readonly density?: ShDensity;

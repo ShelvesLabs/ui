@@ -23,13 +23,17 @@ export function readDuration(text: string, seconds = false): number | undefined 
   return parts.reverse().reduce((sum, part, at) => sum + Number(part) * units[at], 0);
 }
 
+/** Props of {@link ShDurationField}. */
 export interface ShDurationFieldProps {
   /** Id of the input; the description gets `<id>-desc`. */
   id: string;
+  /** The field's name. */
   label: ReactNode;
+  /** A line under the name. */
   description?: ReactNode;
   /** The length in seconds. */
   value: number;
+  /** Runs with the new length in seconds. */
   onChange: (seconds: number) => void;
   /** Seconds per left or right press; a minute by default. */
   step?: number;
@@ -37,10 +41,14 @@ export interface ShDurationFieldProps {
   max?: number;
   /** Writes and reads the seconds too, as `h:mm:ss`; `h:mm` otherwise. */
   seconds?: boolean;
+  /** Still a focus stop, drawn faded; the value cannot change. */
   disabled?: boolean;
 }
 
 /** A length of time in a field's box: left and right step it, never under zero, and activation
+ *
+ * @example
+ * <ShDurationField id="limit" label="Daily limit" value={seconds} onChange={setSeconds} max={86400} />
  *  lets the user type it. */
 export function ShDurationField(p: ShDurationFieldProps) {
   const max = p.max ?? Number.POSITIVE_INFINITY;

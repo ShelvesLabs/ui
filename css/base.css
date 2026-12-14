@@ -1127,6 +1127,15 @@
   background: inherit;
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="full"] .sh-modal__actions { gap: var(--sh-modal-actions-gap, 28px); }
+/* The client's overlay draws what its stack holds from the top, so a root the stack holds is at
+ * least as tall as its place and sets the dialog in its middle; it stays a block, so a dialog
+ * keeps its width and its own margins still center it across. A full modal stays at the top,
+ * where its band scrolls it whole, and a host that draws its dialogs in a box of its own, a size
+ * container, places them itself: the query below matches only inside one. */
+:where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band)) { min-height: 100cqh; align-content: center; }
+@container (height >= 0px) {
+  :where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band)) { min-height: 0; }
+}
 
 /* Sidecar panel, identity */
 :where([data-sh-plugin]) .sh-sidecar {

@@ -4,9 +4,13 @@
 
 /** A stretch of the notes' text with the marks it carries. */
 export interface ShNotesRun {
+  /** The text of the stretch. */
   readonly text: string;
+  /** Set for bold text. */
   readonly strong?: boolean;
+  /** Set for italic text. */
   readonly emphasis?: boolean;
+  /** Set for inline code. */
   readonly code?: boolean;
   /** The address of a link. The library draws the text and never opens the address. */
   readonly link?: string;
@@ -25,7 +29,9 @@ export type ShNotesBlock =
 
 /** Notes as read; `cut` says the text was longer than the reader takes. */
 export interface ShNotes {
+  /** The notes' blocks, in order. */
   readonly blocks: readonly ShNotesBlock[];
+  /** True when the text was longer than the reader takes and ends at its last line break within the limit. */
   readonly cut: boolean;
 }
 

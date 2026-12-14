@@ -4,18 +4,25 @@ import { ShKeyCombo } from "../media";
 import type { ShComboKey } from "../media";
 import { ShButton } from "./button";
 
+/** One button of a {@link ShComboRow}. */
 export interface ShComboAction {
+  /** Identifies the action; unique among the row's. */
   id: string;
   /** The button's text, or its accessible name when it shows an icon. */
   label: string;
   /** Draws the action as a square icon button. */
   icon?: ReactNode;
+  /** Runs when the button is pressed. */
   onActivate: () => void;
+  /** Still a focus stop, drawn faded, and runs nothing. */
   disabled?: boolean;
 }
 
+/** Props of {@link ShComboRow}. */
 export interface ShComboRowProps {
+  /** The row's title. */
   label: ReactNode;
+  /** A line under the title. */
   description?: ReactNode;
   /** The current combination, in the order its parts are pressed. */
   combo: ReadonlyArray<ShComboKey>;

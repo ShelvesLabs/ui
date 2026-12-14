@@ -8,9 +8,13 @@ import type { ShChoiceOption } from "../choice";
 /** Log levels; a host logger's `warn` maps to `warning`. */
 export type ShLogLevel = "debug" | "info" | "warning" | "error";
 
+/** One named part of an expanded line's detail. */
 export interface ShLogDetailField {
+  /** Unique key within the detail. */
   key: string;
+  /** The part's name. */
   label: ReactNode;
+  /** The part's value. */
   value: ReactNode;
 }
 
@@ -22,15 +26,21 @@ export interface ShLogDetail {
   fields?: ReadonlyArray<ShLogDetailField>;
 }
 
+/** Props of {@link ShLogLine}. */
 export interface ShLogLineProps {
+  /** Sets the line's tone and the default level text. */
   level: ShLogLevel;
   /** Visible level text; defaults to the level in capitals (INFO, WARNING...). */
   levelLabel?: string;
   /** Where the line came from, in the caller's words. */
   source: string;
+  /** The line's text, in monospace. */
   message: ReactNode;
+  /** The time, formatted by the caller. */
   time: ReactNode;
+  /** What the line shows when expanded; without it the line cannot expand. */
   detail?: ShLogDetail;
+  /** Shows `detail` under the line. */
   expanded?: boolean;
   /** A on the line; only lines with `detail` can expand. */
   onToggle?: () => void;
@@ -93,25 +103,37 @@ export function ShLogLine(p: ShLogLineProps) {
   );
 }
 
+/** One line of the log, as {@link ShLogView} takes it. */
 export interface ShLogEntry {
+  /** Unique and stable; the expanded state is kept by it. */
   id: string;
+  /** The line's level. */
   level: ShLogLevel;
+  /** Where the line came from, in the caller's words. */
   source: string;
+  /** The line's text. */
   message: ReactNode;
+  /** The time, formatted by the caller. */
   time: ReactNode;
   /** What the line belongs to, in the caller's words (a plugin, a module), for the scope filter. */
   scope?: string;
+  /** What the line shows when expanded. */
   detail?: ShLogDetail;
 }
 
 /** A filter choice; `match` lists the levels or sources it keeps (absent = all). */
 export interface ShLogFilterOption extends ShChoiceOption {
+  /** The values it keeps; absent, it keeps all. */
   match?: ReadonlyArray<string>;
 }
 
+/** The criteria of {@link filterLogEntries}; each one given must pass. */
 export interface ShLogFilter {
+  /** Keeps the entries whose level is listed. */
   levels?: ReadonlyArray<string>;
+  /** Keeps the entries whose source is listed. */
   sources?: ReadonlyArray<string>;
+  /** Keeps the entries of this scope. */
   scope?: string;
 }
 
@@ -137,8 +159,11 @@ function matchOf(
 
 /** The scope the view shows, as a chip. */
 export interface ShLogScopeFilter {
+  /** The scope's id, as in `ShLogEntry.scope`. */
   id: string;
+  /** The scope's name, shown on the chip. */
   label: ReactNode;
+  /** Drawn on the chip; without it, no icon. */
   icon?: ReactNode;
   /** Accessible name of the remove action ("Show every line"). */
   removeLabel: string;
@@ -147,24 +172,35 @@ export interface ShLogScopeFilter {
 /** The first `size` matching lines and a button that draws `size` more; the counter still counts
  *  every match. A button, not scrolling, because the D-pad reaches only lines that are drawn. */
 export interface ShLogWindow {
+  /** How many lines are drawn at first and per press of the button; at least 1. */
   size: number;
   /** The button's text for the matching lines not drawn yet ("Show 4,800 more lines"). */
   moreLabel: (hidden: number) => ReactNode;
 }
 
+/** Props of {@link ShLogView}. */
 export interface ShLogViewProps {
+  /** Every line, in display order; the view filters them. */
   entries: ReadonlyArray<ShLogEntry>;
+  /** The choices of the level picker, each with the levels it keeps. */
   levelOptions: ReadonlyArray<ShLogFilterOption>;
+  /** The chosen level option's value. */
   level: string;
+  /** Called with the value the user chose. */
   onLevelChange: (value: string) => void;
+  /** The choices of the source picker, each with the sources it keeps. */
   sourceOptions: ReadonlyArray<ShLogFilterOption>;
+  /** The chosen source option's value. */
   source: string;
+  /** Called with the value the user chose. */
   onSourceChange: (value: string) => void;
   /** Titles of the two pickers. */
   levelMenuTitle: string;
+  /** Title of the source picker. */
   sourceMenuTitle: string;
   /** The scope filter, shown as a chip while it applies; removable only with `onClearScope`. */
   scope?: ShLogScopeFilter | null;
+  /** Called when the scope chip is removed; without it the chip has no remove button. */
   onClearScope?: () => void;
   /** Counter text, e.g. (3, 142) => "3 of 142 · live" or "142 lines · live". */
   countText: (shown: number, total: number) => ReactNode;
@@ -172,12 +208,15 @@ export interface ShLogViewProps {
   totalCount?: number;
   /** Controlled expanded line; uncontrolled when undefined. */
   expandedId?: string | null;
+  /** Called with the id of the line that is now expanded, or `null` when none is. */
   onExpandedChange?: (id: string | null) => void;
   /** Buttons under an expanded line. */
   entryActions?: (entry: ShLogEntry) => ReactNode;
   /** Visible level texts; a level without one shows its name in capitals. */
   levelLabels?: Partial<Record<ShLogLevel, string>>;
+  /** Shown when no line passes the filters. */
   emptyText?: ReactNode;
+  /** Accessible name of the log. */
   ariaLabel?: string;
   /** Without it, every matching line is drawn. */
   lineWindow?: ShLogWindow;
@@ -239,8 +278,26 @@ function LogToolbar(p: ShLogViewProps & { shown: number }) {
   );
 }
 
-/** The log view: scope chip, level and source pickers, counter, then the lines filtered here.
- *  New lines arrive through `entries`; nothing polls. */
+/**
+ * The log view: scope chip, level and source pickers, counter, then the lines filtered here.
+ * New lines arrive through `entries`; nothing polls.
+ *
+ * @example
+ * ```tsx
+ * <ShLogView
+ *   entries={entries}
+ *   levelOptions={[{ value: "all", label: "All levels" }, { value: "errors", label: "Errors", match: ["error"] }]}
+ *   level={level}
+ *   onLevelChange={setLevel}
+ *   sourceOptions={[{ value: "all", label: "All sources" }]}
+ *   source={source}
+ *   onSourceChange={setSource}
+ *   levelMenuTitle="Level"
+ *   sourceMenuTitle="Source"
+ *   countText={(shown, total) => `${shown} of ${total}`}
+ * />
+ * ```
+ */
 export function ShLogView(p: ShLogViewProps) {
   const [expandedId, toggle] = useExpanded(p);
   const [limit, more] = useLineWindow(p.lineWindow);

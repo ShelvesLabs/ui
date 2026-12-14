@@ -2,15 +2,19 @@ import { ShCircleButton } from "../controls";
 import { ShFocusable } from "../focus";
 import { ShIcon } from "../icons";
 
+/** Props of {@link ShPagination}. */
 export interface ShPaginationProps {
   /** The page shown, from 0. */
   page: number;
+  /** How many pages there are. */
   count: number;
+  /** Runs with the page to show, from 0. */
   onPageChange: (page: number) => void;
   /** Where the pages are, in the caller's words ("Page 2 of 7"), read as it changes. */
   positionText: string;
   /** The names of the buttons, also the footer texts of L1 and R1. */
   previousLabel: string;
+  /** Name of the next button and footer text of R1. */
   nextLabel: string;
 }
 

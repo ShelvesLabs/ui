@@ -8,14 +8,19 @@ export type ShBackProps =
   | { onBack?: undefined; backLabel?: string }
   | { onBack: () => void; backLabel: string };
 
+/** An icon button of a page header. */
 export interface ShHeaderAction {
+  /** Identifies the action; unique among the header's. */
   id: string;
+  /** The icon the button shows. */
   icon: ReactNode;
   /** Accessible name and hint text (the button shows only the icon). */
   label: string;
+  /** A, click, Enter or Space; not run while disabled or current. */
   onActivate: () => void;
   /** Counter inside the button (e.g. unread notifications). */
   count?: number;
+  /** Still a focus stop, drawn faded, and runs nothing. */
   disabled?: boolean;
   /** Drawn in the accent at rest, as an update waiting. */
   highlight?: boolean;
@@ -23,18 +28,23 @@ export interface ShHeaderAction {
   current?: boolean;
 }
 
+/** Props of {@link ShCircleButton}. */
 export interface ShCircleButtonProps {
+  /** The only content; give `label` for its name. */
   icon: ReactNode;
   /** Accessible name and hint text. */
   label: string;
+  /** A, click, Enter or Space; not run while disabled or current. */
   onActivate: () => void;
   /** Toggle buttons (eye): pressed state is announced and dims the icon when off. */
   pressed?: boolean;
   /** `sm`: rounded square in rows and cards. `lg`: round page-header button. */
   size?: "sm" | "lg";
+  /** Draws a circle instead of a rounded square. */
   round?: boolean;
   /** `accent` fills it with the accent at rest, as an update waiting. */
   tone?: "default" | "danger" | "accent";
+  /** Still a focus stop, drawn faded, and runs nothing. */
   disabled?: boolean;
   /** Stands for the page already open: faded, announced as current, and runs nothing. */
   current?: boolean;

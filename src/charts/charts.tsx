@@ -7,7 +7,9 @@ const share = (value: number, max: number) =>
 
 const most = (values: ReadonlyArray<number>) => Math.max(0, ...values);
 
+/** How a {@link ShMetric} moved, written by the caller. */
 export interface ShMetricChange {
+  /** Which way the arrow points. */
   direction: "up" | "down" | "flat";
   /** The change as written ("+12% on last week"). */
   text: ReactNode;
@@ -17,11 +19,15 @@ export interface ShMetricChange {
   directionText: string;
 }
 
+/** Props of {@link ShMetric}. */
 export interface ShMetricProps {
+  /** What the number measures. */
   label: ReactNode;
   /** The number as the caller writes it. */
   value: ReactNode;
+  /** A line under the number, such as the period it covers. */
   detail?: ReactNode;
+  /** How the number moved; no change line without it. */
   change?: ShMetricChange;
 }
 
@@ -51,12 +57,17 @@ export function ShMetric(p: ShMetricProps) {
 
 /** One value of a chart: its label, the number and the number as the caller writes it. */
 export interface ShChartValue {
+  /** Stable key of the value. */
   id: string;
+  /** Name of the value, shown under its bar or point. */
   label: ReactNode;
+  /** The number that sets the bar's height or length; negative values count as 0. */
   value: number;
+  /** The number as the caller writes it, shown while the value has focus. */
   valueText: ReactNode;
 }
 
+/** One column of a {@link ShColumnChart}, optionally split into toned parts and carrying a point of the trend line. */
 export interface ShColumn extends ShChartValue {
   /** The column split into parts stacked from the bottom, each a share of `value`. */
   parts?: ReadonlyArray<{ tone: ShTone; value: number }>;
@@ -69,7 +80,9 @@ export type ShTone = "neutral" | "accent" | "info" | "ok" | "warning" | "danger"
 
 /** A legend line: a tone and what it stands for. */
 export interface ShLegendItem {
+  /** The tone the legend line stands for. */
   tone: ShTone;
+  /** What the tone means. */
   label: ReactNode;
 }
 
@@ -98,7 +111,9 @@ function linePoints(values: ReadonlyArray<number>, max: number): string {
     .join(" ");
 }
 
+/** Props of {@link ShColumnChart}. */
 export interface ShColumnChartProps {
+  /** The columns, left to right. */
   columns: ReadonlyArray<ShColumn>;
   /** Names the parts' tones, under the chart. */
   legend?: ReadonlyArray<ShLegendItem>;
@@ -156,11 +171,15 @@ export function ShColumnChart(p: ShColumnChartProps) {
   );
 }
 
+/** Props of {@link ShTrendChart}. */
 export interface ShTrendChartProps {
+  /** The points, left to right, evenly spaced. */
   points: ReadonlyArray<ShChartValue>;
+  /** The value at the top of the chart; the largest point by default. */
   max?: number;
   /** Fills under the line. */
   area?: boolean;
+  /** Accessible name of the chart. */
   label: string;
 }
 
@@ -205,7 +224,9 @@ export function ShTrendChart(p: ShTrendChartProps) {
   );
 }
 
+/** One line of a {@link ShBarList}: a value with its label, an optional bar tone and art. */
 export interface ShBarListItem extends ShChartValue {
+  /** Text at the end of the line, such as a share or a count. */
   meta?: ReactNode;
   /** Colors the bar, as a reading over or under a limit; the accent by default. */
   tone?: ShTone;
@@ -213,7 +234,9 @@ export interface ShBarListItem extends ShChartValue {
   art?: ReactNode;
 }
 
+/** Props of {@link ShBarList}. */
 export interface ShBarListProps {
+  /** The lines, in the order they are drawn. */
   items: ReadonlyArray<ShBarListItem>;
   /** The value a full bar stands for; the largest value by default. */
   max?: number;
@@ -225,6 +248,7 @@ export interface ShBarListProps {
   lines?: "stops" | "text";
   /** With text lines: the list is one stop that runs it, and no stop without it. */
   onActivate?: () => void;
+  /** Footer text of the A button when `onActivate` is set. */
   okLabel?: string;
 }
 
@@ -302,14 +326,19 @@ export function ShBarList(p: ShBarListProps) {
   );
 }
 
+/** One segment of a {@link ShMeter}; its width is its share of the total. */
 export interface ShMeterSegment extends ShChartValue {
+  /** The segment's tone; neutral when absent. */
   tone?: ShTone;
 }
 
+/** Props of {@link ShMeter}. */
 export interface ShMeterProps {
+  /** The segments, left to right. */
   segments: ReadonlyArray<ShMeterSegment>;
   /** A head line over the bar: the title, and the whole at its end ("12 GB of 64 GB"). */
   title?: ReactNode;
+  /** The whole as the caller writes it, at the end of the head line. */
   totalText?: ReactNode;
   /** Leaves the legend out, when the title already names the one segment. */
   legend?: false;

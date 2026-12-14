@@ -3,11 +3,15 @@ import type { ShState } from "../kernel";
 import { ShFocusable } from "../focus";
 import { ShButton, ShButtonSet } from "../controls";
 
+/** A button's text and what it runs; used by {@link ShBanner} and {@link ShEmptyState}. */
 export interface ShAction {
+  /** The button's text. */
   label: ReactNode;
+  /** Called when the button is activated. */
   onActivate: () => void;
 }
 
+/** Props of {@link ShBanner}. */
 export interface ShBannerProps {
   /** `off` is neutral; the tone is also carried by the border, and the title says it. */
   state?: ShState | "info";
@@ -68,7 +72,9 @@ export function ShBanner(p: ShBannerProps) {
   );
 }
 
+/** Props of {@link ShStatusLine}. */
 export interface ShStatusLineProps {
+  /** Sets the dot's tone. */
   state: ShState;
   /** The state in words ("Up to date", "Update ready"); always visible next to the dot. */
   label: ReactNode;
@@ -107,13 +113,31 @@ export function ShStatusLine(p: ShStatusLineProps) {
   );
 }
 
+/** Props of {@link ShEmptyState}. */
 export interface ShEmptyStateProps {
+  /** Drawn above the title. */
   icon?: ReactNode;
+  /** What is empty, in words. */
   title: ReactNode;
+  /** A line saying why, or what to do next. */
   body?: ReactNode;
+  /** A button under the text; absent, none is drawn. */
   action?: ShAction;
 }
 
+/**
+ * What a list or page shows when it has nothing: an icon, a title, a line of body and an
+ * optional button.
+ *
+ * @example
+ * ```tsx
+ * <ShEmptyState
+ *   title="No items yet"
+ *   body="Items you add show up here."
+ *   action={{ label: "Add an item", onActivate: add }}
+ * />
+ * ```
+ */
 export function ShEmptyState(p: ShEmptyStateProps) {
   return (
     <div className="sh-empty">

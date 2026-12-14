@@ -1,7 +1,9 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShGroupTile}. */
 export interface ShGroupTileProps {
+  /** The group's name. */
   name: ReactNode;
   /** How many items the group holds, as the caller writes it. */
   count?: ReactNode;
@@ -9,6 +11,7 @@ export interface ShGroupTileProps {
   color?: string;
   /** Up to four images of the group's items, by address. */
   previews?: ReadonlyArray<string>;
+  /** Called when the tile is activated. */
   onActivate?: () => void;
 }
 

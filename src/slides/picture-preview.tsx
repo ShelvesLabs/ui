@@ -1,8 +1,10 @@
 import type { CSSProperties, ReactNode } from "react";
 
+/** Props of {@link ShPicturePreview}. */
 export interface ShPicturePreviewProps {
   /** The picture's size in pixels, which gives the frame its ratio (1080 by 1920). */
   width: number;
+  /** The picture's height in pixels. */
   height: number;
   /** What the picture holds, such as a canvas or an image of it, drawn to fill the frame. */
   children: ReactNode;

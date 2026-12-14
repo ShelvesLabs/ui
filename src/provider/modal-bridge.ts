@@ -52,8 +52,10 @@ function closeSlot() {
 type Slot = ReturnType<typeof closeSlot>;
 
 /** The plugin root of library markup on the host's modal stack, outside the plugin's tree: the
- *  context's attributes, and its stylesheet held in the document the host draws it in. */
-export function DialogRoot(p: { value: ShContextValue; children?: ReactNode }) {
+ *  context's attributes, and its stylesheet held in the document the host draws it in. `stacked`
+ *  marks a root the stack holds directly, with no frame of the host's around it, which places its
+ *  dialog itself. */
+export function DialogRoot(p: { value: ShContextValue; stacked?: boolean; children?: ReactNode }) {
   const { value } = p;
   const ref = useHeldStyles(value.css);
   return createElement(
@@ -63,6 +65,7 @@ export function DialogRoot(p: { value: ShContextValue; children?: ReactNode }) {
       className: "sh-root",
       "data-sh-plugin": value.pluginId ?? "",
       "data-sh-surface": "modal",
+      "data-sh-stack": p.stacked ? "true" : undefined,
       "data-sh-input": value.input,
       "data-sh-density": value.density,
       "data-sh-look": value.look,
@@ -85,7 +88,9 @@ function Opened(p: OpenedProps) {
   const { slot } = p;
   useLayoutEffect(() => slot.take(p.closeModal));
   const element = typeof p.content === "function" ? p.content(slot.close) : p.content;
-  const content = p.native ? element : createElement(DialogRoot, { value: p.value }, element);
+  const content = p.native
+    ? element
+    : createElement(DialogRoot, { value: p.value, stacked: true }, element);
   return createElement(
     ShContextBridge,
     { value: p.value },

@@ -4,7 +4,9 @@ import type { ShDirection, ShHints } from "../focus";
 import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
 
+/** Props of {@link ShSlideStrip}. */
 export interface ShSlideStripProps {
+  /** How many slides there are. */
   count: number;
   /** The slide shown; the ones before it are done. */
   index: number;
@@ -29,8 +31,11 @@ export function ShSlideStrip(p: ShSlideStripProps) {
   );
 }
 
+/** Props of {@link ShSlides}. */
 export interface ShSlidesProps {
+  /** How many slides there are. */
   count: number;
+  /** The slide shown, from 0; the caller holds it. */
   index: number;
   /** Gets the slide to show next, one before or after the current one. */
   onIndexChange: (index: number) => void;
@@ -44,17 +49,21 @@ export interface ShSlidesProps {
   heading?: ReactNode;
   /** Buttons at the end of the top line, such as a skip to the end. */
   actions?: ReactNode;
+  /** Shape of the strip that shows where the slides are. */
   variant?: ShSlideStripProps["variant"];
   /** B: leave the slides. */
   onCancel?: () => void;
   /** Y, with its footer text: an action on the current slide. */
   onOptions?: () => void;
+  /** Footer text of Y; the options button shows only with `onOptions`. */
   optionsLabel?: string;
   /** Footer texts of A and the bumpers, in the caller's words. */
   okLabel?: string;
+  /** Footer texts of the buttons beyond A and the bumpers. */
   hints?: ShHints;
   /** Changes the slide without the slide's entrance, also when the system asks for no motion. */
   reducedMotion?: boolean;
+  /** Receives the slides' root element. */
   elementRef?: Ref<HTMLElement>;
 }
 
@@ -111,6 +120,17 @@ function directions(p: ShSlidesProps, ui: HostUiPort) {
  * left and L1 go back, up reaches the top line's actions, and a pointer moves by the half of the
  * slide it touches. A button or a stop inside keeps its own presses and clicks. The slide comes in
  * with a short entrance unless motion is reduced.
+ *
+ * @example
+ * <ShSlides
+ *   count={3}
+ *   index={index}
+ *   onIndexChange={setIndex}
+ *   label="Your year in games"
+ *   positionText={`${index + 1} of 3`}
+ * >
+ *   <ShFigure value="412" label="games launched" size="hero" />
+ * </ShSlides>
  */
 export function ShSlides(p: ShSlidesProps) {
   const { ui } = useSh();

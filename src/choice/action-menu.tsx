@@ -13,11 +13,15 @@ import { anchorOf } from "./dropdown";
 import { useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 
+/** One action of a menu; `actions` makes it open a submenu. */
 export interface ShMenuAction {
+  /** Identifies the action; unique among its siblings. */
   id: string;
+  /** The action's text; it alone says what the action does. */
   label: string;
   /** Runs once when the action is picked. */
   onSelect?: () => void;
+  /** Shown but not selectable. */
   disabled?: boolean;
   /** `danger` marks a destructive action, `ok` and `accent` show under the pointer, all in
    *  the library's own menu; the client's menu items take no tone, so the label always says what
@@ -29,7 +33,9 @@ export interface ShMenuAction {
   actions?: ReadonlyArray<ShMenuAction>;
 }
 
+/** What {@link useShActionMenu} and {@link ShActionMenu} open. */
 export interface ShActionMenuOptions {
+  /** The menu's actions, in order. */
   actions: ReadonlyArray<ShMenuAction>;
   /** Title of the host menu and accessible name of the library's own menu. */
   menuTitle: string;
@@ -240,11 +246,13 @@ function ShActionList(
   );
 }
 
+/** Props of {@link ShActionMenu}. */
 export interface ShActionMenuProps extends ShActionMenuOptions {
   /** Accessible name and hint of the trigger, which shows only an icon. */
   label: string;
   /** The trigger's icon; the "more" icon by default. */
   icon?: ReactNode;
+  /** The trigger runs nothing. */
   disabled?: boolean;
 }
 

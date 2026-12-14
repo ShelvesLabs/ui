@@ -7,6 +7,7 @@ import type { ShSettingValue, ShSettingsPort } from "../host-port";
 import { pickLocalizedText } from "./text";
 import type { ShDeclaredField } from "./types";
 
+/** Props of {@link ShDeclaredSetting}. */
 export interface ShDeclaredSettingProps {
   /** The declared field, as the manifest gives it. */
   field: ShDeclaredField;
@@ -14,6 +15,7 @@ export interface ShDeclaredSettingProps {
   port: ShSettingsPort;
   /** The caller's language tag, to pick the plugin's text (default `en-US`). */
   locale?: string;
+  /** Draws the field disabled. */
   disabled?: boolean;
   /** The port refused a write: the field id and the port's reason. */
   onRefused?: (id: string, reason: string) => void;

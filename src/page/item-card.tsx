@@ -2,23 +2,35 @@ import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
 
+/** Props of {@link ShItemCard}. */
 export interface ShItemCardProps {
+  /** The item's name. */
   title: ReactNode;
   /** Colored type tag next to the title (ShTag). */
   tag?: ReactNode;
+  /** A line under the title. */
   subtitle?: ReactNode;
+  /** Drawn at the start of the card. */
   icon?: ReactNode;
   /** Short text before the actions (count, "cached 2 h ago"). */
   meta?: ReactNode;
   /** ShCircleButtons; each is its own focus target. */
   actions?: ReactNode;
+  /** Called when A is pressed on the card. */
   onActivate?: () => void;
+  /** Called when the secondary button (X) is pressed on the card. */
   onSecondary?: () => void;
+  /** Called when the options button (≡) is pressed on the card. */
   onOptions?: () => void;
+  /** Footer text of the secondary button. */
   secondaryLabel?: string;
+  /** Footer text of the options button. */
   optionsLabel?: string;
+  /** Draws a check before the title. */
   selected?: boolean;
+  /** Draws the card faded, as for something off. */
   dim?: boolean;
+  /** Extra class on the card. */
   className?: string;
 }
 

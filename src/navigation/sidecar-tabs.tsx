@@ -5,9 +5,13 @@ import { ShActionGroup, ShButton, ShCount } from "../controls";
 import type { ShBackProps, ShHeaderAction } from "../controls";
 import { ShIcon } from "../icons";
 
+/** One tab of {@link ShSidecarTabs}. */
 export interface ShSidecarTab {
+  /** Reported to `onChange` when the tab is chosen. */
   id: string;
+  /** The tab's name. */
   label: ReactNode;
+  /** A count drawn inside the tab; absent, none is shown. */
   count?: number;
 }
 

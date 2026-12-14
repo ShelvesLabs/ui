@@ -1,5 +1,5 @@
 import { act, cloneElement, useState } from "react";
-import type { ReactElement } from "react";
+import type { ReactElement, ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
   ShButton,
@@ -105,6 +105,26 @@ describe("Opening a dialog without a hook", () => {
     expect(root?.getAttribute("data-sh-input")).toBe("pointer");
     expect(root?.getAttribute("data-sh-density")).toBe("compact");
     expect(root?.querySelector(".sh-modal")).not.toBeNull();
+  });
+
+  it("marks the root the stack holds, not one inside the host's frame", () => {
+    const stack = modalStack();
+    const DialogFrame = (props: { children?: ReactNode }) => (
+      <div data-frame="">{props.children}</div>
+    );
+    const bare = { ui: { dialogs: { open: stack.open } }, pluginId: "shelves" };
+    const framed = { ui: { dialogs: { open: stack.open, DialogFrame } }, pluginId: "shelves" };
+    openShModal(bare, <ShModal title="Add to the tabs?" />);
+    openShConfirm(bare, CONFIRM);
+    openShModal(bare, <ShModal title="Edit shelf" size="full" />);
+    openShModal(framed, <ShModal title="Rename" />);
+    const stacked = (at: number) =>
+      stack.draw(at).querySelector("[data-sh-surface='modal']")?.getAttribute("data-sh-stack");
+    expect([0, 1, 2, 3].map(stacked)).toEqual(["true", "true", "true", null]);
+    expect(stack.draw(2).querySelector("[data-sh-stack] > .sh-modal-band")).not.toBeNull();
+    expect(stack.draw(3).querySelector("[data-frame] > .sh-root > .sh-modal")).not.toBeNull();
+    const page = render(<ShProvider pluginId="p" surface="page" />).container.firstElementChild;
+    expect(page?.hasAttribute("data-sh-stack")).toBe(false);
   });
 
   it("holds the place's stylesheet where the dialog is drawn until it closes", () => {

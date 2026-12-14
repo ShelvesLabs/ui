@@ -7,15 +7,19 @@ import { IconTile, hasText } from "./sender-tile";
 
 /** One notification of the center, as the caller words it. */
 export interface ShNotification {
+  /** Unique and stable; `onDismiss` receives it. */
   id: string;
   /** Who it is from, in the caller's ids; the sender filter compares it. */
   senderId: string;
   /** The sender's name. */
   sender: ReactNode;
+  /** The sender's icon, drawn on a tile. */
   icon: ReactNode;
   /** Icon tile background (CSS color or gradient). */
   iconBg?: string;
+  /** The heading; without text, the sender's name is the heading. */
   title?: ReactNode;
+  /** The message. */
   body: ReactNode;
   /** The time, formatted by the caller. */
   time: ReactNode;
@@ -23,7 +27,9 @@ export interface ShNotification {
   notShown?: ReactNode;
 }
 
+/** Props of {@link ShNotificationEntry}. */
 export interface ShNotificationEntryProps extends Omit<ShNotification, "id" | "senderId"> {
+  /** Called when the dismiss button is activated. */
   onDismiss: () => void;
   /** Accessible name of the dismiss button ("Dismiss"). */
   dismissLabel: string;
@@ -81,25 +87,35 @@ export function ShNotificationEntry(p: ShNotificationEntryProps) {
 
 /** The sender filter of the list, shown as a chip. */
 export interface ShNotificationSenderFilter {
+  /** The sender's id, in the caller's ids. */
   id: string;
+  /** The sender's name, shown on the chip. */
   label: ReactNode;
+  /** Drawn on the chip; without it, no icon. */
   icon?: ReactNode;
+  /** Icon tile background (a CSS color or gradient). */
   iconBg?: string;
   /** Accessible name of the remove action ("Show every sender"). */
   removeLabel: string;
 }
 
+/** Props of {@link ShNotificationList}. */
 export interface ShNotificationListProps {
   /** In the order to show (usually newest first). */
   notifications: ReadonlyArray<ShNotification>;
   /** Shows only this sender's, with a chip that clears it through `onClearSender`. */
   sender?: ShNotificationSenderFilter | null;
+  /** Called when the sender chip is removed; without it the chip has no remove button. */
   onClearSender?: () => void;
+  /** Called with the id of the dismissed notification. */
   onDismiss: (id: string) => void;
+  /** Accessible name of each dismiss button. */
   dismissLabel: string;
   /** Shown, with `emptyBody`, when no notification passes the filter. */
   emptyTitle?: ReactNode;
+  /** Shown under `emptyTitle` when nothing passes the filter. */
   emptyBody?: ReactNode;
+  /** Accessible name of the list. */
   ariaLabel?: string;
 }
 

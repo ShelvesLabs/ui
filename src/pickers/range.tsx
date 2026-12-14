@@ -5,14 +5,21 @@ import type { ShDirection } from "../focus";
 import { useShIndent } from "../provider";
 import { snapToStep } from "../controls";
 
+/** Props of {@link ShRangeRow}. */
 export interface ShRangeRowProps {
+  /** The setting's name. */
   label: ReactNode;
+  /** A line under the name. */
   description?: ReactNode;
   /** The low and the high end. */
   value: readonly [number, number];
+  /** The lowest value of the track. */
   min: number;
+  /** The highest value of the track. */
   max: number;
+  /** What one press moves an end by; the value snaps to it. */
   step?: number;
+  /** Runs with the new `[low, high]` pair. */
   onChange: (value: [number, number]) => void;
   /** Footer text of A, which switches the end that left and right move. */
   switchLabel: string;
@@ -20,10 +27,13 @@ export interface ShRangeRowProps {
   formatValue?: (value: number) => string;
   /** The labels under both ends of the track; default to the formatted min and max. */
   minLabel?: ReactNode;
+  /** The label under the high end. */
   maxLabel?: ReactNode;
   /** `none` leaves the labels under the track out. */
   scale?: "ends" | "none";
+  /** Indent level of the row, in steps; none by default. */
   indent?: number;
+  /** Dims the row and ignores input. */
   disabled?: boolean;
 }
 
@@ -31,6 +41,9 @@ export interface ShRangeRowProps {
  * A slider row with a low and a high end on one track. Left and right move the active end, which
  * A switches; an end stops at the other, and a press that cannot move passes on. The pointer moves
  * the nearer end.
+ *
+ * @example
+ * <ShRangeRow label="Price" value={range} min={0} max={100} step={5} onChange={setRange} switchLabel="Switch end" />
  */
 export function ShRangeRow(p: ShRangeRowProps) {
   const inherited = useShIndent();

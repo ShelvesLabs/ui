@@ -6,11 +6,15 @@ import { ShIcon } from "../icons";
 import { ShReorderList } from "./list";
 import type { ShReorderTexts } from "./list";
 
+/** One row of {@link ShEntryList}. */
 export interface ShEntryListItem {
+  /** Unique and stable; the list's callbacks receive it. */
   id: string;
+  /** The icon drawn on the row's tile. */
   icon: ReactNode;
   /** Icon tile background (a color or a gradient). */
   iconBg?: string;
+  /** The entry's name, also the row's label. */
   name: ReactNode;
   /** A version or a state in words. */
   subtitle?: ReactNode;
@@ -27,16 +31,23 @@ export interface ShEntryListItem {
 /** The footer texts: the reorder list's, A on a row, and the menu button (≡), which also titles
  *  the menu. */
 export interface ShEntryListTexts extends ShReorderTexts {
+  /** Footer text of A on a row. */
   open: string;
+  /** Name of the menu button (≡) and title of the row menu. */
   menu: string;
 }
 
+/** Props of {@link ShEntryList}. */
 export interface ShEntryListProps {
+  /** The rows in display order; the list never reorders them itself. */
   entries: ReadonlyArray<ShEntryListItem>;
+  /** The footer and menu texts, in the user's language. */
   texts: ShEntryListTexts;
   /** A on a row, a tap or a click. */
   onOpen: (id: string) => void;
+  /** Called with the id of the entry whose eye was pressed. */
   onToggle?: (id: string) => void;
+  /** Called with the id of the entry whose retry button was pressed. */
   onRetry?: (id: string) => void;
   /** The new order of these rows, once per drop that changed it. */
   onReorder: (ids: string[]) => void;
