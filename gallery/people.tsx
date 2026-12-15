@@ -170,7 +170,7 @@ export const people: GalleryFamily = {
               ),
             },
             {
-              label: "A friend",
+              label: "Someone else",
               render: () => (
                 <ShPersonHeader
                   person={PEOPLE[0] as ShPerson}

@@ -10,9 +10,9 @@ const LIMIT = 25 * KB;
 // The client entry has a smaller budget, and its release notes view, which carries the notes
 // reader, a budget of its own when it is all a bundle takes from the library. The charts, the
 // items, the people and conversation pieces, the QR code, the pickers, the code pieces, the slides,
-// the inputs, the table, the gallery, the disclosure pieces, the overlays, the scrolling text and
-// the file picker go only into the few plugins that draw them, and the React stand-in into every
-// plugin that aliases it, so they stay small.
+// the inputs, the table, the gallery, the disclosure pieces, the overlays, the scrolling text, the
+// card layer and the file picker go only into the few plugins that draw them, and the React
+// stand-in into every plugin that aliases it, so they stay small.
 const ENTRY_LIMITS = {
   index: 30 * KB,
   client: 20 * KB,
@@ -30,6 +30,7 @@ const ENTRY_LIMITS = {
   disclosure: 5 * KB,
   overlays: 6 * KB,
   "scrolling-text": 1.5 * KB,
+  "card-layer": 8 * KB,
   "file-picker": 10 * KB,
   "host-react": 2.5 * KB,
 };

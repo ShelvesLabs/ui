@@ -37,7 +37,7 @@ import {
 import type { ShHeaderAction, ShNavItem, ShState } from "@shelveslabs/ui";
 import { ShOverlaySearch, ShSideNav } from "@shelveslabs/ui/overlays";
 import type { ReactNode } from "react";
-import { column, friendsAndChat } from "./conversations";
+import { column, crewAndChat } from "./conversations";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
 
@@ -1070,7 +1070,7 @@ const memory = createShSectionMemory({
       summary:
         "A column in a box the plugin gives, in any document and on either side, followed as the box moves, resizes or goes. Focus goes in when it opens and back when it goes, B closes it, and the plugin says which directions lead out. Here the box is the sample itself, so the column takes the sample's size.",
       panels: [
-        { surface: "wide", states: [{ label: "Friends and a conversation", render: column }] },
+        { surface: "wide", states: [{ label: "A crew and a conversation", render: column }] },
       ],
       examples: [
         {
@@ -1080,7 +1080,7 @@ import { createPortal } from "react-dom";
 
 <ShSidecarColumn
   space={space}
-  label="Friends"
+  label="Crew"
   onClose={close}
   exits={["right"]}
   onLeave={backToPanel}
@@ -1100,21 +1100,21 @@ import { createPortal } from "react-dom";
         {
           surface: "screen",
           states: [
-            { label: "Side by side", render: () => friendsAndChat() },
-            { label: "Nothing open", render: () => friendsAndChat(false) },
+            { label: "Side by side", render: () => crewAndChat() },
+            { label: "Nothing open", render: () => crewAndChat(false) },
           ],
         },
-        { surface: "sidecar", states: [{ label: "Narrow", render: () => friendsAndChat() }] },
+        { surface: "sidecar", states: [{ label: "Narrow", render: () => crewAndChat() }] },
       ],
       examples: [
         {
-          title: "Friends and the open conversation",
+          title: "A crew and the open conversation",
           code: `import { ShListDetail } from "@shelveslabs/ui";
 
 <ShListDetail
-  list={friendList}
+  list={crewList}
   detail={open ? <Conversation id={open} /> : undefined}
-  placeholder="Choose a friend"
+  placeholder="Pick someone to talk to"
   onBack={() => setOpen(undefined)}
   backTo={open}
 />;`,

@@ -163,15 +163,15 @@ describe("Conversations", () => {
         <ShMessageList messages={messages} label="Ana" newFrom="5" newLabel="New messages" />,
       ),
     );
-    const heads = [...container.querySelectorAll(".sh-message-block__speaker")];
-    expect(heads.map((h) => h.querySelector(".sh-message-block__time")?.textContent)).toEqual([
+    const heads = [...container.querySelectorAll(".sh-message-head")];
+    expect(heads.map((h) => h.querySelector(".sh-message-head__time")?.textContent)).toEqual([
       "t1",
       "t3",
       "t5",
       "t6",
       "t7",
     ]);
-    expect(heads[1]?.querySelector(".sh-message-block__name")?.textContent).toBe("Traveler");
+    expect(heads[1]?.querySelector(".sh-message-head__name")?.textContent).toBe("Traveler");
     const breaks = [...container.querySelectorAll(".sh-message-break")].map((b) => b.textContent);
     expect(breaks).toEqual(["Today", "New messages", "Tomorrow"]);
     const rows = container.querySelectorAll(".sh-message");

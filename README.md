@@ -39,6 +39,7 @@ dependency, provided by the host.
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
 | `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
 | `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
+| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |

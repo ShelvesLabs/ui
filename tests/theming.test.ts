@@ -55,6 +55,10 @@ const LOCAL = new Set([
   "--sh-table-cols",
   "--sh-per-page",
   "--sh-lines",
+  "--sh-layer-cols",
+  "--sh-layer-rows",
+  "--sh-layer-tall",
+  "--sh-layer-block",
 ]);
 
 // Optional public tokens: read only with this fallback, documented in tokens.css, never declared
@@ -256,6 +260,21 @@ describe("Theming", () => {
     expect(own("--sh-switch-grow")).toBe("8px");
     expect(own("--sh-look-slider-knob")).toBe("16px");
     expect(base).toMatch(/color: var\(--sh-look-text, var\(--sh-text\)\);/);
+  });
+
+  it("draws the conversations in the own look from the library's own tokens", () => {
+    const own = (name: string) => value(block(OWN_LOOK), name);
+    expect(own("--sh-look-message-text")).toBe("var(--sh-look-text)");
+    expect(own("--sh-look-break-rule")).toBe("var(--sh-border-strong)");
+    expect(own("--sh-look-composer-bg")).toBe("var(--sh-look-control-bg)");
+    expect(own("--sh-look-send-focus-bg")).toBe("var(--sh-accent)");
+    expect(own("--sh-look-icon-tab-w")).toBe("var(--sh-look-btn-h)");
+    expect(own("--sh-look-typing-bg")).toMatch(/^linear-gradient\(0deg, var\(--sh-look-qam-bg\)/);
+    expect(base).toMatch(/background: var\(--sh-look-break-rule, rgba\(79, 82, 87, 0\.5\)\);/);
+    expect(base).toMatch(/color: var\(--sh-look-composer-text, #aaa\);/);
+    expect(base).toMatch(
+      /background: var\(--sh-look-send-focus-bg, #fff\); color: var\(--sh-look-send-focus-text, #000\);/,
+    );
   });
 
   it("declares the density sizes for native on the root and for compact on its attribute", () => {

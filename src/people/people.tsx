@@ -157,9 +157,9 @@ export interface ShPeopleGroup {
   people: ReadonlyArray<ShPerson>;
   /** Shown when the group has nobody; without it an empty group shows only its header. */
   emptyText?: ReactNode;
-  /** Drawn before the title, such as a game's icon. */
+  /** Drawn before the title, such as the group's own picture. */
   icon?: ReactNode;
-  /** At the header's end, such as a sort button. */
+  /** At the header's end, such as a button that adds someone to the group. */
   after?: ReactNode;
   /** Shows the header alone, with the count at its end. */
   collapsed?: boolean;

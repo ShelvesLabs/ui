@@ -23,6 +23,7 @@ export default defineConfig({
     disclosure: "src/disclosure/index.ts",
     overlays: "src/overlays/index.ts",
     "scrolling-text": "src/scrolling-text/index.ts",
+    "card-layer": "src/card-layer/index.ts",
     "file-picker": "src/file-picker/index.ts",
     "host-react": "src/host-react/index.ts",
     "host-react/jsx-runtime": "src/host-react/jsx-runtime.ts",

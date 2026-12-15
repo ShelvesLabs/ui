@@ -1,5 +1,6 @@
 // Every public value of the package with live states and uses to copy, family by family, in the
 // order a reader meets them. Kept beside the source and out of the published package.
+import { cardLayer } from "./card-layer";
 import { charts } from "./charts";
 import { choice } from "./choice";
 import { code } from "./code";
@@ -31,6 +32,7 @@ export const FAMILIES: GalleryFamily[] = [
   choice,
   controls,
   page,
+  cardLayer,
   feedback,
   charts,
   layout,

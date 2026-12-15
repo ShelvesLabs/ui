@@ -42,9 +42,9 @@ export interface ShConversationRowProps {
   conversation: ShConversation;
   /** The open one: marked as current. */
   selected?: boolean;
-  /** Runs on A. */
+  /** Called on A. */
   onActivate?: () => void;
-  /** Runs on the options button (Y), such as a menu to mute or leave. */
+  /** Called on the options button (Y), such as a menu to mute or leave. */
   onOptions?: () => void;
   /** Footer text of A. */
   okLabel?: string;

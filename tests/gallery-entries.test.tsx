@@ -29,6 +29,7 @@ const SOURCES: Record<string, () => Promise<object>> = {
   "./disclosure": () => import("../src/disclosure"),
   "./overlays": () => import("../src/overlays"),
   "./scrolling-text": () => import("../src/scrolling-text"),
+  "./card-layer": () => import("../src/card-layer"),
   "./file-picker": () => import("../src/file-picker"),
   "./host-react": () => import("../src/host-react"),
   "./host-react/jsx-runtime": () => import("../src/host-react/jsx-runtime"),

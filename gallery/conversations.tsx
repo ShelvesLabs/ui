@@ -143,9 +143,9 @@ const conversation = () => (
   </ShSidecarPanel>
 );
 
-const friends = () => (
+const crew = () => (
   <ShPersonList
-    label="Friends"
+    label="Crew"
     groups={[
       { id: "playing", title: "In a game", people: [ANA] },
       { id: "online", title: "Online", people: [BO, CY] },
@@ -155,26 +155,26 @@ const friends = () => (
   />
 );
 
-const friendTabs = () => (
+const crewTabs = () => (
   <ShSidecarTabs
     variant="icons"
     tabs={[
-      { id: "friends", label: "Friends", icon: <ShAvatar name="Friends" size="xs" decorative /> },
+      { id: "crew", label: "Crew", icon: <ShAvatar name="Crew" size="xs" decorative /> },
       { id: "chats", label: "Chats", icon: <ShIcon name="bell" />, count: 7 },
     ]}
-    active="friends"
+    active="crew"
     onChange={noop}
-    ariaLabel="Friends and chats"
+    ariaLabel="Crew and chats"
   />
 );
 
-/** Friends, then the open conversation beside them when the box is wide enough. */
-export const friendsAndChat = (open = true) => (
-  <ShSidecarPanel header={<ShPersonHeader person={ME} unread={7} />} tabs={friendTabs()}>
+/** The crew, then the open conversation beside them when the box is wide enough. */
+export const crewAndChat = (open = true) => (
+  <ShSidecarPanel header={<ShPersonHeader person={ME} unread={7} />} tabs={crewTabs()}>
     <ShListDetail
-      list={friends()}
+      list={crew()}
       detail={open ? conversation() : undefined}
-      placeholder={<p>Choose a friend</p>}
+      placeholder={<p>Pick someone to talk to</p>}
       onBack={noop}
       backTo="ana"
     />
@@ -183,7 +183,7 @@ export const friendsAndChat = (open = true) => (
 
 // The column needs a box in a document; here the box is the sample, which keeps it inside and
 // follows the sample's own size.
-function stageSpace() {
+export function stageSpace() {
   let area: ShColumnArea | null = null;
   const listeners = new Set<() => void>();
   const measure = (el: HTMLElement) => {
@@ -212,15 +212,15 @@ function ColumnStage(p: { children: ReactNode }) {
   const [{ space, attach }] = useState(stageSpace);
   return (
     <div className="gallery-overlay-stage" inert ref={attach}>
-      <ShSidecarColumn space={space} label="Friends" onClose={noop} focusIn={false}>
+      <ShSidecarColumn space={space} label="Crew" onClose={noop} focusIn={false}>
         {p.children}
       </ShSidecarColumn>
     </div>
   );
 }
 
-/** The column in a box that follows the sample's size, holding friends and a conversation. */
-export const column = () => <ColumnStage>{friendsAndChat()}</ColumnStage>;
+/** The column in a box that follows the sample's size, holding a crew and a conversation. */
+export const column = () => <ColumnStage>{crewAndChat()}</ColumnStage>;
 
 export const conversations: GalleryFamily = {
   id: "conversations",

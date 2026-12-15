@@ -34,8 +34,8 @@ export interface ShComposerProps {
 
 /** The field a message is written in, with its send button. Nothing is sent but by Enter or the
  *  button. The box is the focus stop: A puts the caret in it and brings up the client's keyboard;
- *  Enter sends and Shift+Enter starts a line. The send button is for the pointer, as the client's
- *  is. The plugin's slots go above the field (`reply`) and before it (`attach`). */
+ *  Enter sends and Shift+Enter starts a line. The send button is for the pointer. The plugin's
+ *  slots go above the field (`reply`) and before it (`attach`). */
 export function ShComposer(p: ShComposerProps) {
   const text = useRef<HTMLTextAreaElement>(null);
   const stop = useTextFocus(text, p.disabled);

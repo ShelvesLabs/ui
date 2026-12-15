@@ -163,6 +163,37 @@
   --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --sh-toast-icon: 44px;
 
+  /* The card layer. Its widths are shares of the layer's space (cqi, cqb), capped in the cards'
+   * type size, and its media sizes follow the type: nothing is fixed to one screen. */
+  --sh-layer-gap: 16px;
+  --sh-layer-cards-gap: 8px;
+  --sh-layer-stack-width: min(30cqi, 20em);
+  --sh-layer-featured-width: min(36.5cqi, 24em);
+  --sh-layer-list-width: min(58cqi, 36em);
+  --sh-layer-block-max: min(24.5cqi, 14em);
+  --sh-layer-featured-row: 5.5em;
+  --sh-layer-featured-min: 39cqi;
+  --sh-layer-card-bg: var(--sh-surface-overlay);
+  --sh-layer-card-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --sh-layer-card-radius: var(--sh-radius-md);
+  --sh-layer-card-pad: 12px 14px;
+  --sh-layer-media: 2em;
+  --sh-layer-media-list: 2.25em;
+  --sh-layer-media-dense: 1.75em;
+  --sh-layer-media-list-dense: 1.875em;
+  --sh-layer-media-featured: 3em;
+  --sh-layer-media-featured-grid: 3.5em;
+  --sh-layer-media-below: clamp(2.75em, 45cqi, 6em);
+  --sh-layer-media-beside: clamp(2.25em, 30cqi, 4em);
+  --sh-layer-name: var(--sh-text);
+  --sh-layer-detail: var(--sh-text-dim);
+  --sh-layer-accent: var(--sh-accent);
+  --sh-layer-featured-bg: var(--sh-accent-soft);
+  --sh-layer-list-bg: var(--sh-surface-overlay);
+  --sh-layer-list-pad: 4px 16px;
+  --sh-layer-list-divider: 1px solid rgba(255, 255, 255, 0.18);
+  --sh-layer-text-shadow: none;
+
   /* Elevation, the same in both densities */
   --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);
   --sh-knob-shadow: 0 0 5px rgba(0, 0, 0, 0.35);
@@ -496,6 +527,26 @@
   --sh-look-header-band: var(--sh-surface);
   --sh-look-header-edge: 0 solid transparent;
   --sh-look-body-shadow: none;
+  --sh-look-message-text: var(--sh-look-text);
+  --sh-look-message-own: var(--sh-look-text-dim);
+  --sh-look-message-break: var(--sh-look-text-faint);
+  --sh-look-message-new: var(--sh-accent);
+  --sh-look-break-rule: var(--sh-border-strong);
+  --sh-look-typing-text: var(--sh-look-text-dim);
+  --sh-look-typing-bg: linear-gradient(0deg, var(--sh-look-qam-bg) 0, var(--sh-look-qam-bg) 12px, transparent 80%);
+  --sh-look-composer-bg: var(--sh-look-control-bg);
+  --sh-look-composer-text: var(--sh-look-text-dim);
+  --sh-look-send: var(--sh-look-text-faint);
+  --sh-look-send-focus-bg: var(--sh-accent);
+  --sh-look-send-focus-text: var(--sh-look-text);
+  --sh-look-icon-tab: var(--sh-look-text-faint);
+  --sh-look-icon-tab-current: var(--sh-accent);
+  --sh-look-icon-tab-focus-bg: var(--sh-look-focus-bg);
+  --sh-look-icon-tab-w: var(--sh-look-btn-h);
+  --sh-look-icon-tab-h: var(--sh-look-btn-h);
+  --sh-look-icon-tab-pad: 0;
+  --sh-look-icon-size: 20px;
+  --sh-look-tab-mark-h: 18px;
 }
 :where([data-sh-look="client"]),
 :where([data-sh-look-forced="client"]) [data-sh-look] {
@@ -618,4 +669,24 @@
   --sh-look-header-band: initial;
   --sh-look-header-edge: initial;
   --sh-look-body-shadow: initial;
+  --sh-look-message-text: initial;
+  --sh-look-message-own: initial;
+  --sh-look-message-break: initial;
+  --sh-look-message-new: initial;
+  --sh-look-break-rule: initial;
+  --sh-look-typing-text: initial;
+  --sh-look-typing-bg: initial;
+  --sh-look-composer-bg: initial;
+  --sh-look-composer-text: initial;
+  --sh-look-send: initial;
+  --sh-look-send-focus-bg: initial;
+  --sh-look-send-focus-text: initial;
+  --sh-look-icon-tab: initial;
+  --sh-look-icon-tab-current: initial;
+  --sh-look-icon-tab-focus-bg: initial;
+  --sh-look-icon-tab-w: initial;
+  --sh-look-icon-tab-h: initial;
+  --sh-look-icon-tab-pad: initial;
+  --sh-look-icon-size: initial;
+  --sh-look-tab-mark-h: initial;
 }

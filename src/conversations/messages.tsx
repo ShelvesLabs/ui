@@ -36,7 +36,7 @@ export interface ShMessage {
 export interface ShMessageRowProps {
   /** The message the row shows. */
   message: ShMessage;
-  /** Runs on the options button (Y), such as a menu to copy the text or send it again. */
+  /** Called on the options button (Y), such as a menu to copy the text or send it again. */
   onOptions?: () => void;
   /** Footer text of the options button. */
   optionsLabel?: string;
@@ -94,7 +94,7 @@ export interface ShMessageListProps {
   /** The text of the button that goes down to messages that came while reading further up
    *  ("3 new messages"); without it there is no such button. */
   jumpLabel?: (count: number) => string;
-  /** Runs on the options button (Y) of a message, with the message. */
+  /** Called on the options button (Y) of a message, with the message. */
   onOptions?: (message: ShMessage) => void;
   /** Footer text of the options button. */
   optionsLabel?: string;
@@ -105,19 +105,19 @@ const sameAuthor = (a: ShMessage, b: ShMessage) =>
 
 // A head goes over the first message of an author's stretch: another author, another day, a long
 // gap, a note of the conversation, or the line of what is new.
-function startsBlock(prev: ShMessage | undefined, m: ShMessage, p: ShMessageListProps) {
+function startsHead(prev: ShMessage | undefined, m: ShMessage, p: ShMessageListProps) {
   if (!prev || m.direction === "system" || m.id === p.newFrom) return true;
   return (
     !sameAuthor(prev, m) || prev.day !== m.day || m.sent - prev.sent > (p.groupWithin ?? 300_000)
   );
 }
 
-function Speaker(p: { message: ShMessage }) {
+function Head(p: { message: ShMessage }) {
   const { author } = p.message;
   if (!author) return null;
   return (
     <div
-      className="sh-message-block__speaker"
+      className="sh-message-head"
       data-sh-direction={p.message.direction}
       data-sh-presence={author.presence}
       aria-hidden="true"
@@ -129,8 +129,8 @@ function Speaker(p: { message: ShMessage }) {
         size="xs"
         decorative
       />
-      <span className="sh-message-block__name">{author.name}</span>
-      <span className="sh-message-block__time">{p.message.time}</span>
+      <span className="sh-message-head__name">{author.name}</span>
+      <span className="sh-message-head__time">{p.message.time}</span>
     </div>
   );
 }
@@ -157,7 +157,7 @@ function drawMessage(p: ShMessageListProps, m: ShMessage, at: number) {
   const options = p.onOptions;
   return [
     <Breaks key={`b-${m.id}`} m={m} prev={prev} list={p} />,
-    startsBlock(prev, m, p) ? <Speaker key={`h-${m.id}`} message={m} /> : null,
+    startsHead(prev, m, p) ? <Head key={`h-${m.id}`} message={m} /> : null,
     <ShMessageRow
       key={m.id}
       message={m}

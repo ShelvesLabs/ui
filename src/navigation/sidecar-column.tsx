@@ -10,6 +10,7 @@ import type { CSSProperties, FocusEvent, KeyboardEvent, ReactNode, RefObject } f
 import { ShFocusable, closeOnCancel, focusElement, hasFocusTarget } from "../focus";
 import type { ShDirection } from "../focus";
 import type { HostUiPort } from "../host-port";
+import { cx } from "../kernel";
 import { ShProvider, useSh } from "../provider";
 import { firstStop, heldFocus } from "./stops";
 
@@ -67,6 +68,8 @@ export interface ShSidecarColumnProps {
    * without it the column draws where it is mounted, which must then be that document.
    */
   portal?: (children: ReactNode, container: Element) => ReactNode;
+  /** The pointer goes through the box to what lies under it, for content that only shows. */
+  passPointer?: boolean;
   /** What the column shows, usually a ShSidecarPanel. */
   children?: ReactNode;
   /** Added to the column's root. */
@@ -79,13 +82,14 @@ function useArea(space: ShColumnSpace): ShColumnArea | null {
   return useSyncExternalStore(subscribe, read, read);
 }
 
-const placement = (area: ShColumnArea): CSSProperties => ({
+const placement = (area: ShColumnArea, passPointer?: boolean): CSSProperties => ({
   position: "fixed",
   left: area.left,
   top: area.top ?? 0,
   width: area.width,
   height: area.height,
   boxSizing: "border-box",
+  pointerEvents: passPointer ? "none" : undefined,
 });
 
 // Whether focus is inside the column that goes, or lost with it, and its earlier holder is still there.
@@ -190,8 +194,16 @@ function ColumnBody(props: { p: ShSidecarColumnProps; area: ShColumnArea }) {
     if (e.key === "Escape" && !e.defaultPrevented && !hasFocusTarget(ui)) p.onClose();
   };
   return (
-    <div className="sh-sidecar-column" style={placement(props.area)} onKeyDown={onKeyDown}>
-      <ShProvider pluginId={pluginId ?? ""} surface="sidecar" className={p.className}>
+    <div
+      className="sh-sidecar-column"
+      style={placement(props.area, p.passPointer)}
+      onKeyDown={onKeyDown}
+    >
+      <ShProvider
+        pluginId={pluginId ?? ""}
+        surface="sidecar"
+        className={cx("sh-sidecar-column__root", p.className)}
+      >
         <ShFocusable
           className="sh-sidecar-column__content"
           role="region"
@@ -237,7 +249,7 @@ function Placed(props: { p: ShSidecarColumnProps; area: ShColumnArea }) {
  * which directions lead out. It reads nothing of the client, and nothing of it stays once it is
  * unmounted.
  * @example
- * <ShSidecarColumn space={space} label="Friends" onClose={close}>
+ * <ShSidecarColumn space={space} label="Crew" onClose={close}>
  *   <ShSidecarPanel tabs={tabs}>{body}</ShSidecarPanel>
  * </ShSidecarColumn>
  */

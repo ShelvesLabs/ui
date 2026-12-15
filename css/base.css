@@ -685,12 +685,12 @@
  * the panel. */
 :where([data-sh-plugin]) .sh-sidecar-tabs[data-sh-variant="icons"] { min-height: 0; gap: 0; padding: 0 0 8px; border-bottom: 0; }
 :where([data-sh-plugin]) .sh-sidecar-tabs[data-sh-variant="icons"] .sh-sidecar-tabs__list { justify-content: space-around; gap: 0; }
-:where([data-sh-plugin]) .sh-icon-tab { width: 24px; height: 30px; padding: 3px 0 0; background: none; color: var(--sh-menu-selected); transition: color 0.05s ease-out; }
-:where([data-sh-plugin]) .sh-icon-tab[aria-selected="true"] { color: var(--sh-text-faint); }
-:where([data-sh-plugin]) .sh-icon-tab:is(.sh-focus, .gpfocus, :focus-visible) { color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-icon-tab .sh-tab__icon > * { width: 24px; height: 24px; }
+:where([data-sh-plugin]) .sh-icon-tab { width: var(--sh-look-icon-tab-w, 24px); height: var(--sh-look-icon-tab-h, 30px); padding: var(--sh-look-icon-tab-pad, 3px 0 0); background: none; color: var(--sh-look-icon-tab, var(--sh-menu-selected)); transition: color 0.05s ease-out; }
+:where([data-sh-plugin]) .sh-icon-tab[aria-selected="true"] { color: var(--sh-look-icon-tab-current, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-icon-tab:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-icon-tab-focus-bg, none); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-icon-tab .sh-tab__icon > * { width: var(--sh-look-icon-size, 24px); height: var(--sh-look-icon-size, 24px); }
 :where([data-sh-plugin]) .sh-sidecar-tabs__mark {
-  display: inline-flex; flex: 0 0 auto; height: 22px; margin: 7px 7px 0; opacity: 0.4; transition: opacity 0.32s cubic-bezier(0.17, 0.45, 0.14, 0.83);
+  display: inline-flex; flex: 0 0 auto; height: var(--sh-look-tab-mark-h, 22px); margin: 7px 7px 0; opacity: 0.4; transition: opacity 0.32s cubic-bezier(0.17, 0.45, 0.14, 0.83);
 }
 :where([data-sh-plugin]) .sh-sidecar:is(:focus-within, .sh-focus-within) .sh-sidecar-tabs__mark { opacity: 1; }
 
@@ -1036,6 +1036,72 @@
 }
 :where([data-sh-plugin]) .sh-overlay-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 
+/* Card layer: cards beside a panel, which the pointer goes through. The arrangement is a size
+ * container, so its widths and the grid's blocks follow the layer's space; the stack keeps to the
+ * panel's side, the list and the grid sit in the middle, and the grid's blocks shrink to its height
+ * as well as its width: a block with its text below is about one and a half times as tall as it is
+ * wide. A card's name and detail take one line each, which moves while the card has the focus. The
+ * leading card is set apart by a ring and an accent title, never a strip of colour. */
+:where([data-sh-plugin]) .sh-card-layer__cards { height: 100%; }
+:where([data-sh-plugin]) .sh-card-arrangement { display: flex; width: 100%; height: 100%; container-type: size; pointer-events: none; user-select: none; }
+:where([data-sh-plugin]) .sh-card-arrangement__items { display: flex; flex-direction: column; gap: var(--sh-layer-cards-gap); min-width: 0; max-width: 100%; }
+:where([data-sh-plugin]) .sh-layer-card {
+  container-type: inline-size; min-width: 0; padding: var(--sh-layer-card-pad); pointer-events: none; user-select: none;
+  border-radius: var(--sh-look-radius-md, var(--sh-layer-card-radius)); background: var(--sh-layer-card-bg); box-shadow: var(--sh-layer-ring, 0 0 transparent), var(--sh-layer-card-shadow);
+}
+:where([data-sh-plugin]) .sh-layer-card__body { display: flex; align-items: center; gap: 12px; min-width: 0; }
+:where([data-sh-plugin]) .sh-layer-card__media { display: flex; flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-layer-card__media > * { display: block; width: var(--sh-layer-media); height: var(--sh-layer-media); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); object-fit: cover; }
+:where([data-sh-plugin]) .sh-layer-card__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-layer-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-layer-card__name { font-size: var(--sh-fs-md); font-weight: 600; color: var(--sh-layer-name); }
+:where([data-sh-plugin]) .sh-layer-card__detail { font-size: var(--sh-fs-sm); line-height: 1.35; color: var(--sh-layer-detail); }
+@container (min-width: 20em) {
+  :where([data-sh-plugin]) .sh-layer-card__name { font-size: var(--sh-fs-lg); }
+}
+:where([data-sh-plugin]) [data-sh-arrange="stack"] { justify-content: flex-end; align-items: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] { justify-content: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-card-arrangement__items { width: var(--sh-layer-stack-width); align-items: flex-end; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] .sh-card-arrangement__items { align-items: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-layer-card { width: 100%; }
+:where([data-sh-plugin]) :is([data-sh-arrange="list"], [data-sh-arrange="grid"]) { justify-content: center; align-items: center; padding: var(--sh-layer-gap); }
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-card-arrangement__items {
+  width: var(--sh-layer-list-width); gap: 0; padding: var(--sh-layer-list-pad);
+  border-radius: var(--sh-look-radius-md, var(--sh-layer-card-radius)); background: var(--sh-layer-list-bg); box-shadow: var(--sh-layer-card-shadow);
+}
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card {
+  --sh-layer-media: var(--sh-layer-media-list); --sh-layer-card-shadow: 0 0 transparent;
+  padding: 12px 4px; border-radius: 0; background: transparent; text-shadow: var(--sh-layer-text-shadow);
+}
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card + .sh-layer-card { border-top: var(--sh-layer-list-divider); }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-dense] .sh-card-arrangement__items { gap: 6px; }
+:where([data-sh-plugin]) [data-sh-dense] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-dense); padding-block: 7px; }
+:where([data-sh-plugin]) [data-sh-arrange="list"][data-sh-dense] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-list-dense); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] {
+  --sh-layer-tall: 1.5;
+  --sh-layer-block: min(var(--sh-layer-block-max), calc((100cqi - 2 * var(--sh-layer-gap) - (var(--sh-layer-cols) - 1) * var(--sh-layer-gap)) / var(--sh-layer-cols)), calc((100cqb - 2 * var(--sh-layer-gap) - var(--sh-layer-lead, 0px) - (var(--sh-layer-rows) - 1) * var(--sh-layer-gap)) / var(--sh-layer-rows) / var(--sh-layer-tall)));
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-text="beside"] { --sh-layer-tall: 0.8; }
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-featured] { --sh-layer-lead: calc(var(--sh-layer-featured-row) + var(--sh-layer-gap)); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-card-arrangement__items {
+  flex-direction: row; flex-wrap: wrap; justify-content: center; gap: var(--sh-layer-gap);
+  width: calc(var(--sh-layer-cols) * var(--sh-layer-block) + (var(--sh-layer-cols) - 1) * var(--sh-layer-gap));
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-featured] .sh-card-arrangement__items { min-width: min(var(--sh-layer-featured-min), 100%); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-layer-card { width: var(--sh-layer-block); padding: 14px; }
+:where([data-sh-plugin]) [data-sh-text="below"] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-below); }
+:where([data-sh-plugin]) [data-sh-text="below"] .sh-layer-card__body { flex-direction: column; text-align: center; }
+:where([data-sh-plugin]) [data-sh-text="beside"] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-beside); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] { --sh-layer-media: var(--sh-layer-media-featured); --sh-layer-ring: 0 0 0 1px var(--sh-layer-featured-bg); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] .sh-layer-card__title { color: var(--sh-layer-accent); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] .sh-layer-card__name { font-size: var(--sh-fs-lg); }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-layer-card[data-sh-featured] { width: min(var(--sh-layer-featured-width), 100cqi); padding: 16px 18px; }
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card[data-sh-featured] {
+  --sh-layer-media: var(--sh-layer-media-featured); --sh-layer-ring: 0 0 transparent; padding: 16px 12px; border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-layer-featured-bg);
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-layer-card[data-sh-featured] { --sh-layer-media: var(--sh-layer-media-featured-grid); flex: 0 0 100%; width: 100%; }
+:where([data-sh-plugin]) [data-sh-text="below"] [data-sh-featured] .sh-layer-card__body { flex-direction: row; text-align: start; }
+
 /* Pickers and menus: the library's own list, popover and menu, for hosts that lend no menu, drawn
  * as the client's menus: a centered title, 48 px items in gray, the current one lighter with white
  * text, the focused one white, a 2 px dark line between groups. A submenu opens over the menu, to
@@ -1192,6 +1258,8 @@
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); border-bottom: 1px solid var(--sh-border-strong);
 }
 :where([data-sh-plugin]) .sh-sidecar__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; box-shadow: var(--sh-look-body-shadow, inset 0 8px 8px -8px var(--sh-qam-bg), inset 0 -16px 16px -16px rgba(0, 0, 0, 0.4)); }
+/* The column's own root fills its box, so the panel in it takes the box's height. */
+:where([data-sh-plugin].sh-sidecar-column__root) { height: 100%; }
 :where([data-sh-plugin]) .sh-sidecar-column__content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
 :where([data-sh-plugin]) .sh-sidecar-column__content > * { flex: 1 1 auto; min-height: 0; }
 :where([data-sh-plugin]) .sh-list-detail { display: flex; height: 100%; min-height: 0; }
@@ -1660,7 +1728,7 @@
   font-size: var(--sh-name-fs); line-height: var(--sh-name-lh); color: var(--sh-look-name, var(--sh-name, var(--sh-text)));
 }
 :where([data-sh-plugin]) .sh-conversation-row__mark { flex: 0 0 auto; font-size: var(--sh-fs-xs); color: var(--sh-unread); }
-:where([data-sh-plugin]) .sh-conversation-row__time { flex: 0 0 auto; margin-inline-start: auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-message-break); }
+:where([data-sh-plugin]) .sh-conversation-row__time { flex: 0 0 auto; margin-inline-start: auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break)); }
 :where([data-sh-plugin]) .sh-conversation-row__last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-status-fs); line-height: var(--sh-status-lh); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-conversation-row__unread {
   flex: 0 0 auto; min-width: 18px; padding: 0 5px; border-radius: 9px; text-align: center;
@@ -1673,39 +1741,39 @@
 :where([data-sh-plugin]) .sh-messages__log > .sh-btn { align-self: center; margin-bottom: 8px; }
 :where([data-sh-plugin]) .sh-messages__jump { position: absolute; z-index: 2; inset-block-end: 8px; inset-inline: 0; display: flex; justify-content: center; pointer-events: none; }
 :where([data-sh-plugin]) .sh-messages__jump > * { pointer-events: auto; }
-:where([data-sh-plugin]) .sh-message-block__speaker { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 4px; padding-top: 4px; }
-:where([data-sh-plugin]) .sh-message-block__speaker .sh-avatar::after { width: 2px; }
-:where([data-sh-plugin]) .sh-message-block__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-message-fs); color: var(--sh-look-name, var(--sh-name)); }
-:where([data-sh-plugin]) :is(.sh-message-block__time, .sh-message__time) { flex: 0 0 auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-message-break); }
+:where([data-sh-plugin]) .sh-message-head { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 4px; padding-top: 4px; }
+:where([data-sh-plugin]) .sh-message-head .sh-avatar::after { width: 2px; }
+:where([data-sh-plugin]) .sh-message-head__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-message-fs); color: var(--sh-look-name, var(--sh-name)); }
+:where([data-sh-plugin]) :is(.sh-message-head__time, .sh-message__time) { flex: 0 0 auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break)); }
 :where([data-sh-plugin]) .sh-message {
   display: block; margin-inline: 22px 16px; padding: 1.5px 8px; border-radius: var(--sh-look-radius-sm, 6px); overflow-wrap: anywhere; white-space: pre-wrap;
-  font-size: var(--sh-message-fs); line-height: var(--sh-message-lh); color: var(--sh-message-text); transition: opacity 0.12s ease-in-out, filter 0.12s ease-in-out;
+  font-size: var(--sh-message-fs); line-height: var(--sh-message-lh); color: var(--sh-look-message-text, var(--sh-message-text)); transition: opacity 0.12s ease-in-out, filter 0.12s ease-in-out;
 }
-:where([data-sh-plugin]) .sh-message[data-sh-direction="sent"] { color: var(--sh-message-own); }
-:where([data-sh-plugin]) .sh-message[data-sh-direction="system"] { margin-inline: 16px; text-align: center; font-size: var(--sh-fs-xs); color: var(--sh-message-break); }
+:where([data-sh-plugin]) .sh-message[data-sh-direction="sent"] { color: var(--sh-look-message-own, var(--sh-message-own)); }
+:where([data-sh-plugin]) .sh-message[data-sh-direction="system"] { margin-inline: 16px; text-align: center; font-size: var(--sh-fs-xs); color: var(--sh-look-message-break, var(--sh-message-break)); }
 :where([data-sh-plugin]) .sh-message[data-sh-delivery="pending"] .sh-message__text { opacity: 0.6; }
-:where([data-sh-plugin]) .sh-message__delivery { margin-inline-start: 6px; font-size: var(--sh-fs-xxs); color: var(--sh-message-break); }
+:where([data-sh-plugin]) .sh-message__delivery { margin-inline-start: 6px; font-size: var(--sh-fs-xxs); color: var(--sh-look-message-break, var(--sh-message-break)); }
 :where([data-sh-plugin]) .sh-message[data-sh-delivery="failed"] .sh-message__delivery { color: var(--sh-danger); }
-:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-menu-selected); box-shadow: none; outline: none; transition: none; }
+:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-menu-selected)); box-shadow: none; outline: none; transition: none; }
 :where([data-sh-plugin]) .sh-message__time { margin-inline-start: 6px; opacity: 0; }
 :where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible, :hover) .sh-message__time { opacity: 1; }
 :where([data-sh-plugin]) .sh-message__content { margin: 4px 0; white-space: normal; }
 :where([data-sh-plugin]) .sh-message-break {
   display: flex; align-items: center; gap: 8px; min-height: 18px; margin-block: 6px; margin-inline: 0 16px;
-  font-size: var(--sh-fs-xxs); line-height: 18px; font-weight: 700; text-transform: uppercase; color: var(--sh-message-break);
+  font-size: var(--sh-fs-xxs); line-height: 18px; font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break));
 }
-:where([data-sh-plugin]) .sh-message-break::before, :where([data-sh-plugin]) .sh-message-break::after { content: ""; flex: 1 1 auto; height: 1px; background: rgba(79, 82, 87, 0.5); }
-:where([data-sh-plugin]) .sh-messages:is(:focus-within, .sh-focus-within) .sh-message-break { color: var(--sh-text-faint); }
-:where([data-sh-plugin]) .sh-messages .sh-message-break[data-sh-tone="new"] { color: var(--sh-message-new); }
+:where([data-sh-plugin]) .sh-message-break::before, :where([data-sh-plugin]) .sh-message-break::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-look-break-rule, rgba(79, 82, 87, 0.5)); }
+:where([data-sh-plugin]) .sh-messages:is(:focus-within, .sh-focus-within) .sh-message-break { color: var(--sh-look-text-dim, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-messages .sh-message-break[data-sh-tone="new"] { color: var(--sh-look-message-new, var(--sh-message-new)); }
 :where([data-sh-plugin]) .sh-typing {
   position: relative; z-index: 1; box-sizing: border-box; min-height: var(--sh-typing-h); margin-top: calc(-1 * var(--sh-typing-h)); padding-block: 18px 4px; padding-inline: 14px 4px;
-  font-size: var(--sh-fs-area); font-weight: 300; color: var(--sh-typing-text); pointer-events: none; opacity: 0; transition: opacity 0.4s ease-in-out;
-  background: linear-gradient(0deg, rgba(19, 32, 44, 0.9) 0, rgba(19, 32, 44, 0.9) 12px, rgba(19, 32, 44, 0) 80%);
+  font-size: var(--sh-fs-area); font-weight: 300; color: var(--sh-look-typing-text, var(--sh-typing-text)); pointer-events: none; opacity: 0; transition: opacity 0.4s ease-in-out;
+  background: var(--sh-look-typing-bg, linear-gradient(0deg, rgba(19, 32, 44, 0.9) 0, rgba(19, 32, 44, 0.9) 12px, rgba(19, 32, 44, 0) 80%));
 }
 :where([data-sh-plugin]) .sh-typing[data-sh-shown] { opacity: 1; }
 :where([data-sh-plugin]) .sh-composer {
   display: flex; flex-wrap: wrap; align-items: stretch; flex: 0 0 auto; min-height: var(--sh-composer-h); margin: 0 10px 10px;
-  border-radius: var(--sh-look-radius-sm, 3px); background: var(--sh-composer-bg); box-shadow: 0 0 10px var(--sh-qam-bg);
+  border-radius: var(--sh-look-radius-sm, 3px); background: var(--sh-look-composer-bg, var(--sh-composer-bg)); box-shadow: 0 0 10px var(--sh-qam-bg);
 }
 :where([data-sh-plugin]) .sh-composer:has(.sh-composer__box:is(.sh-focus, .gpfocus, .sh-focus-within, :focus-within)) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 :where([data-sh-plugin]) .sh-composer__box { display: flex; flex: 1 1 0; min-width: 0; }
@@ -1715,16 +1783,16 @@
 :where([data-sh-plugin]) .sh-composer__input {
   flex: 1 1 auto; box-sizing: border-box; min-height: var(--sh-composer-h); max-height: calc(var(--sh-composer-lines, 1) * 1lh + 10px); padding: 10px 8px 0;
   field-sizing: content; resize: none; border: 0; outline: none; background: transparent; overflow-y: auto; white-space: pre-wrap;
-  font: inherit; font-size: var(--sh-composer-fs); line-height: var(--sh-lh-lg); color: #aaa;
+  font: inherit; font-size: var(--sh-composer-fs); line-height: var(--sh-lh-lg); color: var(--sh-look-composer-text, #aaa);
 }
 :where([data-sh-plugin]) .sh-composer:has(:focus-within, .sh-focus-within, .sh-focus) .sh-composer__input { color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-composer__send {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--sh-composer-h); padding: 0; border: 0; border-radius: inherit;
-  background: transparent; color: #898989; cursor: pointer;
+  background: transparent; color: var(--sh-look-send, #898989); cursor: pointer;
 }
 :where([data-sh-plugin]) .sh-composer__send .sh-icon { width: 60%; height: 60%; transform: rotate(90deg); }
 :where([data-sh-plugin]) .sh-composer__send:disabled { opacity: 0.5; cursor: default; }
-:where([data-sh-plugin]) .sh-composer__send:focus-visible { background: #fff; color: #000; outline: none; }
+:where([data-sh-plugin]) .sh-composer__send:focus-visible { background: var(--sh-look-send-focus-bg, #fff); color: var(--sh-look-send-focus-text, #000); outline: none; }
 
 /* QR code: white around the modules, whatever the theme. */
 :where([data-sh-plugin]) .sh-qr { display: block; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
