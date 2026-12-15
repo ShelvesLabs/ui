@@ -196,6 +196,40 @@ describe("Slides", () => {
     expect(onOptions).toHaveBeenCalledTimes(1);
   });
 
+  it("gives the caller's presses the first say, the bumpers moving only what it leaves", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onIndexChange = vi.fn();
+    const onPress = vi.fn((p: library.ShPress) => p.button === "BUMPER_LEFT");
+    render(
+      withProvider(
+        <ShSlides
+          count={3}
+          index={1}
+          onIndexChange={onIndexChange}
+          label="Your year"
+          positionText="2 of 3"
+          onPress={onPress}
+        >
+          x
+        </ShSlides>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const props = calls.find((c) =>
+      String(c.className).split(" ").includes("sh-slides"),
+    ) as Recorded;
+    const down = props.onButtonDown as Handler;
+    expect(down(press(BUTTON_CODES.BUMPER_LEFT).event)).toBe(true);
+    expect(down(press(BUTTON_CODES.BUMPER_RIGHT).event)).toBe(true);
+    expect(down(press(BUTTON_CODES.TRIGGER_LEFT).event)).toBe(false);
+    expect(onPress.mock.calls.map(([p]) => p.button)).toEqual([
+      "BUMPER_LEFT",
+      "BUMPER_RIGHT",
+      "TRIGGER_LEFT",
+    ]);
+    expect(onIndexChange.mock.calls).toEqual([[2]]);
+  });
+
   it("reaches the top line by up and comes back by down, the slide left as it is", () => {
     const { container } = render(withProvider(<Run />));
     const slides = container.querySelector(".sh-slides") as HTMLElement;

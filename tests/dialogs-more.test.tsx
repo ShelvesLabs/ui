@@ -63,25 +63,37 @@ describe("Modal", () => {
 
   it("measures its height, and its width when full, by its place and never by the window", () => {
     const base = readCss("base.css");
-    expect(base).toMatch(/\.sh-modal \{[^}]*max-height: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\);/);
+    expect(base).toMatch(
+      /\.sh-modal \{[^}]*max-height: calc\(100cqh - var\(--sh-place-top, 0px\) - var\(--sh-place-bottom, 0px\) - 2 \* var\(--sh-gap-lg\)\);/,
+    );
     expect(base).toMatch(
       /\.sh-modal\[data-sh-size="full"\] \{\s*width: var\(--sh-modal-full-w, [^;]*; height: var\(--sh-modal-full-h, auto\);/,
     );
     const own = ownLook();
     expect(own).toMatch(/--sh-modal-full-w: calc\(100cqw - 2 \* var\(--sh-gap-lg\)\);/);
-    expect(own).toMatch(/--sh-modal-full-h: calc\(100cqh - 2 \* var\(--sh-gap-lg\)\);/);
+    expect(own).toMatch(
+      /--sh-modal-full-h: calc\(100cqh - var\(--sh-place-top, 0px\) - var\(--sh-place-bottom, 0px\) - 2 \* var\(--sh-gap-lg\)\);/,
+    );
     const modalRules = base.match(/[^{}]*\.sh-modal[^{}]*\{[^}]*\}/g) ?? [];
     expect([...modalRules, own].join("\n")).not.toMatch(/\d(vh|vw|dvh|svh|lvh)\b/);
   });
 
-  it("centers a dialog the stack holds in its place, not a full one nor one in a host's box", () => {
+  it("centers a dialog the stack holds between the client's bars, not a full one nor one in a host's box", () => {
     const base = readCss("base.css").replace(/\/\*[\s\S]*?\*\//g, "");
-    const stacked = ':where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band))';
+    const root = ':where([data-sh-plugin][data-sh-stack="true"])';
+    const stacked = `${root}:not(:has(> .sh-modal-band))`;
     const rules = base.split(stacked).slice(1);
     expect(rules).toHaveLength(2);
-    expect(rules[0]).toMatch(/^ \{ min-height: 100cqh; align-content: center; \}/);
+    expect(rules[0]).toMatch(
+      /^ \{\s*box-sizing: border-box; min-height: 100cqh; padding-block: var\(--sh-place-top\) var\(--sh-place-bottom\); align-content: center;\s*\}/,
+    );
     expect(base).toMatch(/@container \(height >= 0px\) \{\s*$/m);
     expect(rules[1]).toMatch(/^ \{ min-height: 0; \}/);
+    const places = base.split(`${root} {`).slice(1);
+    expect(places.map((rule) => rule.slice(0, rule.indexOf("}")).trim())).toEqual([
+      "--sh-place-top: var(--sh-bar-top); --sh-place-bottom: var(--sh-bar-bottom);",
+      "--sh-place-top: 0px; --sh-place-bottom: 0px;",
+    ]);
     // The root stays a block: no other rule lays out a root on the modal surface.
     expect(base).not.toMatch(/data-sh-surface="modal"/);
     expect(base).toMatch(/\.sh-modal \{[^}]*margin: 0 auto;/);
@@ -114,7 +126,7 @@ describe("Modal", () => {
       /\.sh-modal\[data-sh-size="full"\] \{\s*width: var\(--sh-modal-full-w, var\(--sh-modal-client\)\); height: var\(--sh-modal-full-h, auto\); max-height: var\(--sh-modal-full-h, none\);/,
     );
     expect(base).toMatch(
-      /\.sh-modal-band \{\s*display: var\(--sh-modal-band-display, block\); max-height: 100cqh; padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;/,
+      /\.sh-modal-band \{\s*display: var\(--sh-modal-band-display, block\); max-height: calc\(100cqh - var\(--sh-place-top, 0px\) - var\(--sh-place-bottom, 0px\)\);\s*margin-block-start: var\(--sh-place-top, 0px\); padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;/,
     );
     expect(base).toMatch(
       /\.sh-modal\[data-sh-size="full"\] \.sh-modal__actions \{ gap: var\(--sh-modal-actions-gap, 28px\); \}/,

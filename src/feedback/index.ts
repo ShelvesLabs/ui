@@ -11,6 +11,8 @@ export { ShTextBlock, ShTextList } from "./text";
 export type { ShTextBlockProps } from "./text";
 export { ShToast, ShToastStack } from "./toast";
 export type { ShToastProps, ShToastStackProps } from "./toast";
+export { ShNoticeList, ShNoticeRow } from "./notice-row";
+export type { ShNoticeAction, ShNoticeListProps, ShNoticeRowProps } from "./notice-row";
 export { ShNotificationEntry, ShNotificationList, filterNotifications } from "./notifications";
 export type {
   ShNotification,

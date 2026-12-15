@@ -56,17 +56,22 @@ function reparent(base: object, parent: unknown): void {
   Object.setPrototypeOf((base as { prototype: object }).prototype, real.prototype);
 }
 
+const objectOr = <T>(value: unknown): T | null =>
+  value && typeof value === "object" ? (value as T) : null;
+
 /**
  * Binds the React the host gives the plugin, and its JSX runtime when the host has one; call it
- * first thing at boot.
+ * first thing at boot. Outside a host, bind the client's React as soon as the plugin has it. The
+ * same React and JSX runtime bound again change nothing; anything else, `null` included, starts
+ * over.
  */
 export function bindHostReact(react: unknown, jsx?: unknown): void {
-  const React = react && typeof react === "object" ? (react as HostReact) : null;
-  bound = React && {
-    React,
-    jsx: jsx && typeof jsx === "object" ? (jsx as JsxRuntime) : null,
-    made: new WeakMap(),
-  };
+  const React = objectOr<HostReact>(react);
+  const runtime = objectOr<JsxRuntime>(jsx);
+  // Each part of a plugin may bind at its own start: the same React and JSX runtime keep the
+  // contexts and components already made on them, which trees already drawn hold.
+  if (bound?.React === React && bound.jsx === runtime) return;
+  bound = React && { React, jsx: runtime, made: new WeakMap() };
   // A class declared while its module was evaluated extends these bases; `super` and the
   // prototype chain reach React's own classes from the binding on.
   reparent(Component, React?.Component);

@@ -1,6 +1,6 @@
 import { type MouseEvent, type ReactNode, type Ref, useRef } from "react";
 import { ShFocusable, focusElement } from "../focus";
-import type { ShDirection, ShHints } from "../focus";
+import type { ShDirection, ShHints, ShPress, ShPressButton } from "../focus";
 import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
 
@@ -63,11 +63,14 @@ export interface ShSlidesProps {
   hints?: ShHints;
   /** Changes the slide without the slide's entrance, also when the system asks for no motion. */
   reducedMotion?: boolean;
+  /** Any press through the host, tried before the bumpers move the slides; true when handled. */
+  onPress?: (press: ShPress) => boolean;
   /** Receives the slides' root element. */
   elementRef?: Ref<HTMLElement>;
 }
 
 const STEPS: Partial<Record<ShDirection, -1 | 1>> = { left: -1, right: 1 };
+const BUMPERS: Partial<Record<ShPressButton, -1 | 1>> = { BUMPER_LEFT: -1, BUMPER_RIGHT: 1 };
 
 // A step to a slide that exists; false at either end, so the press goes on.
 function stepper(p: ShSlidesProps) {
@@ -115,6 +118,14 @@ function directions(p: ShSlidesProps, ui: HostUiPort) {
   };
 }
 
+// The caller's presses come before the bumpers. Without the host's focus there are no bumpers, and
+// the keyboard keeps the slides' own keys.
+function presses(p: ShSlidesProps, ui: HostUiPort, step: (by: -1 | 1 | undefined) => boolean) {
+  const own = p.onPress;
+  if (!own || !ui.focus?.FocusTarget) return { onBumper: step };
+  return { onPress: (press: ShPress) => own(press) || step(BUMPERS[press.button]) };
+}
+
 /**
  * One slide at a time, full in its place, with a strip of where it is: right, R1 and A move on,
  * left and L1 go back, up reaches the top line's actions, and a pointer moves by the half of the
@@ -145,7 +156,7 @@ export function ShSlides(p: ShSlidesProps) {
       data-sh-motion={p.reducedMotion ? "reduced" : undefined}
       onActivate={(evt) => insideStop(evt) || step(1)}
       onDirection={(dir) => move(dir, top.current)}
-      onBumper={step}
+      {...presses(p, ui, step)}
       onCancel={p.onCancel}
       onOptions={p.onOptions}
       optionsLabel={p.optionsLabel}

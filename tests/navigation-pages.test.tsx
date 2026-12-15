@@ -285,7 +285,7 @@ describe("Page shell", () => {
 
   it("scrolls the header's controls clear of the client's header when they take the focus", () => {
     expect(readCss("base.css")).toMatch(
-      /\.sh-page__header :where\(\*\) \{ scroll-margin-block-start: 48px; \}/,
+      /\.sh-page__header :where\(\*\) \{ scroll-margin-block-start: calc\(var\(--sh-bar-top\) \+ 8px\); \}/,
     );
   });
 

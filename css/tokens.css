@@ -106,15 +106,24 @@
   --sh-log-debug: #4b5563;
   --sh-log-on-level: #0b1016;
 
-  /* Shape, the same in both densities */
+  /* Shape, the same in both densities. The client rounds its pieces by 2 px, or 3 px for a
+   * card, and draws pills only for page tabs, switches, tracks and tags; the larger radii are the
+   * library's own look, and a theme's corner replaces them all. */
   --sh-radius-xs: var(--sh-corner, 2px);
   --sh-radius-card: var(--sh-corner, 3px);
-  --sh-radius-sm: var(--sh-corner, 4px);
-  --sh-radius-md: var(--sh-corner, 8px);
-  --sh-radius-lg: var(--sh-corner, 12px);
+  --sh-radius-sm: var(--sh-corner, 2px);
+  --sh-radius-md: var(--sh-corner, 2px);
+  --sh-radius-lg: var(--sh-corner, 2px);
   --sh-radius-pill: 999px;
   --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
+
+  /* The room the client's top bar and its footer of button hints take at the screen's edges;
+   * what the library places on the whole screen (a page, a dialog on the host's modal stack)
+   * keeps clear of them. A host that knows a theme hides a bar sets its token to 0px on a
+   * document's root: a length, since calc() reads it beside other lengths. */
+  --sh-bar-top: 40px;
+  --sh-bar-bottom: 42px;
 
   /* Pointer targets, the same in both densities */
   --sh-hit-min: 44px;
@@ -324,9 +333,13 @@
  * values win over an element's own look, by the one attribute outside :where(). */
 :where([data-sh-look="own"]),
 :where([data-sh-look-forced="own"]) [data-sh-look] {
+  --sh-look-radius-sm: var(--sh-corner, 4px);
+  --sh-look-radius-md: var(--sh-corner, 8px);
+  --sh-look-radius-lg: var(--sh-corner, 12px);
+  --sh-chip-radius: var(--sh-radius-pill);
   --sh-seg-gap: 2px;
   --sh-seg-pad: 3px;
-  --sh-seg-radius: var(--sh-radius-md);
+  --sh-seg-radius: var(--sh-look-radius-md);
   --sh-seg-track: var(--sh-surface);
   --sh-seg-opt-radius: calc(var(--sh-seg-radius) - var(--sh-seg-pad));
   --sh-seg-opt-bg: transparent;
@@ -336,17 +349,17 @@
   --sh-btn-primary-text: var(--sh-text-on-accent);
   --sh-btn-primary-focus-bg: var(--sh-focus);
   --sh-btn-primary-focus-text: var(--sh-text-on-focus);
-  --sh-box-radius: var(--sh-radius-md);
+  --sh-box-radius: var(--sh-look-radius-md);
   --sh-box-label-weight: 600;
   --sh-page-row-focus-bg: var(--sh-row-panel);
   --sh-card-focus-bg: var(--sh-surface-row);
   --sh-box-focus-ring: 0 0 0 2px var(--sh-focus);
-  --sh-field-radius: var(--sh-radius-sm);
+  --sh-field-radius: var(--sh-look-radius-sm);
   --sh-field-look-bg: var(--sh-page-bg);
   --sh-field-border: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
   --sh-field-text: var(--sh-text);
   --sh-banner-border: 0 0 0 3px;
-  --sh-banner-radius: 0 var(--sh-radius-sm) var(--sh-radius-sm) 0;
+  --sh-banner-radius: 0 var(--sh-look-radius-sm) var(--sh-look-radius-sm) 0;
   --sh-banner-tint: 12%;
   --sh-banner-ground: transparent;
   --sh-knob-inset: 3px;
@@ -363,7 +376,7 @@
   --sh-section-title-weight: 700;
   --sh-section-title-spacing: 0.08em;
   --sh-section-title-color: rgba(255, 255, 255, 0.8);
-  --sh-list-radius: var(--sh-radius-md);
+  --sh-list-radius: var(--sh-look-radius-md);
   --sh-look-text: #fff;
   --sh-look-text-dim: rgba(255, 255, 255, 0.65);
   --sh-look-text-faint: rgba(255, 255, 255, 0.45);
@@ -399,11 +412,11 @@
   --sh-btn-fs: var(--sh-fs-sm);
   --sh-pick-h: 32px;
   --sh-pick-pad-y: 0;
-  --sh-pick-radius: var(--sh-radius-sm);
+  --sh-pick-radius: var(--sh-look-radius-sm);
   --sh-pick-bg: rgba(255, 255, 255, 0.08);
   --sh-pick-fs: var(--sh-fs-sm);
   --sh-seg-checked-weight: 600;
-  --sh-tab-radius: var(--sh-radius-sm);
+  --sh-tab-radius: var(--sh-look-radius-sm);
   --sh-tab-fs: var(--sh-fs-sm);
   --sh-tab-weight: 400;
   --sh-tab-spacing: 0;
@@ -414,13 +427,17 @@
   --sh-tab-count-text: #fff;
   --sh-modal-band-display: contents;
   --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
-  --sh-modal-full-h: calc(100cqh - 2 * var(--sh-gap-lg));
+  --sh-modal-full-h: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
   --sh-modal-full-pad: 24px;
   --sh-modal-title-position: static;
   --sh-modal-actions-gap: var(--sh-gap-md);
 }
 :where([data-sh-look="client"]),
 :where([data-sh-look-forced="client"]) [data-sh-look] {
+  --sh-look-radius-sm: initial;
+  --sh-look-radius-md: initial;
+  --sh-look-radius-lg: initial;
+  --sh-chip-radius: initial;
   --sh-seg-gap: initial;
   --sh-seg-pad: initial;
   --sh-seg-radius: initial;

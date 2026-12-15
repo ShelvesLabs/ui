@@ -24,7 +24,7 @@ dependency, provided by the host.
 | Entry | What it is |
 |---|---|
 | `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts and the notification centre, button marks, keys and art |
+| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
@@ -36,6 +36,7 @@ dependency, provided by the host.
 | `@shelveslabs/ui/table` | A table of a few columns, each row a focus stop, and the steps through pages with L1 and R1 |
 | `@shelveslabs/ui/gallery` | A carousel of items a page at a time with page dots and L1 and R1, and an image viewer that zooms and pans |
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
+| `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
@@ -118,8 +119,15 @@ corners follow the track's, less the inset, and a tab or a dropdown box takes th
 theme that wants pills sets `--sh-seg-opt-radius`, `--sh-tab-radius` or `--sh-pick-radius` to
 `var(--sh-radius-pill)`.
 
-A host that knows the user's theme rounds its corners sets `--sh-corner` on a document's root, and
-every radius token follows it; marks of a state and pills keep their shape.
+In the client look the library's own pieces (boxes, lists, fields, chips, dialogs, cards) round
+their corners as little as the client's buttons and rows, 2 px. A host that knows the user's theme
+rounds its corners sets `--sh-corner` on a document's root, and every radius token follows it;
+marks of a state and pills keep their shape. The own look keeps its larger corners unless a theme
+sets `--sh-corner`.
+
+The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 and 42 px). Pages
+leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
+hides the bars sets both to `0px`, and the dialogs then use the whole window.
 
 ## A mark on a tab
 
@@ -191,6 +199,10 @@ and `forwardRef` components, classes and constant elements built while the bundl
 made on the host's React at their first use. Two limits: an element built that early works as a
 child or a prop of a later element, not as a component's whole return value, and a `memo` or
 `forwardRef` component built that early must be drawn through JSX, not handed to the host as it is.
+
+Without a host, alias the same way and bind the client's React as soon as the plugin has it.
+Each part of a plugin may bind at its own start: a second call with the same React and JSX
+runtime keeps what was made on them, while anything else, or `null`, starts over.
 
 ## Theming
 
