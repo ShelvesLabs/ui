@@ -4,6 +4,8 @@ import { cx } from "../kernel";
 
 /** Props of {@link ShSidecarPanel}. */
 export interface ShSidecarPanelProps {
+  /** Above the tabs: a title with its actions (ShQamHeader) or a person (ShPersonHeader). */
+  header?: ReactNode;
   /** Usually a ShSidecarTabs. */
   tabs: ReactNode;
   /** Optional row under the tabs (filters, search); its controls form one D-pad row. */
@@ -16,8 +18,8 @@ export interface ShSidecarPanelProps {
   className?: string;
 }
 
-/** A side panel's frame: tabs on top, optional toolbar, then a scrolling body. L1 and R1 switch
- *  its tabs wherever focus is in the panel. */
+/** A side panel's frame: an optional header, the tabs, an optional toolbar, then a scrolling
+ *  body. L1 and R1 switch its tabs wherever focus is in the panel. */
 export function ShSidecarPanel(p: ShSidecarPanelProps) {
   const tabs = useTabArea();
   return (
@@ -28,6 +30,7 @@ export function ShSidecarPanel(p: ShSidecarPanelProps) {
       onBumper={tabs.step}
     >
       <TabArea slot={tabs.slot}>
+        {p.header}
         {p.tabs}
         {p.toolbar ? (
           <ShFocusable className="sh-sidecar__toolbar" flow="horizontal">

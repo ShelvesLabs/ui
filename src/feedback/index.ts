@@ -16,6 +16,7 @@ export type { ShNoticeAction, ShNoticeListProps, ShNoticeRowProps } from "./noti
 export { ShNotificationEntry, ShNotificationList, filterNotifications } from "./notifications";
 export type {
   ShNotification,
+  ShNotificationAction,
   ShNotificationEntryProps,
   ShNotificationListProps,
   ShNotificationSenderFilter,

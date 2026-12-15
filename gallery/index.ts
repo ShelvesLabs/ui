@@ -4,6 +4,7 @@ import { charts } from "./charts";
 import { choice } from "./choice";
 import { code } from "./code";
 import { controls } from "./controls";
+import { conversations } from "./conversations";
 import { dialogs } from "./dialogs";
 import { disclosure } from "./disclosure";
 import { feedback } from "./feedback";
@@ -36,6 +37,7 @@ export const FAMILIES: GalleryFamily[] = [
   media,
   items,
   people,
+  conversations,
   text,
   pickers,
   code,

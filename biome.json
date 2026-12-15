@@ -138,7 +138,6 @@
         "src/page/item-card.tsx",
         "src/page/page.tsx",
         "src/page/tile.tsx",
-        "src/people/people.tsx",
         "src/pickers/color-picker.tsx",
         "src/pickers/color.ts",
         "src/pickers/date-picker.tsx",

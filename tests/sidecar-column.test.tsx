@@ -1,0 +1,333 @@
+import { act } from "react";
+import type { ReactNode } from "react";
+import { createPortal } from "react-dom";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { ShListDetail, ShSidecarColumn } from "../src";
+import type { ShColumnArea } from "../src";
+import {
+  BUTTON_CODES,
+  createMockFocusable,
+  key,
+  otherDocument,
+  press,
+  recordListeners,
+  render,
+  withProvider,
+} from "./helpers";
+
+// A space whose area the test moves, as the host's does when the panel opens, closes or resizes.
+function spaceOf(first: ShColumnArea | null) {
+  let area = first;
+  const listeners = new Set<() => void>();
+  return {
+    listeners,
+    space: {
+      area: () => area,
+      subscribe(listener: () => void) {
+        listeners.add(listener);
+        return () => listeners.delete(listener);
+      },
+    },
+    move(next: ShColumnArea | null) {
+      area = next;
+      act(() => {
+        for (const listener of listeners) listener();
+      });
+    },
+  };
+}
+
+const box = (width: number, height: number, left = 0, top?: number): ShColumnArea => ({
+  document,
+  left,
+  top,
+  width,
+  height,
+});
+
+const placed = () => document.querySelector<HTMLElement>(".sh-sidecar-column");
+
+const settle = () => act(() => new Promise((done) => setTimeout(done, 0)));
+
+describe("Sidecar column", () => {
+  it("fills the box it is given, of any size, and follows it as it moves and goes", () => {
+    const { space, move } = spaceOf(box(800, 480));
+    render(
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={() => {}}>
+          <button type="button">a</button>
+        </ShSidecarColumn>,
+      ),
+    );
+    const sizes = [box(800, 480), box(1280, 800, 0, 40), box(300, 800, 980), box(566, 800, 288)];
+    for (const area of sizes) {
+      move(area);
+      const style = placed()?.style;
+      expect(style?.position).toBe("fixed");
+      expect([style?.left, style?.top, style?.width, style?.height]).toEqual([
+        `${area.left}px`,
+        `${area.top ?? 0}px`,
+        `${area.width}px`,
+        `${area.height}px`,
+      ]);
+    }
+    move(null);
+    expect(placed()).toBeNull();
+    move(box(300, 480, 10));
+    expect(placed()?.style.left).toBe("10px");
+    expect(placed()?.querySelector("[role='region']")?.getAttribute("aria-label")).toBe("Friends");
+  });
+
+  it("draws in another document through the caller's portal and leaves nothing behind", () => {
+    const main = otherDocument();
+    const { space, listeners } = spaceOf({ ...box(300, 480), document: main.doc });
+    const recorded = recordListeners();
+    const { unmount } = render(
+      withProvider(
+        <ShSidecarColumn
+          space={space}
+          label="Friends"
+          onClose={() => {}}
+          portal={(children: ReactNode, container: Element) => createPortal(children, container)}
+        >
+          <button type="button">a</button>
+        </ShSidecarColumn>,
+      ),
+    );
+    expect(main.doc.querySelector(".sh-sidecar-column button")?.textContent).toBe("a");
+    expect(placed()).toBeNull();
+    unmount();
+    recorded.restore();
+    expect(main.doc.querySelector(".sh-sidecar-column")).toBeNull();
+    expect(main.doc.body.children).toHaveLength(1);
+    expect(listeners.size).toBe(0);
+    expect(recorded.added).toEqual([]);
+  });
+
+  it("takes the focus in, also to a stop drawn later, and gives it back when it goes", async () => {
+    const before = document.createElement("button");
+    document.body.appendChild(before);
+    before.focus();
+    const { space } = spaceOf(box(300, 480));
+    const draw = (stops: boolean) =>
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={() => {}}>
+          {stops ? <button type="button">first</button> : <p>loading</p>}
+        </ShSidecarColumn>,
+      );
+    const { rerender, unmount } = render(draw(false));
+    expect(document.activeElement).toBe(before);
+    rerender(draw(true));
+    await settle();
+    expect(document.activeElement?.textContent).toBe("first");
+    unmount();
+    expect(document.activeElement).toBe(before);
+    before.remove();
+  });
+
+  it("leaves the focus where it is with focusIn off, and takes it on each new number", () => {
+    const { space } = spaceOf(box(300, 480));
+    const draw = (focusIn: boolean | number) =>
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={() => {}} focusIn={focusIn}>
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+      );
+    const { rerender } = render(draw(false));
+    expect(document.activeElement).toBe(document.body);
+    rerender(draw(1));
+    expect(document.activeElement?.textContent).toBe("first");
+    (document.activeElement as HTMLElement).blur();
+    rerender(draw(2));
+    expect(document.activeElement?.textContent).toBe("first");
+  });
+
+  it("closes on Escape without the client, and on B through it", () => {
+    const onClose = vi.fn();
+    const { space } = spaceOf(box(300, 480));
+    const { unmount } = render(
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={onClose}>
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+      ),
+    );
+    key(placed()?.querySelector("button") ?? null, "Escape");
+    expect(onClose).toHaveBeenCalledOnce();
+    unmount();
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={onClose}>
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const content = calls.find((c) => c.className === "sh-sidecar-column__content");
+    const b = press(BUTTON_CODES.CANCEL);
+    (content?.onButtonDown as (e: unknown) => void)(b.event);
+    expect(onClose).toHaveBeenCalledTimes(2);
+    key(placed()?.querySelector("button") ?? null, "Escape");
+    expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it("lets the focus out only by the caller's exits, and brings it back otherwise", async () => {
+    const onLeave = vi.fn();
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    const { MockFocusable, calls } = createMockFocusable();
+    const { space } = spaceOf(box(300, 480, 980));
+    render(
+      withProvider(
+        <ShSidecarColumn
+          space={space}
+          label="Friends"
+          onClose={() => {}}
+          onLeave={onLeave}
+          exits={["left"]}
+        >
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const content = calls.find((c) => c.className === "sh-sidecar-column__content");
+    const direction = content?.onGamepadDirection as (e: unknown) => boolean;
+    const pressOut = async (button: number) => {
+      expect(direction(press(button).event)).toBe(false);
+      outside.focus();
+      await settle();
+    };
+    await pressOut(BUTTON_CODES.DIR_RIGHT);
+    expect(onLeave).not.toHaveBeenCalled();
+    expect(document.activeElement?.textContent).toBe("first");
+    await pressOut(BUTTON_CODES.DIR_LEFT);
+    expect(onLeave).toHaveBeenCalledWith("left");
+    outside.remove();
+  });
+});
+
+describe("List and detail", () => {
+  let width = 0;
+  let sized: (() => void) | undefined;
+
+  const stubSizes = (w: number) => {
+    width = w;
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this.classList.contains("sh-list-detail") ? width : 0;
+    });
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        constructor(changed: () => void) {
+          sized = changed;
+        }
+        observe() {}
+        disconnect() {
+          sized = undefined;
+        }
+      },
+    );
+  };
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const LIST = (
+    <div>
+      <button type="button" data-sh-id="ana">
+        Ana
+      </button>
+      <button type="button" data-sh-id="bo">
+        Bo
+      </button>
+    </div>
+  );
+
+  const draw = (open: string | undefined, onBack = () => {}, dir = "ltr") => (
+    <div dir={dir}>
+      {withProvider(
+        <ShListDetail
+          list={LIST}
+          detail={open ? <button type="button">reply to {open}</button> : undefined}
+          placeholder={<p>Pick a chat</p>}
+          onBack={onBack}
+          backTo={open}
+          detailLabel="Chat"
+        />,
+      )}
+    </div>
+  );
+
+  it("sits side by side with room and one over the other without, as the room changes", () => {
+    stubSizes(1280);
+    const { container } = render(draw("ana"));
+    const root = container.querySelector(".sh-list-detail");
+    const list = container.querySelector<HTMLElement>(".sh-list-detail__list");
+    for (const [w, layout] of [
+      [1280, "split"],
+      [800, "split"],
+      [480, "stack"],
+      [300, "stack"],
+      [566, "split"],
+    ] as const) {
+      width = w;
+      act(() => sized?.());
+      expect(root?.getAttribute("data-sh-layout"), String(w)).toBe(layout);
+      expect(list?.hidden).toBe(layout === "stack");
+    }
+  });
+
+  it("shows the placeholder beside the list with room, and the list alone without", () => {
+    stubSizes(800);
+    const { container, unmount } = render(draw(undefined));
+    expect(container.querySelector(".sh-list-detail__detail")?.textContent).toBe("Pick a chat");
+    unmount();
+    stubSizes(300);
+    const narrow = render(draw(undefined, () => {}, "rtl"));
+    expect(narrow.container.querySelector(".sh-list-detail__detail")).toBeNull();
+    expect(narrow.container.querySelector<HTMLElement>(".sh-list-detail__list")?.hidden).toBe(
+      false,
+    );
+  });
+
+  it("moves the focus in on opening, goes back one level on B and returns to the item", () => {
+    stubSizes(300);
+    const onBack = vi.fn();
+    const onClose = vi.fn();
+    const { space } = spaceOf(box(300, 480));
+    const inColumn = (open: string | undefined) =>
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={onClose}>
+          {draw(open, onBack)}
+        </ShSidecarColumn>,
+      );
+    const { rerender } = render(inColumn(undefined));
+    rerender(inColumn("bo"));
+    expect(document.activeElement?.textContent).toBe("reply to bo");
+    key(document.activeElement, "Escape");
+    expect(onBack).toHaveBeenCalledOnce();
+    expect(onClose).not.toHaveBeenCalled();
+    rerender(inColumn(undefined));
+    expect(document.activeElement?.getAttribute("data-sh-id")).toBe("bo");
+  });
+
+  it("goes back by B through the client", () => {
+    stubSizes(800);
+    const onBack = vi.fn();
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(<ShListDetail list={LIST} detail={<p>chat</p>} onBack={onBack} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const view = calls.find((c) => c.className === "sh-list-detail__view");
+    (view?.onButtonDown as (e: unknown) => void)(press(BUTTON_CODES.CANCEL).event);
+    expect(onBack).toHaveBeenCalledOnce();
+  });
+});

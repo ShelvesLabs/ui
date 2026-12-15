@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
-import { ShChip, ShCircleButton } from "../controls";
+import { ShButton, ShChip, ShCircleButton } from "../controls";
 import { ShEmptyState } from "./feedback";
 import { ShIcon } from "../icons";
 import { IconTile, hasText } from "./sender-tile";
@@ -25,6 +25,20 @@ export interface ShNotification {
   time: ReactNode;
   /** Set when its toast was not shown: the caller's words, with the reason. */
   notShown?: ReactNode;
+  /** Not seen yet: marked beside the heading. */
+  unread?: boolean;
+  /** What the mark means for assistive technology ("Unread"). */
+  unreadLabel?: string;
+  /** Buttons under the message, such as "Reply"; the list's `onAction` gets the choice. */
+  actions?: ReadonlyArray<ShNotificationAction>;
+}
+
+/** A button of a notification, in the caller's words. */
+export interface ShNotificationAction {
+  /** Handed to `onAction`. */
+  id: string;
+  /** The button's text. */
+  label: string;
 }
 
 /** Props of {@link ShNotificationEntry}. */
@@ -33,6 +47,8 @@ export interface ShNotificationEntryProps extends Omit<ShNotification, "id" | "s
   onDismiss: () => void;
   /** Accessible name of the dismiss button ("Dismiss"). */
   dismissLabel: string;
+  /** One of the `actions`, with its `id`. */
+  onAction?: (actionId: string) => void;
 }
 
 /** Keeps the notifications of one sender (all without one); order is preserved. */
@@ -59,23 +75,57 @@ function EntryMeta(p: { sender?: ReactNode; time: ReactNode }) {
   );
 }
 
+function UnreadMark(p: { unread?: boolean; label?: string }) {
+  if (!p.unread) return null;
+  return (
+    <span className="sh-notification__unread">
+      <span className="sh-sr-only">{p.label}</span>
+    </span>
+  );
+}
+
+function Actions(p: Pick<ShNotificationEntryProps, "actions" | "onAction">) {
+  const { actions, onAction } = p;
+  if (!actions?.length || !onAction) return null;
+  return (
+    <ShFocusable className="sh-notification__actions" flow="horizontal">
+      {actions.map((a) => (
+        <ShButton key={a.id} onActivate={() => onAction(a.id)}>
+          {a.label}
+        </ShButton>
+      ))}
+    </ShFocusable>
+  );
+}
+
 /** A center entry: the sender's icon, heading, body, sender and time, the not-shown note, and a
- *  dismiss button; the main part is a focus stop of its own, so the D-pad reads each entry. */
+ *  dismiss button; the main part is a focus stop of its own, so the D-pad reads each entry. An
+ *  unread entry carries a mark, and its actions sit under it as buttons. */
 export function ShNotificationEntry(p: ShNotificationEntryProps) {
   const titled = hasText(p.title);
   return (
-    <ShFocusable as="li" className="sh-notification" flow="horizontal" focusWithin>
+    <ShFocusable
+      as="li"
+      className="sh-notification"
+      flow="horizontal"
+      focusWithin
+      data-sh-unread={p.unread || undefined}
+    >
       <ShFocusable className="sh-notification__main" focusable>
         <IconTile className="sh-notification__icon" bg={p.iconBg}>
           {p.icon}
         </IconTile>
         <span className="sh-notification__text">
-          <span className="sh-notification__title">{titled ? p.title : p.sender}</span>
+          <span className="sh-notification__title">
+            <UnreadMark unread={p.unread} label={p.unreadLabel} />
+            {titled ? p.title : p.sender}
+          </span>
           <span className="sh-notification__body">{p.body}</span>
           <EntryMeta sender={titled ? p.sender : undefined} time={p.time} />
           {p.notShown ? <span className="sh-notification__note">{p.notShown}</span> : null}
         </span>
       </ShFocusable>
+      <Actions actions={p.actions} onAction={p.onAction} />
       <ShCircleButton
         icon={<ShIcon name="close" />}
         label={p.dismissLabel}
@@ -109,6 +159,8 @@ export interface ShNotificationListProps {
   onClearSender?: () => void;
   /** Called with the id of the dismissed notification. */
   onDismiss: (id: string) => void;
+  /** Called with the notification's id and the chosen action's id. */
+  onAction?: (id: string, actionId: string) => void;
   /** Accessible name of each dismiss button. */
   dismissLabel: string;
   /** Shown, with `emptyBody`, when no notification passes the filter. */
@@ -154,6 +206,7 @@ function Entries(p: ShNotificationListProps & { shown: ReadonlyArray<ShNotificat
           {...n}
           onDismiss={() => p.onDismiss(id)}
           dismissLabel={p.dismissLabel}
+          onAction={p.onAction && ((actionId) => p.onAction?.(id, actionId))}
         />
       ))}
     </ul>

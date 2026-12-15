@@ -1,26 +1,73 @@
-import { useState } from "react";
-import type { ReactNode } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
+import type { ReactNode, RefObject } from "react";
 import { ShFocusable } from "../focus";
 import { ShButton } from "../controls";
+import { cx } from "../kernel";
 
 /** Props of {@link ShScrollArea}. */
 export interface ShScrollAreaProps {
-  /** The most it grows to, in px; past it the area scrolls. */
-  maxHeight: number;
+  /** The most it grows to, in px; past it the area scrolls. Without it the area takes the height
+   *  its parent gives. */
+  maxHeight?: number;
   /** Names the area as a region. */
   label?: string;
+  /** `end` opens it at its end and keeps it there as content comes, while the user is there; read
+   *  further up, what is on show stays put. */
+  anchor?: "end";
+  /** Changes when content is added at the start, such as the key of the first item: the view
+   *  keeps its place over it. */
+  startKey?: string;
+  /** When the user's scrolling takes the area to its end or away from it. */
+  onEndChange?: (atEnd: boolean) => void;
+  /** The scrolling element. */
+  elementRef?: RefObject<HTMLDivElement | null>;
+  className?: string;
   /** The scrolling content. */
   children?: ReactNode;
 }
 
-/** Content at most `maxHeight` tall that scrolls itself; never a focus stop. */
+interface Place {
+  atEnd: boolean;
+  fromEnd: number;
+  startKey?: string;
+}
+
+const distanceToEnd = (el: HTMLElement) => el.scrollHeight - el.scrollTop - el.clientHeight;
+
+function keepPlace(el: HTMLElement, at: Place, startKey: string | undefined) {
+  if (at.atEnd) el.scrollTop = el.scrollHeight;
+  else if (startKey !== at.startKey) el.scrollTop = el.scrollHeight - el.clientHeight - at.fromEnd;
+}
+
+function useEndAnchor(p: ShScrollAreaProps, area: RefObject<HTMLDivElement | null>) {
+  const place = useRef<Place>({ atEnd: true, fromEnd: 0 });
+  useLayoutEffect(() => {
+    if (p.anchor === "end" && area.current) keepPlace(area.current, place.current, p.startKey);
+    place.current.startKey = p.startKey;
+  });
+  return () => {
+    if (!area.current) return;
+    const was = place.current.atEnd;
+    place.current.fromEnd = distanceToEnd(area.current);
+    place.current.atEnd = place.current.fromEnd < 2;
+    if (was !== place.current.atEnd) p.onEndChange?.(place.current.atEnd);
+  };
+}
+
+/** Content that scrolls itself, at most `maxHeight` tall or as tall as its parent lets it be;
+ *  never a focus stop. */
 export function ShScrollArea(p: ShScrollAreaProps) {
+  const own = useRef<HTMLDivElement>(null);
+  const area = p.elementRef ?? own;
+  const onScroll = useEndAnchor(p, area);
   return (
     <div
-      className="sh-scroll-area"
-      style={{ maxHeight: `${p.maxHeight}px` }}
+      ref={area}
+      className={cx("sh-scroll-area", p.className)}
+      style={p.maxHeight === undefined ? undefined : { maxHeight: `${p.maxHeight}px` }}
       role={p.label ? "region" : undefined}
       aria-label={p.label}
+      onScroll={onScroll}
     >
       {p.children}
     </div>

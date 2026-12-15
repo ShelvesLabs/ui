@@ -57,6 +57,16 @@
         "default": "./dist/people.cjs"
       }
     },
+    "./conversations": {
+      "import": {
+        "types": "./dist/conversations.d.ts",
+        "default": "./dist/conversations.js"
+      },
+      "require": {
+        "types": "./dist/conversations.d.cts",
+        "default": "./dist/conversations.cjs"
+      }
+    },
     "./qr-code": {
       "import": {
         "types": "./dist/qr-code.d.ts",
@@ -235,7 +245,7 @@
     "test": "vitest run",
     "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./conversations ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

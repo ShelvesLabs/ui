@@ -24,11 +24,12 @@ dependency, provided by the host.
 | Entry | What it is |
 |---|---|
 | `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
+| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, the side column and its list and detail, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
-| `@shelveslabs/ui/people` | Avatars, person rows and lists, from the plugin's own data |
+| `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |
+| `@shelveslabs/ui/conversations` | Conversation lists, messages, the field to write in and the open conversations' tabs, from the plugin's own data |
 | `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
 | `@shelveslabs/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
 | `@shelveslabs/ui/slides` | Slides shown one at a time with the strip of where they are, moved by the D-pad, the bumpers, A and a pointer; the figures they show and the preview of a picture made from one |

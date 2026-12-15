@@ -177,9 +177,11 @@ export type {
 export {
   ShCollapsible,
   ShKeptSection,
+  ShListDetail,
   ShNavList,
   ShPillTabs,
   ShQamHeader,
+  ShSidecarColumn,
   ShSidecarPanel,
   ShSidecarTabs,
   createShSectionMemory,
@@ -187,7 +189,10 @@ export {
 } from "./navigation";
 export type {
   ShCollapsibleProps,
+  ShColumnArea,
+  ShColumnSpace,
   ShKeptSectionProps,
+  ShListDetailProps,
   ShMemoryPlace,
   ShNavItem,
   ShNavListProps,
@@ -196,6 +201,7 @@ export type {
   ShQamHeaderProps,
   ShSectionMemory,
   ShSectionMemoryOptions,
+  ShSidecarColumnProps,
   ShSidecarPanelProps,
   ShSidecarTab,
   ShSidecarTabsProps,
@@ -278,6 +284,7 @@ export type {
   ShNoticeListProps,
   ShNoticeRowProps,
   ShNotification,
+  ShNotificationAction,
   ShNotificationEntryProps,
   ShNotificationListProps,
   ShNotificationSenderFilter,

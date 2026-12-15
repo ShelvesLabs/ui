@@ -26,6 +26,8 @@ const LOCAL = new Set([
   "--sh-swatch",
   "--sh-avatar",
   "--sh-presence",
+  "--sh-name",
+  "--sh-composer-lines",
   "--sh-box-inner-radius",
   "--sh-place-top",
   "--sh-place-bottom",

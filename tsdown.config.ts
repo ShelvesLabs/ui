@@ -12,6 +12,7 @@ export default defineConfig({
     charts: "src/charts/index.ts",
     items: "src/items/index.ts",
     people: "src/people/index.ts",
+    conversations: "src/conversations/index.ts",
     "qr-code": "src/qr-code/index.ts",
     pickers: "src/pickers/index.ts",
     code: "src/code/index.ts",

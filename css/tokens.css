@@ -106,6 +106,24 @@
   --sh-log-debug: #4b5563;
   --sh-log-on-level: #0b1016;
 
+  /* People and conversations: the client's presence tones, the warm tone of messages not read
+   * yet, the do-not-disturb mark, and the grays of a conversation. */
+  --sh-presence-online: #4cb4ff;
+  --sh-presence-active: #59bf40;
+  --sh-presence-offline: #67707b;
+  --sh-do-not-disturb: #de3618;
+  --sh-name-online: #4cb4ff;
+  --sh-name-active: #c2ffb3;
+  --sh-name-offline: #b8bcbf;
+  --sh-unread: #ffd55f;
+  --sh-unread-bg: rgba(218, 149, 0, 0.65);
+  --sh-message-text: #c1c6cf;
+  --sh-message-own: #969aa1;
+  --sh-message-break: #67707b;
+  --sh-message-new: rgba(254, 205, 69, 0.475);
+  --sh-typing-text: #8097a1;
+  --sh-composer-bg: rgba(35, 38, 46, 0.45);
+
   /* Shape, the same in both densities. The client rounds its pieces by 2 px, or 3 px for a
    * card, and draws pills only for page tabs, switches, tracks and tags; the larger radii are the
    * library's own look, and a theme's corner replaces them all. */
@@ -235,6 +253,19 @@
   --sh-log-h: 38px;
   --sh-card-h: 64px;
   --sh-sidecar-bar-h: 68px;
+  --sh-person-row-h: 42px;
+  --sh-person-header-h: 80px;
+  --sh-name-fs: 15px;
+  --sh-name-lh: 20px;
+  --sh-status-fs: 12px;
+  --sh-status-lh: 15px;
+  --sh-group-fs: 14px;
+  --sh-group-lh: 20px;
+  --sh-message-fs: 14px;
+  --sh-message-lh: 18px;
+  --sh-typing-h: 40px;
+  --sh-composer-h: 44px;
+  --sh-composer-fs: 16px;
   --sh-thumb-w: 100px;
   --sh-nav-col-w: 240px;
   --sh-combo-w: 440px;
@@ -313,6 +344,19 @@
   --sh-log-h: 28px;
   --sh-card-h: 48px;
   --sh-sidecar-bar-h: 48px;
+  --sh-person-row-h: 36px;
+  --sh-person-header-h: 64px;
+  --sh-name-fs: 13px;
+  --sh-name-lh: 17px;
+  --sh-status-fs: 11px;
+  --sh-status-lh: 14px;
+  --sh-group-fs: 12px;
+  --sh-group-lh: 17px;
+  --sh-message-fs: 12px;
+  --sh-message-lh: 16px;
+  --sh-typing-h: 34px;
+  --sh-composer-h: 36px;
+  --sh-composer-fs: 13px;
   --sh-thumb-w: 76px;
   --sh-nav-col-w: 180px;
   --sh-combo-w: 330px;
@@ -431,6 +475,27 @@
   --sh-modal-full-pad: 24px;
   --sh-modal-title-position: static;
   --sh-modal-actions-gap: var(--sh-gap-md);
+  --sh-look-presence-online: var(--sh-accent);
+  --sh-look-presence-active: var(--sh-ok);
+  --sh-look-presence-away: color-mix(in srgb, var(--sh-accent) 50%, transparent);
+  --sh-look-presence-edge: auto 0 -3px;
+  --sh-look-presence-w: auto;
+  --sh-look-presence-h: 3px;
+  --sh-look-away-mask: none;
+  --sh-look-offline-edge: none;
+  --sh-look-offline-filter: none;
+  --sh-look-name: var(--sh-presence);
+  --sh-look-name-weight: 600;
+  --sh-look-focus-text-shadow: none;
+  --sh-look-group-fs: var(--sh-fs-sm);
+  --sh-look-group-weight: 700;
+  --sh-look-group-case: uppercase;
+  --sh-look-group-color: var(--sh-look-text-faint);
+  --sh-look-group-rule: flex;
+  --sh-look-group-edge: transparent;
+  --sh-look-header-band: var(--sh-surface);
+  --sh-look-header-edge: 0 solid transparent;
+  --sh-look-body-shadow: none;
 }
 :where([data-sh-look="client"]),
 :where([data-sh-look-forced="client"]) [data-sh-look] {
@@ -532,4 +597,25 @@
   --sh-modal-full-pad: initial;
   --sh-modal-title-position: initial;
   --sh-modal-actions-gap: initial;
+  --sh-look-presence-online: initial;
+  --sh-look-presence-active: initial;
+  --sh-look-presence-away: initial;
+  --sh-look-presence-edge: initial;
+  --sh-look-presence-w: initial;
+  --sh-look-presence-h: initial;
+  --sh-look-away-mask: initial;
+  --sh-look-offline-edge: initial;
+  --sh-look-offline-filter: initial;
+  --sh-look-name: initial;
+  --sh-look-name-weight: initial;
+  --sh-look-focus-text-shadow: initial;
+  --sh-look-group-fs: initial;
+  --sh-look-group-weight: initial;
+  --sh-look-group-case: initial;
+  --sh-look-group-color: initial;
+  --sh-look-group-rule: initial;
+  --sh-look-group-edge: initial;
+  --sh-look-header-band: initial;
+  --sh-look-header-edge: initial;
+  --sh-look-body-shadow: initial;
 }
