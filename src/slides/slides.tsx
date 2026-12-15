@@ -63,7 +63,10 @@ export interface ShSlidesProps {
   hints?: ShHints;
   /** Changes the slide without the slide's entrance, also when the system asks for no motion. */
   reducedMotion?: boolean;
-  /** Any press through the host, tried before the bumpers move the slides; true when handled. */
+  /**
+   * Any press through the host, D-pad and bumpers included, tried before the slides move; true
+   * when handled.
+   */
   onPress?: (press: ShPress) => boolean;
   /** Receives the slides' root element. */
   elementRef?: Ref<HTMLElement>;

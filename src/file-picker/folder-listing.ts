@@ -5,12 +5,14 @@ import type { ShFileEntry } from "./file-picker";
 export interface ShFolder {
   /** The folder, as the picker writes it and as the reader takes it back. */
   path: string;
-  /** The folder above; none at the top of a place. */
+  /** The folder above, the empty path included; `null` or none at the top. */
   parent?: string | null;
   entries: ReadonlyArray<ShFileEntry>;
   /** The folder held more entries than were given. */
   truncated?: boolean;
 }
+
+type Status = "ready" | "loading" | "failed";
 
 /** What {@link useShFolderListing} hands to a {@link ShFilePicker}. */
 export interface ShFolderListing {
@@ -18,32 +20,38 @@ export interface ShFolderListing {
   parent: string | null;
   entries: ReadonlyArray<ShFileEntry>;
   truncated: boolean;
-  status: "ready" | "loading" | "failed";
+  status: Status;
+  /** False until a folder is read, and at the empty path. */
+  choosable: boolean;
   onOpen: (path: string) => void;
 }
 
 /**
  * Holds the folder a {@link ShFilePicker} shows: it reads `start` first, then each folder the
  * picker opens, through the caller's `read`, which answers the folder or nothing when it cannot be
- * read. A failed folder keeps the one before on show. Only the latest read counts.
+ * read. A failed folder keeps the one before on show, entries and up entry included, and goes to
+ * `onFail`; without it, or while no folder has been read, the picker also says the failure under
+ * the entries. Only the latest read counts.
  */
 export function useShFolderListing(
   start: string,
   read: (path: string) => Promise<ShFolder | undefined>,
+  onFail?: (path: string) => void,
 ): ShFolderListing {
-  const [folder, setFolder] = useState<ShFolder>({ path: start, entries: [] });
-  const [status, setStatus] = useState<ShFolderListing["status"]>("loading");
+  const [folder, setFolder] = useState<ShFolder | null>(null);
+  const [status, setStatus] = useState<Status>("loading");
   const latest = useRef(0);
-  const reader = useRef(read);
+  const given = useRef({ read, onFail });
   useEffect(() => {
-    reader.current = read;
+    given.current = { read, onFail };
   });
   const load = useCallback((path: string) => {
     const ask = ++latest.current;
     const settle = (found: ShFolder | undefined) => {
-      if (ask === latest.current) show(found, setFolder, setStatus);
+      const { onFail } = given.current;
+      if (ask === latest.current) show(found, path, { setFolder, setStatus, onFail });
     };
-    reader.current(path).then(settle, () => settle(undefined));
+    given.current.read(path).then(settle, () => settle(undefined));
   }, []);
   const onOpen = useCallback(
     (path: string) => {
@@ -53,23 +61,32 @@ export function useShFolderListing(
     [load],
   );
   useEffect(() => load(start), [load, start]);
-  return { ...shownOf(folder), status, onOpen };
+  return { ...shownOf(folder, start), status: told(status, folder, onFail), onOpen };
 }
 
-function show(
-  found: ShFolder | undefined,
-  setFolder: (folder: ShFolder) => void,
-  setStatus: (status: ShFolderListing["status"]) => void,
-): void {
-  if (found) setFolder(found);
-  setStatus(found ? "ready" : "failed");
+interface Shown {
+  setFolder: (folder: ShFolder) => void;
+  setStatus: (status: Status) => void;
+  onFail?: (path: string) => void;
 }
 
-function shownOf(folder: ShFolder) {
+function show(found: ShFolder | undefined, path: string, to: Shown): void {
+  if (found) to.setFolder(found);
+  else to.onFail?.(path);
+  to.setStatus(found ? "ready" : "failed");
+}
+
+// A failure already told to `onFail` leaves a folder on show ready to use.
+const told = (status: Status, folder: ShFolder | null, onFail?: (path: string) => void): Status =>
+  status === "failed" && folder && onFail ? "ready" : status;
+
+function shownOf(folder: ShFolder | null, start: string) {
+  const path = folder?.path ?? start;
   return {
-    path: folder.path,
-    parent: folder.parent ?? null,
-    entries: folder.entries,
-    truncated: folder.truncated === true,
+    path,
+    parent: folder?.parent ?? null,
+    entries: folder?.entries ?? [],
+    truncated: folder?.truncated === true,
+    choosable: folder !== null && path !== "",
   };
 }

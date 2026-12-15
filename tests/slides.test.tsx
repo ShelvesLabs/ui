@@ -196,10 +196,10 @@ describe("Slides", () => {
     expect(onOptions).toHaveBeenCalledTimes(1);
   });
 
-  it("gives the caller's presses the first say, the bumpers moving only what it leaves", () => {
+  it("gives the caller's presses the first say, the slides moving only by what it leaves", () => {
     const { MockFocusable, calls } = createMockFocusable();
     const onIndexChange = vi.fn();
-    const onPress = vi.fn((p: library.ShPress) => p.button === "BUMPER_LEFT");
+    const onPress = vi.fn((p: library.ShPress) => ["BUMPER_LEFT", "DIR_LEFT"].includes(p.button));
     render(
       withProvider(
         <ShSlides
@@ -222,10 +222,12 @@ describe("Slides", () => {
     expect(down(press(BUTTON_CODES.BUMPER_LEFT).event)).toBe(true);
     expect(down(press(BUTTON_CODES.BUMPER_RIGHT).event)).toBe(true);
     expect(down(press(BUTTON_CODES.TRIGGER_LEFT).event)).toBe(false);
+    expect(down(press(BUTTON_CODES.DIR_LEFT).event)).toBe(true);
     expect(onPress.mock.calls.map(([p]) => p.button)).toEqual([
       "BUMPER_LEFT",
       "BUMPER_RIGHT",
       "TRIGGER_LEFT",
+      "DIR_LEFT",
     ]);
     expect(onIndexChange.mock.calls).toEqual([[2]]);
   });

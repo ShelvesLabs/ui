@@ -2,6 +2,7 @@
 // plugin at boot. A module builds contexts, memoized components and constant elements while it is
 // evaluated, before any React is known, so each of those is made on the host's React at its
 // first use.
+import { bindHostReactDom } from "./dom-binding";
 
 type HostReact = Record<string, unknown> & {
   createElement(type: unknown, ...rest: unknown[]): unknown;
@@ -63,7 +64,7 @@ const objectOr = <T>(value: unknown): T | null =>
  * Binds the React the host gives the plugin, and its JSX runtime when the host has one; call it
  * first thing at boot. Outside a host, bind the client's React as soon as the plugin has it. The
  * same React and JSX runtime bound again change nothing; anything else, `null` included, starts
- * over.
+ * over, and drops the bound ReactDOM.
  */
 export function bindHostReact(react: unknown, jsx?: unknown): void {
   const React = objectOr<HostReact>(react);
@@ -72,6 +73,8 @@ export function bindHostReact(react: unknown, jsx?: unknown): void {
   // contexts and components already made on them, which trees already drawn hold.
   if (bound?.React === React && bound.jsx === runtime) return;
   bound = React && { React, jsx: runtime, made: new WeakMap() };
+  // A ReactDOM belongs to the React it was bound with.
+  bindHostReactDom(null);
   // A class declared while its module was evaluated extends these bases; `super` and the
   // prototype chain reach React's own classes from the binding on.
   reparent(Component, React?.Component);

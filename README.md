@@ -204,6 +204,24 @@ Without a host, alias the same way and bind the client's React as soon as the pl
 Each part of a plugin may bind at its own start: a second call with the same React and JSX
 runtime keeps what was made on them, while anything else, or `null`, starts over.
 
+When the host passes no React, `bindClientReact(client)` binds the React and ReactDOM the plugin
+was given, as `{ react(), dom() }`. `createHostRoot(container)` makes a root of its own, or answers
+`undefined` where the ReactDOM given has no `createRoot`; there, draw with
+`createPortal(children, container)` from a tree already on screen:
+
+```tsx
+import { bindClientReact, createHostRoot, createPortal } from "@shelveslabs/ui/host-react";
+
+// Answers the component to draw inside a tree already on screen when no root of its own is made.
+export function mount(client, place) {
+  if (!bindClientReact(client)) return null;
+  const root = createHostRoot(place);
+  if (!root) return () => createPortal(<Panel />, place);
+  root.render(<Panel />);
+  return null;
+}
+```
+
 ## Theming
 
 Tokens are declared under `:where(:root)` and every rule is scoped under

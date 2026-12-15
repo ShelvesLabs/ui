@@ -57,18 +57,21 @@ export interface ShFilePickerProps {
   mode: ShFilePickerMode;
   /** The folder on show, written as the caller wants it read. */
   path: string;
-  /** The folder above, for the up entry; none at the top of a place. */
+  /** The folder above, for the up entry, the empty path included; `null` or none at the top. */
   parent?: string | null;
   places?: ReadonlyArray<ShFilePlace>;
   /** In the order to show; an open lists only the files `accept` takes, a folder pick no file. */
   entries: ReadonlyArray<ShFileEntry>;
   /** The endings an open takes (".json"), case ignored; every file without it. */
   accept?: ReadonlyArray<string>;
+  /** A failed folder keeps its entries on show, with the failure said under them. */
   status?: "ready" | "loading" | "failed";
   /** Why the folder could not be read, in the caller's words. */
   message?: ReactNode;
   /** The folder held more entries than `entries`. */
   truncated?: boolean;
+  /** Whether a folder pick may choose the folder on show; by default any but the empty path. */
+  choosable?: boolean;
   /** The name a save writes; a file's row puts its name here. */
   name?: string;
   onNameChange?: (name: string) => void;
@@ -158,12 +161,10 @@ function StatusLine(p: { picker: ShFilePickerProps; count: number }) {
   return line ? <Line>{line}</Line> : null;
 }
 
-const isReady = (picker: ShFilePickerProps) =>
-  picker.status === undefined || picker.status === "ready";
-
 function UpRow(p: { picker: ShFilePickerProps; first: boolean }) {
   const { parent } = p.picker;
-  if (!parent) return null;
+  // The empty path is a folder too, such as a top that lists the user's folders.
+  if (typeof parent !== "string") return null;
   return (
     <ShRow
       label={p.picker.texts.up}
@@ -176,13 +177,13 @@ function UpRow(p: { picker: ShFilePickerProps; first: boolean }) {
 
 function Entries(p: { picker: ShFilePickerProps; activate: (entry: ShFileEntry) => void }) {
   const { picker } = p;
-  const ready = isReady(picker);
-  const shown = ready ? shownEntries(picker) : [];
+  const shown = shownEntries(picker);
   const focusRows = picker.mode !== "save";
-  // Keyed by the folder, so the first row of each folder takes the focus as it shows.
+  // Keyed by the folder, so the first row of each folder takes the focus as it shows. The rows
+  // stay while another folder is read, so a read that fails leaves the focus where it was.
   return (
     <div key={picker.path} className="sh-file-picker__list">
-      {ready ? <UpRow picker={picker} first={focusRows && shown.length === 0} /> : null}
+      <UpRow picker={picker} first={focusRows && shown.length === 0} />
       {shown.map((entry, at) => (
         <EntryRow
           key={entry.path}
@@ -270,9 +271,11 @@ function useSave(p: ShFilePickerProps) {
   return { asking, back: () => setAsking(null), save, ready };
 }
 
+const choosable = (p: ShFilePickerProps) => p.choosable ?? p.path !== "";
+
 function mainOf(p: ShFilePickerProps, save: () => void) {
   if (p.mode === "save") return save;
-  if (p.mode === "folder" && p.status !== "failed") return () => p.onChoose?.(p.path);
+  if (p.mode === "folder" && choosable(p)) return () => p.onChoose?.(p.path);
   return undefined;
 }
 
@@ -280,7 +283,8 @@ function mainOf(p: ShFilePickerProps, save: () => void) {
  * A file picker drawn from what the caller gives it: the places, the folder on show and what it
  * holds, while it is read or when it failed, and for a save the name and why it cannot be used.
  * It reads no disk and asks no host; each choice goes back through the caller's actions. A save
- * asks before it replaces a file of the same name.
+ * asks before it replaces a file of the same name. A folder pick chooses no folder at the empty
+ * path, which a caller may use for a top that lists the user's folders.
  *
  * @example
  * const folder = useShFolderListing(start, list);
@@ -303,7 +307,11 @@ export function ShFilePicker(p: ShFilePickerProps) {
       <div className="sh-file-picker__path">{p.path}</div>
       <Entries picker={p} activate={activate} />
       {p.mode === "save" ? <NameField picker={p} submit={save.save} /> : null}
-      <Actions picker={p} main={mainOf(p, save.save)} ready={p.mode !== "save" || save.ready} />
+      <Actions
+        picker={p}
+        main={mainOf(p, save.save)}
+        ready={p.mode === "save" ? save.ready : p.status !== "loading"}
+      />
     </div>
   );
 }
