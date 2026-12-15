@@ -46,11 +46,21 @@ export function useShIndent(): number {
 }
 
 /** Re-provides a context without adding DOM, for elements the host's modal stack renders. */
-export function ShContextBridge(props: { value: ShContextValue; children?: ReactNode }) {
+export function ShContextBridge(props: {
+  /** The context to give again, as read by {@link useSh} outside the modal. */
+  value: ShContextValue;
+  /** What the modal stack draws. */
+  children?: ReactNode;
+}) {
   return <ShContext.Provider value={props.value}>{props.children}</ShContext.Provider>;
 }
 
 /** Sets the row nesting level of its children. */
-export function ShIndent(props: { level: number; children?: ReactNode }) {
+export function ShIndent(props: {
+  /** The nesting level, 0 for the page's own rows. */
+  level: number;
+  /** The rows drawn at that level. */
+  children?: ReactNode;
+}) {
   return <IndentContext.Provider value={props.level}>{props.children}</IndentContext.Provider>;
 }

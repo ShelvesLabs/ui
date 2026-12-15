@@ -36,6 +36,8 @@ dependency, provided by the host.
 | `@shelveslabs/ui/table` | A table of a few columns, each row a focus stop, and the steps through pages with L1 and R1 |
 | `@shelveslabs/ui/gallery` | A carousel of items a page at a time with page dots and L1 and R1, and an image viewer that zooms and pans |
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
+| `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
+| `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
@@ -128,6 +130,62 @@ sets `--sh-corner`.
 The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 and 42 px). Pages
 leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
 hides the bars sets both to `0px`, and the dialogs then use the whole window.
+
+## Text that does not fit
+
+A name in a list stays on one line, cut with an ellipsis. Put it in `ShScrollingText`, from
+`@shelveslabs/ui/scrolling-text`, and it moves to show the rest while its row or card has the
+focus: after a moment at the start, at a steady speed to the end, a moment there, and back. It
+stops and goes back to the start when the focus leaves, and stays still under reduced motion. It
+goes wherever the library takes a text: a row's label or description, a result row's title, a
+media card's title or caption, a reorder list's labels.
+
+```tsx
+import { ShScrollingText } from "@shelveslabs/ui/scrolling-text";
+
+<ShRow label={<ShScrollingText>{game.name}</ShScrollingText>} onActivate={open} />
+<ShMediaCard title={<ShScrollingText>{game.name}</ShScrollingText>} label={game.name} size="wide" />
+```
+
+A media card names itself from a plain-text title, so with this one it takes `label`.
+
+## Sections that stay as the user left them
+
+`ShKeptSection` is a collapsible section that opens as the user last left it. Its state is kept by
+id in a memory the plugin makes once, over the place it chooses: its storage on the device, its
+settings, or nothing, so it lasts until the plugin stops. The memory reads the place once; a
+section opened or closed before that read arrives keeps the user's choice.
+
+```tsx
+const sections = createShSectionMemory({
+  get: (key) => storage.read(key),
+  set: (key, value) => storage.write(key, value),
+});
+
+<ShKeptSection id="tools" memory={sections} title="Tools" defaultOpen={false}>
+  <ShActionGroup fill actions={tools} />
+</ShKeptSection>
+```
+
+`ShActionGroup` draws icon buttons in one horizontal group: square by default, sharing the width
+as a toolbar with `fill`, smaller at the end of a row with `compact`, round in a page header.
+
+## Over a whole screen
+
+Where a plugin draws a layer over a screen that the client's navigation does not reach, the pieces
+of `@shelveslabs/ui/overlays` move the focus themselves. `ShSideNav` is a column at the screen's
+edge: up and down go through its items and wrap at the ends, it opens on the item it is given, and
+B, the direction away from its edge or a pointer outside it close it. `ShOverlaySearch` is a field
+with its results under it: it searches on Enter, or by itself a while after the last change, and
+up and down go between the field and the results.
+
+```tsx
+import { ShOverlaySearch, ShSideNav } from "@shelveslabs/ui/overlays";
+
+<ShSideNav label="Shelves" items={rows} current={here} onPick={go} onClose={close} />
+<ShOverlaySearch label="Search" value={text} onChange={setText} searchAfter={2000} minLength={3}
+  onSearch={search} results={matches} onPick={open} resultsLabel="Results" onClose={close} />
+```
 
 ## A mark on a tab
 

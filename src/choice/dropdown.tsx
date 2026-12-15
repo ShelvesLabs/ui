@@ -123,7 +123,14 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
 
 /** Inline list of options (fallback for hosts without a context menu). */
 export function ShChoiceList<T>(
-  p: ShChoiceProps<T> & { onClose?: () => void; popover?: boolean; listRef?: Ref<HTMLElement> },
+  p: ShChoiceProps<T> & {
+    /** B on the list, to close it. */
+    onClose?: () => void;
+    /** Draws the list floating over the page, under the control that opened it. */
+    popover?: boolean;
+    /** Gets the list's element, to move focus into it. */
+    listRef?: Ref<HTMLElement>;
+  },
 ) {
   const { ui } = useSh();
   const cancel = p.onClose ? closeOnCancel(ui, p.onClose) : {};

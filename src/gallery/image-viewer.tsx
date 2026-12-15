@@ -9,7 +9,7 @@ export interface ShImageViewerProps {
   src: string;
   /** What the image shows, for assistive technology. */
   label: string;
-  /** How far A zooms in; 2 by default. */
+  /** How far A zooms in; 2 by default. @default 2 */
   zoom?: number;
   /** Footer texts for A while the image fits and while it is zoomed in. */
   zoomLabel?: string;

@@ -6,6 +6,7 @@ import type { ShBackProps, ShHeaderAction } from "../controls";
 
 /** Props of {@link ShPageShell}; the back button shows when `onBack` is given. */
 export type ShPageShellProps = ShBackProps & {
+  /** The page's title, in the header. */
   title: ReactNode;
   /** Content between the title and the round buttons (level chip, Save/Discard). */
   headerExtra?: ReactNode;
@@ -23,6 +24,7 @@ export type ShPageShellProps = ShBackProps & {
   /** L1 (-1) / R1 (+1) anywhere on the page; return true when handled. Unhandled, they switch
    *  the page's tabs. */
   onBumper?: (dir: -1 | 1) => boolean;
+  /** The page's body. */
   children?: ReactNode;
 };
 
@@ -76,7 +78,12 @@ export function ShPageShell(p: ShPageShellProps) {
 }
 
 /** Two columns when the page body is at least 960 px wide; below, `left` then `right`. */
-export function ShColumns(p: { left: ReactNode; right?: ReactNode }) {
+export function ShColumns(p: {
+  /** The first column, and the top one on a narrow page. */
+  left: ReactNode;
+  /** The second column; without it `left` takes the whole width. */
+  right?: ReactNode;
+}) {
   return (
     <div className="sh-columns">
       <div className="sh-column">{p.left}</div>

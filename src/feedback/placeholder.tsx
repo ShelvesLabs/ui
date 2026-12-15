@@ -6,7 +6,7 @@ import { ShBanner } from "./feedback";
 export interface ShSkeletonProps {
   /** `text` lines (the default), a `block` at a ratio, or a `row` with an icon and two lines. */
   shape?: "text" | "block" | "row";
-  /** How many lines of text; 3 by default. */
+  /** How many lines of text; 3 by default. @default 3 */
   lines?: number;
   /** Width over height of a block; 16:9 by default. */
   ratio?: number;

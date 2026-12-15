@@ -125,7 +125,7 @@ export interface SliderRowProps {
   min: number;
   /** The highest value. */
   max: number;
-  /** The distance between values; 1 by default. */
+  /** The distance between values; 1 by default. @default 1 */
   step?: number;
   /** Called with the new value. */
   onChange: (value: number) => void;

@@ -17,11 +17,15 @@ export interface ShSidecarTab {
 
 /** The back button on the left closes the sidecar. */
 export type ShSidecarTabsProps = ShBackProps & {
+  /** Each tab, from left to right. */
   tabs: ReadonlyArray<ShSidecarTab>;
+  /** The `id` of the tab on show. */
   active: string;
+  /** A tab chosen, by A or by L1 and R1, with its `id`. */
   onChange: (id: string) => void;
   /** Icon actions on the right (copy, refresh, clear, search). */
   actions?: ReadonlyArray<ShHeaderAction>;
+  /** The tab list's accessible name. */
   ariaLabel?: string;
 };
 

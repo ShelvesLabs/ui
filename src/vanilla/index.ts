@@ -135,7 +135,7 @@ export interface KitProgressOptions {
   label: string;
   /** Without a value the bar is indeterminate. */
   value?: number;
-  /** 100 by default. */
+  /** 100 by default. @default 100 */
   max?: number;
   /** The progress in words ("12 of 30"). */
   valueText?: string;

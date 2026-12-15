@@ -7,7 +7,16 @@ import { VERSION_DEFINE } from "./scripts/version.mjs";
 const react18 = (name: string) =>
   fileURLToPath(new URL(`./tests/react-18/node_modules/${name}`, import.meta.url));
 
+// The gallery imports the package by its name, as a plugin does; tests read the sources.
+const source = (path: string) => fileURLToPath(new URL(`./src/${path}`, import.meta.url));
+
 export default defineConfig({
+  resolve: {
+    alias: [
+      { find: /^@shelveslabs\/ui$/, replacement: source("index.ts") },
+      { find: /^@shelveslabs\/ui\/(.*)$/, replacement: `${source("")}$1/index.ts` },
+    ],
+  },
   // `sh-css:<name>` imports (the css-text entry) load the unminified file text in tests.
   plugins: [cssModulesPlugin(false)],
   // The package version, for the default id of the stylesheet insertion.

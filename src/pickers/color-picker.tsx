@@ -37,7 +37,8 @@ export interface ShColorPickerProps {
   original?: string;
   /** The plugin's colors and its recent ones; the picker keeps none. */
   swatches?: ReadonlyArray<ShColor>;
-  /** Percent of saturation and brightness, or degrees of hue, per press; 5 by default. */
+  /** Percent of saturation and brightness, or degrees of hue, per press; 5 by default.
+   *  @default 5 */
   step?: number;
   /** The area takes the focus once, when it mounts. */
   autoFocus?: boolean;

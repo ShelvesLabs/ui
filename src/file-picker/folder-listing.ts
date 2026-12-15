@@ -7,6 +7,7 @@ export interface ShFolder {
   path: string;
   /** The folder above, the empty path included; `null` or none at the top. */
   parent?: string | null;
+  /** What the folder holds, folders and files, in the order to show. */
   entries: ReadonlyArray<ShFileEntry>;
   /** The folder held more entries than were given. */
   truncated?: boolean;
@@ -16,13 +17,19 @@ type Status = "ready" | "loading" | "failed";
 
 /** What {@link useShFolderListing} hands to a {@link ShFilePicker}. */
 export interface ShFolderListing {
+  /** The folder on show. */
   path: string;
+  /** The folder above it, or `null` at the top. */
   parent: string | null;
+  /** What the folder holds; empty while it is read or after a failure. */
   entries: ReadonlyArray<ShFileEntry>;
+  /** The folder held more entries than were given. */
   truncated: boolean;
+  /** Whether the folder is read, being read, or could not be read. */
   status: Status;
   /** False until a folder is read, and at the empty path. */
   choosable: boolean;
+  /** Reads the folder at `path` and shows it. */
   onOpen: (path: string) => void;
 }
 

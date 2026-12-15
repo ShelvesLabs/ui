@@ -20,6 +20,8 @@ export default defineConfig({
     table: "src/table/index.ts",
     gallery: "src/gallery/index.ts",
     disclosure: "src/disclosure/index.ts",
+    overlays: "src/overlays/index.ts",
+    "scrolling-text": "src/scrolling-text/index.ts",
     "file-picker": "src/file-picker/index.ts",
     "host-react": "src/host-react/index.ts",
     "host-react/jsx-runtime": "src/host-react/jsx-runtime.ts",

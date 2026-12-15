@@ -32,7 +32,7 @@ export interface ShProgressProps {
   timeLeft?: ReactNode;
   /** Without a value the bar is indeterminate. */
   value?: number;
-  /** 100 by default. */
+  /** 100 by default. @default 100 */
   max?: number;
   /** Spoken instead of the number ("3 of 10"). */
   valueText?: string;

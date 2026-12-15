@@ -44,17 +44,22 @@ export interface ShPress {
 }
 
 export interface ShPressProps {
-  // Every press through the host; Enter, Space (A), Escape (B) and the arrows in the fallback,
-  // where it then takes those keys alone. Return true when handled, which consumes the press.
+  /**
+   * Every press through the host; Enter, Space (A), Escape (B) and the arrows in the fallback,
+   * where it then takes those keys alone. Return true when handled, which consumes the press.
+   */
   onPress?: (press: ShPress) => boolean;
-  // Every release through the host; the fallback reads no releases.
+  /** Every release through the host; the fallback reads no releases. */
   onRelease?: (press: ShPress) => void;
-  // The host's A callback (not taps or clicks, which reach `onActivate`).
+  /** The host's A callback (not taps or clicks, which reach `onActivate`). */
   onOk?: (press: ShPress) => void;
-  // Footer texts for A, B, and the D-pad's up and down.
+  /** Footer text for A. */
   okLabel?: string;
+  /** Footer text for B. */
   cancelLabel?: string;
+  /** Footer text for up on the D-pad. */
   upLabel?: string;
+  /** Footer text for down on the D-pad. */
   downLabel?: string;
 }
 

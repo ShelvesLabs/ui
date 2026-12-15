@@ -384,9 +384,12 @@ describe("Theming", () => {
       /\[(?:aria-(?:checked|selected)|data-sh-selected)="true"\][^{]*\{[^}]*\}/g,
     ))
       expect(selected[0]).not.toMatch(/(box-shadow|border[a-z-]*):[^;]*var\(--sh-accent\)/);
-    for (const item of ['.sh-row[data-sh-selected="true"]', '.sh-nav-item[aria-selected="true"]']) {
+    for (const item of [
+      '.sh-row[data-sh-selected="true"]',
+      '.sh-nav-item:is([aria-selected="true"], [aria-current="true"])',
+    ]) {
       const rule = new RegExp(
-        `${item.replace(/[.[\]]/g, "\\$&")} \\{[^}]*color: var\\(--sh-text-strong\\);[^}]*` +
+        `${item.replace(/[.[\]()]/g, "\\$&")} \\{[^}]*color: var\\(--sh-text-strong\\);[^}]*` +
           "color-mix\\(in srgb, var\\(--sh-accent\\) 22%, transparent\\), transparent\\)",
       );
       expect(base, item).toMatch(rule);

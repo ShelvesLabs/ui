@@ -14,7 +14,7 @@ export interface ShRowAction {
   label: ReactNode;
   /** Runs when the button is pressed. */
   onActivate: () => void;
-  /** The button's look; `secondary` by default. */
+  /** The button's look; `secondary` by default. @default "secondary" */
   variant?: "secondary" | "primary" | "danger";
   /** Still a focus stop, drawn faded, and runs nothing. */
   disabled?: boolean;
@@ -187,7 +187,10 @@ export function ShRow(p: ShRowProps) {
 }
 
 /** The visual switch only; the row carries the state (`role="switch"`, `aria-checked`). */
-export function ShSwitch(props: { checked: boolean }) {
+export function ShSwitch(props: {
+  /** Draws the switch on. */
+  checked: boolean;
+}) {
   return (
     <span className="sh-switch" data-sh-on={props.checked ? "true" : "false"} aria-hidden="true" />
   );
@@ -233,7 +236,10 @@ export function ShToggleRow(props: ShToggleRowProps) {
 }
 
 /** The library's own tick box: the accent with a white tick while ticked. */
-export function ShTickBox(props: { checked: boolean }) {
+export function ShTickBox(props: {
+  /** Draws the tick. */
+  checked: boolean;
+}) {
   return (
     <span className="sh-tick" data-sh-on={props.checked ? "true" : "false"} aria-hidden="true" />
   );

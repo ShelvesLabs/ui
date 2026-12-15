@@ -13,8 +13,11 @@ export interface ShCapability {
 
 /** What a package declares it can do: user wording on the left, the declared id on the right. */
 export function ShCapabilityList(p: {
+  /** The capabilities, in the order to list them. */
   items: ReadonlyArray<ShCapability>;
+  /** A line under the list, such as where the capabilities are declared. */
   footer?: ReactNode;
+  /** The list's name for assistive tech. */
   ariaLabel?: string;
 }) {
   return (

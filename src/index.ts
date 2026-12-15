@@ -94,6 +94,7 @@ export {
   snapToStep,
 } from "./controls";
 export type {
+  ShActionGroupProps,
   ShBackProps,
   ShBadgeProps,
   ShButtonProps,
@@ -175,20 +176,26 @@ export type {
 
 export {
   ShCollapsible,
+  ShKeptSection,
   ShNavList,
   ShPillTabs,
   ShQamHeader,
   ShSidecarPanel,
   ShSidecarTabs,
+  createShSectionMemory,
   nextTabId,
 } from "./navigation";
 export type {
   ShCollapsibleProps,
+  ShKeptSectionProps,
+  ShMemoryPlace,
   ShNavItem,
   ShNavListProps,
   ShPillTab,
   ShPillTabsProps,
   ShQamHeaderProps,
+  ShSectionMemory,
+  ShSectionMemoryOptions,
   ShSidecarPanelProps,
   ShSidecarTab,
   ShSidecarTabsProps,

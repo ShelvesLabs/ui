@@ -87,7 +87,9 @@ export interface ShTileGridProps {
   children?: ReactNode;
   /** Groups after the children, each under a header that sticks to the top while it scrolls. */
   groups?: ReadonlyArray<ShTileGroup>;
-  /** The narrowest a column gets, in px (180 by default); the grid fits as many as the width allows. */
+  /** The narrowest a column gets, in px (180 by default); the grid fits as many as the width
+   *  allows.
+   *  @default 180 */
   minWidth?: number;
   /** Accessible name; the grid is then a named group. */
   label?: string;

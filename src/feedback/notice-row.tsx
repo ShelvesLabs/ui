@@ -5,7 +5,9 @@ import { ShIcon } from "../icons";
 
 /** An action a notice offers, drawn as a button under its text. */
 export interface ShNoticeAction {
+  /** The button's text. */
   label: string;
+  /** What the button does. */
   onActivate: () => void;
 }
 
@@ -13,7 +15,9 @@ export interface ShNoticeAction {
 export interface ShNoticeRowProps {
   /** The sender's icon, or the art of the game the notice is about. */
   media: ReactNode;
+  /** The notice's title, at the client's title size. */
   title: ReactNode;
+  /** The text under the title. */
   body?: ReactNode;
   /** When it came, formatted by the caller ("2 h"). */
   time: ReactNode;

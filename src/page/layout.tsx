@@ -74,7 +74,10 @@ export function ShLetterRail(p: ShLetterRailProps) {
 }
 
 /** Blocks side by side; the D-pad moves between them as they sit, across and down. */
-export function ShBlockGrid(p: { children?: ReactNode }) {
+export function ShBlockGrid(p: {
+  /** The grid's {@link ShBlock}s, in reading order. */
+  children?: ReactNode;
+}) {
   return (
     <ShFocusable className="sh-block-grid" flow="grid">
       {p.children}
@@ -84,7 +87,12 @@ export function ShBlockGrid(p: { children?: ReactNode }) {
 
 /** One block of a grid; the D-pad goes through what it holds top to bottom, and to the block
  *  beside it as a whole. */
-export function ShBlock(p: { span?: "third" | "half" | "whole"; children?: ReactNode }) {
+export function ShBlock(p: {
+  /** How much of the grid's width the block takes; the whole width by default. */
+  span?: "third" | "half" | "whole";
+  /** What the block holds, top to bottom. */
+  children?: ReactNode;
+}) {
   return (
     <ShFocusable className="sh-block" data-sh-span={p.span ?? "whole"} flow="vertical">
       {p.children}

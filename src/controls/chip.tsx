@@ -3,16 +3,29 @@ import type { ShState } from "../kernel";
 import { ShFocusable } from "../focus";
 
 type ChipBase = {
+  /** The chip's text. */
   label: ReactNode;
+  /** An icon before the text. */
   icon?: ReactNode;
+  /** A ▾ after the text, for a chip that opens a choice. */
   caret?: boolean;
+  /** Drawn as chosen, as in a filter bar. */
   selected?: boolean;
+  /** A, click, Enter or Space. */
   onActivate?: () => void;
 };
 
 /** A removable chip needs an accessible name for its remove action. */
 export type ShChipProps = ChipBase &
-  ({ onRemove?: undefined; removeLabel?: string } | { onRemove: () => void; removeLabel: string });
+  (
+    | {
+        /** B or Escape, and A when there is no `onActivate`; draws the ✕. */
+        onRemove: () => void;
+        /** The remove action's accessible name ("Remove Racing"). */
+        removeLabel: string;
+      }
+    | { onRemove?: undefined; removeLabel?: string }
+  );
 
 /** A chip; with `onRemove`, B or Escape removes it, and so does A when it has no other action. */
 export function ShChip(props: ShChipProps) {
@@ -46,7 +59,14 @@ export function ShChip(props: ShChipProps) {
 export type ShTagTone = "neutral" | "accent" | "info" | "ok" | "warning" | "danger";
 
 /** Colored type tag. The text is the meaning; color only reinforces it. */
-export function ShTag(props: { label: ReactNode; tone?: ShTagTone; title?: string }) {
+export function ShTag(props: {
+  /** The tag's text. */
+  label: ReactNode;
+  /** The color it reinforces the text with; neutral by default. */
+  tone?: ShTagTone;
+  /** A longer text shown on hover. */
+  title?: string;
+}) {
   return (
     <span className="sh-tag" data-sh-tone={props.tone ?? "neutral"} title={props.title}>
       {props.label}
@@ -56,8 +76,11 @@ export function ShTag(props: { label: ReactNode; tone?: ShTagTone; title?: strin
 
 /** Small counter pill (section totals, unread notifications). */
 export function ShCount(props: {
+  /** The count on show. */
   value: number | string;
+  /** Accent for a count that asks for attention; neutral by default. */
   tone?: "neutral" | "accent";
+  /** What the count means for assistive tech ("3 unread"). */
   label?: string;
 }) {
   return (
@@ -68,7 +91,12 @@ export function ShCount(props: {
 }
 
 /** Health dot. Each state has its own shape, and `label` is always present for assistive tech. */
-export function ShDot(props: { state: ShState; label: string }) {
+export function ShDot(props: {
+  /** The health it shows, which sets its shape and color. */
+  state: ShState;
+  /** The state in words, read by assistive tech and shown on hover. */
+  label: string;
+}) {
   return (
     <>
       <span className="sh-dot" data-sh-state={props.state} aria-hidden="true" title={props.label} />

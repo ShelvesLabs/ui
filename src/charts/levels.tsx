@@ -9,7 +9,7 @@ export interface ShLevelIndicatorProps {
   level: number;
   /** Names the indicator with its percentage ("Battery"). */
   label: string;
-  /** At or under it the fill takes the warning tone; 0.2 by default. */
+  /** At or under it the fill takes the warning tone; 0.2 by default. @default 0.2 */
   low?: number;
   /** Draws a bolt over the fill. */
   charging?: boolean;
@@ -43,7 +43,7 @@ export interface ShLevelMeterProps {
   level: number;
   /** Accessible name of the meter. */
   label: string;
-  /** How many segments; 10 by default. */
+  /** How many segments; 10 by default. @default 10 */
   segments?: number;
 }
 

@@ -137,6 +137,26 @@
         "default": "./dist/disclosure.cjs"
       }
     },
+    "./overlays": {
+      "import": {
+        "types": "./dist/overlays.d.ts",
+        "default": "./dist/overlays.js"
+      },
+      "require": {
+        "types": "./dist/overlays.d.cts",
+        "default": "./dist/overlays.cjs"
+      }
+    },
+    "./scrolling-text": {
+      "import": {
+        "types": "./dist/scrolling-text.d.ts",
+        "default": "./dist/scrolling-text.js"
+      },
+      "require": {
+        "types": "./dist/scrolling-text.d.cts",
+        "default": "./dist/scrolling-text.cjs"
+      }
+    },
     "./file-picker": {
       "import": {
         "types": "./dist/file-picker.d.ts",
@@ -215,7 +235,7 @@
     "test": "vitest run",
     "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

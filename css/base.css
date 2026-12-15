@@ -344,6 +344,12 @@
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-tone="accent"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
 :where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn)[aria-current="page"] { opacity: 0.4; }
 :where([data-sh-plugin]) .sh-btn-group { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
+/* A toolbar's icon buttons share its width and never stack; at a row's end they are smaller, so the
+ * row stays one line tall. */
+:where([data-sh-plugin]) .sh-btn-group[data-sh-fill] { display: flex; width: 100%; }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-fill] > .sh-btn { flex: 1 1 0; width: auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-compact] { gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-compact] > .sh-btn { width: var(--sh-circle-sm); height: var(--sh-circle-sm); min-height: var(--sh-circle-sm); }
 /* Button set: buttons side by side, at the end by default, each at least the action width, or
  * stacked at the set's width where they do not fit side by side. The script measures each button
  * at its own width under `data-sh-measure`. */
@@ -711,7 +717,7 @@
 :where([data-sh-plugin]) .sh-nav-item__icon > * { width: 100%; height: 100%; }
 :where([data-sh-plugin]) .sh-nav-item__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-nav-item__meta { flex: 0 0 auto; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-size: var(--sh-fs-sm); }
-:where([data-sh-plugin]) .sh-nav-item[aria-selected="true"] {
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"]) {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent);
@@ -721,9 +727,23 @@
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.4), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
 }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
 :where([data-sh-plugin]) .sh-nav-item[aria-disabled="true"] { opacity: 1; color: var(--sh-nav-disabled); }
+/* Side menu: the navigation's column at the screen's edge, with no ground of its own, over a shade
+ * that fades out toward the middle; the layer it is drawn in decides what it covers. A group's
+ * heading is a section title. */
+:where([data-sh-plugin]) .sh-side-nav {
+  position: fixed; inset: 0; display: flex; align-items: center;
+  background: linear-gradient(to right, var(--sh-surface-overlay), transparent 62%);
+}
+:where([data-sh-plugin]) .sh-side-nav[data-sh-side="end"] { justify-content: flex-end; background: linear-gradient(to left, var(--sh-surface-overlay), transparent 62%); }
+:where([data-sh-plugin]) .sh-side-nav__column { width: var(--sh-nav-col-w); max-height: 80%; padding-block: 8px; overflow-y: auto; background: none; }
+:where([data-sh-plugin]) .sh-side-nav__heading {
+  padding: var(--sh-gap-lg) var(--sh-nav-pad-x) var(--sh-gap-xs);
+  font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
+  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
+}
 
 /* Page shell, pill tabs, columns. The page paints the client's gradient and leaves the room of the
  * client's top bar and footer, which cover the screen's edges, at its top and its end; focus
@@ -1717,6 +1737,15 @@
 :where([data-sh-plugin]) .sh-secret:is(.sh-focus-within, :focus-within) .sh-circle-btn { color: var(--sh-menu-text-on-focus); }
 :where([data-sh-plugin]) .sh-suggest { display: flex; flex-direction: column; gap: 4px; }
 :where([data-sh-plugin]) .sh-suggest > .sh-choice-list { margin: 0; }
+/* Search over a screen: the field and its results in the middle of the screen's width, a third of
+ * the way down; a result drawn as a button keeps the menu item's look. */
+:where([data-sh-plugin]) .sh-overlay-search { position: fixed; inset: 0; pointer-events: none; }
+:where([data-sh-plugin]) .sh-overlay-search__box {
+  position: absolute; top: 30%; left: 50%; display: flex; flex-direction: column; gap: var(--sh-gap-xs);
+  width: min(var(--sh-modal-narrow), 90%); transform: translateX(-50%); pointer-events: auto;
+}
+:where([data-sh-plugin]) .sh-overlay-search__box > .sh-choice-list { max-height: 50vh; margin: 0; overflow-y: auto; }
+:where([data-sh-plugin]) button.sh-choice { width: 100%; border: 0; background: transparent; text-align: start; }
 :where([data-sh-plugin]) .sh-file-row__failed { color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-hold::before {
   content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: inherit;
@@ -1777,11 +1806,29 @@
  * as the client's settings rows do, and a word longer than the line breaks. The name of an item in
  * a list (a row to reorder, a plugin, a result) stays on one line, cut with an ellipsis, and so
  * does a label left less than 120 px beside its control, where wrapping would break its words
- * apart. Nothing moves with focus. */
+ * apart. Such a text moves with the focus only where the caller asks for it (below). */
 :where([data-sh-plugin]) :is(.sh-reorder, .sh-entry-row, .sh-result-row) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (width < 120px) {
   :where([data-sh-plugin]) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* A line that shows what its ellipsis cuts while its focus stop has the focus, or its row holds it
+ * within. The focus reaches the script through the end of a 1 ms transition of this property, so
+ * nothing listens while the line rests, and reduced motion, which drops every transition, leaves it
+ * still. In a result row it takes the room the title's icon leaves; over art without an image it
+ * wraps as the art's title does, so there it never moves. While it moves, the line is a box of its
+ * own, which a transform needs, and the ellipsis gives way to the moving text. */
+@property --sh-scrolling-focus { syntax: "<number>"; inherits: false; initial-value: 0; }
+:where([data-sh-plugin]) .sh-scrolling-text {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: --sh-scrolling-focus 1ms;
+}
+:where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible) .sh-scrolling-text,
+:where([data-sh-plugin]) .sh-row:is(.sh-focus-within, :focus-within) .sh-scrolling-text { --sh-scrolling-focus: 1; }
+:where([data-sh-plugin]) .sh-result-row .sh-row__label:has(> .sh-scrolling-text) { display: flex; align-items: center; }
+:where([data-sh-plugin]) .sh-art-box__title .sh-scrolling-text { white-space: normal; }
+:where([data-sh-plugin]) .sh-scrolling-text[data-sh-moving] { text-overflow: clip; }
+:where([data-sh-plugin]) .sh-scrolling-text[data-sh-moving] > .sh-scrolling-text__line { display: inline-block; vertical-align: top; }
 
 @media (prefers-reduced-motion: reduce) {
   :where([data-sh-plugin]) :where(*) { transition: none !important; animation: none !important; }

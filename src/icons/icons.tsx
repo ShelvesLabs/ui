@@ -58,7 +58,12 @@ const PATHS = {
 export type ShIconName = keyof typeof PATHS;
 
 /** A built-in outline icon, hidden from assistive tech; any other icon is passed as a node. */
-export function ShIcon(props: { name: ShIconName; className?: string }) {
+export function ShIcon(props: {
+  /** Which icon to draw. */
+  name: ShIconName;
+  /** A class added to the icon's own, for size or color. */
+  className?: string;
+}) {
   return (
     <svg
       className={props.className ? `sh-icon ${props.className}` : "sh-icon"}

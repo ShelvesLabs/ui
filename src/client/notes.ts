@@ -18,14 +18,31 @@ export interface ShNotesRun {
 
 /** One block of notes. A list is numbered from `start`, or bulleted when it has none. */
 export type ShNotesBlock =
-  | { readonly kind: "heading"; readonly level: number; readonly runs: readonly ShNotesRun[] }
-  | { readonly kind: "paragraph"; readonly runs: readonly ShNotesRun[] }
+  | {
+      /** What the block is. */
+      readonly kind: "heading";
+      /** 1 for `#`, 2 for `##`, and so on. */
+      readonly level: number;
+      /** The heading's text. */
+      readonly runs: readonly ShNotesRun[];
+    }
+  | {
+      readonly kind: "paragraph";
+      /** The paragraph's text. */
+      readonly runs: readonly ShNotesRun[];
+    }
   | {
       readonly kind: "list";
+      /** The first item's number in a numbered list. */
       readonly start?: number;
+      /** Each item's text. */
       readonly items: readonly (readonly ShNotesRun[])[];
     }
-  | { readonly kind: "code"; readonly text: string };
+  | {
+      readonly kind: "code";
+      /** The block's code, as written. */
+      readonly text: string;
+    };
 
 /** Notes as read; `cut` says the text was longer than the reader takes. */
 export interface ShNotes {

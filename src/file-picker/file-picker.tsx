@@ -21,6 +21,7 @@ export interface ShFileEntry {
 export interface ShFilePlace {
   /** What `onOpen` receives; the place is marked while it is the folder on show. */
   path: string;
+  /** The place's name on its button ("Home", "microSD card"). */
   label: ReactNode;
 }
 
@@ -45,6 +46,7 @@ export interface ShFilePickerTexts {
   name?: string;
   /** The main button: "Save", "Choose this folder". An open has none, as a file is chosen on its row. */
   choose: string;
+  /** The button that closes the picker without a choice ("Cancel"). */
   cancel: string;
   /** The question asked before a save replaces a file of the same name. */
   replace?: (name: string) => ReactNode;
@@ -54,11 +56,13 @@ export interface ShFilePickerTexts {
 
 /** Props of {@link ShFilePicker}. */
 export interface ShFilePickerProps {
+  /** Whether it opens a file, saves one under a name, or picks a folder. */
   mode: ShFilePickerMode;
   /** The folder on show, written as the caller wants it read. */
   path: string;
   /** The folder above, for the up entry, the empty path included; `null` or none at the top. */
   parent?: string | null;
+  /** Folders to reach in one press, shown above the list. */
   places?: ReadonlyArray<ShFilePlace>;
   /** In the order to show; an open lists only the files `accept` takes, a folder pick no file. */
   entries: ReadonlyArray<ShFileEntry>;
@@ -74,6 +78,7 @@ export interface ShFilePickerProps {
   choosable?: boolean;
   /** The name a save writes; a file's row puts its name here. */
   name?: string;
+  /** Gets the name as the user types it or picks a file's row. */
   onNameChange?: (name: string) => void;
   /** Why the name cannot be used; the main button stays off while it is set. */
   nameError?: ReactNode;
@@ -83,7 +88,9 @@ export interface ShFilePickerProps {
   onChoose?: (path: string) => void;
   /** The name a save confirmed, asked again first when a file of the folder has it. */
   onSave?: (name: string) => void;
+  /** Its cancel button: closes the picker without a choice. */
   onCancel: () => void;
+  /** Every text the picker shows, in the caller's language. */
   texts: ShFilePickerTexts;
 }
 

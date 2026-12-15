@@ -5,8 +5,19 @@ import { ShRow } from "../controls";
 /** What a request for a file answers, as the host's file member does: the chosen file's name, or
  *  why there is none. A `cancelled` reason is the user closing the picker. */
 export type ShFileAnswer =
-  | { ok: true; name: string }
-  | { ok: false; reason: string; message?: string };
+  | {
+      /** A file was chosen. */
+      ok: true;
+      /** The chosen file's name. */
+      name: string;
+    }
+  | {
+      ok: false;
+      /** Why there is no file; `cancelled` when the user closed the picker. */
+      reason: string;
+      /** A text that says why, for the user. */
+      message?: string;
+    };
 
 /** The texts of a file row; the library has none of its own. */
 export interface ShFileRowTexts {

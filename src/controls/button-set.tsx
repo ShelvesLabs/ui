@@ -4,7 +4,7 @@ import { ShFocusable } from "../focus";
 
 /** Props of {@link ShButtonSet}. */
 export interface ShButtonSetProps {
-  /** `end` by default, as a dialog's footer or an Add under a list. */
+  /** `end` by default, as a dialog's footer or an Add under a list. @default "end" */
   align?: "start" | "center" | "end";
   /** `wide` puts the gap between blocks between the buttons. */
   gap?: "normal" | "wide";

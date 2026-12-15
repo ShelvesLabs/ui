@@ -68,10 +68,13 @@ export function SteppedBox(p: SteppedBoxProps) {
 interface FieldTexts {
   /** Id of the input; the description gets `<id>-desc`. */
   id: string;
+  /** The field's name, above the box. */
   label: ReactNode;
+  /** A line under the box. */
   description?: ReactNode;
   /** Without a visible label: the box alone, named by this text. */
   inline?: boolean;
+  /** Turns the field off: it stays on show, and its value cannot change. */
   disabled?: boolean;
 }
 
@@ -162,7 +165,7 @@ export interface ShTimeFieldProps extends FieldTexts {
   value: number;
   /** Gets the new time as minutes since midnight, from 0 to 1439. */
   onChange: (minutes: number) => void;
-  /** Minutes per left or right press; 15 by default. */
+  /** Minutes per left or right press; 15 by default. @default 15 */
   step?: number;
   /** Writes the time in the 12-hour form. */
   twelveHour?: boolean;

@@ -11,3 +11,10 @@ export type { ShQamHeaderProps } from "./qam-header";
 export { nextTabId } from "../focus";
 export { ShSidecarPanel } from "./sidecar-panel";
 export type { ShSidecarPanelProps } from "./sidecar-panel";
+export { ShKeptSection, createShSectionMemory } from "./kept-section";
+export type {
+  ShKeptSectionProps,
+  ShMemoryPlace,
+  ShSectionMemory,
+  ShSectionMemoryOptions,
+} from "./kept-section";

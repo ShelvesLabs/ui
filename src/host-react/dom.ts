@@ -7,7 +7,9 @@ import type { ShReactDom, ShReactRoot } from "./dom-binding";
 
 /** The React and ReactDOM of the client page, each `undefined` when the page has none. */
 export interface ShClientReact {
+  /** The page's React. */
   react(): object | undefined;
+  /** The page's ReactDOM. */
   dom(): ShReactDom | undefined;
 }
 

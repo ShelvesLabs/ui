@@ -7,7 +7,7 @@ export interface ShRatingProps {
   value: number;
   /** Without it, the rating is read-only: an image named by `valueText`. */
   onChange?: (value: number) => void;
-  /** How many marks; 5 by default. */
+  /** How many marks; 5 by default. @default 5 */
   count?: number;
   /** Accessible name ("Your rating"). */
   label: string;

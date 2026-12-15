@@ -8,9 +8,9 @@ export interface ShQrCodeProps {
   value: string;
   /** Names the code as an image ("Scan to open the guide"). */
   label: string;
-  /** The side in px, quiet zone included; 160 by default. */
+  /** The side in px, quiet zone included; 160 by default. @default 160 */
   size?: number;
-  /** How much of the code may be lost and still read; `M` by default. */
+  /** How much of the code may be lost and still read; `M` by default. @default "M" */
   level?: ShQrLevel;
   /** Drawn in place of the code when the value is too long for one. */
   fallback?: ReactNode;

@@ -48,10 +48,13 @@ export function ShStatusBar(p: ShStatusBarProps) {
 }
 
 interface ItemActions {
+  /** A on the item. */
   onActivate?: () => void;
+  /** Y on the item. */
   onOptions?: () => void;
-  /** Footer texts of the buttons that have an action. */
+  /** Footer text for A. */
   okLabel?: string;
+  /** Footer text for Y. */
   optionsLabel?: string;
 }
 

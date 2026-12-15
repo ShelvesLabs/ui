@@ -9,7 +9,7 @@ const STYLES = {
 
 /** Props of {@link ShTextBlock}. */
 export interface ShTextBlockProps {
-  /** `paragraph` by default. */
+  /** `paragraph` by default. @default "paragraph" */
   kind?: keyof typeof STYLES;
   /** The text. */
   children?: ReactNode;
@@ -28,7 +28,12 @@ export function ShTextBlock(p: ShTextBlockProps) {
 }
 
 /** Items of reading text, each a focus stop with a bullet. */
-export function ShTextList(p: { items: ReadonlyArray<ReactNode>; ariaLabel?: string }) {
+export function ShTextList(p: {
+  /** The items, each its own focus stop. */
+  items: ReadonlyArray<ReactNode>;
+  /** The list's name for assistive tech. */
+  ariaLabel?: string;
+}) {
   return (
     <ul className="sh-text-list" aria-label={p.ariaLabel}>
       {p.items.map((item, i) => (
