@@ -82,7 +82,6 @@ export const cardLayer: GalleryFamily = {
         {
           title: "Cards on the left of the Quick Access panel",
           code: `import { ShCardArrangement, ShCardLayer, createShLayerEntry } from "@shelveslabs/ui/card-layer";
-import { createPortal } from "react-dom";
 
 const cards = createShLayerEntry();
 
@@ -92,7 +91,6 @@ const cards = createShLayerEntry();
   back={["right"]}
   onBack={toPanel}
   entry={cards}
-  portal={createPortal}
 >
   <ShCardArrangement layout="stack">{list}</ShCardArrangement>
 </ShCardLayer>;

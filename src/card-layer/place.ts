@@ -2,7 +2,8 @@
 import { createContext } from "react";
 import type { ShDirection } from "../focus";
 
-/** A card's place: the arrangement's edges it touches, whether it leads, whether cards are dense. */
+/** A card's place: the arrangement's edges it touches, whether it leads, and whether the cards are
+ * dense. */
 export interface CardPlace {
   readonly edges: ReadonlySet<ShDirection>;
   readonly featured: boolean;

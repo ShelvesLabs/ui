@@ -322,9 +322,8 @@ describe("Card layer styles", () => {
 
   it("sizes the cards by the interface's text, never past the space", () => {
     const WIDTHS = ["stack-width", "featured-width", "list-width", "block-max", "featured-min"];
-    // The box beside the panel in CSS pixels: the Deck draws its 1280 by 800 screen at scale 1.5,
-    // 854 by 534, and leaves the cards 490; a 1920 by 1080 screen at scale 1 leaves 1434. The list
-    // and the grid sit a gap inside the box, the stack at its edge.
+    // The box in CSS pixels at two widths, and the text at two sizes. The list and the grid sit a
+    // gap inside the box, the stack at its edge.
     const cases = [
       { box: 490, em: 16, stack: [280, 340], inside: [458, 220, 360] },
       { box: 1434, em: 16, stack: [280, 340], inside: [520, 220, 360] },

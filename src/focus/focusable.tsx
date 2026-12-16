@@ -108,16 +108,21 @@ const held = () => true;
 const edgeMoves = (edges: ReadonlyArray<"up" | "down"> = []) =>
   Object.fromEntries(edges.map((dir) => [EDGE_MOVES[dir], held]));
 
+// Our name for each button and its legend, and the client's.
+const CLIENT_NAMES = [
+  ["onSecondary", "onSecondaryButton"],
+  ["onOptions", "onOptionsButton"],
+  ["onCancel", "onCancelButton"],
+  ["secondaryLabel", "onSecondaryActionDescription"],
+  ["optionsLabel", "onOptionsActionDescription"],
+  ["menuLabel", "onMenuActionDescription"],
+] as const;
+
 function hostOnlyProps(p: ShFocusableProps): Record<string, unknown> {
   const out: Record<string, unknown> = { focusClassName: "sh-focus", ...edgeMoves(p.holdEdges) };
   if (p.focusWithin) out.focusWithinClassName = "sh-focus-within";
   if (p.flow) out["flow-children"] = CLIENT_FLOW[p.flow];
-  if (p.onSecondary) out.onSecondaryButton = p.onSecondary;
-  if (p.onOptions) out.onOptionsButton = p.onOptions;
-  if (p.onCancel) out.onCancelButton = p.onCancel;
-  if (p.secondaryLabel) out.onSecondaryActionDescription = p.secondaryLabel;
-  if (p.optionsLabel) out.onOptionsActionDescription = p.optionsLabel;
-  if (p.menuLabel) out.onMenuActionDescription = p.menuLabel;
+  for (const [ours, client] of CLIENT_NAMES) if (p[ours]) out[client] = p[ours];
   return out;
 }
 

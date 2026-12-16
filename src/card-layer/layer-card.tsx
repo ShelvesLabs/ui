@@ -98,7 +98,12 @@ function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
  * focus stop whose options button opens `menu`, and a back direction or B on it goes back to where
  * the focus came from; without it the card only shows, and the pointer passes through it.
  * @example
- * <ShLayerCard title="Recent" name="Starlit Harbor" detail="Played most evenings" onActivate={open} />
+ * <ShLayerCard
+ *   title="Recent"
+ *   name="Starlit Harbor"
+ *   detail="Played most evenings"
+ *   onActivate={open}
+ * />
  */
 export function ShLayerCard(p: ShLayerCardProps) {
   const place = useContext(PlaceContext);
