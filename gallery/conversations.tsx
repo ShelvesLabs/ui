@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import type { ReactNode } from "react";
 import {
   ShIcon,
@@ -6,8 +6,8 @@ import {
   ShSidecarColumn,
   ShSidecarPanel,
   ShSidecarTabs,
+  elementSpace,
 } from "@shelveslabs/ui";
-import type { ShColumnArea, ShColumnSpace } from "@shelveslabs/ui";
 import {
   ShComposer,
   ShConversationList,
@@ -181,40 +181,22 @@ export const crewAndChat = (open = true) => (
   </ShSidecarPanel>
 );
 
-// The column needs a box in a document; here the box is the sample, which keeps it inside and
-// follows the sample's own size.
-export function stageSpace() {
-  let area: ShColumnArea | null = null;
-  const listeners = new Set<() => void>();
-  const measure = (el: HTMLElement) => {
-    area = { document: el.ownerDocument, left: 0, width: el.clientWidth, height: el.clientHeight };
-    for (const listener of listeners) listener();
-  };
-  const space: ShColumnSpace = {
-    area: () => area,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
-    },
-  };
-  const attach = (el: HTMLDivElement | null) => {
-    if (!el) return undefined;
-    measure(el);
-    const Sizes = el.ownerDocument.defaultView?.ResizeObserver;
-    const sizes = Sizes && new Sizes(() => measure(el));
-    sizes?.observe(el);
-    return () => sizes?.disconnect();
-  };
-  return { space, attach };
+// The column needs a space; here it is the sample, whose transform holds the column's fixed box.
+export function useStageSpace() {
+  const [stage, setStage] = useState<HTMLDivElement | null>(null);
+  const space = useMemo(() => stage && elementSpace(stage), [stage]);
+  return { attach: setStage, space };
 }
 
 function ColumnStage(p: { children: ReactNode }) {
-  const [{ space, attach }] = useState(stageSpace);
+  const { attach, space } = useStageSpace();
   return (
     <div className="gallery-overlay-stage" inert ref={attach}>
-      <ShSidecarColumn space={space} label="Crew" onClose={noop} focusIn={false}>
-        {p.children}
-      </ShSidecarColumn>
+      {space ? (
+        <ShSidecarColumn space={space} label="Crew" onClose={noop} focusIn={false}>
+          {p.children}
+        </ShSidecarColumn>
+      ) : null}
     </div>
   );
 }

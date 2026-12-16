@@ -257,10 +257,11 @@ function Placed(props: { p: ShSidecarColumnProps; area: ShColumnArea }) {
 
 /**
  * A column drawn in a space the caller gives, on either side of the Quick Access panel or in any
- * box of a page, and moved with it while it changes. It draws in place, fixed to the area, which
- * holds while no ancestor has a transform. Focus goes in when it opens and back when it goes; B
- * closes it through `onClose`, and the caller says which directions lead out. It reads nothing of
- * the client, and nothing of it stays once it is unmounted.
+ * box of a page, and moved with it while it changes. It draws in place, fixed to the area, in its
+ * window's pixels or an ancestor's that holds fixed boxes (see {@link elementSpace}). Focus goes
+ * in when it opens and back when it goes; B closes it through `onClose`, and the caller says which
+ * directions lead out. It reads nothing of the client, and nothing of it stays once it is
+ * unmounted.
  * @example
  * <ShSidecarColumn space={space} label="Crew" onClose={close}>
  *   <ShSidecarPanel tabs={tabs}>{body}</ShSidecarPanel>

@@ -174,12 +174,13 @@ as a toolbar with `fill`, smaller at the end of a row with `compact`, round in a
 
 ## A column beside the panel
 
-`ShSidecarColumn` draws a column in a space the plugin gives, a box that can move, resize or go,
-and follows it. It draws in place, inside the Quick Access panel's page, fixed to the box, so no
-ancestor may carry a transform. That is where the client's navigation hears the D-pad and its
-shortcuts: drawn through a `portal` into the body of the space's document, the column gets neither,
-so the portal is only for a box in another document. Left and right lead out by default; up and
-down stop at the column's ends.
+`ShSidecarColumn` draws a column in a space the plugin gives, a box that can move, resize or go, and
+follows it. It draws in place, inside the Quick Access panel's page, fixed to the box: in its
+window's pixels, or an ancestor's when one holds fixed boxes, as one with a transform or
+`contain: layout` does. That is where the client's navigation hears the D-pad and its shortcuts:
+drawn through a `portal` into the body of the space's document, the column gets neither, so the
+portal is only for a box in another document. Left and right lead out by default; up and down stop
+at the column's ends.
 
 ```tsx
 <ShSidecarColumn space={space} label="Crew" onClose={close} exits={["right"]} onLeave={toPanel}>
@@ -189,6 +190,23 @@ down stop at the column's ends.
 
 The panel's body is one vertical group. `inset` keeps content that has no side inset of its own,
 such as rows made for a Quick Access section, a row's inset from the edges.
+
+A plugin that fills an element of its own gives `elementSpace(element)`: the element's size,
+followed as it changes. The element holds the column's fixed box, as one with `contain: layout`
+does.
+
+The card layer of `@shelveslabs/ui/card-layer` is such a column for cards that only show until
+the focus is sent to them. Their widths follow the interface's text size and never pass the space.
+Their sizes and colours are the `--sh-layer-*` tokens; a plugin whose look changes on an element
+below its root sets them on that element.
+
+```tsx
+const space = elementSpace(root);
+
+<ShCardLayer space={space} label="Suggestions" back={["right"]} entry={cards}>
+  <ShCardArrangement layout="stack">{list}</ShCardArrangement>
+</ShCardLayer>
+```
 
 ## Over a whole screen
 

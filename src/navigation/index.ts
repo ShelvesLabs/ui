@@ -12,6 +12,7 @@ export { nextTabId } from "../focus";
 export { ShListDetail } from "./list-detail";
 export type { ShListDetailProps } from "./list-detail";
 export { ShSidecarColumn } from "./sidecar-column";
+export { elementSpace } from "./element-space";
 export type { ShColumnArea, ShColumnSpace, ShSidecarColumnProps } from "./sidecar-column";
 export { ShSidecarPanel } from "./sidecar-panel";
 export type { ShSidecarPanelProps } from "./sidecar-panel";

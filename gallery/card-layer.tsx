@@ -1,8 +1,7 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
 import { ShCardArrangement, ShCardLayer, ShLayerCard } from "@shelveslabs/ui/card-layer";
 import type { ShCardArrangementProps } from "@shelveslabs/ui/card-layer";
-import { stageSpace } from "./conversations";
+import { useStageSpace } from "./conversations";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
 
@@ -31,12 +30,14 @@ const cards = (count: number, act = false) =>
 
 // The layer needs a space; here it is the sample, which keeps it inside and follows its size.
 function LayerStage(p: { children: ReactNode }) {
-  const [{ space, attach }] = useState(stageSpace);
+  const { attach, space } = useStageSpace();
   return (
     <div className="gallery-overlay-stage" inert ref={attach}>
-      <ShCardLayer space={space} label="Suggestions" back={["right"]}>
-        {p.children}
-      </ShCardLayer>
+      {space ? (
+        <ShCardLayer space={space} label="Suggestions" back={["right"]}>
+          {p.children}
+        </ShCardLayer>
+      ) : null}
     </div>
   );
 }
@@ -56,7 +57,7 @@ export const cardLayer: GalleryFamily = {
   id: "card-layer",
   title: "card layer",
   summary:
-    "Cards beside the Quick Access panel, from `@shelveslabs/ui/card-layer`: a layer in the space the plugin gives, set out as a stack, a list or a grid, every size following that space.",
+    "Cards beside the Quick Access panel, from `@shelveslabs/ui/card-layer`: a layer in the space the plugin gives, set out as a stack, a list or a grid, the widths following the interface's text size and never passing that space.",
   entries: [
     {
       name: "ShCardLayer",
@@ -105,7 +106,7 @@ if (cards.enter()) handled();`,
       name: "ShCardArrangement",
       entry: "./card-layer",
       summary:
-        "The cards as a stack on the panel's side, a list or a grid in the middle of the space. With `featured` the first card leads: wider and taller in the stack, a larger first line in the list, a row of its own above the grid. The grid's blocks fit its height as well as its width, with the text under the media or beside it; four cards or more can be dense in the stack and the list.",
+        "The cards as a stack on the panel's side, a list or a grid in the middle of the space. With `featured` the first card leads: wider and taller in the stack, a larger first line in the list, a row of its own above the grid. The widths come from the text size, so they keep their size at any screen scale, and shrink only when the space is narrower. The grid's blocks fit its height as well as its width, with the text under the media or beside it; four cards or more can be dense in the stack and the list.",
       panels: [
         {
           surface: "wide",

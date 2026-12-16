@@ -185,6 +185,7 @@ export {
   ShSidecarPanel,
   ShSidecarTabs,
   createShSectionMemory,
+  elementSpace,
   nextTabId,
 } from "./navigation";
 export type {

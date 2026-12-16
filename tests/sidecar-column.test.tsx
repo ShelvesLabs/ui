@@ -2,7 +2,7 @@ import { act } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ShListDetail, ShSidecarColumn, ShSidecarPanel } from "../src";
+import { ShListDetail, ShSidecarColumn, ShSidecarPanel, elementSpace } from "../src";
 import type { ShColumnArea } from "../src";
 import {
   BUTTON_CODES,
@@ -297,6 +297,86 @@ describe("Sidecar column", () => {
       unmount();
     }
     sheet.remove();
+  });
+});
+
+describe("Element space", () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
+  const sized = () => {
+    const size = { width: 490, height: 452 };
+    vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockImplementation(() => size.width);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(() => size.height);
+    const observers: { changed: () => void; observed: number }[] = [];
+    vi.stubGlobal(
+      "ResizeObserver",
+      class {
+        own = { changed: () => {}, observed: 0 };
+        constructor(changed: () => void) {
+          this.own.changed = changed;
+          observers.push(this.own);
+        }
+        observe() {
+          this.own.observed++;
+        }
+        disconnect() {
+          this.own.observed = 0;
+        }
+      },
+    );
+    return { size, observers };
+  };
+
+  it("is the element's size, the same area until it changes, and none out of the page", () => {
+    sized();
+    const root = document.createElement("div");
+    const space = elementSpace(root);
+    expect(space.area()).toBeNull();
+    document.body.appendChild(root);
+    const area = space.area();
+    expect(area).toEqual({ document, left: 0, top: 0, width: 490, height: 452 });
+    expect(space.area()).toBe(area);
+    root.remove();
+    expect(space.area()).toBeNull();
+  });
+
+  it("tells a resize while listened to and stops listening after the last one leaves", () => {
+    const { size, observers } = sized();
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    const space = elementSpace(root);
+    const heard = vi.fn();
+    const leave = [space.subscribe(heard), space.subscribe(() => {})];
+    expect(observers).toHaveLength(1);
+    observers[0]?.changed();
+    expect(heard).not.toHaveBeenCalled();
+    size.width = 1556;
+    observers[0]?.changed();
+    expect(heard).toHaveBeenCalledOnce();
+    expect(space.area()?.width).toBe(1556);
+    for (const go of leave) go();
+    expect(observers[0]?.observed).toBe(0);
+    root.remove();
+  });
+
+  it("gives a column the element's box, and nothing stays after it", () => {
+    sized();
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    const { unmount } = render(
+      withProvider(
+        <ShSidecarColumn space={elementSpace(root)} label="Cards" onClose={() => {}}>
+          <button type="button">a</button>
+        </ShSidecarColumn>,
+      ),
+    );
+    expect([placed()?.style.width, placed()?.style.height]).toEqual(["490px", "452px"]);
+    unmount();
+    expect(placed()).toBeNull();
+    root.remove();
   });
 });
 

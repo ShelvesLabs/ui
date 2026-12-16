@@ -309,10 +309,35 @@ describe("Card layer styles", () => {
   const base = readCss("base.css");
   const tokens = readCss("tokens.css");
 
-  it("sizes the stack, the list, the leading card and the grid's blocks from the space", () => {
-    for (const name of ["stack-width", "featured-width", "list-width", "block-max"]) {
-      expect(tokens).toMatch(new RegExp(`--sh-layer-${name}: min\\([\\d.]+cqi, \\d+em\\);`));
+  // A token's width as the browser resolves it where the arrangement uses it: `cqi` against the
+  // arrangement's inline size, `em` against the cards' text size.
+  const resolved = (name: string, room: { inline: number; em: number }) => {
+    const value = new RegExp(`--sh-layer-${name}: min\\(([^;]+)\\);`).exec(tokens)?.[1] ?? "";
+    const lengths = value.split(", ").map((part) => {
+      const [, amount, unit] = /^([\d.]+)(cqi|em)$/.exec(part) ?? [];
+      return Number(amount) * (unit === "em" ? room.em : room.inline / 100);
+    });
+    return Math.min(...lengths);
+  };
+
+  it("sizes the cards by the interface's text, never past the space", () => {
+    const WIDTHS = ["stack-width", "featured-width", "list-width", "block-max", "featured-min"];
+    // The box beside the panel in CSS pixels: the Deck draws its 1280 by 800 screen at scale 1.5,
+    // 854 by 534, and leaves the cards 490; a 1920 by 1080 screen at scale 1 leaves 1434. The list
+    // and the grid sit a gap inside the box, the stack at its edge.
+    const cases = [
+      { box: 490, em: 16, stack: [280, 340], inside: [458, 220, 360] },
+      { box: 1434, em: 16, stack: [280, 340], inside: [520, 220, 360] },
+      { box: 1434, em: 24, stack: [420, 510], inside: [780, 330, 540] },
+      { box: 240, em: 16, stack: [240, 240], inside: [208, 208, 208] },
+    ];
+    for (const { box, em, stack, inside } of cases) {
+      const widths = WIDTHS.map((name, at) =>
+        resolved(name, { inline: at < 2 ? box : box - 32, em }),
+      );
+      expect(widths, `${box} at ${em}px`).toEqual([...stack, ...inside]);
     }
+    expect(tokens).toMatch(/--sh-layer-gap: 16px;/);
     expect(base).toMatch(/\.sh-card-arrangement \{[^}]*container-type: size;/);
     expect(base).toMatch(/--sh-layer-block: min\(var\(--sh-layer-block-max\), calc\(\(100cqi/);
     expect(base).toMatch(/calc\(\(100cqb - [^;]*\/ var\(--sh-layer-tall\)\)\)/);

@@ -1074,9 +1074,10 @@ const memory = createShSectionMemory({
     },
     {
       name: "ShSidecarColumn",
+      with: ["elementSpace"],
       entry: ".",
       summary:
-        "A column in a box the plugin gives, on either side of the panel, followed as the box moves, resizes or goes. It draws in place, inside the panel's page, where the D-pad reaches it. Focus goes in when it opens and back when it goes, B closes it, up and down stop at its ends, and the plugin says which sides lead out. Here the box is the sample itself, so the column takes the sample's size.",
+        "A column in a box the plugin gives, on either side of the panel, followed as the box moves, resizes or goes. It draws in place, inside the panel's page, where the D-pad reaches it. Focus goes in when it opens and back when it goes, B closes it, up and down stop at its ends, and the plugin says which sides lead out. `elementSpace` gives the space of an element of the plugin's; here it is the sample itself, so the column takes the sample's size.",
       panels: [
         { surface: "wide", states: [{ label: "A crew and a conversation", render: column }] },
       ],
@@ -1087,6 +1088,17 @@ const memory = createShSectionMemory({
 
 <ShSidecarColumn space={space} label="Crew" onClose={close} exits={["right"]} onLeave={backToPanel}>
   <ShSidecarPanel tabs={tabs}>{body}</ShSidecarPanel>
+</ShSidecarColumn>;`,
+        },
+        {
+          title: "A column that fills an element",
+          code: `import { ShSidecarColumn, elementSpace } from "@shelveslabs/ui";
+
+// The element holds the column's fixed box, as one with contain: layout does.
+const space = elementSpace(root);
+
+<ShSidecarColumn space={space} label="Crew" onClose={close}>
+  {body}
 </ShSidecarColumn>;`,
         },
       ],

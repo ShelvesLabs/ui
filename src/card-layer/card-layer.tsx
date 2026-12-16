@@ -105,7 +105,9 @@ function Cards(p: CardsProps) {
  * window, moved with the space while it changes. It is a {@link ShSidecarColumn} that takes no
  * focus as it opens and lets the pointer through: `entry` sends the focus to the first card, and a
  * `back` direction from a card on that edge, or B, takes it back. Any other way out returns it to
- * the card it left.
+ * the card it left. Its sizes and colours are the `--sh-layer-*` tokens: a plugin whose look
+ * changes on an element below its root sets them on that element, since a token that reads
+ * another takes the value where it is set.
  * @example
  * <ShCardLayer space={space} label="Suggestions" back={["right"]} onBack={toPanel} entry={cards}>
  *   <ShCardArrangement layout="stack">{list}</ShCardArrangement>

@@ -73,8 +73,8 @@ const keyOf = (card: ReactNode, at: number) =>
 
 /**
  * Cards set out in the space of a {@link ShCardLayer}: a stack beside the panel, a list or a grid,
- * the first one leading when `featured`. Every size follows the space the layer is given. In the
- * grid the blocks fit its height as well as its width.
+ * the first one leading when `featured`. The widths follow the interface's text size and never
+ * pass the space the layer is given. In the grid the blocks fit its height as well as its width.
  * @example
  * <ShCardArrangement layout="stack" featured={playing}>
  *   {games.map((game) => <ShLayerCard key={game.id} name={game.name} onActivate={open} />)}

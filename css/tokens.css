@@ -163,16 +163,17 @@
   --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --sh-toast-icon: 44px;
 
-  /* The card layer. Its widths are shares of the layer's space (cqi, cqb), capped in the cards'
-   * type size, and its media sizes follow the type: nothing is fixed to one screen. */
+  /* The card layer. Its widths are in the cards' type size, so they follow the interface's scale
+   * and not the screen's pixels, and never pass the layer's space (cqi); its media sizes follow
+   * the type too. */
   --sh-layer-gap: 16px;
   --sh-layer-cards-gap: 8px;
-  --sh-layer-stack-width: min(30cqi, 20em);
-  --sh-layer-featured-width: min(36.5cqi, 24em);
-  --sh-layer-list-width: min(58cqi, 36em);
-  --sh-layer-block-max: min(24.5cqi, 14em);
+  --sh-layer-stack-width: min(100cqi, 17.5em);
+  --sh-layer-featured-width: min(100cqi, 21.25em);
+  --sh-layer-list-width: min(100cqi, 32.5em);
+  --sh-layer-block-max: min(100cqi, 13.75em);
   --sh-layer-featured-row: 5.5em;
-  --sh-layer-featured-min: 39cqi;
+  --sh-layer-featured-min: min(100cqi, 22.5em);
   --sh-layer-card-bg: var(--sh-surface-overlay);
   --sh-layer-card-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
   --sh-layer-card-radius: var(--sh-radius-md);
