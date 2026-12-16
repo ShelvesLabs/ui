@@ -31,9 +31,10 @@ export interface ShSearchFieldProps {
 export function ShSearchField(p: ShSearchFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const field = useRef<HTMLElement>(null);
-  const stop = useTextFocus(input);
+  const submit = () => p.onSubmit?.(p.value);
+  const stop = useTextFocus(input, { value: p.value, onText: p.onChange, onEnter: submit });
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") p.onSubmit?.(p.value);
+    if (e.key === "Enter") submit();
     else if (e.key === "Escape" && p.value) {
       e.stopPropagation();
       p.onChange("");

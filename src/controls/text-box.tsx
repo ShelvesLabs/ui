@@ -21,7 +21,7 @@ export interface ShTextBoxProps {
  *  The box is the focus stop, and activating it puts the caret in the text. */
 export function ShTextBox(p: ShTextBoxProps) {
   const text = useRef<HTMLTextAreaElement>(null);
-  const stop = useTextFocus(text);
+  const stop = useTextFocus(text, { value: p.value, onText: p.onChange });
   return (
     <ShFocusable className="sh-textbox" focusWithin {...stop}>
       <textarea

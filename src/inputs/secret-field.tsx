@@ -37,13 +37,18 @@ export interface ShSecretFieldProps {
 export function ShSecretField(p: ShSecretFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const box = useRef<HTMLElement>(null);
-  const stop = useTextFocus(input, p.disabled);
+  const submit = () => p.onSubmit?.(p.value);
+  const stop = useTextFocus(
+    input,
+    { value: p.value, onText: p.onChange, onEnter: submit },
+    p.disabled,
+  );
   const leaveInput = useLeaveInput(input, box);
   const [shown, setShown] = useState(false);
   const flip = () => setShown(!shown);
   const flipLabel = shown ? p.hideLabel : p.showLabel;
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") p.onSubmit?.(p.value);
+    if (e.key === "Enter") submit();
   };
   return (
     <ShField label={p.label} description={p.description} htmlFor={p.id}>

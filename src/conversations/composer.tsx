@@ -38,11 +38,15 @@ export interface ShComposerProps {
  *  slots go above the field (`reply`) and before it (`attach`). */
 export function ShComposer(p: ShComposerProps) {
   const text = useRef<HTMLTextAreaElement>(null);
-  const stop = useTextFocus(text, p.disabled);
   const ready = !p.disabled && !p.busy && p.value.trim() !== "";
   const send = () => {
     if (ready) p.onSend(p.value);
   };
+  const stop = useTextFocus(
+    text,
+    { value: p.value, onText: p.onChange, onEnter: send },
+    p.disabled,
+  );
   const onKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key !== "Enter" || e.shiftKey || e.nativeEvent.isComposing) return;
     e.preventDefault();

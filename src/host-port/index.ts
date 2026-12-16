@@ -1,4 +1,9 @@
-export type { ButtonCodesPort, HostUiPort } from "./host-ui";
+export type {
+  ButtonCodesPort,
+  HostKeyboardInput,
+  HostKeyboardOpening,
+  HostUiPort,
+} from "./host-ui";
 export type {
   ShSettingValue,
   ShSettingWriteResult,

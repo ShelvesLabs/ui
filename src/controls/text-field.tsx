@@ -45,10 +45,15 @@ export type ShTextFieldProps = TextFieldBase &
 /** A text input whose box is a focus stop; activating the box puts the caret in the input. */
 export function ShTextField(p: ShTextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input, p.disabled);
+  const submit = () => p.onSubmit?.(p.value);
+  const stop = useTextFocus(
+    input,
+    { value: p.value, onText: p.onChange, onEnter: submit },
+    p.disabled,
+  );
   const focusRef = useShFocusAtMount(p.autoFocus);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") p.onSubmit?.(p.value);
+    if (e.key === "Enter") submit();
   };
   const description = p.inline ? undefined : p.description;
   const box = (

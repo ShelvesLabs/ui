@@ -188,7 +188,7 @@ export interface TextInputProps {
 // The library's input box: a focus stop whose activation puts the caret in the input.
 function InputBox(p: TextInputProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input);
+  const stop = useTextFocus(input, { value: p.value, onText: p.onChange });
   return (
     <ShFocusable className="sh-input" flow="horizontal" focusWithin {...stop}>
       <input

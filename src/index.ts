@@ -12,6 +12,8 @@ export type {
 
 export type {
   ButtonCodesPort,
+  HostKeyboardInput,
+  HostKeyboardOpening,
   HostUiPort,
   ShSettingValue,
   ShSettingWriteResult,

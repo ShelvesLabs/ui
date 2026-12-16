@@ -14,7 +14,7 @@ const LIMIT = 25 * KB;
 // card layer and the file picker go only into the few plugins that draw them, and the React
 // stand-in into every plugin that aliases it, so they stay small.
 const ENTRY_LIMITS = {
-  index: 30 * KB,
+  index: 30.5 * KB,
   client: 20 * KB,
   charts: 8 * KB,
   items: 4 * KB,

@@ -34,6 +34,19 @@ export interface ButtonCodesPort {
   readonly START?: number;
 }
 
+/** What the library hears from the host's keyboard while it is open for a field. */
+export interface HostKeyboardInput {
+  /** Each key: the character typed, or the key's name, such as `Backspace`. */
+  onKey(key: string): void;
+  /** The keyboard's Enter key. */
+  onEnter?(): void;
+  /** Once the keyboard is no longer open for the field, by `close` or by the client. */
+  onClose?(): void;
+}
+
+/** What opening the host's keyboard answers: open, with the call that closes it, or not open. */
+export type HostKeyboardOpening = { readonly ok: true; close(): void } | { readonly ok: false };
+
 /**
  * The client members a host passes as `ShProvider`'s `ui`, in the host contract's families.
  * Structural, so a host's `ui` object fits as is; each family and member is optional, and a
@@ -69,6 +82,12 @@ export interface HostUiPort {
     /** The client's menu item (props: onSelected with no argument, disabled, its text as
      *  children). */
     readonly ActionMenuItem?: unknown;
+    /** The client's menu item that opens a nested list beside it (props: label, disabled, its
+     *  `ActionMenuItem`s and `ActionMenuLine`s as children). Without it a menu with a submenu is
+     *  the library's own. */
+    readonly ActionMenuBranch?: unknown;
+    /** The client's line between groups of menu items and before the closing item (no props). */
+    readonly ActionMenuLine?: unknown;
     readonly Picker?: unknown;
     readonly PickerRow?: unknown;
   };
@@ -98,6 +117,9 @@ export interface HostUiPort {
   readonly keyboard?: {
     /** Shows it for a text field that has just taken the focus; its keys go into that field. */
     readonly show?: (field: Element) => void;
+    /** Shows it for a text field and hands its keys to `input`, which writes them into the field;
+     *  answers the call that closes it, or that it did not open. Used in place of `show`. */
+    readonly open?: (field: Element, input: HostKeyboardInput) => HostKeyboardOpening;
   };
   /** The revision the host confirmed for each member above revision 1, by member path
    *  (`controls.ToggleRow`); a member without an entry is at revision 1. */

@@ -24,7 +24,6 @@ interface SteppedBoxProps {
 // the caret. The draft lives here only while typing; the caller's value is shown otherwise.
 export function SteppedBox(p: SteppedBoxProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input, p.disabled);
   const [draft, setDraft] = useState<string | null>(null);
   const onDirection = (dir: ShDirection) => {
     if (p.disabled || draft !== null || (dir !== "left" && dir !== "right")) return false;
@@ -34,6 +33,9 @@ export function SteppedBox(p: SteppedBoxProps) {
     if (draft !== null) p.commit(draft);
     setDraft(null);
   };
+  const shown = draft ?? p.text;
+  const typed = { value: shown, onText: setDraft, onEnter: finish, onClose: finish };
+  const stop = useTextFocus(input, typed, p.disabled);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") finish();
     else if (e.key === "Escape") setDraft(null);
@@ -52,7 +54,7 @@ export function SteppedBox(p: SteppedBoxProps) {
         id={p.id}
         className="sh-input__field"
         inputMode={p.inputMode}
-        value={draft ?? p.text}
+        value={shown}
         disabled={p.disabled}
         aria-label={p.ariaLabel}
         aria-describedby={p.describedBy}
