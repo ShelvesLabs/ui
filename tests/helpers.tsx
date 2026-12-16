@@ -156,6 +156,8 @@ export function createMockFocusable() {
       onOKActionDescription: _okd,
       onCancelActionDescription: _cd,
       actionDescriptionMap: _map,
+      onMoveUp: _up,
+      onMoveDown: _down,
       children,
       ...rest
     } = props;

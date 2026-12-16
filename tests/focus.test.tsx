@@ -151,6 +151,24 @@ describe("Focus", () => {
     expect(onDirection).toHaveBeenCalledTimes(2);
   });
 
+  it("holds the asked vertical edges through the client and gives the fallback nothing", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const group = (
+      <ShFocusable className="held" flow="vertical" holdEdges={["up"]}>
+        <ShButton onActivate={() => {}}>a</ShButton>
+      </ShFocusable>
+    );
+    render(
+      withProvider(group, { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } }),
+    );
+    const held = calls.find((c) => c.className === "held");
+    expect((held?.onMoveUp as () => boolean)()).toBe(true);
+    expect(held).not.toHaveProperty("onMoveDown");
+    expect(calls.find((c) => c.className !== "held")).not.toHaveProperty("onMoveUp");
+    const plain = render(withProvider(group)).container.querySelector(".held");
+    expect(plain?.getAttributeNames()).toEqual(["class", "role"]);
+  });
+
   it("maps bumper codes to the bumper callback on button down", () => {
     const { MockFocusable, calls } = createMockFocusable();
     const onBumper = vi.fn(() => true);

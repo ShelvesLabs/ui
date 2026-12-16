@@ -1013,7 +1013,7 @@ const memory = createShSectionMemory({
       with: ["ShSidecarPanel"],
       entry: ".",
       summary:
-        "The sidecar bar: back, the client's tabs with the grey count inside, and icon actions; tabs that do not fit scroll sideways. `ShSidecarPanel` is the column: the bar, a toolbar strip and the scrolling body, where L1 and R1 switch the tab.",
+        "The sidecar bar: back, the client's tabs with the grey count inside, and icon actions; tabs that do not fit scroll sideways. `ShSidecarPanel` is the column: the bar, a toolbar strip and the scrolling body, one vertical group where L1 and R1 switch the tab. With `inset`, the body keeps content that has no side inset of its own a row's inset from the edges.",
       panels: [
         {
           surface: "sidecar",
@@ -1034,6 +1034,14 @@ const memory = createShSectionMemory({
                       { key: "backend", label: "Backend", value: "active · pid 4182" },
                     ]}
                   />
+                </ShSidecarPanel>
+              ),
+            },
+            {
+              label: "Inset body",
+              render: () => (
+                <ShSidecarPanel tabs={sidecarTabs()} ariaLabel="Side panel" inset>
+                  <ShButton onActivate={noop}>Restart the backend</ShButton>
                 </ShSidecarPanel>
               ),
             },
@@ -1068,7 +1076,7 @@ const memory = createShSectionMemory({
       name: "ShSidecarColumn",
       entry: ".",
       summary:
-        "A column in a box the plugin gives, in any document and on either side, followed as the box moves, resizes or goes. Focus goes in when it opens and back when it goes, B closes it, and the plugin says which directions lead out. Here the box is the sample itself, so the column takes the sample's size.",
+        "A column in a box the plugin gives, on either side of the panel, followed as the box moves, resizes or goes. It draws in place, inside the panel's page, where the D-pad reaches it. Focus goes in when it opens and back when it goes, B closes it, up and down stop at its ends, and the plugin says which sides lead out. Here the box is the sample itself, so the column takes the sample's size.",
       panels: [
         { surface: "wide", states: [{ label: "A crew and a conversation", render: column }] },
       ],
@@ -1076,16 +1084,8 @@ const memory = createShSectionMemory({
         {
           title: "A column beside the Quick Access panel",
           code: `import { ShSidecarColumn, ShSidecarPanel } from "@shelveslabs/ui";
-import { createPortal } from "react-dom";
 
-<ShSidecarColumn
-  space={space}
-  label="Crew"
-  onClose={close}
-  exits={["right"]}
-  onLeave={backToPanel}
-  portal={createPortal}
->
+<ShSidecarColumn space={space} label="Crew" onClose={close} exits={["right"]} onLeave={backToPanel}>
   <ShSidecarPanel tabs={tabs}>{body}</ShSidecarPanel>
 </ShSidecarColumn>;`,
         },

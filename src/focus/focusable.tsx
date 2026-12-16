@@ -41,6 +41,11 @@ export interface ShFocusableProps
   onBumper?: (dir: -1 | 1) => boolean;
   /** Group children for D-pad navigation; `grid` moves between them by where they sit. */
   flow?: "horizontal" | "vertical" | "grid";
+  /**
+   * Vertical directions in which a move past the first or last stop inside stays where it is, so
+   * focus does not leave the group and the client does not scroll what lies behind it.
+   */
+  holdEdges?: ReadonlyArray<"up" | "down">;
   /** Focusable even without an action (read-only rows). */
   focusable?: boolean;
   /** Focusable but inert; announced as disabled. */
@@ -96,8 +101,15 @@ function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, un
   return { ...out, ...hostPressProps(p, gb, p.hints) };
 }
 
+// The client asks a group for these when a move would leave it; true keeps the focus inside.
+const EDGE_MOVES = { up: "onMoveUp", down: "onMoveDown" } as const;
+const held = () => true;
+
+const edgeMoves = (edges: ReadonlyArray<"up" | "down"> = []) =>
+  Object.fromEntries(edges.map((dir) => [EDGE_MOVES[dir], held]));
+
 function hostOnlyProps(p: ShFocusableProps): Record<string, unknown> {
-  const out: Record<string, unknown> = { focusClassName: "sh-focus" };
+  const out: Record<string, unknown> = { focusClassName: "sh-focus", ...edgeMoves(p.holdEdges) };
   if (p.focusWithin) out.focusWithinClassName = "sh-focus-within";
   if (p.flow) out["flow-children"] = CLIENT_FLOW[p.flow];
   if (p.onSecondary) out.onSecondaryButton = p.onSecondary;
@@ -155,6 +167,7 @@ function stripOwnProps(p: ShFocusableProps): HTMLAttributes<HTMLElement> {
     onDirection: _d,
     onBumper: _b,
     flow: _f,
+    holdEdges: _he,
     focusable: _fo,
     disabled: _di,
     focusWithin: _fw,

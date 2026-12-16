@@ -55,7 +55,8 @@ export interface ShSidecarColumnProps {
   onLeave?: (dir: ShDirection) => void;
   /**
    * The directions that may take the focus out, which depend on the side the space is on; a
-   * press in another one brings it back to the stop it left. All of them by default.
+   * press in another one brings it back to the stop it left, and up or down past the first or last
+   * stop stays there unless named. Left and right by default.
    */
   exits?: ReadonlyArray<ShDirection>;
   /**
@@ -64,8 +65,10 @@ export interface ShSidecarColumnProps {
    */
   focusIn?: boolean | number;
   /**
-   * Draws the column in a container of the area's document, as ReactDOM's `createPortal` does;
-   * without it the column draws where it is mounted, which must then be that document.
+   * Draws the column in a container of its own in the body of the area's document, as ReactDOM's
+   * `createPortal` does, for an area in another document. There the column is outside the tree of
+   * the page that mounts it, where the client's navigation hears the D-pad and its shortcuts, so
+   * neither reaches it. Without it the column draws in place.
    */
   portal?: (children: ReactNode, container: Element) => ReactNode;
   /** The pointer goes through the box to what lies under it, for content that only shows. */
@@ -150,7 +153,16 @@ function afterPress(edge: Edge, dir: ShDirection) {
   else focusElement(edge.ui, edge.last.current ?? firstStop(own));
 }
 
-const leadsOut = (p: ShSidecarColumnProps, dir: ShDirection) => p.exits?.includes(dir) ?? true;
+const SIDES: ReadonlyArray<ShDirection> = ["left", "right"];
+
+const exitsOf = (p: ShSidecarColumnProps) => p.exits ?? SIDES;
+
+const leadsOut = (p: ShSidecarColumnProps, dir: ShDirection) => exitsOf(p).includes(dir);
+
+// Up and down that do not lead out stay at the column's first and last stops under the client,
+// which would otherwise scroll whatever lies behind the column to its end.
+const heldEdges = (p: ShSidecarColumnProps) =>
+  (["up", "down"] as const).filter((dir) => !leadsOut(p, dir));
 
 const leftBy = (own: HTMLElement) => {
   const now = heldFocus(own.ownerDocument);
@@ -209,6 +221,7 @@ function ColumnBody(props: { p: ShSidecarColumnProps; area: ShColumnArea }) {
           role="region"
           aria-label={p.label}
           flow="vertical"
+          holdEdges={heldEdges(p)}
           elementRef={root}
           onDirection={onDirection}
           onFocus={(e: FocusEvent<HTMLElement>) => {
@@ -243,11 +256,11 @@ function Placed(props: { p: ShSidecarColumnProps; area: ShColumnArea }) {
 }
 
 /**
- * A column drawn in a space the caller gives, on either side of the Quick Access panel, in its
- * window or the main one, or in any box of a page, and moved with it while it changes. Focus
- * goes in when it opens and back when it goes; B closes it through `onClose`, and the caller says
- * which directions lead out. It reads nothing of the client, and nothing of it stays once it is
- * unmounted.
+ * A column drawn in a space the caller gives, on either side of the Quick Access panel or in any
+ * box of a page, and moved with it while it changes. It draws in place, fixed to the area, which
+ * holds while no ancestor has a transform. Focus goes in when it opens and back when it goes; B
+ * closes it through `onClose`, and the caller says which directions lead out. It reads nothing of
+ * the client, and nothing of it stays once it is unmounted.
  * @example
  * <ShSidecarColumn space={space} label="Crew" onClose={close}>
  *   <ShSidecarPanel tabs={tabs}>{body}</ShSidecarPanel>

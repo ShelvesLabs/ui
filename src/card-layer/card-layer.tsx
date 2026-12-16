@@ -55,7 +55,11 @@ export interface ShCardLayerProps {
   onBack?: () => void;
   /** The way in, for the code that sends the focus to the cards. */
   entry?: ShLayerEntry;
-  /** Draws the layer in a container of the space's document, as ReactDOM's `createPortal` does. */
+  /**
+   * Draws the layer in a container of the space's document, as ReactDOM's `createPortal` does, for
+   * a space in another document; the client's navigation does not reach it there, so `entry` and
+   * `onBack` carry the focus. Without it the layer draws in place.
+   */
   portal?: ShSidecarColumnProps["portal"];
   /** What the layer shows, usually a ShCardArrangement. */
   children?: ReactNode;

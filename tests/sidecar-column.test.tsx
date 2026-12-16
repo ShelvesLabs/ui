@@ -2,7 +2,7 @@ import { act } from "react";
 import type { ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { ShListDetail, ShSidecarColumn } from "../src";
+import { ShListDetail, ShSidecarColumn, ShSidecarPanel } from "../src";
 import type { ShColumnArea } from "../src";
 import {
   BUTTON_CODES,
@@ -10,6 +10,7 @@ import {
   key,
   otherDocument,
   press,
+  readCss,
   recordListeners,
   render,
   withProvider,
@@ -205,6 +206,97 @@ describe("Sidecar column", () => {
     await pressOut(BUTTON_CODES.DIR_LEFT);
     expect(onLeave).toHaveBeenCalledWith("left");
     outside.remove();
+  });
+
+  it("holds up and down at its first and last stops unless they lead out", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const { space } = spaceOf(box(300, 480, 980));
+    const draw = (exits?: ReadonlyArray<"up" | "down" | "left" | "right">) =>
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={() => {}} exits={exits}>
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      );
+    const content = () =>
+      [...calls].reverse().find((c) => c.className === "sh-sidecar-column__content");
+    const { rerender } = render(draw());
+    expect((content()?.onMoveUp as () => boolean)()).toBe(true);
+    expect((content()?.onMoveDown as () => boolean)()).toBe(true);
+    rerender(draw(["left", "down"]));
+    expect(content()).toHaveProperty("onMoveUp");
+    expect(content()).not.toHaveProperty("onMoveDown");
+  });
+
+  it("leads out left and right by default and brings up and down back", async () => {
+    const onLeave = vi.fn();
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    const { MockFocusable, calls } = createMockFocusable();
+    const { space } = spaceOf(box(300, 480, 980));
+    render(
+      withProvider(
+        <ShSidecarColumn space={space} label="Friends" onClose={() => {}} onLeave={onLeave}>
+          <button type="button">first</button>
+        </ShSidecarColumn>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const content = calls.find((c) => c.className === "sh-sidecar-column__content");
+    const direction = content?.onGamepadDirection as (e: unknown) => boolean;
+    for (const button of [BUTTON_CODES.DIR_UP, BUTTON_CODES.DIR_DOWN, BUTTON_CODES.DIR_RIGHT]) {
+      direction(press(button).event);
+      outside.focus();
+      await settle();
+    }
+    expect(onLeave).toHaveBeenCalledExactlyOnceWith("right");
+    outside.remove();
+  });
+
+  it("draws in place, inside the tree that mounts it", () => {
+    const { space } = spaceOf(box(300, 480, 980));
+    const { container } = render(
+      withProvider(
+        <section className="page">
+          <ShSidecarColumn space={space} label="Friends" onClose={() => {}}>
+            <button type="button">first</button>
+          </ShSidecarColumn>
+        </section>,
+      ),
+    );
+    expect(container.querySelector(".page > .sh-sidecar-column")).toBe(placed());
+    expect(document.body.children).toHaveLength(1);
+  });
+
+  it("gives the box's height to its root and to the panel in it", () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = readCss("base.css");
+    document.head.appendChild(sheet);
+    for (const [width, height] of [
+      [300, 480],
+      [566, 800],
+      [1572, 1080],
+    ] as const) {
+      const { space } = spaceOf(box(width, height));
+      const { unmount } = render(
+        withProvider(
+          <ShSidecarColumn space={space} label="Friends" onClose={() => {}}>
+            <ShSidecarPanel tabs={<nav />}>body</ShSidecarPanel>
+          </ShSidecarColumn>,
+        ),
+      );
+      expect(placed()?.style.height).toBe(`${height}px`);
+      for (const part of [
+        ".sh-sidecar-column__root",
+        ".sh-sidecar-column__content",
+        ".sh-sidecar",
+      ]) {
+        const element = placed()?.querySelector(part) as Element;
+        expect(getComputedStyle(element).height, part).toBe("100%");
+      }
+      unmount();
+    }
+    sheet.remove();
   });
 });
 

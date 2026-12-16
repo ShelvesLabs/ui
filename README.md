@@ -172,6 +172,24 @@ const sections = createShSectionMemory({
 `ShActionGroup` draws icon buttons in one horizontal group: square by default, sharing the width
 as a toolbar with `fill`, smaller at the end of a row with `compact`, round in a page header.
 
+## A column beside the panel
+
+`ShSidecarColumn` draws a column in a space the plugin gives, a box that can move, resize or go,
+and follows it. It draws in place, inside the Quick Access panel's page, fixed to the box, so no
+ancestor may carry a transform. That is where the client's navigation hears the D-pad and its
+shortcuts: drawn through a `portal` into the body of the space's document, the column gets neither,
+so the portal is only for a box in another document. Left and right lead out by default; up and
+down stop at the column's ends.
+
+```tsx
+<ShSidecarColumn space={space} label="Crew" onClose={close} exits={["right"]} onLeave={toPanel}>
+  <ShSidecarPanel tabs={tabs} inset>{rows}</ShSidecarPanel>
+</ShSidecarColumn>
+```
+
+The panel's body is one vertical group. `inset` keeps content that has no side inset of its own,
+such as rows made for a Quick Access section, a row's inset from the edges.
+
 ## Over a whole screen
 
 Where a plugin draws a layer over a screen that the client's navigation does not reach, the pieces

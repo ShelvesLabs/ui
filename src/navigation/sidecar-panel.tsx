@@ -10,8 +10,13 @@ export interface ShSidecarPanelProps {
   tabs: ReactNode;
   /** Optional row under the tabs (filters, search); its controls form one D-pad row. */
   toolbar?: ReactNode;
-  /** The scrolling body under the toolbar. */
+  /** The scrolling body under the toolbar, one vertical focus group. */
   children?: ReactNode;
+  /**
+   * Keeps the body's content a row's side inset from the edges, for content with no inset of its
+   * own, such as rows made for a Quick Access section; the library's rows carry theirs.
+   */
+  inset?: boolean;
   /** Accessible name of the panel region. */
   ariaLabel?: string;
   /** Extra class on the panel. */
@@ -37,7 +42,12 @@ export function ShSidecarPanel(p: ShSidecarPanelProps) {
             {p.toolbar}
           </ShFocusable>
         ) : null}
-        <div className="sh-sidecar__body">{p.children}</div>
+        <ShFocusable
+          className={cx("sh-sidecar__body", p.inset && "sh-sidecar__body--inset")}
+          flow="vertical"
+        >
+          {p.children}
+        </ShFocusable>
       </TabArea>
     </ShFocusable>
   );

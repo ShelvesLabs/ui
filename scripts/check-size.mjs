@@ -23,7 +23,7 @@ const ENTRY_LIMITS = {
   "qr-code": 4 * KB,
   pickers: 12 * KB,
   code: 5 * KB,
-  slides: 3 * KB,
+  slides: 3.5 * KB,
   inputs: 7 * KB,
   table: 4 * KB,
   gallery: 5 * KB,

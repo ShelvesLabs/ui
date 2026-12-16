@@ -332,6 +332,33 @@ describe("Navigation", () => {
     ).toEqual(["who", "tabs", "sh-sidecar__body"]);
   });
 
+  it("makes the side panel's body one vertical group, inset only when asked", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const panels = (
+      <>
+        <ShSidecarPanel tabs={<nav />}>
+          <p>bare</p>
+        </ShSidecarPanel>
+        <ShSidecarPanel tabs={<nav />} inset>
+          <p>inset</p>
+        </ShSidecarPanel>
+      </>
+    );
+    const { container } = render(withProvider(panels));
+    const [bare, inset] = Array.from(container.querySelectorAll(".sh-sidecar__body"));
+    expect(bare?.getAttribute("role")).toBe("group");
+    expect(bare?.classList.contains("sh-sidecar__body--inset")).toBe(false);
+    expect(inset?.classList.contains("sh-sidecar__body--inset")).toBe(true);
+    render(
+      withProvider(panels, { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } }),
+    );
+    const bodies = calls.filter((c) => String(c.className).startsWith("sh-sidecar__body"));
+    expect(bodies.map((c) => c["flow-children"])).toEqual(["column", "column"]);
+    expect(readCss("base.css")).toMatch(
+      /\.sh-sidecar__body--inset \{ padding-inline: var\(--sh-pad-x\); \}/,
+    );
+  });
+
   it("brings the active side tab into view when it changes", () => {
     const seen: string[] = [];
     // jsdom has no scrollIntoView, so the test lends one for its own length.
