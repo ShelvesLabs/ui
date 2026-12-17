@@ -1926,7 +1926,7 @@
 :where([data-sh-plugin]) .sh-slide-strip__part:is([data-sh-step="done"], [data-sh-step="current"]) { background: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-slides:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-step="current"] { background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] { justify-content: center; gap: 8px; }
-:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: 0 0 8px; height: 8px; }
+:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: none; width: 8px; height: 8px; }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] [data-sh-step="done"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-figure { display: flex; flex-direction: column; gap: var(--sh-gap-xs); margin: 0; }
 :where([data-sh-plugin]) .sh-figure__value { font-size: var(--sh-fs-figure); line-height: 1.1; font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; }

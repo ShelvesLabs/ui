@@ -74,6 +74,14 @@ describe("Slides", () => {
     expect(container.textContent).toBe("");
   });
 
+  it("sizes a row of dots by its dots and the gaps between them, never by the gaps alone", () => {
+    const base = readCss("base.css");
+    const px = (rule: RegExp) => Number(base.match(rule)?.[1]);
+    const dot = px(/="dots"\] \.sh-slide-strip__part \{ (?:[^}]*; )?width: (\d+)px/);
+    const gap = px(/="dots"\] \{ (?:[^}]*; )?gap: (\d+)px/);
+    expect(9 * dot + 8 * gap).toBe(136);
+  });
+
   it("moves with the arrows and Enter in the fallback, and lets the press go at either end", () => {
     const onCancel = vi.fn();
     const listeners = recordListeners();
