@@ -9,5 +9,17 @@ export type { ShSidecarTab, ShSidecarTabsProps } from "./sidecar-tabs";
 export { ShQamHeader } from "./qam-header";
 export type { ShQamHeaderProps } from "./qam-header";
 export { nextTabId } from "../focus";
+export { ShListDetail } from "./list-detail";
+export type { ShListDetailProps } from "./list-detail";
+export { ShSidecarColumn } from "./sidecar-column";
+export { elementSpace } from "./element-space";
+export type { ShColumnArea, ShColumnSpace, ShSidecarColumnProps } from "./sidecar-column";
 export { ShSidecarPanel } from "./sidecar-panel";
 export type { ShSidecarPanelProps } from "./sidecar-panel";
+export { ShKeptSection, createShSectionMemory } from "./kept-section";
+export type {
+  ShKeptSectionProps,
+  ShMemoryPlace,
+  ShSectionMemory,
+  ShSectionMemoryOptions,
+} from "./kept-section";

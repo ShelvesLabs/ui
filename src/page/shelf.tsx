@@ -2,6 +2,7 @@ import { useRef } from "react";
 import type { CSSProperties, FocusEvent, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShShelf}. */
 export interface ShShelfProps {
   /** The items, each at the size the caller gives (art boxes, tiles, group tiles). */
   children?: ReactNode;

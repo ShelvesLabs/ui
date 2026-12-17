@@ -4,6 +4,7 @@ import { ShFocusable } from "../focus";
 import { readNotes } from "./notes";
 import { RichText } from "./rich-text";
 
+/** Props of {@link ShNotesBox}. */
 export interface ShNotesBoxProps {
   /** What the notes are of, such as a version. */
   title: string;

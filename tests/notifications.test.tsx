@@ -141,6 +141,45 @@ describe("Notification components", () => {
     );
   });
 
+  it("marks an unread entry and offers its actions only when asked, else nothing changes", () => {
+    const onAction = vi.fn();
+    const items: ShNotification[] = [
+      {
+        ...LIST[0],
+        unread: true,
+        unreadLabel: "Unread",
+        actions: [
+          { id: "reply", label: "Reply" },
+          { id: "mute", label: "Mute" },
+        ],
+      },
+      LIST[1],
+    ];
+    const { container } = render(
+      withProvider(
+        <ShNotificationList
+          notifications={items}
+          onDismiss={() => {}}
+          onAction={onAction}
+          dismissLabel="Dismiss"
+        />,
+      ),
+    );
+    const [first, second] = Array.from(container.querySelectorAll(".sh-notification"));
+    expect(first?.getAttribute("data-sh-unread")).toBe("true");
+    expect(first?.querySelector(".sh-notification__title")?.textContent).toBe(
+      "UnreadNotebook synced",
+    );
+    expect(texts(first ?? container, ".sh-notification__actions .sh-btn")).toEqual([
+      "Reply",
+      "Mute",
+    ]);
+    click(first?.querySelectorAll(".sh-notification__actions .sh-btn")[1] ?? null);
+    expect(onAction).toHaveBeenCalledWith("3", "mute");
+    expect(second?.hasAttribute("data-sh-unread")).toBe(false);
+    expect(second?.querySelector(".sh-notification__unread, .sh-notification__actions")).toBeNull();
+  });
+
   it("filters by sender chip, dismisses by id, clears on A or Escape", () => {
     const onDismiss = vi.fn();
     const onClearSender = vi.fn();

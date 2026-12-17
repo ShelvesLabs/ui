@@ -24,7 +24,6 @@ interface SteppedBoxProps {
 // the caret. The draft lives here only while typing; the caller's value is shown otherwise.
 export function SteppedBox(p: SteppedBoxProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input, p.disabled);
   const [draft, setDraft] = useState<string | null>(null);
   const onDirection = (dir: ShDirection) => {
     if (p.disabled || draft !== null || (dir !== "left" && dir !== "right")) return false;
@@ -34,6 +33,9 @@ export function SteppedBox(p: SteppedBoxProps) {
     if (draft !== null) p.commit(draft);
     setDraft(null);
   };
+  const shown = draft ?? p.text;
+  const typed = { value: shown, onText: setDraft, onEnter: finish, onClose: finish };
+  const stop = useTextFocus(input, typed, p.disabled);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") finish();
     else if (e.key === "Escape") setDraft(null);
@@ -52,7 +54,7 @@ export function SteppedBox(p: SteppedBoxProps) {
         id={p.id}
         className="sh-input__field"
         inputMode={p.inputMode}
-        value={draft ?? p.text}
+        value={shown}
         disabled={p.disabled}
         aria-label={p.ariaLabel}
         aria-describedby={p.describedBy}
@@ -68,10 +70,13 @@ export function SteppedBox(p: SteppedBoxProps) {
 interface FieldTexts {
   /** Id of the input; the description gets `<id>-desc`. */
   id: string;
+  /** The field's name, above the box. */
   label: ReactNode;
+  /** A line under the box. */
   description?: ReactNode;
   /** Without a visible label: the box alone, named by this text. */
   inline?: boolean;
+  /** Turns the field off: it stays on show, and its value cannot change. */
   disabled?: boolean;
 }
 
@@ -84,11 +89,17 @@ function labelled(p: FieldTexts, box: ReactNode) {
   );
 }
 
+/** Props of {@link ShNumberField}. */
 export interface ShNumberFieldProps extends FieldTexts {
+  /** The current number. */
   value: number;
+  /** Gets the new number, kept within `min` and `max`. */
   onChange: (value: number) => void;
+  /** The lowest value; unbounded when omitted. */
   min?: number;
+  /** The highest value; unbounded when omitted. */
   max?: number;
+  /** How much left and right move the value. */
   step?: number;
   /** Written after the value ("%", "GB"). */
   unit?: ReactNode;
@@ -150,11 +161,13 @@ function writeTime(minutes: number, twelve: boolean): string {
   return `${h % 12 || 12}:${mm} ${h < 12 ? "AM" : "PM"}`;
 }
 
+/** Props of {@link ShTimeField}. */
 export interface ShTimeFieldProps extends FieldTexts {
   /** Minutes since midnight. */
   value: number;
+  /** Gets the new time as minutes since midnight, from 0 to 1439. */
   onChange: (minutes: number) => void;
-  /** Minutes per left or right press; 15 by default. */
+  /** Minutes per left or right press; 15 by default. @default 15 */
   step?: number;
   /** Writes the time in the 12-hour form. */
   twelveHour?: boolean;

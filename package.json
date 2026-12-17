@@ -57,6 +57,16 @@
         "default": "./dist/people.cjs"
       }
     },
+    "./conversations": {
+      "import": {
+        "types": "./dist/conversations.d.ts",
+        "default": "./dist/conversations.js"
+      },
+      "require": {
+        "types": "./dist/conversations.d.cts",
+        "default": "./dist/conversations.cjs"
+      }
+    },
     "./qr-code": {
       "import": {
         "types": "./dist/qr-code.d.ts",
@@ -137,6 +147,46 @@
         "default": "./dist/disclosure.cjs"
       }
     },
+    "./overlays": {
+      "import": {
+        "types": "./dist/overlays.d.ts",
+        "default": "./dist/overlays.js"
+      },
+      "require": {
+        "types": "./dist/overlays.d.cts",
+        "default": "./dist/overlays.cjs"
+      }
+    },
+    "./scrolling-text": {
+      "import": {
+        "types": "./dist/scrolling-text.d.ts",
+        "default": "./dist/scrolling-text.js"
+      },
+      "require": {
+        "types": "./dist/scrolling-text.d.cts",
+        "default": "./dist/scrolling-text.cjs"
+      }
+    },
+    "./card-layer": {
+      "import": {
+        "types": "./dist/card-layer.d.ts",
+        "default": "./dist/card-layer.js"
+      },
+      "require": {
+        "types": "./dist/card-layer.d.cts",
+        "default": "./dist/card-layer.cjs"
+      }
+    },
+    "./file-picker": {
+      "import": {
+        "types": "./dist/file-picker.d.ts",
+        "default": "./dist/file-picker.js"
+      },
+      "require": {
+        "types": "./dist/file-picker.d.cts",
+        "default": "./dist/file-picker.cjs"
+      }
+    },
     "./host-react": {
       "import": {
         "types": "./dist/host-react.d.ts",
@@ -185,6 +235,7 @@
     "dist",
     "css",
     "README.md",
+    "CHANGELOG.md",
     "LICENSE",
     "PROVENANCE.md",
     "THIRD_PARTY_NOTICES"
@@ -204,7 +255,7 @@
     "test": "vitest run",
     "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./people ./conversations ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./card-layer ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

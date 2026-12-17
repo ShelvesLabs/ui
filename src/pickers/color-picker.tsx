@@ -11,10 +11,13 @@ import { hexOf, hsvOf, readHex } from "./color";
 import type { Hsv } from "./color";
 import { DoneButtons, useOpening } from "./opening";
 
+/** The texts of a color picker; the library has none of its own. */
 export interface ShColorPickerTexts {
   /** Accessible names of the saturation and brightness area, the hue bar and the hex field. */
   area: string;
+  /** Accessible name of the hue bar. */
   hue: string;
+  /** Accessible name of the hex field. */
   hex: string;
   /** Accessible name of the swatches. */
   swatches?: string;
@@ -22,16 +25,20 @@ export interface ShColorPickerTexts {
   reset?: string;
 }
 
+/** Props of {@link ShColorPicker}. */
 export interface ShColorPickerProps {
   /** A `#rrggbb` color; reported in lowercase. */
   value: string;
+  /** Runs with the new `#rrggbb` color on every change. */
   onChange: (value: string) => void;
+  /** The picker's accessible names and footer texts. */
   texts: ShColorPickerTexts;
   /** The color the choice started from, drawn beside the new one. */
   original?: string;
   /** The plugin's colors and its recent ones; the picker keeps none. */
   swatches?: ReadonlyArray<ShColor>;
-  /** Percent of saturation and brightness, or degrees of hue, per press; 5 by default. */
+  /** Percent of saturation and brightness, or degrees of hue, per press; 5 by default.
+   *  @default 5 */
   step?: number;
   /** The area takes the focus once, when it mounts. */
   autoFocus?: boolean;
@@ -163,15 +170,22 @@ export function ShColorPicker(p: ShColorPickerProps) {
   );
 }
 
+/** Props of {@link ShColorRow}. */
 export interface ShColorRowProps
   extends Pick<ShColorPickerProps, "value" | "onChange" | "swatches" | "step"> {
+  /** The setting's name. */
   label: ReactNode;
+  /** A line under the name. */
   description?: ReactNode;
+  /** An icon at the row's start. */
   icon?: ReactNode;
   /** The dialog's title. */
   title: string;
+  /** The picker's texts, plus the labels of the dialog's two buttons. */
   texts: ShColorPickerTexts & { done: string; cancel: string };
+  /** Indent level of the row, in steps; none by default. */
   indent?: number;
+  /** Dims the row and ignores activation. */
   disabled?: boolean;
 }
 
@@ -219,7 +233,18 @@ function ColorChoosing(p: Choosing & { close?: () => void; inPlace?: boolean }) 
   );
 }
 
-/** A row with the color at its end; activation opens the picker, and done reports the color. */
+/**
+ * A row with the color at its end; activation opens the picker, and done reports the color.
+ *
+ * @example
+ * <ShColorRow
+ *   label="Accent"
+ *   title="Accent color"
+ *   value={accent}
+ *   onChange={setAccent}
+ *   texts={{ area: "Color", hue: "Hue", hex: "Hex", done: "Done", cancel: "Cancel" }}
+ * />
+ */
 export function ShColorRow(p: ShColorRowProps) {
   const { label, description, icon, indent, disabled, ...choosing } = p;
   const opening = useOpening();

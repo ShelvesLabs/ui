@@ -26,7 +26,11 @@ const LOCAL = new Set([
   "--sh-swatch",
   "--sh-avatar",
   "--sh-presence",
+  "--sh-name",
+  "--sh-composer-lines",
   "--sh-box-inner-radius",
+  "--sh-place-top",
+  "--sh-place-bottom",
   "--sh-card-fill",
   "--sh-card-frame-ratio",
   "--sh-card-ratio",
@@ -51,6 +55,10 @@ const LOCAL = new Set([
   "--sh-table-cols",
   "--sh-per-page",
   "--sh-lines",
+  "--sh-layer-cols",
+  "--sh-layer-rows",
+  "--sh-layer-tall",
+  "--sh-layer-block",
 ]);
 
 // Optional public tokens: read only with this fallback, documented in tokens.css, never declared
@@ -225,7 +233,7 @@ describe("Theming", () => {
     expect(value(block(OWN_LOOK), "--sh-banner-border")).toBe("0 0 0 3px");
     expect(value(block(OWN_LOOK), "--sh-banner-tint")).toBe("12%");
     expect(value(block(OWN_LOOK), "--sh-knob-inset")).toBe("3px");
-    expect(value(block(OWN_LOOK), "--sh-list-radius")).toBe("var(--sh-radius-md)");
+    expect(value(block(OWN_LOOK), "--sh-list-radius")).toBe("var(--sh-look-radius-md)");
     expect(value(block(OWN_LOOK), "--sh-slider-ends-display")).toBe("contents");
     expect(value(block(OWN_LOOK), "--sh-slider-cols")).toBe("auto auto minmax(0, 1fr) auto");
     expect(value(block(OWN_LOOK), "--sh-slider-ends-case")).toBe("none");
@@ -244,12 +252,29 @@ describe("Theming", () => {
     );
     expect(own("--sh-row-line")).toBe("transparent");
     expect(own("--sh-look-btn-h")).toBe("36px");
-    expect(own("--sh-pick-radius")).toBe("var(--sh-radius-sm)");
+    expect(own("--sh-pick-radius")).toBe("var(--sh-look-radius-sm)");
+    expect(own("--sh-look-radius-md")).toBe("var(--sh-corner, 8px)");
+    expect(own("--sh-chip-radius")).toBe("var(--sh-radius-pill)");
     expect(own("--sh-seg-opt-radius")).toBe("calc(var(--sh-seg-radius) - var(--sh-seg-pad))");
     expect(own("--sh-tab-case")).toBe("none");
     expect(own("--sh-switch-grow")).toBe("8px");
     expect(own("--sh-look-slider-knob")).toBe("16px");
     expect(base).toMatch(/color: var\(--sh-look-text, var\(--sh-text\)\);/);
+  });
+
+  it("draws the conversations in the own look from the library's own tokens", () => {
+    const own = (name: string) => value(block(OWN_LOOK), name);
+    expect(own("--sh-look-message-text")).toBe("var(--sh-look-text)");
+    expect(own("--sh-look-break-rule")).toBe("var(--sh-border-strong)");
+    expect(own("--sh-look-composer-bg")).toBe("var(--sh-look-control-bg)");
+    expect(own("--sh-look-send-focus-bg")).toBe("var(--sh-accent)");
+    expect(own("--sh-look-icon-tab-w")).toBe("var(--sh-look-btn-h)");
+    expect(own("--sh-look-typing-bg")).toMatch(/^linear-gradient\(0deg, var\(--sh-look-qam-bg\)/);
+    expect(base).toMatch(/background: var\(--sh-look-break-rule, rgba\(79, 82, 87, 0\.5\)\);/);
+    expect(base).toMatch(/color: var\(--sh-look-composer-text, #aaa\);/);
+    expect(base).toMatch(
+      /background: var\(--sh-look-send-focus-bg, #fff\); color: var\(--sh-look-send-focus-text, #000\);/,
+    );
   });
 
   it("declares the density sizes for native on the root and for compact on its attribute", () => {
@@ -380,9 +405,12 @@ describe("Theming", () => {
       /\[(?:aria-(?:checked|selected)|data-sh-selected)="true"\][^{]*\{[^}]*\}/g,
     ))
       expect(selected[0]).not.toMatch(/(box-shadow|border[a-z-]*):[^;]*var\(--sh-accent\)/);
-    for (const item of ['.sh-row[data-sh-selected="true"]', '.sh-nav-item[aria-selected="true"]']) {
+    for (const item of [
+      '.sh-row[data-sh-selected="true"]',
+      '.sh-nav-item:is([aria-selected="true"], [aria-current="true"])',
+    ]) {
       const rule = new RegExp(
-        `${item.replace(/[.[\]]/g, "\\$&")} \\{[^}]*color: var\\(--sh-text-strong\\);[^}]*` +
+        `${item.replace(/[.[\]()]/g, "\\$&")} \\{[^}]*color: var\\(--sh-text-strong\\);[^}]*` +
           "color-mix\\(in srgb, var\\(--sh-accent\\) 22%, transparent\\), transparent\\)",
       );
       expect(base, item).toMatch(rule);
@@ -391,7 +419,7 @@ describe("Theming", () => {
 
   it("shows focus as a band, a white fill or a gray ring, never a glow", () => {
     expect(base).toMatch(
-      /\.sh-notification\):is\(\.sh-focus, \.gpfocus, :focus-visible, \.sh-focus-within, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
+      /\.sh-notification, \.sh-notice\):is\(\.sh-focus, \.gpfocus, :focus-visible, \.sh-focus-within, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
     );
     expect(base).toMatch(
       /\.sh-choice:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*background: var\(--sh-focus\); color: var\(--sh-menu-text-on-focus\);/,
@@ -503,7 +531,9 @@ describe("Theming", () => {
         new RegExp(`\\${part} \\{[^}]*background: var\\(--sh-surface-hi\\);`),
       );
     }
-    expect(base).toMatch(/\.sh-item-card \{[^}]*border-radius: var\(--sh-radius-md\);/);
+    expect(base).toMatch(
+      /\.sh-item-card \{[^}]*border-radius: var\(--sh-look-radius-md, var\(--sh-radius-md\)\);/,
+    );
   });
 
   it("lets a root in a tab follow the tab's color and font, painting nothing", () => {
@@ -593,12 +623,16 @@ describe("Theming", () => {
     expect(base).toContain(`${boxed} > .sh-copy { margin: 0; }`);
   });
 
-  it("leaves 40 px at a page's top and end and scrolls focus clear of both and of the hints", () => {
-    expect(base).toMatch(/\.sh-page__header \{[^}]*padding: 40px 24px 8px;/);
+  it("leaves the client's bars' room at a page's top and end and scrolls focus clear of both", () => {
+    expect(declaration(tokens, "--sh-bar-top")).toBe("40px");
+    expect(declaration(tokens, "--sh-bar-bottom")).toBe("42px");
+    expect(base).toMatch(/\.sh-page__header \{[^}]*padding: var\(--sh-bar-top\) 24px 8px;/);
     expect(base).toMatch(
-      /\.sh-page__body \{[^}]*padding: 8px 36px 40px; scroll-padding-block-end: 48px;/,
+      /\.sh-page__body \{[^}]*padding: 8px 36px var\(--sh-bar-bottom\); scroll-padding-block-end: calc\(var\(--sh-bar-bottom\) \+ 8px\);/,
     );
-    expect(base).toMatch(/\.sh-page__body :where\(\*\) \{ scroll-margin-block: 48px 48px; \}/);
+    expect(base).toMatch(
+      /\.sh-page__body :where\(\*\) \{ scroll-margin-block: calc\(var\(--sh-bar-top\) \+ 8px\) calc\(var\(--sh-bar-bottom\) \+ 8px\); \}/,
+    );
   });
 
   it("maps exactly the meaning tones to tokens of their meaning", () => {
@@ -857,7 +891,7 @@ describe("Theming: the client's measures", () => {
     );
     const strip = ":where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header)";
     expect(rule(`${strip} .sh-segmented__opt`)).toMatch(
-      /border-radius: var\(--sh-seg-opt-radius, var\(--sh-radius-round\)\);/,
+      /border-radius: var\(--sh-seg-opt-radius, calc\(var\(--sh-look-radius-md, var\(--sh-radius-md\)\) - 3px\)\);/,
     );
     expect(rule(`${strip} .sh-segmented__opt[aria-checked="true"]`)).toMatch(
       /background: var\(--sh-look-control-bg, var\(--sh-control-bg\)\);/,
@@ -902,7 +936,7 @@ describe("Theming: the client's measures", () => {
     );
     expect(tokens).toMatch(/--sh-nav-disabled: #414141;/);
     expect(rule(':where([data-sh-plugin][data-sh-surface="page"]) .sh-nav-list')).toMatch(
-      /padding-top: 40px; background: var\(--sh-nav-bg\);/,
+      /padding-top: var\(--sh-bar-top\); background: var\(--sh-nav-bg\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-page__nav")).toMatch(
       /flex: 0 0 var\(--sh-nav-col-w\);[^}]*background: var\(--sh-nav-bg\);/,
@@ -1305,10 +1339,8 @@ describe("Theming: highlights follow the corner around them", () => {
     [":where([data-sh-plugin]) .sh-choice-list", ":where([data-sh-plugin]) .sh-choice"],
   ] as const;
   // The client draws these as pills; the library's own look keeps them inside its corners.
-  const PILLS = [
-    `${strip} .sh-segmented__opt`,
-    ":where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab)",
-  ];
+  // The client draws a page's tabs as pills; the strip in a section's header is the library's.
+  const PILLS = [":where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab)"];
   // Highlights with no fill around them: the dropdown box and, in the own look, tabs in a strip.
   const BARE = [
     ":where([data-sh-plugin]) :is(.sh-tab, .sh-pill-tab)",
@@ -1371,6 +1403,27 @@ describe("Theming: highlights follow the corner around them", () => {
       for (const pill of PILLS) expect(radiusOf(rule(pill), own), pill).toBeLessThan(999);
     }
     expect(radiusOf(rule(BARE[1]), tokenContext("native", "client"))).toBeLessThan(999);
+  });
+
+  it("rounds its own pieces no more than the client's buttons, unless a theme's corner or the own look does", () => {
+    const pieces = [
+      `${strip} .sh-segmented`,
+      ":where([data-sh-plugin]) .sh-chip",
+      ":where([data-sh-plugin]) .sh-overlay-card",
+      ":where([data-sh-plugin]) .sh-item-card",
+      ":where([data-sh-plugin]) .sh-modal",
+      ":where([data-sh-plugin]) .sh-collapsible--box",
+    ];
+    for (const density of ["native", "compact"] as const) {
+      const client = tokenContext(density, "client");
+      const themed = tokenContext(density, "client", "12px");
+      const own = tokenContext(density, "own");
+      for (const piece of pieces) {
+        expect(radiusOf(rule(piece), client), piece).toBe(2);
+        expect(radiusOf(rule(piece), themed), piece).toBeGreaterThan(2);
+        expect(radiusOf(rule(piece), own), piece).toBeGreaterThan(2);
+      }
+    }
   });
 
   it("draws a pill in the own look only where a theme sets the piece's radius token to it", () => {

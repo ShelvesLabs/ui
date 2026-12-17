@@ -7,6 +7,7 @@ import type { ShSettingValue, ShSettingsPort } from "../host-port";
 import { pickLocalizedText } from "./text";
 import type { ShDeclaredField } from "./types";
 
+/** Props of {@link ShDeclaredSetting}. */
 export interface ShDeclaredSettingProps {
   /** The declared field, as the manifest gives it. */
   field: ShDeclaredField;
@@ -14,6 +15,7 @@ export interface ShDeclaredSettingProps {
   port: ShSettingsPort;
   /** The caller's language tag, to pick the plugin's text (default `en-US`). */
   locale?: string;
+  /** Draws the field disabled. */
   disabled?: boolean;
   /** The port refused a write: the field id and the port's reason. */
   onRefused?: (id: string, reason: string) => void;
@@ -112,7 +114,6 @@ const toNumber = (draft: string) => (draft.trim() === "" ? Number.NaN : Number(d
 function InputControl({ p, value, label, description, write }: FieldParts) {
   const id = useId();
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input);
   const [draft, setDraft] = useState<string | null>(null);
   const number = p.field.type !== "text";
   const commit = () => {
@@ -120,6 +121,9 @@ function InputControl({ p, value, label, description, write }: FieldParts) {
     setDraft(null);
     write(number ? toNumber(draft) : draft);
   };
+  const shown = draft ?? String(value);
+  const typed = { value: shown, onText: setDraft, onEnter: commit, onClose: commit };
+  const stop = useTextFocus(input, typed);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     if (e.key === "Enter") commit();
     if (e.key === "Escape" && draft !== null) {
@@ -141,7 +145,7 @@ function InputControl({ p, value, label, description, write }: FieldParts) {
           id={id}
           className="sh-input__field"
           type={number ? "number" : "text"}
-          value={draft ?? String(value)}
+          value={shown}
           disabled={p.disabled}
           maxLength={number ? undefined : p.field.maxLength}
           min={number ? p.field.min : undefined}

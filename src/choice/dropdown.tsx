@@ -13,21 +13,27 @@ import { ShIcon } from "../icons";
 import { ShRow, ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
 
+/** One option of a dropdown or an action list; `value` is what {@link ShChoiceProps} reports. */
 export interface ShChoiceOption<T = string> {
   /** Any value; the current option is the one whose value is the same value (`Object.is`). */
   value: T;
+  /** The option's text. */
   label: string;
   /** Drawn before the label in the library's own list; the client's menu shows the label alone. */
   icon?: ReactNode;
   /** Up to two lines under the label, in the library's own list only. */
   description?: string;
+  /** Shown but not selectable. */
   disabled?: boolean;
 }
 
+/** What the dropdowns share: the options, the current value and the change. */
 export interface ShChoiceProps<T = string> {
   /** Usually more than 4 options; 2 to 4 belong in ShSegmented. */
   options: ReadonlyArray<ShChoiceOption<T>>;
+  /** The current value, matched to an option's value with `Object.is`. */
   value: T;
+  /** Gets the value of the option picked. */
   onChange: (value: T) => void;
   /** Title of the host context menu and accessible name of the inline list. */
   menuTitle: string;
@@ -41,8 +47,15 @@ type AnyComponent = ComponentType<Record<string, unknown>>;
 const markCurrent = <T,>(o: ShChoiceOption<T>, value: T) =>
   Object.is(o.value, value) ? `✓\u00a0${o.label}` : o.label;
 
+// The element an activation came from: the client's menu opens there, as its own dropdown's
+// list does.
+export function anchorOf(evt: unknown): unknown {
+  const target = (evt as { currentTarget?: unknown } | undefined)?.currentTarget;
+  return typeof target === "object" && target !== null ? target : undefined;
+}
+
 // Needs all three menu members; false when one is missing.
-function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
+function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>, target: unknown): boolean {
   const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
   if (!openMenu || !ActionMenu || !ActionMenuItem) return false;
   const items = p.options.map((o, i) =>
@@ -52,7 +65,7 @@ function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>): boolean {
       markCurrent(o, p.value),
     ),
   );
-  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items));
+  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items), target);
   return true;
 }
 
@@ -71,7 +84,8 @@ function triggerBefore(list: HTMLElement | null): Element | null {
 }
 
 /**
- * Picker behavior: `open()` shows the host's context menu, else toggles the inline `list`, which
+ * Picker behavior: `open()` shows the host's context menu at the element the activation came
+ * from, else toggles the inline `list`, which
  * takes focus when it opens and gives it back to the element right before it when it closes.
  * `triggerProps` go on the trigger: B on it closes the open list.
  */
@@ -87,9 +101,9 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
     focusElement(ui, triggerBefore(listRef.current));
     setExpanded(false);
   };
-  const open = () => {
+  const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, p)) setExpanded(true);
+    else if (!openHostMenu(ctx, p, anchorOf(evt))) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList
@@ -109,7 +123,14 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
 
 /** Inline list of options (fallback for hosts without a context menu). */
 export function ShChoiceList<T>(
-  p: ShChoiceProps<T> & { onClose?: () => void; popover?: boolean; listRef?: Ref<HTMLElement> },
+  p: ShChoiceProps<T> & {
+    /** B on the list, to close it. */
+    onClose?: () => void;
+    /** Draws the list floating over the page, under the control that opened it. */
+    popover?: boolean;
+    /** Gets the list's element, to move focus into it. */
+    listRef?: Ref<HTMLElement>;
+  },
 ) {
   const { ui } = useSh();
   const cancel = p.onClose ? closeOnCancel(ui, p.onClose) : {};
@@ -167,6 +188,7 @@ function ChoiceOption<T>(p: {
   );
 }
 
+/** Props of {@link ShDropdownRow}: the choice and a row's props. */
 export type ShDropdownRowProps<T = string> = ShChoiceProps<T> &
   Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
 
@@ -189,7 +211,9 @@ export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
   );
 }
 
+/** Props of {@link ShDropdownChip}. */
 export interface ShDropdownChipProps<T = string> extends ShChoiceProps<T> {
+  /** Drawn before the label and the value. */
   icon?: ReactNode;
   /** A small uppercase label before the value ("Order by"). */
   label?: ReactNode;
@@ -220,9 +244,11 @@ export function ShDropdownChip<T>(p: ShDropdownChipProps<T>) {
   );
 }
 
+/** Props of {@link ShDropdownBox}. */
 export interface ShDropdownBoxProps<T = string> extends ShChoiceProps<T> {
   /** Width in px; the value's width by default. */
   width?: number;
+  /** The box runs nothing. */
   disabled?: boolean;
 }
 

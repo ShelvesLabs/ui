@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import standIn, {
   Children,
   Component,
+  PureComponent,
   bindHostReact,
   createContext,
   createElement,
@@ -101,6 +102,42 @@ describe("React stand-in", () => {
     click(container.querySelector("button"));
     expect(container.querySelector("button")?.textContent).toBe("1");
     expect(container.querySelector("em")?.textContent).toBe("failed");
+  });
+
+  it("lets a pure class declared early skip a draw with the same props", () => {
+    const Base = PureComponent as unknown as typeof React.PureComponent;
+    const draws = vi.fn();
+    class Label extends Base<{ text: string }> {
+      render() {
+        draws();
+        return createElement("b", null, this.props.text) as ReactElement;
+      }
+    }
+    bindHostReact(React);
+    const view = render(createElement(Label, { text: "a" }) as ReactElement);
+    view.rerender(createElement(Label, { text: "a" }) as ReactElement);
+    expect(draws).toHaveBeenCalledTimes(1);
+    view.rerender(createElement(Label, { text: "b" }) as ReactElement);
+    expect(view.container.textContent).toBe("b");
+    expect(draws).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps what it made when the same React is bound again, and makes it anew on another", () => {
+    const Theme = createContext("default") as { Provider: unknown };
+    const Reader = () => createElement("i", null, useContext(Theme));
+    const tree = () =>
+      drawn(createElement(Theme.Provider, { value: "dark" }, createElement(Reader))).textContent;
+    const first = { ...React, createContext: vi.fn(React.createContext) };
+    bindHostReact(first);
+    expect(tree()).toBe("dark");
+    bindHostReact(first);
+    expect(tree()).toBe("dark");
+    expect(first.createContext).toHaveBeenCalledTimes(1);
+
+    const second = { ...React, createContext: vi.fn(React.createContext) };
+    bindHostReact(second);
+    expect(tree()).toBe("dark");
+    expect(second.createContext).toHaveBeenCalledTimes(1);
   });
 
   it("draws through the host's JSX runtime when it has one, its element factory otherwise", () => {

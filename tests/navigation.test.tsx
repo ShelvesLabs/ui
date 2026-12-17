@@ -271,6 +271,94 @@ describe("Navigation", () => {
     expect(bare.querySelector(".sh-btn, .sh-btn-group")).toBeNull();
   });
 
+  it("marks unread tabs, closes one by X or its mark, and draws icon tabs between L1 and R1", () => {
+    const onClose = vi.fn();
+    const { MockFocusable, calls } = createMockFocusable();
+    const { container } = render(
+      withProvider(
+        <>
+          <ShSidecarTabs
+            tabs={[
+              { id: "ana", label: "Ana", count: 2, unread: true, onClose: () => onClose("ana") },
+              { id: "bo", label: "Bo" },
+            ]}
+            active="ana"
+            onChange={noop}
+            closeLabel="Close chat"
+          />
+          <ShSidecarTabs
+            variant="icons"
+            onBack={noop}
+            backLabel="Back"
+            tabs={[
+              { id: "friends", label: "Friends", icon: <i /> },
+              { id: "groups", label: "Groups", icon: <i /> },
+            ]}
+            active="friends"
+            onChange={noop}
+          />
+        </>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const [text, icons] = Array.from(container.querySelectorAll(".sh-sidecar-tabs"));
+    const ana = text?.querySelector("[role='tab']");
+    expect(ana?.getAttribute("data-sh-unread")).toBe("true");
+    expect(ana?.querySelector(".sh-count")?.textContent).toBe("2");
+    click(ana?.querySelector(".sh-tab__close") ?? null);
+    const props = calls.find((c) => c.role === "tab") as Record<string, unknown>;
+    expect(props.onSecondaryActionDescription).toBe("Close chat");
+    (props.onSecondaryButton as () => void)();
+    expect(onClose.mock.calls).toEqual([["ana"], ["ana"]]);
+    expect(icons?.getAttribute("data-sh-variant")).toBe("icons");
+    expect(icons?.querySelectorAll(".sh-sidecar-tabs__mark")).toHaveLength(2);
+    expect(icons?.querySelector("[aria-label='Back']")).toBeNull();
+    expect(icons?.querySelector(".sh-icon-tab .sh-sr-only")?.textContent).toBe("Friends");
+  });
+
+  it("puts the side panel's header above its tabs", () => {
+    const { container } = render(
+      withProvider(
+        <ShSidecarPanel header={<p className="who">Ana</p>} tabs={<nav className="tabs" />}>
+          <p>body</p>
+        </ShSidecarPanel>,
+      ),
+    );
+    const panel = container.querySelector(".sh-sidecar");
+    expect(
+      [...(panel?.querySelectorAll(".who, .tabs, .sh-sidecar__body") ?? [])].map(
+        (e) => e.className,
+      ),
+    ).toEqual(["who", "tabs", "sh-sidecar__body"]);
+  });
+
+  it("makes the side panel's body one vertical group, inset only when asked", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const panels = (
+      <>
+        <ShSidecarPanel tabs={<nav />}>
+          <p>bare</p>
+        </ShSidecarPanel>
+        <ShSidecarPanel tabs={<nav />} inset>
+          <p>inset</p>
+        </ShSidecarPanel>
+      </>
+    );
+    const { container } = render(withProvider(panels));
+    const [bare, inset] = Array.from(container.querySelectorAll(".sh-sidecar__body"));
+    expect(bare?.getAttribute("role")).toBe("group");
+    expect(bare?.classList.contains("sh-sidecar__body--inset")).toBe(false);
+    expect(inset?.classList.contains("sh-sidecar__body--inset")).toBe(true);
+    render(
+      withProvider(panels, { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } }),
+    );
+    const bodies = calls.filter((c) => String(c.className).startsWith("sh-sidecar__body"));
+    expect(bodies.map((c) => c["flow-children"])).toEqual(["column", "column"]);
+    expect(readCss("base.css")).toMatch(
+      /\.sh-sidecar__body--inset \{ padding-inline: var\(--sh-pad-x\); \}/,
+    );
+  });
+
   it("brings the active side tab into view when it changes", () => {
     const seen: string[] = [];
     // jsdom has no scrollIntoView, so the test lends one for its own length.

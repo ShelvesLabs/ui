@@ -22,23 +22,43 @@ const menu = (list: ShMenuAction[], extra: Partial<Parameters<typeof ShActionMen
 );
 const trigger = (el: HTMLElement) => el.querySelector(".sh-circle-btn") as HTMLElement;
 
+// The client's branch and line, drawn as a labelled group and a separator.
+const lent = {
+  ActionMenuBranch: (p: { label?: string; children?: ReactNode }) => (
+    <div role="group" aria-label={p.label}>
+      {p.children}
+    </div>
+  ),
+  ActionMenuLine: () => <div role="separator" />,
+};
+
 // The client's three menu members, recording the menu it is asked to open.
 function hostMenu() {
   const opened: ReactElement[] = [];
+  const targets: unknown[] = [];
   const ActionMenu = (p: { label?: string; children?: ReactNode }) => (
     <div data-title={p.label}>{p.children}</div>
   );
-  const ActionMenuItem = (p: { onSelected: () => void; children?: ReactNode }) => (
-    <button onClick={p.onSelected}>{p.children}</button>
+  const ActionMenuItem = (p: {
+    onSelected: () => void;
+    disabled?: boolean;
+    children?: ReactNode;
+  }) => (
+    <button disabled={p.disabled} onClick={p.onSelected}>
+      {p.children}
+    </button>
   );
   const ui: HostUiPort = {
     choice: {
       ActionMenu,
       ActionMenuItem,
-      openMenu: (m: unknown) => void opened.push(m as ReactElement),
+      openMenu: (m: unknown, target?: unknown) => {
+        opened.push(m as ReactElement);
+        targets.push(target);
+      },
     },
   };
-  return { ui, opened };
+  return { ui, opened, targets };
 }
 
 describe("Pickers", () => {
@@ -261,7 +281,72 @@ describe("Action menus", () => {
     expect(document.activeElement).toBe(trigger(container));
   });
 
-  it("opens its own menu for a submenu even with the client's menu members", () => {
+  it("opens the client's menu at the element the activation came from", () => {
+    const { ui, opened, targets } = hostMenu();
+    const { calls, MockFocusable } = createMockFocusable();
+    const focus = { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES };
+    const { container } = render(
+      withProvider(
+        <>
+          <ShDropdownRow label="Mode" menuTitle="Mode" value="a" onChange={noop} options={[]} />
+          {menu([{ id: "edit", label: "Edit" }])}
+        </>,
+        { ...ui, focus },
+      ),
+    );
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    const openRow = calls.find((c) => c["aria-haspopup"] === "listbox")?.onActivate;
+    act(() => (openRow as (e: unknown) => void)({ currentTarget: row }));
+    act(() => (calls.find((c) => c["aria-haspopup"] === "menu")?.onActivate as () => void)());
+    expect(opened).toHaveLength(2);
+    expect(targets).toEqual([row, trigger(container)]);
+  });
+
+  it("draws the client's line between groups and before the closing item", () => {
+    const { ui, opened } = hostMenu();
+    const lined = {
+      ...ui,
+      choice: { ...ui.choice, ActionMenuLine: lent.ActionMenuLine },
+    };
+    const { container } = render(withProvider(menu(grouped(), { closeLabel: "Close" }), lined));
+    click(trigger(container));
+    const shown = render(opened[0]).container.firstElementChild as HTMLElement;
+    expect(Array.from(shown.children, (c) => c.textContent || "|")).toEqual([
+      "Edit",
+      "Copy",
+      "|",
+      "Share",
+      "Keep",
+      "|",
+      "Delete",
+      "|",
+      "Close",
+    ]);
+  });
+
+  it("opens a submenu in the client's menu through its branch member", () => {
+    const { ui, opened } = hostMenu();
+    const picked = vi.fn();
+    const { container } = render(
+      withProvider(menu(withSubmenu(picked)), { ...ui, choice: { ...ui.choice, ...lent } }),
+    );
+    click(trigger(container));
+    expect(container.querySelector("[role='menu']")).toBeNull();
+    const shown = render(opened[0]).container;
+    const group = shown.querySelector("[role='group']") as HTMLElement;
+    expect(group.getAttribute("aria-label")).toBe("Move to");
+    expect(Array.from(group.children, (c) => c.textContent || "|")).toEqual([
+      "Top",
+      "Bottom",
+      "|",
+      "Another shelf",
+    ]);
+    expect(group.querySelector("button[disabled]")?.textContent).toBe("Bottom");
+    click(group.querySelector("button"));
+    expect(picked).toHaveBeenCalledExactlyOnceWith("top");
+  });
+
+  it("opens its own menu for a submenu without the client's branch member", () => {
     const { ui, opened } = hostMenu();
     const { calls, MockFocusable } = createMockFocusable();
     const { container } = render(

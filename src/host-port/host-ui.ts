@@ -4,21 +4,48 @@ import type { ShLook } from "../kernel";
  *  cannot read is absent. `OK`, `CANCEL`, `SECONDARY` and `OPTIONS` are A, B, X and Y.
  *  The library names a press by them. */
 export interface ButtonCodesPort {
+  /** A, the confirm press. */
   readonly OK?: number;
+  /** B, the cancel press. */
   readonly CANCEL?: number;
+  /** X. */
   readonly SECONDARY?: number;
+  /** Y. */
   readonly OPTIONS?: number;
+  /** D-pad up. */
   readonly DIR_UP?: number;
+  /** D-pad down. */
   readonly DIR_DOWN?: number;
+  /** D-pad left. */
   readonly DIR_LEFT?: number;
+  /** D-pad right. */
   readonly DIR_RIGHT?: number;
+  /** L1. */
   readonly BUMPER_LEFT?: number;
+  /** R1. */
   readonly BUMPER_RIGHT?: number;
+  /** L2. */
   readonly TRIGGER_LEFT?: number;
+  /** R2. */
   readonly TRIGGER_RIGHT?: number;
+  /** The View button. */
   readonly SELECT?: number;
+  /** The menu button (≡). */
   readonly START?: number;
 }
+
+/** What the library hears from the host's keyboard while it is open for a field. */
+export interface HostKeyboardInput {
+  /** Each key: the character typed, or the key's name, such as `Backspace`. */
+  onKey(key: string): void;
+  /** The keyboard's Enter key. */
+  onEnter?(): void;
+  /** Once the keyboard is no longer open for the field, by `close` or by the client. */
+  onClose?(): void;
+}
+
+/** What opening the host's keyboard answers: open, with the call that closes it, or not open. */
+export type HostKeyboardOpening = { readonly ok: true; close(): void } | { readonly ok: false };
 
 /**
  * The client members a host passes as `ShProvider`'s `ui`, in the host contract's families.
@@ -27,6 +54,7 @@ export interface ButtonCodesPort {
  * props; the wrappers of `@shelveslabs/ui/client` pass them.
  */
 export interface HostUiPort {
+  /** Focus and gamepad navigation members. */
   readonly focus?: {
     /** The client's gamepad-focusable wrapper (props: onActivate, focusClassName, flow-children...). */
     readonly FocusTarget?: unknown;
@@ -35,6 +63,7 @@ export interface HostUiPort {
     /** The client's button codes, used to read D-pad and bumper presses. */
     readonly buttonCodes?: unknown;
   };
+  /** Modal stack members. */
   readonly dialogs?: {
     /** Opens a dialog element through the host's modal stack. */
     readonly open?: (dialog: unknown) => unknown;
@@ -43,6 +72,7 @@ export interface HostUiPort {
     /** The client's confirmation dialog (props: strTitle, strDescription, onOK, onCancel...). */
     readonly ConfirmPrompt?: unknown;
   };
+  /** Menu and picker members. */
   readonly choice?: {
     /** Opens an action menu element (an `ActionMenu` with `ActionMenuItem`s), optionally anchored
      *  to a target. */
@@ -52,9 +82,16 @@ export interface HostUiPort {
     /** The client's menu item (props: onSelected with no argument, disabled, its text as
      *  children). */
     readonly ActionMenuItem?: unknown;
+    /** The client's menu item that opens a nested list beside it (props: label, disabled, its
+     *  `ActionMenuItem`s and `ActionMenuLine`s as children). Without it a menu with a submenu is
+     *  the library's own. */
+    readonly ActionMenuBranch?: unknown;
+    /** The client's line between groups of menu items and before the closing item (no props). */
+    readonly ActionMenuLine?: unknown;
     readonly Picker?: unknown;
     readonly PickerRow?: unknown;
   };
+  /** The client's rows and buttons, which the wrappers of `@shelveslabs/ui/client` draw. */
   readonly controls?: {
     readonly ActionButton?: unknown;
     readonly LabeledRow?: unknown;
@@ -62,14 +99,17 @@ export interface HostUiPort {
     readonly SliderRow?: unknown;
     readonly TextInput?: unknown;
   };
+  /** The client's page frames. */
   readonly page?: {
     readonly ContentArea?: unknown;
     readonly ControlGroup?: unknown;
     readonly TabStrip?: unknown;
   };
+  /** Loading and progress members. */
   readonly feedback?: {
     readonly LoadingIndicator?: unknown;
   };
+  /** Text members. */
   readonly text?: {
     readonly RichText?: unknown;
   };
@@ -77,6 +117,9 @@ export interface HostUiPort {
   readonly keyboard?: {
     /** Shows it for a text field that has just taken the focus; its keys go into that field. */
     readonly show?: (field: Element) => void;
+    /** Shows it for a text field and hands its keys to `input`, which writes them into the field;
+     *  answers the call that closes it, or that it did not open. Used in place of `show`. */
+    readonly open?: (field: Element, input: HostKeyboardInput) => HostKeyboardOpening;
   };
   /** The revision the host confirmed for each member above revision 1, by member path
    *  (`controls.ToggleRow`); a member without an entry is at revision 1. */

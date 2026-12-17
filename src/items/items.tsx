@@ -4,17 +4,25 @@ import { ShActionGroup } from "../controls";
 import type { ShHeaderAction } from "../controls";
 import { ShProgress } from "../feedback";
 
+/** One fact of a {@link ShStatusBar}: a label over its value. */
 export interface ShStatusFact {
+  /** Stable key of the fact. */
   id: string;
+  /** What the fact is. */
   label: ReactNode;
+  /** The fact's value, as the caller writes it. */
   value: ReactNode;
+  /** A small icon before the label. */
   icon?: ReactNode;
 }
 
+/** Props of {@link ShStatusBar}. */
 export interface ShStatusBarProps {
   /** The main button, such as a launch button. */
   main: ReactNode;
+  /** Label-over-value facts shown after the main button. */
   facts?: ReadonlyArray<ShStatusFact>;
+  /** Icon actions at the end of the band. */
   actions?: ReadonlyArray<ShHeaderAction>;
 }
 
@@ -40,19 +48,27 @@ export function ShStatusBar(p: ShStatusBarProps) {
 }
 
 interface ItemActions {
+  /** A on the item. */
   onActivate?: () => void;
+  /** Y on the item. */
   onOptions?: () => void;
-  /** Footer texts of the buttons that have an action. */
+  /** Footer text for A. */
   okLabel?: string;
+  /** Footer text for Y. */
   optionsLabel?: string;
 }
 
+/** Props of {@link ShProgressRow}. */
 export interface ShProgressRowProps extends ItemActions {
   /** An art box or an icon tile at the start. */
   art?: ReactNode;
+  /** Name of the item; also names the progress bar when it is text. */
   title: ReactNode;
+  /** A line under the title. */
   description?: ReactNode;
+  /** How far the item is, in the unit of `max`. */
   value?: number;
+  /** What a full bar stands for. */
   max?: number;
   /** The progress in words ("12 of 30", "1.2 GB of 4 GB"). */
   valueText?: string;
@@ -60,6 +76,7 @@ export interface ShProgressRowProps extends ItemActions {
   meta?: ReactNode;
   /** Shown in place of the bar once done ("Unlocked 3 May"). */
   doneText?: ReactNode;
+  /** Replaces the bar with `doneText`. */
   done?: boolean;
   /** Not reached yet: the art is faded. */
   locked?: boolean;
@@ -104,12 +121,15 @@ export function ShProgressRow(p: ShProgressRowProps) {
   );
 }
 
+/** Props of {@link ShFeedItem}. */
 export interface ShFeedItemProps extends ItemActions {
   /** An avatar or an icon at the start. */
   avatar?: ReactNode;
   /** Who did what, as the caller writes it. */
   headline: ReactNode;
+  /** When it happened, as the caller writes it. */
   time?: ReactNode;
+  /** The text of the entry, under the headline. */
   body?: ReactNode;
   /** An art box or a media card under the text. */
   media?: ReactNode;

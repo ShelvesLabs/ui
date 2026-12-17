@@ -106,15 +106,42 @@
   --sh-log-debug: #4b5563;
   --sh-log-on-level: #0b1016;
 
-  /* Shape, the same in both densities */
+  /* People and conversations: the client's presence tones, the warm tone of messages not read
+   * yet, the do-not-disturb mark, and the grays of a conversation. */
+  --sh-presence-online: #4cb4ff;
+  --sh-presence-active: #59bf40;
+  --sh-presence-offline: #67707b;
+  --sh-do-not-disturb: #de3618;
+  --sh-name-online: #4cb4ff;
+  --sh-name-active: #c2ffb3;
+  --sh-name-offline: #b8bcbf;
+  --sh-unread: #ffd55f;
+  --sh-unread-bg: rgba(218, 149, 0, 0.65);
+  --sh-message-text: #c1c6cf;
+  --sh-message-own: #969aa1;
+  --sh-message-break: #67707b;
+  --sh-message-new: rgba(254, 205, 69, 0.475);
+  --sh-typing-text: #8097a1;
+  --sh-composer-bg: rgba(35, 38, 46, 0.45);
+
+  /* Shape, the same in both densities. The client rounds its pieces by 2 px, or 3 px for a
+   * card, and draws pills only for page tabs, switches, tracks and tags; the larger radii are the
+   * library's own look, and a theme's corner replaces them all. */
   --sh-radius-xs: var(--sh-corner, 2px);
   --sh-radius-card: var(--sh-corner, 3px);
-  --sh-radius-sm: var(--sh-corner, 4px);
-  --sh-radius-md: var(--sh-corner, 8px);
-  --sh-radius-lg: var(--sh-corner, 12px);
+  --sh-radius-sm: var(--sh-corner, 2px);
+  --sh-radius-md: var(--sh-corner, 2px);
+  --sh-radius-lg: var(--sh-corner, 2px);
   --sh-radius-pill: 999px;
   --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
+
+  /* The room the client's top bar and its footer of button hints take at the screen's edges;
+   * what the library places on the whole screen (a page, a dialog on the host's modal stack)
+   * keeps clear of them. A host that knows a theme hides a bar sets its token to 0px on a
+   * document's root: a length, since calc() reads it beside other lengths. */
+  --sh-bar-top: 40px;
+  --sh-bar-bottom: 42px;
 
   /* Pointer targets, the same in both densities */
   --sh-hit-min: 44px;
@@ -135,6 +162,38 @@
   --sh-toast-radius: var(--sh-corner, 6px);
   --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --sh-toast-icon: 44px;
+
+  /* The card layer. Its widths are in the cards' type size, so they follow the interface's scale
+   * and not the screen's pixels, and never pass the layer's space (cqi); its media sizes follow
+   * the type too. */
+  --sh-layer-gap: 16px;
+  --sh-layer-cards-gap: 8px;
+  --sh-layer-stack-width: min(100cqi, 17.5em);
+  --sh-layer-featured-width: min(100cqi, 21.25em);
+  --sh-layer-list-width: min(100cqi, 32.5em);
+  --sh-layer-block-max: min(100cqi, 13.75em);
+  --sh-layer-featured-row: 5.5em;
+  --sh-layer-featured-min: min(100cqi, 22.5em);
+  --sh-layer-card-bg: var(--sh-surface-overlay);
+  --sh-layer-card-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  --sh-layer-card-radius: var(--sh-radius-md);
+  --sh-layer-card-pad: 12px 14px;
+  --sh-layer-media: 2em;
+  --sh-layer-media-list: 2.25em;
+  --sh-layer-media-dense: 1.75em;
+  --sh-layer-media-list-dense: 1.875em;
+  --sh-layer-media-featured: 3em;
+  --sh-layer-media-featured-grid: 3.5em;
+  --sh-layer-media-below: clamp(2.75em, 45cqi, 6em);
+  --sh-layer-media-beside: clamp(2.25em, 30cqi, 4em);
+  --sh-layer-name: var(--sh-text);
+  --sh-layer-detail: var(--sh-text-dim);
+  --sh-layer-accent: var(--sh-accent);
+  --sh-layer-featured-bg: var(--sh-accent-soft);
+  --sh-layer-list-bg: var(--sh-surface-overlay);
+  --sh-layer-list-pad: 4px 16px;
+  --sh-layer-list-divider: 1px solid rgba(255, 255, 255, 0.18);
+  --sh-layer-text-shadow: none;
 
   /* Elevation, the same in both densities */
   --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);
@@ -226,6 +285,19 @@
   --sh-log-h: 38px;
   --sh-card-h: 64px;
   --sh-sidecar-bar-h: 68px;
+  --sh-person-row-h: 42px;
+  --sh-person-header-h: 80px;
+  --sh-name-fs: 15px;
+  --sh-name-lh: 20px;
+  --sh-status-fs: 12px;
+  --sh-status-lh: 15px;
+  --sh-group-fs: 14px;
+  --sh-group-lh: 20px;
+  --sh-message-fs: 14px;
+  --sh-message-lh: 18px;
+  --sh-typing-h: 40px;
+  --sh-composer-h: 44px;
+  --sh-composer-fs: 16px;
   --sh-thumb-w: 100px;
   --sh-nav-col-w: 240px;
   --sh-combo-w: 440px;
@@ -304,6 +376,19 @@
   --sh-log-h: 28px;
   --sh-card-h: 48px;
   --sh-sidecar-bar-h: 48px;
+  --sh-person-row-h: 36px;
+  --sh-person-header-h: 64px;
+  --sh-name-fs: 13px;
+  --sh-name-lh: 17px;
+  --sh-status-fs: 11px;
+  --sh-status-lh: 14px;
+  --sh-group-fs: 12px;
+  --sh-group-lh: 17px;
+  --sh-message-fs: 12px;
+  --sh-message-lh: 16px;
+  --sh-typing-h: 34px;
+  --sh-composer-h: 36px;
+  --sh-composer-fs: 13px;
   --sh-thumb-w: 76px;
   --sh-nav-col-w: 180px;
   --sh-combo-w: 330px;
@@ -324,9 +409,13 @@
  * values win over an element's own look, by the one attribute outside :where(). */
 :where([data-sh-look="own"]),
 :where([data-sh-look-forced="own"]) [data-sh-look] {
+  --sh-look-radius-sm: var(--sh-corner, 4px);
+  --sh-look-radius-md: var(--sh-corner, 8px);
+  --sh-look-radius-lg: var(--sh-corner, 12px);
+  --sh-chip-radius: var(--sh-radius-pill);
   --sh-seg-gap: 2px;
   --sh-seg-pad: 3px;
-  --sh-seg-radius: var(--sh-radius-md);
+  --sh-seg-radius: var(--sh-look-radius-md);
   --sh-seg-track: var(--sh-surface);
   --sh-seg-opt-radius: calc(var(--sh-seg-radius) - var(--sh-seg-pad));
   --sh-seg-opt-bg: transparent;
@@ -336,17 +425,17 @@
   --sh-btn-primary-text: var(--sh-text-on-accent);
   --sh-btn-primary-focus-bg: var(--sh-focus);
   --sh-btn-primary-focus-text: var(--sh-text-on-focus);
-  --sh-box-radius: var(--sh-radius-md);
+  --sh-box-radius: var(--sh-look-radius-md);
   --sh-box-label-weight: 600;
   --sh-page-row-focus-bg: var(--sh-row-panel);
   --sh-card-focus-bg: var(--sh-surface-row);
   --sh-box-focus-ring: 0 0 0 2px var(--sh-focus);
-  --sh-field-radius: var(--sh-radius-sm);
+  --sh-field-radius: var(--sh-look-radius-sm);
   --sh-field-look-bg: var(--sh-page-bg);
   --sh-field-border: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
   --sh-field-text: var(--sh-text);
   --sh-banner-border: 0 0 0 3px;
-  --sh-banner-radius: 0 var(--sh-radius-sm) var(--sh-radius-sm) 0;
+  --sh-banner-radius: 0 var(--sh-look-radius-sm) var(--sh-look-radius-sm) 0;
   --sh-banner-tint: 12%;
   --sh-banner-ground: transparent;
   --sh-knob-inset: 3px;
@@ -363,7 +452,7 @@
   --sh-section-title-weight: 700;
   --sh-section-title-spacing: 0.08em;
   --sh-section-title-color: rgba(255, 255, 255, 0.8);
-  --sh-list-radius: var(--sh-radius-md);
+  --sh-list-radius: var(--sh-look-radius-md);
   --sh-look-text: #fff;
   --sh-look-text-dim: rgba(255, 255, 255, 0.65);
   --sh-look-text-faint: rgba(255, 255, 255, 0.45);
@@ -399,11 +488,11 @@
   --sh-btn-fs: var(--sh-fs-sm);
   --sh-pick-h: 32px;
   --sh-pick-pad-y: 0;
-  --sh-pick-radius: var(--sh-radius-sm);
+  --sh-pick-radius: var(--sh-look-radius-sm);
   --sh-pick-bg: rgba(255, 255, 255, 0.08);
   --sh-pick-fs: var(--sh-fs-sm);
   --sh-seg-checked-weight: 600;
-  --sh-tab-radius: var(--sh-radius-sm);
+  --sh-tab-radius: var(--sh-look-radius-sm);
   --sh-tab-fs: var(--sh-fs-sm);
   --sh-tab-weight: 400;
   --sh-tab-spacing: 0;
@@ -414,12 +503,58 @@
   --sh-tab-count-text: #fff;
   --sh-modal-band-display: contents;
   --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
-  --sh-modal-full-h: calc(100cqh - 2 * var(--sh-gap-lg));
+  --sh-modal-full-h: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
   --sh-modal-full-pad: 24px;
+  --sh-modal-title-position: static;
   --sh-modal-actions-gap: var(--sh-gap-md);
+  --sh-look-presence-online: var(--sh-accent);
+  --sh-look-presence-active: var(--sh-ok);
+  --sh-look-presence-away: color-mix(in srgb, var(--sh-accent) 50%, transparent);
+  --sh-look-presence-edge: auto 0 -3px;
+  --sh-look-presence-w: auto;
+  --sh-look-presence-h: 3px;
+  --sh-look-away-mask: none;
+  --sh-look-offline-edge: none;
+  --sh-look-offline-filter: none;
+  --sh-look-name: var(--sh-presence);
+  --sh-look-name-weight: 600;
+  --sh-look-focus-text-shadow: none;
+  --sh-look-group-fs: var(--sh-fs-sm);
+  --sh-look-group-weight: 700;
+  --sh-look-group-case: uppercase;
+  --sh-look-group-color: var(--sh-look-text-faint);
+  --sh-look-group-rule: flex;
+  --sh-look-group-edge: transparent;
+  --sh-look-header-band: var(--sh-surface);
+  --sh-look-header-edge: 0 solid transparent;
+  --sh-look-body-shadow: none;
+  --sh-look-message-text: var(--sh-look-text);
+  --sh-look-message-own: var(--sh-look-text-dim);
+  --sh-look-message-break: var(--sh-look-text-faint);
+  --sh-look-message-new: var(--sh-accent);
+  --sh-look-break-rule: var(--sh-border-strong);
+  --sh-look-typing-text: var(--sh-look-text-dim);
+  --sh-look-typing-bg: linear-gradient(0deg, var(--sh-look-qam-bg) 0, var(--sh-look-qam-bg) 12px, transparent 80%);
+  --sh-look-composer-bg: var(--sh-look-control-bg);
+  --sh-look-composer-text: var(--sh-look-text-dim);
+  --sh-look-send: var(--sh-look-text-faint);
+  --sh-look-send-focus-bg: var(--sh-accent);
+  --sh-look-send-focus-text: var(--sh-look-text);
+  --sh-look-icon-tab: var(--sh-look-text-faint);
+  --sh-look-icon-tab-current: var(--sh-accent);
+  --sh-look-icon-tab-focus-bg: var(--sh-look-focus-bg);
+  --sh-look-icon-tab-w: var(--sh-look-btn-h);
+  --sh-look-icon-tab-h: var(--sh-look-btn-h);
+  --sh-look-icon-tab-pad: 0;
+  --sh-look-icon-size: 20px;
+  --sh-look-tab-mark-h: 18px;
 }
 :where([data-sh-look="client"]),
 :where([data-sh-look-forced="client"]) [data-sh-look] {
+  --sh-look-radius-sm: initial;
+  --sh-look-radius-md: initial;
+  --sh-look-radius-lg: initial;
+  --sh-chip-radius: initial;
   --sh-seg-gap: initial;
   --sh-seg-pad: initial;
   --sh-seg-radius: initial;
@@ -512,5 +647,47 @@
   --sh-modal-full-w: initial;
   --sh-modal-full-h: initial;
   --sh-modal-full-pad: initial;
+  --sh-modal-title-position: initial;
   --sh-modal-actions-gap: initial;
+  --sh-look-presence-online: initial;
+  --sh-look-presence-active: initial;
+  --sh-look-presence-away: initial;
+  --sh-look-presence-edge: initial;
+  --sh-look-presence-w: initial;
+  --sh-look-presence-h: initial;
+  --sh-look-away-mask: initial;
+  --sh-look-offline-edge: initial;
+  --sh-look-offline-filter: initial;
+  --sh-look-name: initial;
+  --sh-look-name-weight: initial;
+  --sh-look-focus-text-shadow: initial;
+  --sh-look-group-fs: initial;
+  --sh-look-group-weight: initial;
+  --sh-look-group-case: initial;
+  --sh-look-group-color: initial;
+  --sh-look-group-rule: initial;
+  --sh-look-group-edge: initial;
+  --sh-look-header-band: initial;
+  --sh-look-header-edge: initial;
+  --sh-look-body-shadow: initial;
+  --sh-look-message-text: initial;
+  --sh-look-message-own: initial;
+  --sh-look-message-break: initial;
+  --sh-look-message-new: initial;
+  --sh-look-break-rule: initial;
+  --sh-look-typing-text: initial;
+  --sh-look-typing-bg: initial;
+  --sh-look-composer-bg: initial;
+  --sh-look-composer-text: initial;
+  --sh-look-send: initial;
+  --sh-look-send-focus-bg: initial;
+  --sh-look-send-focus-text: initial;
+  --sh-look-icon-tab: initial;
+  --sh-look-icon-tab-current: initial;
+  --sh-look-icon-tab-focus-bg: initial;
+  --sh-look-icon-tab-w: initial;
+  --sh-look-icon-tab-h: initial;
+  --sh-look-icon-tab-pad: initial;
+  --sh-look-icon-size: initial;
+  --sh-look-tab-mark-h: initial;
 }

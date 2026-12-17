@@ -2,13 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import type { ReactNode, RefObject } from "react";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShButtonSet}. */
 export interface ShButtonSetProps {
-  /** `end` by default, as a dialog's footer or an Add under a list. */
+  /** `end` by default, as a dialog's footer or an Add under a list. @default "end" */
   align?: "start" | "center" | "end";
   /** `wide` puts the gap between blocks between the buttons. */
   gap?: "normal" | "wide";
   /** The buttons share the whole width, as a dialog's pair does. */
   fill?: boolean;
+  /** The buttons. */
   children?: ReactNode;
 }
 

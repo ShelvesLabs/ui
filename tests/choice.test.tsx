@@ -5,11 +5,12 @@ import {
   ShButton,
   ShDropdownBox,
   ShDropdownChip,
+  ShDeclaredSettings,
   ShDropdownRow,
   useShActionMenu,
   useShChoice,
 } from "../src";
-import type { HostUiPort, ShMenuAction } from "../src";
+import type { HostUiPort, ShMenuAction, ShSettingsPort } from "../src";
 import {
   BUTTON_CODES,
   click,
@@ -271,6 +272,50 @@ describe("Choice", () => {
     expect(items[3].disabled).toBe(true);
     click(items[1]);
     expect(onChange).toHaveBeenCalledWith("3");
+  });
+
+  it("opens the client's menu from every picker under a map that lends only the menu", () => {
+    const openMenu = vi.fn();
+    const ui: HostUiPort = { choice: { openMenu, ActionMenu: "div", ActionMenuItem: "button" } };
+    const port: ShSettingsPort = {
+      get: () => ({}),
+      set: () => ({ status: "ok" }),
+      subscribe: () => () => {},
+    };
+    const declaration = {
+      sections: [
+        {
+          id: "look",
+          label: "Look",
+          fields: [
+            {
+              id: "mode",
+              type: "select" as const,
+              label: "Mode",
+              default: "a",
+              options: [
+                { value: "a", label: "A" },
+                { value: "b", label: "B" },
+              ],
+            },
+          ],
+        },
+      ],
+    };
+    const { container } = render(
+      withProvider(
+        <>
+          <Row />
+          <ShDropdownChip options={OPTIONS} value="3" onChange={() => {}} menuTitle="Notes" />
+          <ShDropdownBox options={OPTIONS} value="3" onChange={() => {}} menuTitle="Notes" />
+          <ShDeclaredSettings declaration={declaration} port={port} />
+        </>,
+        ui,
+      ),
+    );
+    for (const trigger of container.querySelectorAll("[aria-haspopup]")) click(trigger);
+    expect(openMenu).toHaveBeenCalledTimes(4);
+    expect(container.querySelector("[role='listbox']")).toBeNull();
   });
 
   it("gives a caller's own trigger the same behavior through the hook", () => {

@@ -6,11 +6,15 @@ import { ShField, useTextFocus } from "./field";
 interface TextFieldBase {
   /** Id of the input; the description gets `<id>-desc`. */
   id: string;
+  /** The text in the field. */
   value: string;
+  /** Each edit, with the whole new text. */
   onChange: (value: string) => void;
   /** Enter in the field. */
   onSubmit?: (value: string) => void;
+  /** Shown faded while the field is empty. */
   placeholder?: string;
+  /** `url` asks the keyboard for an address; `text` by default. @default "text" */
   type?: "text" | "url";
   /** The box takes the focus once, when it mounts. */
   autoFocus?: boolean;
@@ -22,17 +26,34 @@ interface TextFieldBase {
  *  by `label` and as wide as `width` (px). */
 export type ShTextFieldProps = TextFieldBase &
   (
-    | { inline?: false; label: ReactNode; description?: ReactNode }
-    | { inline: true; label: string; width?: number }
+    | {
+        /** The box alone, without the field's label line. */
+        inline?: false;
+        /** The field's label, above the box; with `inline`, the box's accessible name. */
+        label: ReactNode;
+        /** A line under the label, read with the box. */
+        description?: ReactNode;
+      }
+    | {
+        inline: true;
+        label: string;
+        /** The box's width in px; its content's width by default. */
+        width?: number;
+      }
   );
 
 /** A text input whose box is a focus stop; activating the box puts the caret in the input. */
 export function ShTextField(p: ShTextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input, p.disabled);
+  const submit = () => p.onSubmit?.(p.value);
+  const stop = useTextFocus(
+    input,
+    { value: p.value, onText: p.onChange, onEnter: submit },
+    p.disabled,
+  );
   const focusRef = useShFocusAtMount(p.autoFocus);
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") p.onSubmit?.(p.value);
+    if (e.key === "Enter") submit();
   };
   const description = p.inline ? undefined : p.description;
   const box = (

@@ -6,7 +6,14 @@ import type { ShBadgeKind } from "../kernel";
  * badge label and `title` names the extension.
  */
 export type ShBadgeProps =
-  | { kind: Exclude<ShBadgeKind, "extension">; label: ReactNode; title?: string }
+  | {
+      /** The level or trust the badge stands for; it picks the color. */
+      kind: Exclude<ShBadgeKind, "extension">;
+      /** The badge's text. */
+      label: ReactNode;
+      /** A longer text shown on hover. */
+      title?: string;
+    }
   | { kind: "extension"; label: ReactNode; title: string };
 
 /** The standard's compatibility level or trust badge of a package, as a catalog shows it. */

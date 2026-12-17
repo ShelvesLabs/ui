@@ -6,17 +6,23 @@ import { CopyView, useCopy } from "./copy-button";
 import type { ShCopy, ShCopyTexts } from "./copy-button";
 
 type Copying =
-  | { copy?: undefined; texts?: undefined }
-  /** The copy button in the head, and `SECONDARY` on the body; `texts.copy` is its footer text. */
-  | { copy: ShCopy; texts: ShCopyTexts };
+  | {
+      /** Puts the code on the clipboard; the copy button in the head, `SECONDARY` on the body. */
+      copy: ShCopy;
+      /** The copy button's texts; `texts.copy` is its footer text. */
+      texts: ShCopyTexts;
+    }
+  | { copy?: undefined; texts?: undefined };
 
+/** Props of {@link ShCodeBlock}: the code, an optional title and the copy button's pieces, which come together or not at all. */
 export type ShCodeBlockProps = Copying & {
+  /** The code shown, as written. */
   code: string;
   /** A file name or a language, in the head; the block's name. */
   title?: string;
   /** The block's name when it has no title. */
   label?: string;
-  /** Lines shown before the body scrolls; 12 by default. */
+  /** Lines shown before the body scrolls; 12 by default. @default 12 */
   lines?: number;
   /** Long lines wrap instead of scrolling sideways. */
   wrap?: boolean;
@@ -65,7 +71,12 @@ function lineOf(body: HTMLElement): number {
   return Number.parseFloat(style?.lineHeight ?? "") || 20;
 }
 
-/** Code or a configuration as written, which the D-pad scrolls when it does not fit. */
+/**
+ * Code or a configuration as written, which the D-pad scrolls when it does not fit.
+ *
+ * @example
+ * <ShCodeBlock title="config.json" code={json} copy={host.copyText} texts={{ copy: "Copy", done: "Copied", failed: "Could not copy" }} />
+ */
 export function ShCodeBlock(p: ShCodeBlockProps) {
   const body = useRef<HTMLElement>(null);
   const overflows = useOverflows(body);

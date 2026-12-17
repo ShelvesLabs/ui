@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { ShFocusable } from "../focus";
 import { ShTextField } from "../controls";
 
+/** A swatch of {@link ShColorChoice}. */
 export interface ShColor {
   /** A CSS color; reported as given. */
   value: string;
@@ -10,11 +11,15 @@ export interface ShColor {
   name: string;
 }
 
+/** Props of {@link ShColorChoice}. */
 export interface ShColorChoiceProps {
   /** Accessible name of the group. */
   label: string;
+  /** The swatches, in order. */
   colors: ReadonlyArray<ShColor>;
+  /** The chosen color, compared with a swatch's `value` as written. */
   value: string;
+  /** Gets a swatch's `value`, or the hex color typed in the custom field. */
   onChange: (value: string) => void;
   /** Adds a last stop with a text field for a hex color, named by this text. */
   customLabel?: string;

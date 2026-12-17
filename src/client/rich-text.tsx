@@ -60,6 +60,7 @@ function Block(p: { block: ShNotesBlock }) {
   );
 }
 
+/** Props of {@link RichText}. */
 export interface RichTextProps {
   /** The blocks the notes reader gives. */
   blocks: readonly ShNotesBlock[];

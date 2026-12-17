@@ -2,6 +2,7 @@ import { useId, useState } from "react";
 import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShHelpTip}. */
 export interface ShHelpTipProps {
   /** Accessible name of the button ("About sync"). */
   label: string;

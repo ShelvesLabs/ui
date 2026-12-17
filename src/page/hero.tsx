@@ -9,13 +9,19 @@ function artStyle(art?: string, iconBg?: string): CSSProperties | undefined {
   return Object.keys(style).length > 0 ? (style as CSSProperties) : undefined;
 }
 
+/** Props of {@link ShHero}. */
 export interface ShHeroProps {
+  /** The page's title. */
   title: ReactNode;
+  /** The large icon in the tile; without it no tile is drawn. */
   icon?: ReactNode;
+  /** Icon tile background (a CSS color or gradient). */
   iconBg?: string;
   /** A line of meta under the title (author, source, license). */
   meta?: ReactNode;
+  /** Chips under the meta line. */
   tags?: ReactNode;
+  /** Art behind the band (a CSS image such as `url(...)` or a gradient). */
   art?: string;
   /** The caller's group of actions at the end, one D-pad row. */
   aside?: ReactNode;
@@ -41,10 +47,13 @@ export function ShHero(p: ShHeroProps) {
   );
 }
 
+/** Props of {@link ShIdentity}. */
 export interface ShIdentityProps {
+  /** The icon in the tile; without it no tile is drawn. */
   icon?: ReactNode;
   /** Icon tile background (CSS color or gradient). */
   iconBg?: string;
+  /** The item's name. */
   title: ReactNode;
   /** A line under the name ("1.2.0 · Example Studio"). */
   meta?: ReactNode;

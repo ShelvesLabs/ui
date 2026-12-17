@@ -2,6 +2,7 @@
 // plugin at boot. A module builds contexts, memoized components and constant elements while it is
 // evaluated, before any React is known, so each of those is made on the host's React at its
 // first use.
+import { bindHostReactDom } from "./dom-binding";
 
 type HostReact = Record<string, unknown> & {
   createElement(type: unknown, ...rest: unknown[]): unknown;
@@ -42,9 +43,12 @@ let describedAny = false;
 // The parent of the class bases until a React is bound.
 class Unbound {}
 
+/** The host's `Component`, the base of class components; its parent is set when {@link bindHostReact} runs. */
 export class Component extends Unbound {}
+/** The host's `PureComponent`; its parent is set when {@link bindHostReact} runs. */
 export class PureComponent extends Unbound {}
 
+/** The host React's version string; empty until {@link bindHostReact} runs. */
 export let version = "";
 
 function reparent(base: object, parent: unknown): void {
@@ -53,17 +57,24 @@ function reparent(base: object, parent: unknown): void {
   Object.setPrototypeOf((base as { prototype: object }).prototype, real.prototype);
 }
 
+const objectOr = <T>(value: unknown): T | null =>
+  value && typeof value === "object" ? (value as T) : null;
+
 /**
  * Binds the React the host gives the plugin, and its JSX runtime when the host has one; call it
- * first thing at boot.
+ * first thing at boot. Outside a host, bind the client's React as soon as the plugin has it. The
+ * same React and JSX runtime bound again change nothing; anything else, `null` included, starts
+ * over, and drops the bound ReactDOM.
  */
 export function bindHostReact(react: unknown, jsx?: unknown): void {
-  const React = react && typeof react === "object" ? (react as HostReact) : null;
-  bound = React && {
-    React,
-    jsx: jsx && typeof jsx === "object" ? (jsx as JsxRuntime) : null,
-    made: new WeakMap(),
-  };
+  const React = objectOr<HostReact>(react);
+  const runtime = objectOr<JsxRuntime>(jsx);
+  // Each part of a plugin may bind at its own start: the same React and JSX runtime keep the
+  // contexts and components already made on them, which trees already drawn hold.
+  if (bound?.React === React && bound.jsx === runtime) return;
+  bound = React && { React, jsx: runtime, made: new WeakMap() };
+  // A ReactDOM belongs to the React it was bound with.
+  bindHostReactDom(null);
   // A class declared while its module was evaluated extends these bases; `super` and the
   // prototype chain reach React's own classes from the binding on.
   reparent(Component, React?.Component);
@@ -180,25 +191,39 @@ const factory =
     return { [DESCRIBED]: name, args };
   };
 
+/** The host's `createElement`. An element made before {@link bindHostReact} runs is rebuilt on the host's React when it is first used. */
 export const createElement = factory("createElement");
+/** The host's JSX runtime `jsx`, bound by {@link bindHostReact}; falls back to `createElement` when the host gives no runtime. */
 export const jsx = factory("jsx");
+/** The host's JSX runtime `jsxs`, bound by {@link bindHostReact}; falls back to `createElement` when the host gives no runtime. */
 export const jsxs = factory("jsxs");
 
 const later = (name: string): unknown => ({ [LATER]: "member", name, args: [] });
 
+/** The fragment type, shared with the host's React. */
 export const Fragment: symbol = Symbol.for("react.fragment");
+/** The host's `Suspense`, bound by {@link bindHostReact}. */
 export const Suspense = later("Suspense");
+/** The host's `StrictMode`, bound by {@link bindHostReact}. */
 export const StrictMode = later("StrictMode");
+/** The host's `Profiler`, bound by {@link bindHostReact}. */
 export const Profiler = later("Profiler");
 
+/** The host's `cloneElement`, bound by {@link bindHostReact}. */
 export const cloneElement = (given: unknown, props?: unknown, ...children: unknown[]): unknown =>
   call("cloneElement")(ready(given), readyProps(props), ...children.map(ready));
+/** The host's `isValidElement`, bound by {@link bindHostReact}. */
 export const isValidElement = call("isValidElement");
+/** Makes a ref object, `{ current: null }`, without needing the host. */
 export const createRef = (): { current: unknown } => ({ current: null });
 
+/** The host's `createContext`, bound by {@link bindHostReact}. */
 export const createContext = builder("createContext", ["Provider", "Consumer"]);
+/** The host's `memo`, bound by {@link bindHostReact}. */
 export const memo = builder("memo");
+/** The host's `forwardRef`, bound by {@link bindHostReact}. */
 export const forwardRef = builder("forwardRef");
+/** The host's `lazy`, bound by {@link bindHostReact}. */
 export const lazy = builder("lazy");
 
 const childrenCall =
@@ -206,6 +231,7 @@ const childrenCall =
   (...args: unknown[]): unknown =>
     (member("Children") as Record<string, (...a: unknown[]) => unknown>)[name](...args);
 
+/** The host's `Children` helpers (`map`, `forEach`, `count`, `toArray`, `only`), bound by {@link bindHostReact}. */
 export const Children = {
   map: childrenCall("map"),
   forEach: childrenCall("forEach"),
@@ -214,22 +240,41 @@ export const Children = {
   only: childrenCall("only"),
 };
 
+/** The host's `use`, bound by {@link bindHostReact}. */
 export const use = (usable: unknown): unknown => call("use")(hostValue(usable));
+/** The host's `useContext`, bound by {@link bindHostReact}. */
 export const useContext = (context: unknown): unknown => call("useContext")(hostValue(context));
+/** The host's `useActionState`, bound by {@link bindHostReact}. */
 export const useActionState = call("useActionState");
+/** The host's `useCallback`, bound by {@link bindHostReact}. */
 export const useCallback = call("useCallback");
+/** The host's `useDebugValue`, bound by {@link bindHostReact}. */
 export const useDebugValue = call("useDebugValue");
+/** The host's `useDeferredValue`, bound by {@link bindHostReact}. */
 export const useDeferredValue = call("useDeferredValue");
+/** The host's `useEffect`, bound by {@link bindHostReact}. */
 export const useEffect = call("useEffect");
+/** The host's `useId`, bound by {@link bindHostReact}. */
 export const useId = call("useId");
+/** The host's `useImperativeHandle`, bound by {@link bindHostReact}. */
 export const useImperativeHandle = call("useImperativeHandle");
+/** The host's `useInsertionEffect`, bound by {@link bindHostReact}. */
 export const useInsertionEffect = call("useInsertionEffect");
+/** The host's `useLayoutEffect`, bound by {@link bindHostReact}. */
 export const useLayoutEffect = call("useLayoutEffect");
+/** The host's `useMemo`, bound by {@link bindHostReact}. */
 export const useMemo = call("useMemo");
+/** The host's `useOptimistic`, bound by {@link bindHostReact}. */
 export const useOptimistic = call("useOptimistic");
+/** The host's `useReducer`, bound by {@link bindHostReact}. */
 export const useReducer = call("useReducer");
+/** The host's `useRef`, bound by {@link bindHostReact}. */
 export const useRef = call("useRef");
+/** The host's `useState`, bound by {@link bindHostReact}. */
 export const useState = call("useState");
+/** The host's `useSyncExternalStore`, bound by {@link bindHostReact}. */
 export const useSyncExternalStore = call("useSyncExternalStore");
+/** The host's `useTransition`, bound by {@link bindHostReact}. */
 export const useTransition = call("useTransition");
+/** The host's `startTransition`, bound by {@link bindHostReact}. */
 export const startTransition = call("startTransition");

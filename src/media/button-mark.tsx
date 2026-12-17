@@ -2,7 +2,9 @@ import { Fragment } from "react";
 import { BUTTON_MARKS } from "../kernel";
 import type { ShMarkButton } from "../kernel";
 
+/** Props of {@link ShButtonMark}. */
 export interface ShButtonMarkProps {
+  /** Which controller button to draw. */
   button: ShMarkButton;
   /** Accessible name; without it the mark is hidden, as the text beside it says it. */
   label?: string;
@@ -26,13 +28,28 @@ export function ShButtonMark(p: ShButtonMarkProps) {
 }
 
 /** A keyboard key with the caller's text. */
-export function ShKey(p: { children: string }) {
+export function ShKey(p: {
+  /** The key's name as printed on it ("Esc"). */
+  children: string;
+}) {
   return <kbd className="sh-key">{p.children}</kbd>;
 }
 
 /** One part of a combination: a controller button or a keyboard key, pressed twice in a row when
  *  `twice` says so. */
-export type ShComboKey = ({ button: ShMarkButton } | { key: string }) & { twice?: boolean };
+export type ShComboKey = (
+  | {
+      /** A controller button. */
+      button: ShMarkButton;
+    }
+  | {
+      /** A keyboard key's name ("Ctrl"). */
+      key: string;
+    }
+) & {
+  /** Pressed twice in a row. */
+  twice?: boolean;
+};
 
 function ComboPart(p: { part: ShComboKey }) {
   const { part } = p;
@@ -44,7 +61,9 @@ function ComboPart(p: { part: ShComboKey }) {
   );
 }
 
+/** Props of {@link ShKeyCombo}. */
 export interface ShKeyComboProps {
+  /** The parts in press order; each is a key or a controller button, and may repeat (`twice`). */
   keys: ReadonlyArray<ShComboKey>;
   /** The name of the whole ("Steam and A"); without it the combination is hidden. */
   label?: string;

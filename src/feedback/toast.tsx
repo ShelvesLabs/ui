@@ -2,6 +2,7 @@ import type { CSSProperties, ReactNode } from "react";
 import { cx } from "../kernel";
 import { IconTile, hasText } from "./sender-tile";
 
+/** Props of {@link ShToast}. */
 export interface ShToastProps {
   /** The sender's icon. */
   icon: ReactNode;
@@ -9,6 +10,7 @@ export interface ShToastProps {
   iconBg?: string;
   /** The sender's name; the heading when there is no title. */
   sender: ReactNode;
+  /** The heading on one line; without text, the sender's name. */
   title?: ReactNode;
   /** Shown on at most three lines. */
   body: ReactNode;
@@ -33,15 +35,26 @@ export function ShToast(p: ShToastProps) {
   );
 }
 
+/** Props of {@link ShToastStack}. */
 export interface ShToastStackProps {
   /** Toasts, oldest first: the last one sits at the stack's bottom edge. */
   children?: ReactNode;
   /** The caller places the stack (where the client shows its toasts). */
   className?: string;
+  /** Inline style, usually the stack's position. */
   style?: CSSProperties;
 }
 
-/** The column of toasts on screen, a polite live region that takes no focus or pointer. */
+/**
+ * The column of toasts on screen, a polite live region that takes no focus or pointer.
+ *
+ * @example
+ * ```tsx
+ * <ShToastStack style={{ position: "fixed", right: 16, bottom: 16 }}>
+ *   <ShToast icon={<ShIcon name="bell" />} sender="My Plugin" body="Sync finished." />
+ * </ShToastStack>
+ * ```
+ */
 export function ShToastStack(p: ShToastStackProps) {
   return (
     <div className={cx("sh-toast-stack", p.className)} style={p.style} aria-live="polite">

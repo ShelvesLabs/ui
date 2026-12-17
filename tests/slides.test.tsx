@@ -74,6 +74,14 @@ describe("Slides", () => {
     expect(container.textContent).toBe("");
   });
 
+  it("sizes a row of dots by its dots and the gaps between them, never by the gaps alone", () => {
+    const base = readCss("base.css");
+    const px = (rule: RegExp) => Number(base.match(rule)?.[1]);
+    const dot = px(/="dots"\] \.sh-slide-strip__part \{ (?:[^}]*; )?width: (\d+)px/);
+    const gap = px(/="dots"\] \{ (?:[^}]*; )?gap: (\d+)px/);
+    expect(9 * dot + 8 * gap).toBe(136);
+  });
+
   it("moves with the arrows and Enter in the fallback, and lets the press go at either end", () => {
     const onCancel = vi.fn();
     const listeners = recordListeners();
@@ -194,6 +202,42 @@ describe("Slides", () => {
     expect(onIndexChange.mock.calls).toEqual([[2], [0], [2], [2]]);
     (props.onOptionsButton as () => void)();
     expect(onOptions).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives the caller's presses the first say, the slides moving only by what it leaves", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onIndexChange = vi.fn();
+    const onPress = vi.fn((p: library.ShPress) => ["BUMPER_LEFT", "DIR_LEFT"].includes(p.button));
+    render(
+      withProvider(
+        <ShSlides
+          count={3}
+          index={1}
+          onIndexChange={onIndexChange}
+          label="Your year"
+          positionText="2 of 3"
+          onPress={onPress}
+        >
+          x
+        </ShSlides>,
+        { focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES } },
+      ),
+    );
+    const props = calls.find((c) =>
+      String(c.className).split(" ").includes("sh-slides"),
+    ) as Recorded;
+    const down = props.onButtonDown as Handler;
+    expect(down(press(BUTTON_CODES.BUMPER_LEFT).event)).toBe(true);
+    expect(down(press(BUTTON_CODES.BUMPER_RIGHT).event)).toBe(true);
+    expect(down(press(BUTTON_CODES.TRIGGER_LEFT).event)).toBe(false);
+    expect(down(press(BUTTON_CODES.DIR_LEFT).event)).toBe(true);
+    expect(onPress.mock.calls.map(([p]) => p.button)).toEqual([
+      "BUMPER_LEFT",
+      "BUMPER_RIGHT",
+      "TRIGGER_LEFT",
+      "DIR_LEFT",
+    ]);
+    expect(onIndexChange.mock.calls).toEqual([[2]]);
   });
 
   it("reaches the top line by up and comes back by down, the slide left as it is", () => {

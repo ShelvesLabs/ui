@@ -17,6 +17,7 @@ import type { ShContextValue } from "./context";
 /** Whether the element is a root the library draws, a provider's or a dialog's. */
 export const isShRoot = (element: Element): boolean => element.hasAttribute("data-sh-plugin");
 
+/** Props of {@link ShProvider}. */
 export interface ShProviderProps {
   /** Sets `data-sh-plugin` on the root; every library rule is scoped under it. */
   pluginId: string;
@@ -37,8 +38,11 @@ export interface ShProviderProps {
   /** CSS text held in the root's own document: one element per text, shared by the roots that pass
    *  it, removed with the last of them. Inherited when omitted, also by the dialogs it opens. */
   css?: string;
+  /** Added to the root element. */
   className?: string;
+  /** Inline style of the root element. */
   style?: CSSProperties;
+  /** The plugin's panel, drawn inside the root. */
   children?: ReactNode;
 }
 

@@ -9,21 +9,27 @@ import { ShModal } from "../dialogs";
 import { addMonths, dayFormat, dayOf, monthOf, sameMonth, textOf, today, weekdayOf } from "./date";
 import { useOpening } from "./opening";
 
+/** The texts of a date picker; the library has none of its own. */
 export interface ShDatePickerTexts {
   /** Names and footer texts of the month before and the month after. */
   previous: string;
+  /** Name of the button for the month after. */
   next: string;
   /** Footer text of A on the days. */
   choose?: string;
 }
 
+/** Props of {@link ShDatePicker}. */
 export interface ShDatePickerProps {
   /** A `YYYY-MM-DD` date, or none. */
   value?: string;
+  /** Runs with the chosen `YYYY-MM-DD` date. */
   onChange: (date: string) => void;
+  /** The picker's accessible names and footer texts. */
   texts: ShDatePickerTexts;
   /** The earliest and the latest date that can be chosen. */
   min?: string;
+  /** The latest date that can be chosen, `YYYY-MM-DD`. */
   max?: string;
   /** Language tag for the month and weekday names; the default language otherwise. */
   locale?: string;
@@ -155,10 +161,14 @@ export function ShDatePicker(p: ShDatePickerProps) {
   );
 }
 
+/** Props of {@link ShDateRow}. */
 export interface ShDateRowProps
   extends Omit<ShDatePickerProps, "texts" | "autoFocus" | "onCancel"> {
+  /** The setting's name. */
   label: ReactNode;
+  /** A line under the name. */
   description?: ReactNode;
+  /** An icon at the row's start. */
   icon?: ReactNode;
   /** The dialog's title. */
   title: string;
@@ -166,7 +176,9 @@ export interface ShDateRowProps
   texts: ShDatePickerTexts & { none: string; cancel: string; clear?: string };
   /** Reports no date, by `SECONDARY` on the row. */
   onClear?: () => void;
+  /** Indent level of the row, in steps; none by default. */
   indent?: number;
+  /** Dims the row and ignores activation. */
   disabled?: boolean;
 }
 
@@ -209,7 +221,18 @@ function DateChoosing(p: Choosing & { close?: () => void; inPlace?: boolean }) {
   );
 }
 
-/** A row with the date at its end; activation opens the date picker, and a choice reports it. */
+/**
+ * A row with the date at its end; activation opens the date picker, and a choice reports it.
+ *
+ * @example
+ * <ShDateRow
+ *   label="Starts on"
+ *   title="Start date"
+ *   value={start}
+ *   onChange={setStart}
+ *   texts={{ previous: "Previous month", next: "Next month", none: "No date", cancel: "Cancel" }}
+ * />
+ */
 export function ShDateRow(p: ShDateRowProps) {
   const { label, description, icon, indent, disabled, ...choosing } = p;
   const opening = useOpening();

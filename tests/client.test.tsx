@@ -37,8 +37,13 @@ type Families = Exclude<
   "revisions" | "reportFailure" | "reportFallback" | "look" | "keyboard"
 >;
 
+// The menu members a host may lend beyond the contract's table.
+type Beyond = "ActionMenuBranch" | "ActionMenuLine";
+
 // Every member of the port with its kind; the type keeps the list in step with the port.
-const PORT: { [F in Families]-?: Record<keyof NonNullable<HostUiPort[F]>, Kind> } = {
+const PORT: {
+  [F in Families]-?: Record<Exclude<keyof NonNullable<HostUiPort[F]>, Beyond>, Kind>;
+} = {
   focus: { FocusTarget: "component", moveTo: "helper", buttonCodes: "data" },
   dialogs: { open: "helper", DialogFrame: "component", ConfirmPrompt: "component" },
   choice: {

@@ -15,19 +15,21 @@ pointer mode enlarges targets to 44 px.
 ## Install
 
 ```sh
-npm install @shelveslabs/ui   # or: pnpm add @shelveslabs/ui
+pnpm add @shelveslabs/ui@next   # or: npm install @shelveslabs/ui@next
 ```
 
-React 18 or newer is an optional peer dependency, provided by the host.
+This is a pre-release, so it installs from the `next` tag. React 18 or newer is an optional peer
+dependency, provided by the host.
 
 | Entry | What it is |
 |---|---|
 | `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
-| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, pages, tiles, shelves, media cards, feedback with toasts and the notification centre, button marks, keys and art |
+| `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, the side column and its list and detail, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
-| `@shelveslabs/ui/people` | Avatars, person rows and lists, from the plugin's own data |
+| `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |
+| `@shelveslabs/ui/conversations` | Conversation lists, messages, the field to write in and the open conversations' tabs, from the plugin's own data |
 | `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
 | `@shelveslabs/ui/code` | A code block the D-pad scrolls, and a copy button that copies through the function the plugin passes |
 | `@shelveslabs/ui/slides` | Slides shown one at a time with the strip of where they are, moved by the D-pad, the bumpers, A and a pointer; the figures they show and the preview of a picture made from one |
@@ -35,6 +37,10 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/table` | A table of a few columns, each row a focus stop, and the steps through pages with L1 and R1 |
 | `@shelveslabs/ui/gallery` | A carousel of items a page at a time with page dots and L1 and R1, and an image viewer that zooms and pans |
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
+| `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
+| `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
+| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
+| `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
@@ -69,6 +75,34 @@ call `ensureStyles(document, libraryCss)` from `@shelveslabs/ui/vanilla` without
 roots, and the dialogs a root opens on the host's modal stack, hold the same stylesheet in the
 document they are drawn in.
 
+## Declared settings
+
+A plugin that lists its settings in its manifest gets them drawn by `ShDeclaredSettings`: sections,
+labels and rows for each field type. A field with `shownWhen` is drawn only while another field holds
+one of the values it names (or every one of several conditions does), so a setting that means nothing in one mode stays
+out of the way. The field's default counts while nothing is stored.
+
+```ts
+const settings = {
+  sections: [
+    {
+      id: "sync",
+      label: "Sync",
+      fields: [
+        { id: "mode", type: "select", label: "Mode", default: "auto",
+          options: [{ value: "auto", label: "Automatic" }, { value: "manual", label: "Manual" }] },
+        { id: "interval", type: "slider", label: "Interval", default: 10, min: 1, max: 60,
+          shownWhen: { field: "mode", is: ["auto"] } },
+      ],
+    },
+  ],
+};
+```
+
+A caller that draws the settings itself uses `useShShownSections(declaration, port)` for the
+sections with their visible fields, or `useShHiddenSettings(declaration, port)` for the ids of the
+fields to leave out; both redraw when a stored value changes.
+
 ## Looks and corners
 
 `look="own"` on `ShProvider`, or `data-sh-look="own"` on any element, draws the pieces as the
@@ -89,8 +123,107 @@ corners follow the track's, less the inset, and a tab or a dropdown box takes th
 theme that wants pills sets `--sh-seg-opt-radius`, `--sh-tab-radius` or `--sh-pick-radius` to
 `var(--sh-radius-pill)`.
 
-A host that knows the user's theme rounds its corners sets `--sh-corner` on a document's root, and
-every radius token follows it; marks of a state and pills keep their shape.
+In the client look the library's own pieces (boxes, lists, fields, chips, dialogs, cards) round
+their corners as little as the client's buttons and rows, 2 px. A host that knows the user's theme
+rounds its corners sets `--sh-corner` on a document's root, and every radius token follows it;
+marks of a state and pills keep their shape. The own look keeps its larger corners unless a theme
+sets `--sh-corner`.
+
+The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 and 42 px). Pages
+leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
+hides the bars sets both to `0px`, and the dialogs then use the whole window.
+
+## Text that does not fit
+
+A name in a list stays on one line, cut with an ellipsis. Put it in `ShScrollingText`, from
+`@shelveslabs/ui/scrolling-text`, and it moves to show the rest while its row or card has the
+focus: after a moment at the start, at a steady speed to the end, a moment there, and back. It
+stops and goes back to the start when the focus leaves, and stays still under reduced motion. It
+goes wherever the library takes a text: a row's label or description, a result row's title, a
+media card's title or caption, a reorder list's labels.
+
+```tsx
+import { ShScrollingText } from "@shelveslabs/ui/scrolling-text";
+
+<ShRow label={<ShScrollingText>{game.name}</ShScrollingText>} onActivate={open} />
+<ShMediaCard title={<ShScrollingText>{game.name}</ShScrollingText>} label={game.name} size="wide" />
+```
+
+A media card names itself from a plain-text title, so with this one it takes `label`.
+
+## Sections that stay as the user left them
+
+`ShKeptSection` is a collapsible section that opens as the user last left it. Its state is kept by
+id in a memory the plugin makes once, over the place it chooses: its storage on the device, its
+settings, or nothing, so it lasts until the plugin stops. The memory reads the place once; a
+section opened or closed before that read arrives keeps the user's choice.
+
+```tsx
+const sections = createShSectionMemory({
+  get: (key) => storage.read(key),
+  set: (key, value) => storage.write(key, value),
+});
+
+<ShKeptSection id="tools" memory={sections} title="Tools" defaultOpen={false}>
+  <ShActionGroup fill actions={tools} />
+</ShKeptSection>
+```
+
+`ShActionGroup` draws icon buttons in one horizontal group: square by default, sharing the width
+as a toolbar with `fill`, smaller at the end of a row with `compact`, round in a page header.
+
+## A column beside the panel
+
+`ShSidecarColumn` draws a column in a space the plugin gives, a box that can move, resize or go, and
+follows it. It draws in place, inside the Quick Access panel's page, fixed to the box: in its
+window's pixels, or an ancestor's when one holds fixed boxes, as one with a transform or
+`contain: layout` does. That is where the client's navigation hears the D-pad and its shortcuts:
+drawn through a `portal` into the body of the space's document, the column gets neither, so the
+portal is only for a box in another document. Left and right lead out by default; up and down stop
+at the column's ends.
+
+```tsx
+<ShSidecarColumn space={space} label="Crew" onClose={close} exits={["right"]} onLeave={toPanel}>
+  <ShSidecarPanel tabs={tabs} inset>{rows}</ShSidecarPanel>
+</ShSidecarColumn>
+```
+
+The panel's body is one vertical group. `inset` keeps content that has no side inset of its own,
+such as rows made for a Quick Access section, a row's inset from the edges.
+
+A plugin that fills an element of its own gives `elementSpace(element)`: the element's size,
+followed as it changes. The element holds the column's fixed box, as one with `contain: layout`
+does.
+
+The card layer of `@shelveslabs/ui/card-layer` is such a column for cards that only show until
+the focus is sent to them. Their widths follow the interface's text size and never pass the space.
+Their sizes and colours are the `--sh-layer-*` tokens; a plugin whose look changes on an element
+below its root sets them on that element.
+
+```tsx
+const space = elementSpace(root);
+
+<ShCardLayer space={space} label="Suggestions" back={["right"]} entry={cards}>
+  <ShCardArrangement layout="stack">{list}</ShCardArrangement>
+</ShCardLayer>
+```
+
+## Over a whole screen
+
+Where a plugin draws a layer over a screen that the client's navigation does not reach, the pieces
+of `@shelveslabs/ui/overlays` move the focus themselves. `ShSideNav` is a column at the screen's
+edge: up and down go through its items and wrap at the ends, it opens on the item it is given, and
+B, the direction away from its edge or a pointer outside it close it. `ShOverlaySearch` is a field
+with its results under it: it searches on Enter, or by itself a while after the last change, and
+up and down go between the field and the results.
+
+```tsx
+import { ShOverlaySearch, ShSideNav } from "@shelveslabs/ui/overlays";
+
+<ShSideNav label="Shelves" items={rows} current={here} onPick={go} onClose={close} />
+<ShOverlaySearch label="Search" value={text} onChange={setText} searchAfter={2000} minLength={3}
+  onSearch={search} results={matches} onPick={open} resultsLabel="Results" onClose={close} />
+```
 
 ## A mark on a tab
 
@@ -163,6 +296,28 @@ made on the host's React at their first use. Two limits: an element built that e
 child or a prop of a later element, not as a component's whole return value, and a `memo` or
 `forwardRef` component built that early must be drawn through JSX, not handed to the host as it is.
 
+Without a host, alias the same way and bind the client's React as soon as the plugin has it.
+Each part of a plugin may bind at its own start: a second call with the same React and JSX
+runtime keeps what was made on them, while anything else, or `null`, starts over.
+
+When the host passes no React, `bindClientReact(client)` binds the React and ReactDOM the plugin
+was given, as `{ react(), dom() }`. `createHostRoot(container)` makes a root of its own, or answers
+`undefined` where the ReactDOM given has no `createRoot`; there, draw with
+`createPortal(children, container)` from a tree already on screen:
+
+```tsx
+import { bindClientReact, createHostRoot, createPortal } from "@shelveslabs/ui/host-react";
+
+// Answers the component to draw inside a tree already on screen when no root of its own is made.
+export function mount(client, place) {
+  if (!bindClientReact(client)) return null;
+  const root = createHostRoot(place);
+  if (!root) return () => createPortal(<Panel />, place);
+  root.render(<Panel />);
+  return null;
+}
+```
+
 ## Theming
 
 Tokens are declared under `:where(:root)` and every rule is scoped under
@@ -212,5 +367,4 @@ the origin of each icon and the license texts. Every built JS file starts with a
 that points to that file, so a bundle that embeds the library must ship the notices too.
 
 More in the JSDoc of each export, the headers of `css/tokens.css` and `css/base.css`, and
-[UI and settings](https://shelveslabs.github.io/developers/new-plugin/ui-and-settings/) on the
-organization's site.
+the [reference](https://shelveslabs.github.io/ui/).

@@ -8,8 +8,11 @@ import type { ShComboKey } from "../media";
 import { useDialogClose, useSh } from "../provider";
 import { useFramed } from "./modal";
 
+/** Props of {@link ShComboDialog}. */
 export interface ShComboDialogProps {
+  /** The dialog's heading. */
   title: ReactNode;
+  /** A line telling what to press. */
   hint?: ReactNode;
   /** The most parts a combination takes; three by default. */
   maxKeys?: number;
@@ -17,6 +20,7 @@ export interface ShComboDialogProps {
   onDone: (combo: ShComboKey[]) => void;
   /** B pressed and released alone, or the cancel button. */
   onCancel: () => void;
+  /** Text of the cancel button. */
   cancelLabel: string;
   /** Passed by the host's modal stack; called after either outcome. */
   closeModal?: () => void;

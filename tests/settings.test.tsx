@@ -1,7 +1,12 @@
 import { act } from "react";
 import type { ReactElement, ReactNode } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { ShDeclaredSetting, ShDeclaredSettings, pickLocalizedText } from "../src";
+import {
+  ShDeclaredSetting,
+  ShDeclaredSettings,
+  pickLocalizedText,
+  useShShownSections,
+} from "../src";
 import type {
   HostUiPort,
   ShDeclaredField,
@@ -272,6 +277,69 @@ describe("Declared settings", () => {
     expect(
       container.querySelectorAll(".sh-section")[1]?.querySelectorAll("[data-sh-setting]"),
     ).toHaveLength(2);
+  });
+
+  it("leaves out a field while its condition does not hold, and draws it once it does", () => {
+    const sized = { ...select, shownWhen: { field: "notes.enabled", is: [true] } };
+    const declaration: ShSettingsDeclaration = {
+      sections: [{ id: "general", label: "General", fields: [toggle, sized] }],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(<ShDeclaredSettings declaration={declaration} port={rec.port} />);
+    const drawn = () =>
+      Array.from(container.querySelectorAll("[data-sh-setting]"), (e) =>
+        e.getAttribute("data-sh-setting"),
+      );
+    expect(drawn()).toEqual(["notes.enabled"]);
+    rec.change("notes.enabled", true);
+    expect(drawn()).toEqual(["notes.enabled", "notes.size"]);
+    rec.change("notes.size", 5);
+    expect(drawn()).toEqual(["notes.enabled", "notes.size"]);
+  });
+
+  it("draws a field only while every one of its conditions holds, and a section only with a field", () => {
+    const sized = {
+      ...select,
+      shownWhen: [
+        { field: "notes.enabled", is: [true] },
+        { field: "notes.title", is: ["", "Mine"] },
+      ],
+    };
+    const declaration: ShSettingsDeclaration = {
+      sections: [
+        { id: "general", label: "General", fields: [toggle, text] },
+        { id: "size", label: "Size", fields: [sized] },
+      ],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(<ShDeclaredSettings declaration={declaration} port={rec.port} />);
+    const sections = () => container.querySelectorAll(".sh-section").length;
+    expect(sections()).toBe(1);
+    rec.change("notes.enabled", true);
+    expect(sections()).toBe(2);
+    rec.change("notes.title", "Other");
+    expect(sections()).toBe(1);
+    rec.change("notes.title", "Mine");
+    expect(container.querySelector('[data-sh-setting="notes.size"]')).not.toBeNull();
+  });
+
+  it("gives a caller that draws the sections itself the ones with a field to show", () => {
+    const sized = { ...select, shownWhen: { field: "notes.enabled", is: [true] } };
+    const declaration: ShSettingsDeclaration = {
+      sections: [
+        { id: "general", label: "General", fields: [toggle] },
+        { id: "size", label: "Size", fields: [sized] },
+      ],
+    };
+    const rec = recordingPort({});
+    function Own() {
+      const sections = useShShownSections(declaration, rec.port);
+      return <p>{sections.map((section) => `${section.id}:${section.fields.length}`).join(" ")}</p>;
+    }
+    const { container } = draw(<Own />);
+    expect(container.textContent).toBe("general:1");
+    rec.change("notes.enabled", true);
+    expect(container.textContent).toBe("general:1 size:1");
   });
 
   it("fits a copy of the host member's shape as it is", () => {

@@ -12,6 +12,8 @@ export type {
 
 export type {
   ButtonCodesPort,
+  HostKeyboardInput,
+  HostKeyboardOpening,
   HostUiPort,
   ShSettingValue,
   ShSettingWriteResult,
@@ -94,6 +96,7 @@ export {
   snapToStep,
 } from "./controls";
 export type {
+  ShActionGroupProps,
   ShBackProps,
   ShBadgeProps,
   ShButtonProps,
@@ -175,20 +178,33 @@ export type {
 
 export {
   ShCollapsible,
+  ShKeptSection,
+  ShListDetail,
   ShNavList,
   ShPillTabs,
   ShQamHeader,
+  ShSidecarColumn,
   ShSidecarPanel,
   ShSidecarTabs,
+  createShSectionMemory,
+  elementSpace,
   nextTabId,
 } from "./navigation";
 export type {
   ShCollapsibleProps,
+  ShColumnArea,
+  ShColumnSpace,
+  ShKeptSectionProps,
+  ShListDetailProps,
+  ShMemoryPlace,
   ShNavItem,
   ShNavListProps,
   ShPillTab,
   ShPillTabsProps,
   ShQamHeaderProps,
+  ShSectionMemory,
+  ShSectionMemoryOptions,
+  ShSidecarColumnProps,
   ShSidecarPanelProps,
   ShSidecarTab,
   ShSidecarTabsProps,
@@ -242,6 +258,8 @@ export {
   ShEmptyState,
   ShErrorGuard,
   ShKeyValue,
+  ShNoticeList,
+  ShNoticeRow,
   ShNotificationEntry,
   ShNotificationList,
   ShOverlayCard,
@@ -265,7 +283,11 @@ export type {
   ShErrorGuardProps,
   ShKeyValueItem,
   ShKeyValueProps,
+  ShNoticeAction,
+  ShNoticeListProps,
+  ShNoticeRowProps,
   ShNotification,
+  ShNotificationAction,
   ShNotificationEntryProps,
   ShNotificationListProps,
   ShNotificationSenderFilter,
@@ -294,8 +316,15 @@ export type {
   ShLogWindow,
 } from "./logs";
 
-export { ShDeclaredSetting, ShDeclaredSettings, pickLocalizedText } from "./settings";
+export {
+  ShDeclaredSetting,
+  ShDeclaredSettings,
+  pickLocalizedText,
+  useShHiddenSettings,
+  useShShownSections,
+} from "./settings";
 export type {
+  ShDeclaredCondition,
   ShDeclaredField,
   ShDeclaredFieldType,
   ShDeclaredOption,

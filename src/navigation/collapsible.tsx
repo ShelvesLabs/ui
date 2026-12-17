@@ -4,8 +4,11 @@ import { ShFocusable } from "../focus";
 import { ShCount } from "../controls";
 import { cx } from "../kernel";
 
+/** Props of {@link ShCollapsible}. */
 export interface ShCollapsibleProps {
+  /** The header text. */
   title: ReactNode;
+  /** Drawn before the title. */
   icon?: ReactNode;
   /** Item count shown next to the chevron, open or closed. */
   count?: number | string;
@@ -15,7 +18,9 @@ export interface ShCollapsibleProps {
   countLabel?: string;
   /** Controlled state; leave undefined for an uncontrolled section. */
   open?: boolean;
+  /** Initial state of an uncontrolled section; open by default. */
   defaultOpen?: boolean;
+  /** Called with the new state each time the header is activated. */
   onToggle?: (open: boolean) => void;
   /** `flat`: QAM/sidecar look. `box`: bordered box with card rows (settings pages). */
   variant?: "flat" | "box";
@@ -26,8 +31,11 @@ export interface ShCollapsibleProps {
   /** A ✓ or ✗ before the chevron, inside the toggle, for what the section holds; it needs
    *  `statusLabel`, which names it to assistive technology. */
   status?: "ok" | "danger";
+  /** Assistive-technology name of the `status` mark. */
   statusLabel?: string;
+  /** The content, drawn only while the section is open. */
   children?: ReactNode;
+  /** Extra class on the section. */
   className?: string;
 }
 
@@ -73,8 +81,17 @@ function ToggleParts(p: ShCollapsibleProps & { isOpen: boolean }) {
   );
 }
 
-/** A section with a focusable header (icon, count, status, ▲/▼); the content unmounts while
- *  closed. */
+/**
+ * A section with a focusable header (icon, count, status, ▲/▼); the content unmounts while
+ * closed.
+ *
+ * @example
+ * ```tsx
+ * <ShCollapsible title="Behavior" count={2} defaultOpen={false}>
+ *   <ShToggleRow label="Enable" checked={on} onChange={setOn} />
+ * </ShCollapsible>
+ * ```
+ */
 export function ShCollapsible(p: ShCollapsibleProps) {
   const [open, toggle] = useOpenState(p);
   const contentId = useId();

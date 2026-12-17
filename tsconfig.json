@@ -14,7 +14,11 @@
     "skipLibCheck": true,
     "noEmit": true,
     "noUnusedLocals": true,
-    "noUnusedParameters": true
+    "noUnusedParameters": true,
+    "paths": {
+      "@shelveslabs/ui": ["./src/index.ts"],
+      "@shelveslabs/ui/*": ["./src/*/index.ts"]
+    }
   },
-  "include": ["src/**/*", "tests/**/*"]
+  "include": ["src/**/*", "tests/**/*", "gallery/**/*"]
 }

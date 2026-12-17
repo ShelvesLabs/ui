@@ -1,0 +1,62 @@
+/* Layout around the states of the gallery: rows and columns of pieces, and the stages a few
+   states need. The pieces themselves draw with the library's own stylesheets. */
+.gallery-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.gallery-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.gallery-stack--narrow {
+  width: 260px;
+}
+/* A tab of the client's strip in its three backgrounds, to show a mark's cut on each. */
+.gallery-tab {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 64px;
+  background: #0e141b;
+  color: #dcdedf;
+}
+.gallery-tab[data-gallery-tab="selected"] {
+  background: #23262e;
+}
+.gallery-tab[data-gallery-tab="focused"] {
+  background: #fff;
+  color: #0e141b;
+}
+.gallery-own-piece {
+  display: inline-flex;
+  padding: 10px 14px;
+  border-radius: 4px;
+  background: #23262e;
+}
+.gallery-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
+  gap: 12px 4px;
+}
+.gallery-icons__item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.gallery-icons__name {
+  font: 10px/1.2 ui-monospace, Menlo, Consolas, monospace;
+  color: #8b929a;
+}
+/* An overlay's state: a screen of its own that holds what the overlay fixes to the screen. */
+.gallery-overlay-stage {
+  position: relative;
+  height: 340px;
+  overflow: hidden;
+  transform: translateZ(0);
+  background: linear-gradient(135deg, #1b2838, #0e141b);
+}

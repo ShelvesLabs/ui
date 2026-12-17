@@ -1,11 +1,16 @@
 import type { ReactNode } from "react";
 
+/** One step of the flow. */
 export interface ShStep {
+  /** Stable key of the step. */
   id: string;
+  /** The step's name, shown beside its number. */
   label: ReactNode;
 }
 
+/** Props of {@link ShSteps}. */
 export interface ShStepsProps {
+  /** The steps in order. */
   steps: ReadonlyArray<ShStep>;
   /** Index of the current step; the ones before it are done. */
   current: number;

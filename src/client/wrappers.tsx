@@ -81,11 +81,17 @@ function useFramedMember(
   );
 }
 
+/** Props of {@link ToggleRow}. */
 export interface ToggleRowProps {
+  /** The row's name. */
   label: string;
+  /** A line under the name. */
   description?: string;
+  /** Whether the switch is on. */
   checked: boolean;
+  /** Called with the new state when the row is activated. */
   onChange: (checked: boolean) => void;
+  /** Draws the row disabled. */
   disabled?: boolean;
 }
 
@@ -105,16 +111,25 @@ export function ToggleRow(p: ToggleRowProps) {
   );
 }
 
+/** Props of {@link SliderRow}. */
 export interface SliderRowProps {
+  /** The row's name. */
   label: string;
+  /** A line under the name. */
   description?: string;
   /** Drawn before the track. */
   icon?: ReactNode;
+  /** The current value, between `min` and `max`. */
   value: number;
+  /** The lowest value. */
   min: number;
+  /** The highest value. */
   max: number;
+  /** The distance between values; 1 by default. @default 1 */
   step?: number;
+  /** Called with the new value. */
   onChange: (value: number) => void;
+  /** Draws the row disabled. */
   disabled?: boolean;
 }
 
@@ -140,9 +155,13 @@ export function SliderRow(p: SliderRowProps) {
   );
 }
 
+/** Props of {@link ActionButton}. */
 export interface ActionButtonProps {
+  /** Called when the button is activated. */
   onActivate: () => void;
+  /** Draws the button disabled. */
   disabled?: boolean;
+  /** The button's text. */
   children?: ReactNode;
 }
 
@@ -156,16 +175,20 @@ export function ActionButton(p: ActionButtonProps) {
   );
 }
 
+/** Props of {@link TextInput}. */
 export interface TextInputProps {
+  /** The current text. */
   value: string;
+  /** Called with the new text on each edit. */
   onChange: (value: string) => void;
+  /** Shown while the field is empty. */
   placeholder?: string;
 }
 
 // The library's input box: a focus stop whose activation puts the caret in the input.
 function InputBox(p: TextInputProps) {
   const input = useRef<HTMLInputElement>(null);
-  const stop = useTextFocus(input);
+  const stop = useTextFocus(input, { value: p.value, onText: p.onChange });
   return (
     <ShFocusable className="sh-input" flow="horizontal" focusWithin {...stop}>
       <input
@@ -205,8 +228,11 @@ export function TextInput(p: TextInputProps) {
   );
 }
 
+/** Props of {@link ControlGroup}. */
 export interface ControlGroupProps {
+  /** The group's title. */
   title?: string;
+  /** The group's rows. */
   children?: ReactNode;
 }
 

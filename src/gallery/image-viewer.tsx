@@ -3,17 +3,21 @@ import type { Ref } from "react";
 import { ShFocusable } from "../focus";
 import type { ShDirection } from "../focus";
 
+/** Props of {@link ShImageViewer}. */
 export interface ShImageViewerProps {
+  /** The image's address. */
   src: string;
   /** What the image shows, for assistive technology. */
   label: string;
-  /** How far A zooms in; 2 by default. */
+  /** How far A zooms in; 2 by default. @default 2 */
   zoom?: number;
   /** Footer texts for A while the image fits and while it is zoomed in. */
   zoomLabel?: string;
+  /** Footer text of A while the image is zoomed in, which fits it again. */
   fitLabel?: string;
   /** B: close the viewer. */
   onCancel?: () => void;
+  /** Receives the viewer's root element. */
   elementRef?: Ref<HTMLElement>;
 }
 

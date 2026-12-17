@@ -1,10 +1,12 @@
 import { type MouseEvent, type ReactNode, type Ref, useRef } from "react";
 import { ShFocusable, focusElement } from "../focus";
-import type { ShDirection, ShHints } from "../focus";
+import type { ShDirection, ShHints, ShPress, ShPressButton } from "../focus";
 import type { HostUiPort } from "../host-port";
 import { useSh } from "../provider";
 
+/** Props of {@link ShSlideStrip}. */
 export interface ShSlideStripProps {
+  /** How many slides there are. */
   count: number;
   /** The slide shown; the ones before it are done. */
   index: number;
@@ -29,8 +31,11 @@ export function ShSlideStrip(p: ShSlideStripProps) {
   );
 }
 
+/** Props of {@link ShSlides}. */
 export interface ShSlidesProps {
+  /** How many slides there are. */
   count: number;
+  /** The slide shown, from 0; the caller holds it. */
   index: number;
   /** Gets the slide to show next, one before or after the current one. */
   onIndexChange: (index: number) => void;
@@ -44,21 +49,31 @@ export interface ShSlidesProps {
   heading?: ReactNode;
   /** Buttons at the end of the top line, such as a skip to the end. */
   actions?: ReactNode;
+  /** Shape of the strip that shows where the slides are. */
   variant?: ShSlideStripProps["variant"];
   /** B: leave the slides. */
   onCancel?: () => void;
   /** Y, with its footer text: an action on the current slide. */
   onOptions?: () => void;
+  /** Footer text of Y; the options button shows only with `onOptions`. */
   optionsLabel?: string;
   /** Footer texts of A and the bumpers, in the caller's words. */
   okLabel?: string;
+  /** Footer texts of the buttons beyond A and the bumpers. */
   hints?: ShHints;
   /** Changes the slide without the slide's entrance, also when the system asks for no motion. */
   reducedMotion?: boolean;
+  /**
+   * Any press through the host, D-pad and bumpers included, tried before the slides move; true
+   * when handled.
+   */
+  onPress?: (press: ShPress) => boolean;
+  /** Receives the slides' root element. */
   elementRef?: Ref<HTMLElement>;
 }
 
 const STEPS: Partial<Record<ShDirection, -1 | 1>> = { left: -1, right: 1 };
+const BUMPERS: Partial<Record<ShPressButton, -1 | 1>> = { BUMPER_LEFT: -1, BUMPER_RIGHT: 1 };
 
 // A step to a slide that exists; false at either end, so the press goes on.
 function stepper(p: ShSlidesProps) {
@@ -106,11 +121,30 @@ function directions(p: ShSlidesProps, ui: HostUiPort) {
   };
 }
 
+// The caller's presses come before the bumpers. Without the host's focus there are no bumpers, and
+// the keyboard keeps the slides' own keys.
+function presses(p: ShSlidesProps, ui: HostUiPort, step: (by: -1 | 1 | undefined) => boolean) {
+  const own = p.onPress;
+  if (!own || !ui.focus?.FocusTarget) return { onBumper: step };
+  return { onPress: (press: ShPress) => own(press) || step(BUMPERS[press.button]) };
+}
+
 /**
  * One slide at a time, full in its place, with a strip of where it is: right, R1 and A move on,
  * left and L1 go back, up reaches the top line's actions, and a pointer moves by the half of the
  * slide it touches. A button or a stop inside keeps its own presses and clicks. The slide comes in
  * with a short entrance unless motion is reduced.
+ *
+ * @example
+ * <ShSlides
+ *   count={3}
+ *   index={index}
+ *   onIndexChange={setIndex}
+ *   label="Your year in games"
+ *   positionText={`${index + 1} of 3`}
+ * >
+ *   <ShFigure value="412" label="games launched" size="hero" />
+ * </ShSlides>
  */
 export function ShSlides(p: ShSlidesProps) {
   const { ui } = useSh();
@@ -125,7 +159,7 @@ export function ShSlides(p: ShSlidesProps) {
       data-sh-motion={p.reducedMotion ? "reduced" : undefined}
       onActivate={(evt) => insideStop(evt) || step(1)}
       onDirection={(dir) => move(dir, top.current)}
-      onBumper={step}
+      {...presses(p, ui, step)}
       onCancel={p.onCancel}
       onOptions={p.onOptions}
       optionsLabel={p.optionsLabel}

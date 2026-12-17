@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** Props of {@link ShPrice}. */
 export interface ShPriceProps {
   /** The price to pay, as the caller writes it. */
   final: ReactNode;
@@ -27,10 +28,13 @@ export function ShPrice(p: ShPriceProps) {
   );
 }
 
+/** Props of {@link ShDateMark}. */
 export interface ShDateMarkProps {
   /** The full date, which names the mark. */
   label: string;
+  /** The month, short; shown unless `live` is set. */
   month?: ReactNode;
+  /** The day of the month; shown unless `live` is set. */
   day?: ReactNode;
   /** In place of the date while the event runs ("Live"). */
   live?: ReactNode;

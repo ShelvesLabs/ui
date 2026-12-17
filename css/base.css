@@ -49,7 +49,7 @@
 }
 /* Rows, cards and notifications show focus as a band behind them, as the client's Quick Access
  * rows do, read-only ones too. Only the color changes, so a selected row keeps its mark under focus. */
-:where([data-sh-plugin]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification):is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+:where([data-sh-plugin]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification, .sh-notice):is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
   outline: none;
   background-color: var(--sh-look-focus-bg, var(--sh-focus-bg));
   box-shadow: none;
@@ -57,7 +57,7 @@
 }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
 :where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
-:where([data-sh-plugin]) .sh-notification__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) :is(.sh-notification__main, .sh-notice__main):is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) [aria-disabled="true"] { opacity: 0.4; cursor: default; }
 
 /* Rows. Rows and menu items fade in as the client's do. */
@@ -165,7 +165,7 @@
 
 /* Rows inside boxed sections render as cards (settings pages). */
 :where([data-sh-plugin]) .sh-collapsible--box :is(.sh-row, .sh-item-card) {
-  background-color: var(--sh-surface-row); border-radius: var(--sh-radius-md);
+  background-color: var(--sh-surface-row); border-radius: var(--sh-look-radius-md, var(--sh-radius-md));
   padding-inline-start: var(--sh-pad-x);
   margin-inline-start: calc(var(--sh-indent) * var(--sh-indent-step));
   width: auto;
@@ -271,7 +271,7 @@
 /* Chip, tag, badge */
 :where([data-sh-plugin]) .sh-chip {
   display: inline-flex; align-items: center; gap: 6px; height: var(--sh-chip-h); padding: 0 12px;
-  border: 0; border-radius: var(--sh-radius-pill); background: var(--sh-surface-hi); color: var(--sh-look-text, var(--sh-text));
+  border: 0; border-radius: var(--sh-chip-radius, var(--sh-radius-xs)); background: var(--sh-surface-hi); color: var(--sh-look-text, var(--sh-text));
   font-size: var(--sh-fs-sm); white-space: nowrap;
 }
 :where([data-sh-plugin]) .sh-chip .sh-icon { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
@@ -327,14 +327,14 @@
  * smaller than the client's buttons, with the counter beside the icon. */
 :where([data-sh-plugin]) :is(.sh-qam-header__top, .sh-sidecar-tabs) .sh-btn {
   width: 27px; min-width: 27px; height: 27px; min-height: 27px; padding: 0;
-  border-radius: var(--sh-radius-sm); background: var(--sh-surface-hi); font-size: var(--sh-fs-sm);
+  border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-surface-hi); font-size: var(--sh-fs-sm);
 }
 :where([data-sh-plugin]) :is(.sh-qam-header__top, .sh-sidecar-tabs) .sh-btn:has(.sh-count) { width: auto; gap: 6px; padding: 0 7px; }
 :where([data-sh-plugin]) :is(.sh-qam-header__top, .sh-sidecar-tabs) .sh-btn .sh-icon { width: 12px; height: 12px; }
 :where([data-sh-plugin]) :is(.sh-qam-header__top, .sh-sidecar-tabs) .sh-btn .sh-count { min-width: 19px; height: 13px; padding: 0 5px; font-size: 10px; }
 :where([data-sh-plugin]) .sh-circle-btn {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: var(--sh-circle-sm); height: var(--sh-circle-sm); padding: 0; border: 0; border-radius: var(--sh-radius-sm);
+  width: var(--sh-circle-sm); height: var(--sh-circle-sm); padding: 0; border: 0; border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm));
   background: var(--sh-surface-hi); color: var(--sh-look-text, var(--sh-text));
 }
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-round="true"] { border-radius: 50%; }
@@ -344,6 +344,12 @@
 :where([data-sh-plugin]) .sh-circle-btn[data-sh-tone="accent"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
 :where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn)[aria-current="page"] { opacity: 0.4; }
 :where([data-sh-plugin]) .sh-btn-group { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
+/* A toolbar's icon buttons share its width and never stack; at a row's end they are smaller, so the
+ * row stays one line tall. */
+:where([data-sh-plugin]) .sh-btn-group[data-sh-fill] { display: flex; width: 100%; }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-fill] > .sh-btn { flex: 1 1 0; width: auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-compact] { gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-btn-group[data-sh-compact] > .sh-btn { width: var(--sh-circle-sm); height: var(--sh-circle-sm); min-height: var(--sh-circle-sm); }
 /* Button set: buttons side by side, at the end by default, each at least the action width, or
  * stacked at the set's width where they do not fit side by side. The script measures each button
  * at its own width under `data-sh-measure`. */
@@ -397,10 +403,10 @@
   background: var(--sh-seg-checked, radial-gradient(color-mix(in srgb, var(--sh-accent) 73%, transparent), var(--sh-accent)));
 }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented {
-  display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 3px; border-radius: var(--sh-radius-md); background: var(--sh-surface);
+  display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 3px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: var(--sh-surface);
 }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt {
-  flex: 0 0 auto; padding: 0 14px; border-radius: var(--sh-seg-opt-radius, var(--sh-radius-round)); background: transparent; color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-fs-sm);
+  flex: 0 0 auto; padding: 0 14px; border-radius: var(--sh-seg-opt-radius, calc(var(--sh-look-radius-md, var(--sh-radius-md)) - 3px)); background: transparent; color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-fs-sm);
 }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt[aria-checked="true"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); color: var(--sh-text-strong); }
 
@@ -522,8 +528,8 @@
 /* A rounded box never clips its content: Chromium can crash when many fading rows sit under rounded
  * clips. Its header takes the corners instead, all four while the box is closed. */
 :where([data-sh-plugin]) .sh-collapsible--box {
-  --sh-box-inner-radius: calc(var(--sh-radius-lg) - 1px);
-  border: 1px solid var(--sh-border-strong); border-radius: var(--sh-radius-lg); background: var(--sh-surface-raised);
+  --sh-box-inner-radius: calc(var(--sh-look-radius-lg, var(--sh-radius-lg)) - 1px);
+  border: 1px solid var(--sh-border-strong); border-radius: var(--sh-look-radius-lg, var(--sh-radius-lg)); background: var(--sh-surface-raised);
 }
 :where([data-sh-plugin]) .sh-collapsible--box > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius) var(--sh-box-inner-radius) 0 0; }
 :where([data-sh-plugin]) .sh-collapsible--box[data-sh-open="false"] > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius); }
@@ -598,11 +604,11 @@
 /* Icon tile */
 :where([data-sh-plugin]) .sh-icon-tile {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: var(--sh-icon-tile); height: var(--sh-icon-tile); border-radius: var(--sh-radius-sm); background: var(--sh-icon-bg, var(--sh-surface-hi)); color: #fff;
+  width: var(--sh-icon-tile); height: var(--sh-icon-tile); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-icon-bg, var(--sh-surface-hi)); color: #fff;
 }
 :where([data-sh-plugin]) .sh-icon-tile .sh-icon { width: calc(var(--sh-icon-tile) * 0.6); height: calc(var(--sh-icon-tile) * 0.6); }
 :where([data-sh-plugin]) .sh-icon-tile[data-sh-size="md"] { --sh-icon-tile: 36px; }
-:where([data-sh-plugin]) .sh-icon-tile[data-sh-size="lg"] { --sh-icon-tile: 72px; border-radius: var(--sh-radius-md); }
+:where([data-sh-plugin]) .sh-icon-tile[data-sh-size="lg"] { --sh-icon-tile: 72px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 /* Marked icon: the mark a third of the icon in its top end corner, ringed by the surface's color. */
 :where([data-sh-plugin]) .sh-marked-icon { --sh-mark-box: var(--sh-icon); position: relative; display: inline-flex; flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-marked-icon[data-sh-size="strip"] { --sh-mark-box: 24px; }
@@ -649,7 +655,7 @@
 /* Confirm: visual fallback when the host has no confirm prompt. */
 :where([data-sh-plugin]) .sh-confirm {
   display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; padding: 24px;
-  border-radius: var(--sh-radius-md); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 :where([data-sh-plugin]) .sh-confirm__title { margin: 0; font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-confirm__body { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
@@ -671,6 +677,22 @@
 /* Tabs that do not fit scroll sideways, as the Library's do, instead of cutting their labels. */
 :where([data-sh-plugin]) .sh-sidecar-tabs__list::-webkit-scrollbar { display: none; }
 :where([data-sh-plugin]) .sh-sidecar-tabs__list > .sh-tab { flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-tab__icon { display: inline-flex; }
+:where([data-sh-plugin]) .sh-tab__close { display: inline-flex; margin-inline-end: -4px; opacity: 0.6; cursor: pointer; }
+:where([data-sh-plugin]) .sh-tab__close .sh-icon { width: 12px; height: 12px; }
+:where([data-sh-plugin]) .sh-tab[data-sh-unread] .sh-count { padding: 0 6px; border-radius: 4px; background: var(--sh-unread-bg); color: #fff; }
+/* Icon tabs: the icons spread between the bumpers' marks, which show only while the focus is in
+ * the panel. */
+:where([data-sh-plugin]) .sh-sidecar-tabs[data-sh-variant="icons"] { min-height: 0; gap: 0; padding: 0 0 8px; border-bottom: 0; }
+:where([data-sh-plugin]) .sh-sidecar-tabs[data-sh-variant="icons"] .sh-sidecar-tabs__list { justify-content: space-around; gap: 0; }
+:where([data-sh-plugin]) .sh-icon-tab { width: var(--sh-look-icon-tab-w, 24px); height: var(--sh-look-icon-tab-h, 30px); padding: var(--sh-look-icon-tab-pad, 3px 0 0); background: none; color: var(--sh-look-icon-tab, var(--sh-menu-selected)); transition: color 0.05s ease-out; }
+:where([data-sh-plugin]) .sh-icon-tab[aria-selected="true"] { color: var(--sh-look-icon-tab-current, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-icon-tab:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-icon-tab-focus-bg, none); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-icon-tab .sh-tab__icon > * { width: var(--sh-look-icon-size, 24px); height: var(--sh-look-icon-size, 24px); }
+:where([data-sh-plugin]) .sh-sidecar-tabs__mark {
+  display: inline-flex; flex: 0 0 auto; height: var(--sh-look-tab-mark-h, 22px); margin: 7px 7px 0; opacity: 0.4; transition: opacity 0.32s cubic-bezier(0.17, 0.45, 0.14, 0.83);
+}
+:where([data-sh-plugin]) .sh-sidecar:is(:focus-within, .sh-focus-within) .sh-sidecar-tabs__mark { opacity: 1; }
 
 /* Tabs, in the side panel and on pages, are the client's page tabs, pills there and with the small
  * radius in the library's own look: an
@@ -695,7 +717,7 @@
  * focused one the same with a stronger accent and an accent edge on the left. On a page the column
  * takes the client's navigation color and starts 40 px down. */
 :where([data-sh-plugin]) .sh-nav-list { display: flex; flex-direction: column; padding-block: 8px; }
-:where([data-sh-plugin][data-sh-surface="page"]) .sh-nav-list { padding-top: 40px; background: var(--sh-nav-bg); }
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-nav-list { padding-top: var(--sh-bar-top); background: var(--sh-nav-bg); }
 :where([data-sh-plugin]) .sh-nav-list__line { display: flex; align-items: center; height: 17px; padding-inline: var(--sh-nav-pad-x); }
 :where([data-sh-plugin]) .sh-nav-list__line > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-nav-item {
@@ -711,7 +733,7 @@
 :where([data-sh-plugin]) .sh-nav-item__icon > * { width: 100%; height: 100%; }
 :where([data-sh-plugin]) .sh-nav-item__label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-nav-item__meta { flex: 0 0 auto; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-size: var(--sh-fs-sm); }
-:where([data-sh-plugin]) .sh-nav-item[aria-selected="true"] {
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"]) {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent);
@@ -721,12 +743,26 @@
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.4), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
 }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
 :where([data-sh-plugin]) .sh-nav-item[aria-disabled="true"] { opacity: 1; color: var(--sh-nav-disabled); }
+/* Side menu: the navigation's column at the screen's edge, with no ground of its own, over a shade
+ * that fades out toward the middle; the layer it is drawn in decides what it covers. A group's
+ * heading is a section title. */
+:where([data-sh-plugin]) .sh-side-nav {
+  position: fixed; inset: 0; display: flex; align-items: center;
+  background: linear-gradient(to right, var(--sh-surface-overlay), transparent 62%);
+}
+:where([data-sh-plugin]) .sh-side-nav[data-sh-side="end"] { justify-content: flex-end; background: linear-gradient(to left, var(--sh-surface-overlay), transparent 62%); }
+:where([data-sh-plugin]) .sh-side-nav__column { width: var(--sh-nav-col-w); max-height: 80%; padding-block: 8px; overflow-y: auto; background: none; }
+:where([data-sh-plugin]) .sh-side-nav__heading {
+  padding: var(--sh-gap-lg) var(--sh-nav-pad-x) var(--sh-gap-xs);
+  font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
+  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
+}
 
-/* Page shell, pill tabs, columns. The page paints the client's gradient and leaves 40 px at its
- * top and its end for the client's header and footer, which cover the screen's edges; focus
+/* Page shell, pill tabs, columns. The page paints the client's gradient and leaves the room of the
+ * client's top bar and footer, which cover the screen's edges, at its top and its end; focus
  * scrolls an element clear of both. */
 :where([data-sh-plugin]) .sh-page {
   display: flex; flex-direction: column; min-height: 100%;
@@ -735,7 +771,8 @@
 :where([data-sh-plugin]) .sh-page[data-sh-nav="true"] { flex-direction: row; }
 :where([data-sh-plugin]) .sh-page__nav { flex: 0 0 var(--sh-nav-col-w); align-self: stretch; min-width: 0; background: var(--sh-nav-bg); }
 :where([data-sh-plugin]) .sh-page__main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-:where([data-sh-plugin]) .sh-page__header { display: flex; align-items: center; gap: var(--sh-gap-lg); padding: 40px 24px 8px; }
+:where([data-sh-plugin]) .sh-page__header { display: flex; align-items: center; gap: var(--sh-gap-lg); padding: var(--sh-bar-top) 24px 8px; }
+:where([data-sh-plugin]) .sh-page__header :where(*) { scroll-margin-block-start: calc(var(--sh-bar-top) + 8px); }
 :where([data-sh-plugin]) .sh-page__title {
   flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
@@ -747,10 +784,12 @@
  * no longer sticks on its own. */
 :where([data-sh-plugin]) .sh-page__top { position: sticky; top: 0; z-index: 3; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
 :where([data-sh-plugin]) .sh-page__top > .sh-page__strip { position: static; }
-/* The client's button hints cover the page's last 40 px: what sits under them counts as out of
- * view, so the focus scrolls a row there into the clear. */
-:where([data-sh-plugin]) .sh-page__body { container: sh-page / inline-size; padding: 8px 36px 40px; scroll-padding-block-end: 48px; }
-:where([data-sh-plugin]) .sh-page__body :where(*) { scroll-margin-block: 48px 48px; }
+/* The client's button hints cover the page's end: what sits under them counts as out of view, so
+ * the focus scrolls a row there into the clear. */
+:where([data-sh-plugin]) .sh-page__body {
+  container: sh-page / inline-size; padding: 8px 36px var(--sh-bar-bottom); scroll-padding-block-end: calc(var(--sh-bar-bottom) + 8px);
+}
+:where([data-sh-plugin]) .sh-page__body :where(*) { scroll-margin-block: calc(var(--sh-bar-top) + 8px) calc(var(--sh-bar-bottom) + 8px); }
 :where([data-sh-plugin]) .sh-pill-tabs { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; }
 :where([data-sh-plugin]) .sh-pill-tabs > .sh-mark {
   margin-block: calc((var(--sh-tab-h) - var(--sh-mark-h)) / 2); color: var(--sh-look-text-faint, var(--sh-text-faint));
@@ -793,7 +832,7 @@
 /* Item card */
 :where([data-sh-plugin]) .sh-item-card {
   display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-card-h); padding: 8px 12px 8px var(--sh-pad-x);
-  border-radius: var(--sh-radius-md); background: var(--sh-surface-row);
+  border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: var(--sh-surface-row);
 }
 /* A chosen card or tile is 15 % white with the client's green check before its title; a card is
  * focused as the client's card selector shows it, a lighter panel, and a tile by a white ring. */
@@ -829,14 +868,14 @@
 :where([data-sh-plugin]) .sh-tile-grid__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-tile {
   position: relative; display: flex; flex-direction: column; gap: var(--sh-gap-md); min-width: 0; overflow: hidden;
-  padding: 12px; border: 0; border-radius: var(--sh-radius-md); background: var(--sh-surface-raised); color: var(--sh-look-text, var(--sh-text)); text-align: start;
+  padding: 12px; border: 0; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: var(--sh-surface-raised); color: var(--sh-look-text, var(--sh-text)); text-align: start;
 }
 :where([data-sh-plugin]) .sh-tile[data-sh-selected="true"] { background: var(--sh-control-bg); }
 :where([data-sh-plugin]) .sh-tile__art {
   display: flex; align-items: flex-end; height: 84px; margin: -12px -12px 0; padding: 10px;
   background: var(--sh-art, linear-gradient(135deg, #1c3b6b, #12233f)); background-size: cover; background-position: center;
 }
-:where([data-sh-plugin]) .sh-tile__icon { width: 36px; height: 36px; border-radius: var(--sh-radius-md); }
+:where([data-sh-plugin]) .sh-tile__icon { width: 36px; height: 36px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 :where([data-sh-plugin]) .sh-tile__body { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 :where([data-sh-plugin]) .sh-tile__head { display: flex; align-items: center; gap: 8px; min-width: 0; }
 :where([data-sh-plugin]) .sh-tile__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
@@ -982,20 +1021,86 @@
 /* Hero, overlay card */
 :where([data-sh-plugin]) .sh-hero {
   display: flex; align-items: flex-end; gap: 18px; min-height: 190px; padding: 22px;
-  border-radius: var(--sh-radius-lg); background: var(--sh-art, linear-gradient(110deg, #3a2a6e, #151b29));
+  border-radius: var(--sh-look-radius-lg, var(--sh-radius-lg)); background: var(--sh-art, linear-gradient(110deg, #3a2a6e, #151b29));
 }
-:where([data-sh-plugin]) .sh-hero .sh-icon-tile { width: 72px; height: 72px; border-radius: var(--sh-radius-md); }
+:where([data-sh-plugin]) .sh-hero .sh-icon-tile { width: 72px; height: 72px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 :where([data-sh-plugin]) .sh-hero__text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-hero__title { margin: 0; font-size: var(--sh-fs-xxl); font-weight: 700; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-hero__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-hero__aside {
-  display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--sh-radius-md); background: rgba(0, 0, 0, 0.45);
+  display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: rgba(0, 0, 0, 0.45);
 }
 :where([data-sh-plugin]) .sh-overlay-card {
   display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; pointer-events: none; user-select: none;
-  border-radius: var(--sh-radius-md); background: var(--sh-surface-overlay); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+  border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: var(--sh-surface-overlay); box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
 }
 :where([data-sh-plugin]) .sh-overlay-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+
+/* Card layer: cards beside a panel, which the pointer goes through. The arrangement is a size
+ * container, so its widths and the grid's blocks follow the layer's space; the stack keeps to the
+ * panel's side, the list and the grid sit in the middle, and the grid's blocks shrink to its height
+ * as well as its width: a block with its text below is about one and a half times as tall as it is
+ * wide. A card's name and detail take one line each, which moves while the card has the focus. The
+ * leading card is set apart by a ring and an accent title, never a strip of colour. */
+:where([data-sh-plugin]) .sh-card-layer__cards { height: 100%; }
+:where([data-sh-plugin]) .sh-card-arrangement { display: flex; width: 100%; height: 100%; container-type: size; pointer-events: none; user-select: none; }
+:where([data-sh-plugin]) .sh-card-arrangement__items { display: flex; flex-direction: column; gap: var(--sh-layer-cards-gap); min-width: 0; max-width: 100%; }
+:where([data-sh-plugin]) .sh-layer-card {
+  container-type: inline-size; min-width: 0; padding: var(--sh-layer-card-pad); pointer-events: none; user-select: none;
+  border-radius: var(--sh-look-radius-md, var(--sh-layer-card-radius)); background: var(--sh-layer-card-bg); box-shadow: var(--sh-layer-ring, 0 0 transparent), var(--sh-layer-card-shadow);
+}
+:where([data-sh-plugin]) .sh-layer-card__body { display: flex; align-items: center; gap: 12px; min-width: 0; }
+:where([data-sh-plugin]) .sh-layer-card__media { display: flex; flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-layer-card__media > * { display: block; width: var(--sh-layer-media); height: var(--sh-layer-media); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); object-fit: cover; }
+:where([data-sh-plugin]) .sh-layer-card__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-layer-card__title { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-layer-card__name { font-size: var(--sh-fs-md); font-weight: 600; color: var(--sh-layer-name); }
+:where([data-sh-plugin]) .sh-layer-card__detail { font-size: var(--sh-fs-sm); line-height: 1.35; color: var(--sh-layer-detail); }
+@container (min-width: 20em) {
+  :where([data-sh-plugin]) .sh-layer-card__name { font-size: var(--sh-fs-lg); }
+}
+:where([data-sh-plugin]) [data-sh-arrange="stack"] { justify-content: flex-end; align-items: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] { justify-content: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-card-arrangement__items { width: var(--sh-layer-stack-width); align-items: flex-end; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] .sh-card-arrangement__items { align-items: flex-start; }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-layer-card { width: 100%; }
+:where([data-sh-plugin]) :is([data-sh-arrange="list"], [data-sh-arrange="grid"]) { justify-content: center; align-items: center; padding: var(--sh-layer-gap); }
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-card-arrangement__items {
+  width: var(--sh-layer-list-width); gap: 0; padding: var(--sh-layer-list-pad);
+  border-radius: var(--sh-look-radius-md, var(--sh-layer-card-radius)); background: var(--sh-layer-list-bg); box-shadow: var(--sh-layer-card-shadow);
+}
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card {
+  --sh-layer-media: var(--sh-layer-media-list); --sh-layer-card-shadow: 0 0 transparent;
+  padding: 12px 4px; border-radius: 0; background: transparent; text-shadow: var(--sh-layer-text-shadow);
+}
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card + .sh-layer-card { border-top: var(--sh-layer-list-divider); }
+:where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-dense] .sh-card-arrangement__items { gap: 6px; }
+:where([data-sh-plugin]) [data-sh-dense] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-dense); padding-block: 7px; }
+:where([data-sh-plugin]) [data-sh-arrange="list"][data-sh-dense] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-list-dense); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] {
+  --sh-layer-tall: 1.5;
+  --sh-layer-block: min(var(--sh-layer-block-max), calc((100cqi - 2 * var(--sh-layer-gap) - (var(--sh-layer-cols) - 1) * var(--sh-layer-gap)) / var(--sh-layer-cols)), calc((100cqb - 2 * var(--sh-layer-gap) - var(--sh-layer-lead, 0px) - (var(--sh-layer-rows) - 1) * var(--sh-layer-gap)) / var(--sh-layer-rows) / var(--sh-layer-tall)));
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-text="beside"] { --sh-layer-tall: 0.8; }
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-featured] { --sh-layer-lead: calc(var(--sh-layer-featured-row) + var(--sh-layer-gap)); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-card-arrangement__items {
+  flex-direction: row; flex-wrap: wrap; justify-content: center; gap: var(--sh-layer-gap);
+  width: calc(var(--sh-layer-cols) * var(--sh-layer-block) + (var(--sh-layer-cols) - 1) * var(--sh-layer-gap));
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"][data-sh-featured] .sh-card-arrangement__items { min-width: min(var(--sh-layer-featured-min), 100%); }
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-layer-card { width: var(--sh-layer-block); padding: 14px; }
+:where([data-sh-plugin]) [data-sh-text="below"] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-below); }
+:where([data-sh-plugin]) [data-sh-text="below"] .sh-layer-card__body { flex-direction: column; text-align: center; }
+:where([data-sh-plugin]) [data-sh-text="beside"] .sh-layer-card { --sh-layer-media: var(--sh-layer-media-beside); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] { --sh-layer-media: var(--sh-layer-media-featured); --sh-layer-ring: 0 0 0 1px var(--sh-layer-featured-bg); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] .sh-layer-card__title { color: var(--sh-layer-accent); }
+:where([data-sh-plugin]) .sh-layer-card[data-sh-featured] .sh-layer-card__name { font-size: var(--sh-fs-lg); }
+:where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-layer-card[data-sh-featured] { width: min(var(--sh-layer-featured-width), 100cqi); padding: 16px 18px; }
+:where([data-sh-plugin]) [data-sh-arrange="list"] .sh-layer-card[data-sh-featured] {
+  --sh-layer-media: var(--sh-layer-media-featured); --sh-layer-ring: 0 0 transparent; padding: 16px 12px; border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-layer-featured-bg);
+}
+:where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-layer-card[data-sh-featured] { --sh-layer-media: var(--sh-layer-media-featured-grid); flex: 0 0 100%; width: 100%; }
+:where([data-sh-plugin]) [data-sh-text="below"] [data-sh-featured] .sh-layer-card__body { flex-direction: row; text-align: start; }
 
 /* Pickers and menus: the library's own list, popover and menu, for hosts that lend no menu, drawn
  * as the client's menus: a centered title, 48 px items in gray, the current one lighter with white
@@ -1075,7 +1180,7 @@
 :where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within) .sh-input__field { color: #000; }
 /* Text box: several lines, one tall at first and growing with the text. */
 :where([data-sh-plugin]) .sh-textbox {
-  display: flex; padding: 8px; border-radius: var(--sh-field-radius, var(--sh-radius-sm)); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
+  display: flex; padding: 8px; border-radius: var(--sh-field-radius, var(--sh-look-radius-sm, var(--sh-radius-sm))); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
 }
 :where([data-sh-plugin]) .sh-textbox:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-textbox__input {
@@ -1093,8 +1198,9 @@
  * every side keeps the focus look of what sits at its edges in view. The buttons take equal
  * shares of their row, a long label wrapping, as the client's large modal keeps its two equal. */
 :where([data-sh-plugin]) .sh-modal {
-  display: flex; flex-direction: column; gap: 12px; width: var(--sh-modal-regular); max-width: 100%; max-height: calc(100cqh - 2 * var(--sh-gap-lg));
-  margin: 0 auto; padding: 24px; border-radius: var(--sh-radius-md); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  display: flex; flex-direction: column; gap: 12px; width: var(--sh-modal-regular); max-width: 100%;
+  max-height: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
+  margin: 0 auto; padding: 24px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="narrow"] { width: var(--sh-modal-narrow); }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="wide"] { width: var(--sh-modal-wide); }
@@ -1115,9 +1221,32 @@
  * keeps the row focus moves down to 78 px above its end. In the library's own look the band draws
  * no box. */
 :where([data-sh-plugin]) .sh-modal-band {
-  display: var(--sh-modal-band-display, block); max-height: 100cqh; padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;
+  display: var(--sh-modal-band-display, block); max-height: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px));
+  margin-block-start: var(--sh-place-top, 0px); padding: 24px; overflow-y: auto; scroll-padding-block-end: 78px;
+  scroll-padding-block-start: calc(var(--sh-lh-xl) + 24px);
+}
+/* The band's title stays at its top while the rest scrolls under it, so focus moving up never
+ * leaves it cut; its painted room above takes the band's padding. In the own look, where the body
+ * scrolls, it stays in place. */
+:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title {
+  position: var(--sh-modal-title-position, sticky); top: -24px; z-index: 1; margin-block-start: -24px; padding-block-start: 24px;
+  background: inherit;
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="full"] .sh-modal__actions { gap: var(--sh-modal-actions-gap, 28px); }
+/* The client's overlay draws what its stack holds from the top of the whole screen, so a root the
+ * stack holds is at least as tall as the screen and sets the dialog in the middle of what the
+ * client's top bar and footer leave; it stays a block, so a dialog keeps its width and its own
+ * margins still center it across. A full modal starts under the top bar, where its band scrolls
+ * it whole, and a host that draws its dialogs in a box of its own, a size container, places them
+ * itself: the query below matches only inside one. */
+:where([data-sh-plugin][data-sh-stack="true"]) { --sh-place-top: var(--sh-bar-top); --sh-place-bottom: var(--sh-bar-bottom); }
+:where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band)) {
+  box-sizing: border-box; min-height: 100cqh; padding-block: var(--sh-place-top) var(--sh-place-bottom); align-content: center;
+}
+@container (height >= 0px) {
+  :where([data-sh-plugin][data-sh-stack="true"]) { --sh-place-top: 0px; --sh-place-bottom: 0px; }
+  :where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band)) { min-height: 0; }
+}
 
 /* Sidecar panel, identity */
 :where([data-sh-plugin]) .sh-sidecar {
@@ -1128,10 +1257,20 @@
 :where([data-sh-plugin]) .sh-sidecar__toolbar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); border-bottom: 1px solid var(--sh-border-strong);
 }
-:where([data-sh-plugin]) .sh-sidecar__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+:where([data-sh-plugin]) .sh-sidecar__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; box-shadow: var(--sh-look-body-shadow, inset 0 8px 8px -8px var(--sh-qam-bg), inset 0 -16px 16px -16px rgba(0, 0, 0, 0.4)); }
+:where([data-sh-plugin]) .sh-sidecar__body--inset { padding-inline: var(--sh-pad-x); }
+/* The column's own root fills its box, so the panel in it takes the box's height. */
+:where([data-sh-plugin].sh-sidecar-column__root) { height: 100%; }
+:where([data-sh-plugin]) .sh-sidecar-column__content { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+:where([data-sh-plugin]) .sh-sidecar-column__content > * { flex: 1 1 auto; min-height: 0; }
+:where([data-sh-plugin]) .sh-list-detail { display: flex; height: 100%; min-height: 0; }
+:where([data-sh-plugin]) .sh-list-detail__list { flex: 1 1 0; min-width: 0; overflow-y: auto; }
+:where([data-sh-plugin]) .sh-list-detail[data-sh-layout="split"] .sh-list-detail__list { flex: 0 1 40%; max-width: 360px; border-inline-end: 1px solid var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-list-detail__detail { display: flex; flex-direction: column; flex: 1 1 0; min-width: 0; min-height: 0; }
+:where([data-sh-plugin]) .sh-list-detail__view { display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
 :where([data-sh-plugin]) .sh-identity { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px 8px; }
 :where([data-sh-plugin]) .sh-identity__top { display: flex; align-items: center; gap: 14px; }
-:where([data-sh-plugin]) .sh-identity__icon { width: 48px; height: 48px; border-radius: var(--sh-radius-md); }
+:where([data-sh-plugin]) .sh-identity__icon { width: 48px; height: 48px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 :where([data-sh-plugin]) .sh-identity__icon .sh-icon { width: 26px; height: 26px; }
 :where([data-sh-plugin]) .sh-identity__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 :where([data-sh-plugin]) .sh-identity__title { font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
@@ -1194,6 +1333,37 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-toast-lines, 3); overflow: hidden;
   overflow-wrap: anywhere; color: var(--sh-look-text-dim, var(--sh-text-dim));
 }
+/* Notices as the client lists its own: the art or icon on a 40 px square, the title on one line
+ * with the time small at its end, two lines of body, the unread dot, then the notice's actions; a
+ * 1 px line between notices, inset 10 px, hidden around the focused one. */
+:where([data-sh-plugin]) .sh-notice-list { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-notice-list__items { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
+:where([data-sh-plugin]) .sh-notice { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--sh-radius-xs); }
+:where([data-sh-plugin]) .sh-notice + .sh-notice::before { content: ""; position: absolute; inset: -1px 10px auto; height: 1px; background: #3d4450; }
+:where([data-sh-plugin]) .sh-notice:is(.sh-focus-within, :focus-within)::before,
+:where([data-sh-plugin]) .sh-notice:is(.sh-focus-within, :focus-within) + .sh-notice::before { content: none; }
+:where([data-sh-plugin]) .sh-notice__top { display: flex; align-items: flex-start; gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-notice__main { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-notice__media {
+  display: flex; align-items: center; justify-content: center; flex: 0 0 auto; width: 40px; height: 40px;
+  border-radius: var(--sh-radius-xs); background: var(--sh-surface-hi);
+}
+:where([data-sh-plugin]) .sh-notice__media > :is(img, svg) { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+:where([data-sh-plugin]) .sh-notice__text { display: flex; flex-direction: column; gap: 2px; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-notice__head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+:where([data-sh-plugin]) .sh-notice__title {
+  flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--sh-fs-xs); font-weight: 500; color: var(--sh-look-text, var(--sh-text));
+}
+:where([data-sh-plugin]) .sh-notice__time { flex: 0 0 auto; font-size: var(--sh-fs-xs); line-height: 14px; font-weight: 500; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-notice__body {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: anywhere;
+  font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim));
+}
+:where([data-sh-plugin]) .sh-notice__dot { align-self: center; }
+:where([data-sh-plugin]) .sh-notice__actions { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); padding-inline-start: 50px; }
+:where([data-sh-plugin]) .sh-notice__actions .sh-btn { min-height: 32px; font-size: var(--sh-fs-sm); }
+
 /* Center entries: the sender's icon centered on the text, a focus stop per entry, then the ×. The
  * heading stays on one line, as the client's own notification's does; the body is whole. */
 :where([data-sh-plugin]) .sh-notification-list__toolbar {
@@ -1214,6 +1384,9 @@
 :where([data-sh-plugin]) .sh-notification__body { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-notification__meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-notification__note { font-size: var(--sh-fs-xs); color: var(--sh-warning); }
+:where([data-sh-plugin]) .sh-notification__unread { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; vertical-align: middle; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-notification:has(.sh-notification__actions) { flex-wrap: wrap; }
+:where([data-sh-plugin]) .sh-notification__actions { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); order: 1; flex: 1 0 100%; }
 
 /* Notes: rich text as the library draws it, for hosts that lend none. */
 :where([data-sh-plugin]) .sh-notes { display: flex; flex-direction: column; gap: var(--sh-gap-sm); overflow-wrap: anywhere; }
@@ -1221,7 +1394,7 @@
 :where([data-sh-plugin]) .sh-notes__heading { font-size: var(--sh-fs-md); font-weight: 700; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-notes__list { padding-inline-start: var(--sh-indent-step); }
 :where([data-sh-plugin]) .sh-notes__code {
-  padding: var(--sh-gap-sm) var(--sh-gap-md); border-radius: var(--sh-radius-sm); background: var(--sh-surface);
+  padding: var(--sh-gap-sm) var(--sh-gap-md); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-surface);
   font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); white-space: pre-wrap;
 }
 /* Release notes: a title and date over the notes. Each block is a focus stop and shows focus as a
@@ -1478,33 +1651,149 @@
 :where([data-sh-plugin]) .sh-date-mark[data-sh-live] { background: var(--sh-danger-fill); }
 :where([data-sh-plugin]) .sh-date-mark__live { font-size: var(--sh-fs-xs); font-weight: 700; text-transform: uppercase; }
 
-/* People: avatars with the presence edge, rows and lists. */
+/* People: avatars with the presence edge, rows, lists and the person's header. In the client's
+ * look the edge is a bar beside the avatar, a dotted one for away, and offline darkens the
+ * picture; in the library's own it is a bar underneath. */
 :where([data-sh-plugin]) .sh-avatar {
   --sh-avatar: 32px; position: relative; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
-  width: var(--sh-avatar); height: var(--sh-avatar); border-radius: var(--sh-radius-sm); background: var(--sh-surface-hi);
+  width: var(--sh-avatar); height: var(--sh-avatar); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); background: var(--sh-surface-hi);
 }
+:where([data-sh-plugin]) .sh-avatar[data-sh-size="xs"] { --sh-avatar: 22px; }
 :where([data-sh-plugin]) .sh-avatar[data-sh-size="md"] { --sh-avatar: 40px; }
 :where([data-sh-plugin]) .sh-avatar[data-sh-size="lg"] { --sh-avatar: 64px; }
-:where([data-sh-plugin][data-sh-density="compact"]) .sh-avatar { --sh-avatar: 24px; }
+:where([data-sh-plugin][data-sh-density="compact"]) .sh-avatar:not([data-sh-size="xs"]) { --sh-avatar: 24px; }
 :where([data-sh-plugin]) .sh-avatar__img { width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 :where([data-sh-plugin]) .sh-avatar__initials { font-size: calc(var(--sh-avatar) * 0.4); font-weight: 700; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-avatar[data-sh-presence]::after {
-  content: ""; position: absolute; inset: auto 0 -3px; height: 3px; border-radius: 2px; background: var(--sh-presence);
+:where([data-sh-plugin]) :is(.sh-avatar[data-sh-presence], [data-sh-presence="offline"] .sh-avatar)::after {
+  content: ""; position: absolute; inset: var(--sh-look-presence-edge, 0 -3px 0 auto); width: var(--sh-look-presence-w, 3px); height: var(--sh-look-presence-h, auto);
+  border-radius: 2px; background: var(--sh-presence);
 }
-:where([data-sh-plugin]) [data-sh-presence="online"] { --sh-presence: var(--sh-accent); }
-:where([data-sh-plugin]) [data-sh-presence="active"] { --sh-presence: var(--sh-ok); }
-:where([data-sh-plugin]) [data-sh-presence="away"] { --sh-presence: color-mix(in srgb, var(--sh-accent) 50%, transparent); }
-:where([data-sh-plugin]) [data-sh-presence="offline"] { --sh-presence: var(--sh-look-text-faint, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-person-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-row-h); padding: 6px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
-:where([data-sh-plugin]) .sh-person-row:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) [data-sh-presence="offline"] .sh-avatar:not([data-sh-presence])::after { content: var(--sh-look-offline-edge, ""); background: var(--sh-presence-offline); }
+:where([data-sh-plugin]) .sh-avatar[data-sh-presence="away"]::after { mask-image: var(--sh-look-away-mask, linear-gradient(#000 60%, transparent 60%)); mask-size: 100% 5px; }
+:where([data-sh-plugin]) [data-sh-presence="offline"] .sh-avatar__img { filter: var(--sh-look-offline-filter, brightness(0.6) saturate(0.5)); transition: filter 0.24s ease-in-out; }
+:where([data-sh-plugin]) [data-sh-presence="online"] { --sh-presence: var(--sh-look-presence-online, var(--sh-presence-online)); --sh-name: var(--sh-name-online); }
+:where([data-sh-plugin]) [data-sh-presence="active"] { --sh-presence: var(--sh-look-presence-active, var(--sh-presence-active)); --sh-name: var(--sh-name-active); }
+:where([data-sh-plugin]) [data-sh-presence="away"] { --sh-presence: var(--sh-look-presence-away, var(--sh-presence-online)); --sh-name: var(--sh-name-online); }
+:where([data-sh-plugin]) [data-sh-presence="offline"] { --sh-presence: var(--sh-look-text-faint, var(--sh-text-faint)); --sh-name: var(--sh-name-offline); }
+:where([data-sh-plugin]) [data-sh-presence="unknown"] { --sh-presence: var(--sh-look-text-faint, var(--sh-text-faint)); --sh-name: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-avatar[data-sh-availability]::before {
+  content: ""; position: absolute; z-index: 1; inset: auto -3px -3px auto; width: 9px; height: 9px; box-sizing: border-box;
+  border: 2px solid var(--sh-qam-bg); border-radius: 50%; background: linear-gradient(var(--sh-qam-bg) 0 0) center / 60% 1.5px no-repeat var(--sh-do-not-disturb);
+}
+:where([data-sh-plugin]) .sh-person-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-person-row-h); padding: 2px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person, .sh-person-list__toggle):is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person):is(.sh-focus, .gpfocus, :focus-visible) :is(.sh-person-row__name, .sh-person-row__status) { text-shadow: var(--sh-look-focus-text-shadow, 1px 1px var(--sh-qam-bg)); }
 :where([data-sh-plugin]) .sh-person-row__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
-:where([data-sh-plugin]) .sh-person-row__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--sh-presence); font-weight: 600; }
-:where([data-sh-plugin]) .sh-person-row__status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-person-row[data-sh-presence="active"] .sh-person-row__status { color: var(--sh-ok); }
+:where([data-sh-plugin]) .sh-person-row__name {
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-name-fs); line-height: var(--sh-name-lh);
+  color: var(--sh-look-name, var(--sh-name)); font-weight: var(--sh-look-name-weight, 400);
+}
+:where([data-sh-plugin]) .sh-person-row__status { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-status-fs); line-height: var(--sh-status-lh); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) [data-sh-presence="active"] .sh-person-row__status { color: var(--sh-presence-active); }
 :where([data-sh-plugin]) .sh-person-list { display: flex; flex-direction: column; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-person-list__head { display: flex; align-items: center; gap: 8px; padding: 4px var(--sh-pad-x); font-size: var(--sh-fs-sm); font-weight: 700; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-person-list__head::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-person-list__group { padding-top: 4px; border-top: 1px solid var(--sh-look-group-edge, var(--sh-menu-selected)); }
+:where([data-sh-plugin]) .sh-person-list__head {
+  display: flex; align-items: center; gap: 8px; padding: 4px var(--sh-pad-x); font-size: var(--sh-look-group-fs, var(--sh-group-fs)); line-height: var(--sh-group-lh);
+  font-weight: var(--sh-look-group-weight, 400); text-transform: var(--sh-look-group-case, none); color: var(--sh-look-group-color, #c5d6d4);
+}
+:where([data-sh-plugin]) .sh-person-list__head::after { content: ""; display: var(--sh-look-group-rule, none); flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
+:where([data-sh-plugin]) .sh-person-list__group[data-sh-collapsed] .sh-person-list__head::after { display: flex; }
+:where([data-sh-plugin]) .sh-person-list__toggle { display: flex; align-items: center; gap: 8px; min-width: 0; margin: -4px; padding: 4px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-person-list__icon { display: inline-flex; width: 22px; height: 22px; }
+:where([data-sh-plugin]) .sh-person-list__icon > * { width: 100%; height: 100%; border-radius: 2px; object-fit: cover; }
+:where([data-sh-plugin]) .sh-person-list__title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-person-list__count { font-size: var(--sh-fs-desc); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-person-list__after { display: flex; margin-inline-start: auto; }
 :where([data-sh-plugin]) .sh-person-list__empty { padding: 4px var(--sh-pad-x); font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-person-header {
+  position: relative; z-index: 2; display: flex; align-items: center; gap: 7px; min-height: var(--sh-person-header-h); padding-inline: 6px 12px;
+  border-inline-start: var(--sh-look-header-edge, 3px solid var(--sh-presence));
+  background: var(--sh-look-header-band, linear-gradient(90deg, color-mix(in srgb, var(--sh-presence) 45%, var(--sh-row-panel)) 0, var(--sh-row-panel) 60px));
+}
+:where([data-sh-plugin]) .sh-person-header__person { display: flex; align-items: center; gap: var(--sh-gap-md); flex: 1 1 auto; min-width: 0; padding: 4px 8px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-person-header__unread { display: inline-flex; align-items: center; gap: 6px; font-size: var(--sh-fs-area); line-height: var(--sh-lh-area); font-weight: 700; color: var(--sh-unread); }
+:where([data-sh-plugin]) .sh-person-header__unread::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+/* Conversations: the rows of the list, the messages under each author's head, the lines between
+ * days and before what is new, the typing note over the foot of the list and the field to write
+ * in. Sides are logical, so a right-to-left page mirrors them. */
+:where([data-sh-plugin]) .sh-conversation-list { display: flex; flex-direction: column; }
+:where([data-sh-plugin]) .sh-conversation-list__empty { padding: var(--sh-pad-y) var(--sh-pad-x); font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-conversation-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-person-row-h); padding: 4px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-conversation-row[aria-current] { background: var(--sh-menu-selected); }
+:where([data-sh-plugin]) .sh-conversation-row:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) .sh-conversation-row__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-conversation-row__top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+:where([data-sh-plugin]) .sh-conversation-row__title {
+  flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-size: var(--sh-name-fs); line-height: var(--sh-name-lh); color: var(--sh-look-name, var(--sh-name, var(--sh-text)));
+}
+:where([data-sh-plugin]) .sh-conversation-row__mark { flex: 0 0 auto; font-size: var(--sh-fs-xs); color: var(--sh-unread); }
+:where([data-sh-plugin]) .sh-conversation-row__time { flex: 0 0 auto; margin-inline-start: auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break)); }
+:where([data-sh-plugin]) .sh-conversation-row__last { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-status-fs); line-height: var(--sh-status-lh); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-conversation-row__unread {
+  flex: 0 0 auto; min-width: 18px; padding: 0 5px; border-radius: 9px; text-align: center;
+  font-size: var(--sh-fs-xs); line-height: 18px; font-weight: 700; color: var(--sh-text-strong); background: var(--sh-unread-bg);
+}
+:where([data-sh-plugin]) .sh-conversation-row[data-sh-muted] .sh-conversation-row__unread { background: var(--sh-surface-hi); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-messages-view { position: relative; display: flex; flex-direction: column; flex: 1 1 auto; min-height: 0; }
+:where([data-sh-plugin]) .sh-messages { flex: 1 1 auto; min-height: 0; padding-block: 14px 16px; padding-inline: 14px 6px; }
+:where([data-sh-plugin]) .sh-messages__log { display: flex; flex-direction: column; }
+:where([data-sh-plugin]) .sh-messages__log > .sh-btn { align-self: center; margin-bottom: 8px; }
+:where([data-sh-plugin]) .sh-messages__jump { position: absolute; z-index: 2; inset-block-end: 8px; inset-inline: 0; display: flex; justify-content: center; pointer-events: none; }
+:where([data-sh-plugin]) .sh-messages__jump > * { pointer-events: auto; }
+:where([data-sh-plugin]) .sh-message-head { display: flex; align-items: center; gap: 8px; min-width: 0; margin-top: 4px; padding-top: 4px; }
+:where([data-sh-plugin]) .sh-message-head .sh-avatar::after { width: 2px; }
+:where([data-sh-plugin]) .sh-message-head__name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-message-fs); color: var(--sh-look-name, var(--sh-name)); }
+:where([data-sh-plugin]) :is(.sh-message-head__time, .sh-message__time) { flex: 0 0 auto; font-size: var(--sh-fs-xxs); font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break)); }
+:where([data-sh-plugin]) .sh-message {
+  display: block; margin-inline: 22px 16px; padding: 1.5px 8px; border-radius: var(--sh-look-radius-sm, 6px); overflow-wrap: anywhere; white-space: pre-wrap;
+  font-size: var(--sh-message-fs); line-height: var(--sh-message-lh); color: var(--sh-look-message-text, var(--sh-message-text)); transition: opacity 0.12s ease-in-out, filter 0.12s ease-in-out;
+}
+:where([data-sh-plugin]) .sh-message[data-sh-direction="sent"] { color: var(--sh-look-message-own, var(--sh-message-own)); }
+:where([data-sh-plugin]) .sh-message[data-sh-direction="system"] { margin-inline: 16px; text-align: center; font-size: var(--sh-fs-xs); color: var(--sh-look-message-break, var(--sh-message-break)); }
+:where([data-sh-plugin]) .sh-message[data-sh-delivery="pending"] .sh-message__text { opacity: 0.6; }
+:where([data-sh-plugin]) .sh-message__delivery { margin-inline-start: 6px; font-size: var(--sh-fs-xxs); color: var(--sh-look-message-break, var(--sh-message-break)); }
+:where([data-sh-plugin]) .sh-message[data-sh-delivery="failed"] .sh-message__delivery { color: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-menu-selected)); box-shadow: none; outline: none; transition: none; }
+:where([data-sh-plugin]) .sh-message__time { margin-inline-start: 6px; opacity: 0; }
+:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible, :hover) .sh-message__time { opacity: 1; }
+:where([data-sh-plugin]) .sh-message__content { margin: 4px 0; white-space: normal; }
+:where([data-sh-plugin]) .sh-message-break {
+  display: flex; align-items: center; gap: 8px; min-height: 18px; margin-block: 6px; margin-inline: 0 16px;
+  font-size: var(--sh-fs-xxs); line-height: 18px; font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break));
+}
+:where([data-sh-plugin]) .sh-message-break::before, :where([data-sh-plugin]) .sh-message-break::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-look-break-rule, rgba(79, 82, 87, 0.5)); }
+:where([data-sh-plugin]) .sh-messages:is(:focus-within, .sh-focus-within) .sh-message-break { color: var(--sh-look-text-dim, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-messages .sh-message-break[data-sh-tone="new"] { color: var(--sh-look-message-new, var(--sh-message-new)); }
+:where([data-sh-plugin]) .sh-typing {
+  position: relative; z-index: 1; box-sizing: border-box; min-height: var(--sh-typing-h); margin-top: calc(-1 * var(--sh-typing-h)); padding-block: 18px 4px; padding-inline: 14px 4px;
+  font-size: var(--sh-fs-area); font-weight: 300; color: var(--sh-look-typing-text, var(--sh-typing-text)); pointer-events: none; opacity: 0; transition: opacity 0.4s ease-in-out;
+  background: var(--sh-look-typing-bg, linear-gradient(0deg, rgba(19, 32, 44, 0.9) 0, rgba(19, 32, 44, 0.9) 12px, rgba(19, 32, 44, 0) 80%));
+}
+:where([data-sh-plugin]) .sh-typing[data-sh-shown] { opacity: 1; }
+:where([data-sh-plugin]) .sh-composer {
+  display: flex; flex-wrap: wrap; align-items: stretch; flex: 0 0 auto; min-height: var(--sh-composer-h); margin: 0 10px 10px;
+  border-radius: var(--sh-look-radius-sm, 3px); background: var(--sh-look-composer-bg, var(--sh-composer-bg)); box-shadow: 0 0 10px var(--sh-qam-bg);
+}
+:where([data-sh-plugin]) .sh-composer:has(.sh-composer__box:is(.sh-focus, .gpfocus, .sh-focus-within, :focus-within)) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-composer__box { display: flex; flex: 1 1 0; min-width: 0; }
+:where([data-sh-plugin]) .sh-composer__reply { flex: 1 0 100%; min-width: 0; padding: 6px 8px 0; font-size: var(--sh-fs-xs); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-composer__attach { display: flex; align-items: center; }
+:where([data-sh-plugin]) .sh-composer[aria-busy] .sh-composer__send { opacity: 0.5; }
+:where([data-sh-plugin]) .sh-composer__input {
+  flex: 1 1 auto; box-sizing: border-box; min-height: var(--sh-composer-h); max-height: calc(var(--sh-composer-lines, 1) * 1lh + 10px); padding: 10px 8px 0;
+  field-sizing: content; resize: none; border: 0; outline: none; background: transparent; overflow-y: auto; white-space: pre-wrap;
+  font: inherit; font-size: var(--sh-composer-fs); line-height: var(--sh-lh-lg); color: var(--sh-look-composer-text, #aaa);
+}
+:where([data-sh-plugin]) .sh-composer:has(:focus-within, .sh-focus-within, .sh-focus) .sh-composer__input { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-composer__send {
+  display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--sh-composer-h); padding: 0; border: 0; border-radius: inherit;
+  background: transparent; color: var(--sh-look-send, #898989); cursor: pointer;
+}
+:where([data-sh-plugin]) .sh-composer__send .sh-icon { width: 60%; height: 60%; transform: rotate(90deg); }
+:where([data-sh-plugin]) .sh-composer__send:disabled { opacity: 0.5; cursor: default; }
+:where([data-sh-plugin]) .sh-composer__send:focus-visible { background: var(--sh-look-send-focus-bg, #fff); color: var(--sh-look-send-focus-text, #000); outline: none; }
 
 /* QR code: white around the modules, whatever the theme. */
 :where([data-sh-plugin]) .sh-qr { display: block; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
@@ -1637,7 +1926,7 @@
 :where([data-sh-plugin]) .sh-slide-strip__part:is([data-sh-step="done"], [data-sh-step="current"]) { background: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-slides:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-step="current"] { background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] { justify-content: center; gap: 8px; }
-:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: 0 0 8px; height: 8px; }
+:where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: none; width: 8px; height: 8px; }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] [data-sh-step="done"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); }
 :where([data-sh-plugin]) .sh-figure { display: flex; flex-direction: column; gap: var(--sh-gap-xs); margin: 0; }
 :where([data-sh-plugin]) .sh-figure__value { font-size: var(--sh-fs-figure); line-height: 1.1; font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; }
@@ -1659,6 +1948,15 @@
 :where([data-sh-plugin]) .sh-secret:is(.sh-focus-within, :focus-within) .sh-circle-btn { color: var(--sh-menu-text-on-focus); }
 :where([data-sh-plugin]) .sh-suggest { display: flex; flex-direction: column; gap: 4px; }
 :where([data-sh-plugin]) .sh-suggest > .sh-choice-list { margin: 0; }
+/* Search over a screen: the field and its results in the middle of the screen's width, a third of
+ * the way down; a result drawn as a button keeps the menu item's look. */
+:where([data-sh-plugin]) .sh-overlay-search { position: fixed; inset: 0; pointer-events: none; }
+:where([data-sh-plugin]) .sh-overlay-search__box {
+  position: absolute; top: 30%; left: 50%; display: flex; flex-direction: column; gap: var(--sh-gap-xs);
+  width: min(var(--sh-modal-narrow), 90%); transform: translateX(-50%); pointer-events: auto;
+}
+:where([data-sh-plugin]) .sh-overlay-search__box > .sh-choice-list { max-height: 50vh; margin: 0; overflow-y: auto; }
+:where([data-sh-plugin]) button.sh-choice { width: 100%; border: 0; background: transparent; text-align: start; }
 :where([data-sh-plugin]) .sh-file-row__failed { color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-hold::before {
   content: ""; position: absolute; inset: auto 0 0; height: 4px; border-radius: inherit;
@@ -1670,6 +1968,15 @@
 :where([data-sh-plugin]) .sh-hold[data-sh-hold]::before { transform: scaleX(1); }
 :where([data-sh-plugin]) .sh-hold[data-sh-hold="held"]::before { transition: transform var(--sh-hold-ms) linear; }
 :where([data-sh-plugin]) .sh-hold__label { position: relative; }
+
+/* File picker: the places as chips, the folder written out, its entries as rows and a line for
+ * loading, empty and failure, then the name of a save and the buttons. */
+:where([data-sh-plugin]) .sh-file-picker { display: flex; flex-direction: column; gap: var(--sh-gap-md); min-width: 0; }
+:where([data-sh-plugin]) .sh-file-picker__places { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-file-picker__path { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-file-picker__list { display: flex; flex-direction: column; min-width: 0; }
+:where([data-sh-plugin]) .sh-file-picker__line { display: flex; align-items: center; gap: var(--sh-gap-sm); padding: var(--sh-pad-y) var(--sh-pad-x); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-file-picker__error { color: var(--sh-danger); font-size: var(--sh-fs-desc); }
 
 /* Table and pagination: a head row in the description's gray over rows of the library, each cell
  * in its column's track, the numbers at the end. */
@@ -1710,11 +2017,29 @@
  * as the client's settings rows do, and a word longer than the line breaks. The name of an item in
  * a list (a row to reorder, a plugin, a result) stays on one line, cut with an ellipsis, and so
  * does a label left less than 120 px beside its control, where wrapping would break its words
- * apart. Nothing moves with focus. */
+ * apart. Such a text moves with the focus only where the caller asks for it (below). */
 :where([data-sh-plugin]) :is(.sh-reorder, .sh-entry-row, .sh-result-row) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @container (width < 120px) {
   :where([data-sh-plugin]) .sh-row__label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 }
+
+/* A line that shows what its ellipsis cuts while its focus stop has the focus, or its row holds it
+ * within. The focus reaches the script through the end of a 1 ms transition of this property, so
+ * nothing listens while the line rests, and reduced motion, which drops every transition, leaves it
+ * still. In a result row it takes the room the title's icon leaves; over art without an image it
+ * wraps as the art's title does, so there it never moves. While it moves, the line is a box of its
+ * own, which a transform needs, and the ellipsis gives way to the moving text. */
+@property --sh-scrolling-focus { syntax: "<number>"; inherits: false; initial-value: 0; }
+:where([data-sh-plugin]) .sh-scrolling-text {
+  display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  transition: --sh-scrolling-focus 1ms;
+}
+:where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible) .sh-scrolling-text,
+:where([data-sh-plugin]) .sh-row:is(.sh-focus-within, :focus-within) .sh-scrolling-text { --sh-scrolling-focus: 1; }
+:where([data-sh-plugin]) .sh-result-row .sh-row__label:has(> .sh-scrolling-text) { display: flex; align-items: center; }
+:where([data-sh-plugin]) .sh-art-box__title .sh-scrolling-text { white-space: normal; }
+:where([data-sh-plugin]) .sh-scrolling-text[data-sh-moving] { text-overflow: clip; }
+:where([data-sh-plugin]) .sh-scrolling-text[data-sh-moving] > .sh-scrolling-text__line { display: inline-block; vertical-align: top; }
 
 @media (prefers-reduced-motion: reduce) {
   :where([data-sh-plugin]) :where(*) { transition: none !important; animation: none !important; }

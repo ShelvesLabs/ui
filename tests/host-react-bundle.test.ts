@@ -32,13 +32,42 @@ export function boot(host) {
 }
 `;
 
-it("draws a plugin bundled with React aliased to the stand-in", async () => {
-  const { outputFiles } = await build({
-    stdin: { contents: PLUGIN, loader: "tsx", resolveDir: source("") },
+// The same plugin outside a host: one ES module that finds the client's React when it starts,
+// and binds it again from a second part that starts on its own.
+const MODULE = `
+import { createContext, useContext } from "react";
+import { bindHostReact } from "@shelveslabs/ui/host-react";
+import { ShProvider, ShToggleRow } from "@shelveslabs/ui";
+
+const Place = createContext("none");
+
+function Panel() {
+  return (
+    <ShProvider pluginId="org.example.beta">
+      <ShToggleRow label={useContext(Place)} checked onChange={() => {}} />
+    </ShProvider>
+  );
+}
+
+export function start(findReact) {
+  bindHostReact(findReact());
+  return <Place.Provider value="Quick Access"><Panel /></Place.Provider>;
+}
+
+export function startHome(findReact) {
+  bindHostReact(findReact());
+  return <Place.Provider value="Home"><Panel /></Place.Provider>;
+}
+`;
+
+const bundle = (contents: string, format: "iife" | "esm") =>
+  build({
+    stdin: { contents, loader: "tsx", resolveDir: source("") },
     bundle: true,
     write: false,
-    format: "iife",
-    globalName: "plugin",
+    metafile: true,
+    format,
+    globalName: format === "iife" ? "plugin" : undefined,
     jsx: "automatic",
     define: { __SH_UI_VERSION__: '"0.0.0"' },
     alias: {
@@ -48,6 +77,12 @@ it("draws a plugin bundled with React aliased to the stand-in", async () => {
       "@shelveslabs/ui": source("index.ts"),
     },
   });
+
+const reactInputs = (inputs: Record<string, unknown>) =>
+  Object.keys(inputs).filter((path) => /node_modules\/(react|react-dom)\//.test(path));
+
+it("draws a plugin bundled with React aliased to the stand-in", async () => {
+  const { outputFiles } = await bundle(PLUGIN, "iife");
   // The bundle is evaluated before any React exists for it, as a host evaluates a plugin.
   const plugin = new Function(`${outputFiles[0].text}; return plugin;`)() as {
     boot(host: { React: unknown }): ReactElement;
@@ -56,4 +91,22 @@ it("draws a plugin bundled with React aliased to the stand-in", async () => {
   expect(markup).toContain('data-sh-plugin="org.example.alpha"');
   expect(markup).toContain("Enable");
   expect(markup).toContain("<em>built early</em>");
+});
+
+it("draws an ES module outside a host from the React it finds, with no React of its own", async () => {
+  const { outputFiles, metafile } = await bundle(MODULE, "esm");
+  expect(reactInputs(metafile.inputs)).toEqual([]);
+  const text = outputFiles[0].text;
+  const plugin = (await import(
+    /* @vite-ignore */ `data:text/javascript;base64,${Buffer.from(text).toString("base64")}`
+  )) as {
+    start(find: () => unknown): ReactElement;
+    startHome(find: () => unknown): ReactElement;
+  };
+  const find = () => React;
+  const panel = renderToStaticMarkup(plugin.start(find));
+  const home = renderToStaticMarkup(plugin.startHome(find));
+  expect(panel).toContain('data-sh-plugin="org.example.beta"');
+  expect(panel).toContain("Quick Access");
+  expect(home).toContain("Home");
 });

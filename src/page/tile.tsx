@@ -4,9 +4,13 @@ import { ShHairline } from "../controls";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
 
+/** Props of {@link ShTile}. */
 export interface ShTileProps {
+  /** The choice's name. */
   title: ReactNode;
+  /** A line under the title. */
   description?: ReactNode;
+  /** Drawn on the art band, or alone when there is no art. */
   icon?: ReactNode;
   /** Icon tile background (CSS color or gradient). */
   iconBg?: string;
@@ -19,8 +23,11 @@ export interface ShTileProps {
   /** `row`: the title and description first and the art as a thumbnail at the end, across the
    *  width of its place, as the client's card selector draws a choice. */
   layout?: "card" | "row";
+  /** The tile stays a stop but cannot be activated. */
   disabled?: boolean;
+  /** Called when the tile is activated. */
   onActivate?: () => void;
+  /** Extra class on the tile. */
   className?: string;
 }
 
@@ -66,19 +73,27 @@ export function ShTile(p: ShTileProps) {
 
 /** A group of a tile grid, under a header with its title and a line. */
 export interface ShTileGroup {
+  /** Unique key of the group. */
   id: string;
+  /** The group's header text. */
   title: ReactNode;
+  /** The group's tiles. */
   children?: ReactNode;
 }
 
+/** Props of {@link ShTileGrid}. */
 export interface ShTileGridProps {
+  /** Tiles drawn before the groups. */
   children?: ReactNode;
   /** Groups after the children, each under a header that sticks to the top while it scrolls. */
   groups?: ReadonlyArray<ShTileGroup>;
-  /** The narrowest a column gets, in px (180 by default); the grid fits as many as the width allows. */
+  /** The narrowest a column gets, in px (180 by default); the grid fits as many as the width
+   *  allows.
+   *  @default 180 */
   minWidth?: number;
   /** Accessible name; the grid is then a named group. */
   label?: string;
+  /** Extra class on the grid. */
   className?: string;
 }
 

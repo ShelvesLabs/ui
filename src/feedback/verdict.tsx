@@ -2,11 +2,15 @@ import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import type { ShTagTone } from "../controls";
 
+/** Props of {@link ShVerdict}. */
 export interface ShVerdictProps {
+  /** Drawn in the tone; hidden from assistive technology. */
   icon: ReactNode;
   /** The verdict in words ("Verified", "Full controller support"); always shown. */
   label: ReactNode;
+  /** The icon's tone; neutral by default. */
   tone?: ShTagTone;
+  /** A line under the label. */
   detail?: ReactNode;
   /** Makes the verdict a focus stop that runs this, such as opening its explanation. */
   onActivate?: () => void;

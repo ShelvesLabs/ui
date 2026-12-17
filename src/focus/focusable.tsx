@@ -6,13 +6,18 @@ import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
 import type { GamepadEventLike, ShHints, ShPressButton, ShPressProps } from "./press";
 
+/** A D-pad or arrow direction. */
 export type ShDirection = "up" | "down" | "left" | "right";
 
+/**
+ * Props of {@link ShFocusable}: the element's own attributes plus the gamepad buttons it answers.
+ */
 export interface ShFocusableProps
   extends Omit<HTMLAttributes<HTMLElement>, "onClick" | "onKeyDown" | "children">,
     ShPressProps {
   /** Element used by the fallback (the host focus target always renders a div). */
   as?: "div" | "button" | "span" | "li";
+  /** Content of the focus stop. */
   children?: ReactNode;
   /** A (gamepad), click, Enter or Space; through the host it gets the client's event. */
   onActivate?: (evt?: unknown) => void;
@@ -24,7 +29,9 @@ export interface ShFocusableProps
   onCancel?: (evt?: unknown) => void;
   /** Footer hints for X, Y and the menu button (≡), shown by the host. */
   secondaryLabel?: string;
+  /** Footer hint for Y. */
   optionsLabel?: string;
+  /** Footer hint for the menu button (≡). */
   menuLabel?: string;
   /** Footer texts for the buttons without a prop of their own (L1, R1, the triggers, View...). */
   hints?: ShHints;
@@ -34,12 +41,18 @@ export interface ShFocusableProps
   onBumper?: (dir: -1 | 1) => boolean;
   /** Group children for D-pad navigation; `grid` moves between them by where they sit. */
   flow?: "horizontal" | "vertical" | "grid";
+  /**
+   * Vertical directions in which a move past the first or last stop inside stays where it is, so
+   * focus does not leave the group and the client does not scroll what lies behind it.
+   */
+  holdEdges?: ReadonlyArray<"up" | "down">;
   /** Focusable even without an action (read-only rows). */
   focusable?: boolean;
   /** Focusable but inert; announced as disabled. */
   disabled?: boolean;
   /** Highlight this container while a child holds focus. */
   focusWithin?: boolean;
+  /** Receives the DOM element, to move focus to it or measure it. */
   elementRef?: Ref<HTMLElement>;
 }
 
@@ -88,16 +101,28 @@ function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, un
   return { ...out, ...hostPressProps(p, gb, p.hints) };
 }
 
+// The client asks a group for these when a move would leave it; true keeps the focus inside.
+const EDGE_MOVES = { up: "onMoveUp", down: "onMoveDown" } as const;
+const held = () => true;
+
+const edgeMoves = (edges: ReadonlyArray<"up" | "down"> = []) =>
+  Object.fromEntries(edges.map((dir) => [EDGE_MOVES[dir], held]));
+
+// Our name for each button and its legend, and the client's.
+const CLIENT_NAMES = [
+  ["onSecondary", "onSecondaryButton"],
+  ["onOptions", "onOptionsButton"],
+  ["onCancel", "onCancelButton"],
+  ["secondaryLabel", "onSecondaryActionDescription"],
+  ["optionsLabel", "onOptionsActionDescription"],
+  ["menuLabel", "onMenuActionDescription"],
+] as const;
+
 function hostOnlyProps(p: ShFocusableProps): Record<string, unknown> {
-  const out: Record<string, unknown> = { focusClassName: "sh-focus" };
+  const out: Record<string, unknown> = { focusClassName: "sh-focus", ...edgeMoves(p.holdEdges) };
   if (p.focusWithin) out.focusWithinClassName = "sh-focus-within";
   if (p.flow) out["flow-children"] = CLIENT_FLOW[p.flow];
-  if (p.onSecondary) out.onSecondaryButton = p.onSecondary;
-  if (p.onOptions) out.onOptionsButton = p.onOptions;
-  if (p.onCancel) out.onCancelButton = p.onCancel;
-  if (p.secondaryLabel) out.onSecondaryActionDescription = p.secondaryLabel;
-  if (p.optionsLabel) out.onOptionsActionDescription = p.optionsLabel;
-  if (p.menuLabel) out.onMenuActionDescription = p.menuLabel;
+  for (const [ours, client] of CLIENT_NAMES) if (p[ours]) out[client] = p[ours];
   return out;
 }
 
@@ -147,6 +172,7 @@ function stripOwnProps(p: ShFocusableProps): HTMLAttributes<HTMLElement> {
     onDirection: _d,
     onBumper: _b,
     flow: _f,
+    holdEdges: _he,
     focusable: _fo,
     disabled: _di,
     focusWithin: _fw,

@@ -195,6 +195,7 @@ function createHoldDrag(setDrag: (drag: Drag | null) => void) {
   };
 }
 
+/** Options of {@link useShPointerReorder}. */
 export interface ShPointerReorderOptions {
   /** The ids, in display order. */
   ids: ReadonlyArray<string>;

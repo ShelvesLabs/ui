@@ -5,19 +5,27 @@ import { ShButton } from "../controls";
 /** Copies a text: the host's `copyText`, or any function that answers when it is done. */
 export type ShCopy = (text: string) => Promise<unknown>;
 
+/** The texts of a copy button; the library has none of its own. */
 export interface ShCopyTexts {
   /** The button's label, and its name when it shows only the icon. */
   copy: string;
+  /** Shown after a copy went through. */
   done: string;
+  /** Shown after a copy was refused or failed. */
   failed: string;
 }
 
+/** Props of {@link ShCopyButton}. */
 export interface ShCopyButtonProps {
+  /** The text the button copies. */
   text: string;
+  /** What does the copying, such as the host's `copyText`. */
   copy: ShCopy;
+  /** The button's labels for each stage of a copy. */
   texts: ShCopyTexts;
   /** `square` draws the icon alone. */
   shape?: "square";
+  /** Dims the button and ignores activation. */
   disabled?: boolean;
 }
 
@@ -71,7 +79,12 @@ export function CopyView(p: Copying & Omit<ShCopyButtonProps, "text" | "copy">) 
   );
 }
 
-/** A button that copies the text and says whether it went, until the focus leaves it. */
+/**
+ * A button that copies the text and says whether it went, until the focus leaves it.
+ *
+ * @example
+ * <ShCopyButton text={address} copy={host.copyText} texts={{ copy: "Copy", done: "Copied", failed: "Could not copy" }} />
+ */
 export function ShCopyButton(p: ShCopyButtonProps) {
   return <CopyView {...useCopy(p.text, p.copy)} {...p} />;
 }

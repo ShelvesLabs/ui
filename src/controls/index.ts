@@ -21,7 +21,12 @@ export type { ShChipProps, ShTagTone } from "./chip";
 export { ShButton } from "./button";
 export type { ShButtonProps } from "./button";
 export { ShActionGroup, ShCircleButton } from "./actions";
-export type { ShBackProps, ShCircleButtonProps, ShHeaderAction } from "./actions";
+export type {
+  ShActionGroupProps,
+  ShBackProps,
+  ShCircleButtonProps,
+  ShHeaderAction,
+} from "./actions";
 export { ShHairline } from "./hairline";
 export type { ShHairlineProps } from "./hairline";
 export { ShButtonSet } from "./button-set";

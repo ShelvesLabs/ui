@@ -4,19 +4,42 @@ import { ShIconTile } from "../media";
 type Tone = "accent" | "update";
 
 /** A mark on an icon: a state, a count, or a short text, always with its meaning in words. */
-export type ShIconMark = { label: string } & (
-  | { state: "danger" | "warning" | "update" | "off"; count?: number; max?: number }
-  | { count: number; max?: number; tone?: Tone }
-  | { text: string; tone?: Tone }
+export type ShIconMark = {
+  /** The mark's meaning in words: the tooltip, and the name a control says with `nameWithMark`. */
+  label: string;
+} & (
+  | {
+      /** Failure, attention, an update ready or turned off: a dot, or the count's color when a
+       *  count comes with `update` or `off`. */
+      state: "danger" | "warning" | "update" | "off";
+      /** A count drawn with the state. */
+      count?: number;
+      /** The highest count drawn, `max+` above it; 9, or 99 on a tile, by default. */
+      max?: number;
+    }
+  | {
+      count: number;
+      max?: number;
+      /** The color of a count or a text; the accent by default. */
+      tone?: Tone;
+    }
+  | {
+      /** A short text instead of a count ("new"); one longer than four letters is not drawn. */
+      text: string;
+      tone?: Tone;
+    }
 );
 
+/** Props of {@link ShMarkedIcon}. */
 export interface ShMarkedIconProps {
+  /** The icon the mark sits on. */
   icon: ReactNode;
   /** `strip` is the client's tab strip (24 px), `tile` an icon tile, `icon` a row's icon (the
    *  default). */
   size?: "strip" | "tile" | "icon";
   /** The tile's background, at the `tile` size. */
   background?: string;
+  /** The mark; without one the icon is drawn alone. */
   mark?: ShIconMark;
   /** The control holding the icon says the label in its own name (see `nameWithMark`), so the
    *  label stays the mark's tooltip and is not repeated as hidden text. */
@@ -24,8 +47,13 @@ export interface ShMarkedIconProps {
 }
 
 /** A control's name with the label of the mark on its icon: "Weather, 3 unread". */
-export const nameWithMark = (name: string, mark?: { label: string } | null): string =>
-  mark ? `${name}, ${mark.label}` : name;
+export const nameWithMark = (
+  name: string,
+  mark?: {
+    /** The mark's meaning in words. */
+    label: string;
+  } | null,
+): string => (mark ? `${name}, ${mark.label}` : name);
 
 // The state drawn as a dot. Danger and warning win over a count: the label says both.
 function dotOf(mark: ShIconMark) {

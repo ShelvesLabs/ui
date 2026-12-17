@@ -5,24 +5,33 @@ import type { ShDirection } from "../focus";
 import { ShIcon } from "../icons";
 import { useSh } from "../provider";
 
+/** One item of a {@link ShTree}; one with children is a branch. */
 export interface ShTreeNode {
+  /** Stable key of the item; what `open`, `onSelect` and `selected` use. */
   id: string;
+  /** The item's text. */
   label: ReactNode;
+  /** An icon before the text. */
   icon?: ReactNode;
   /** Short text at the end of the item (a count, a size). */
   meta?: ReactNode;
+  /** The items under a branch. */
   children?: ReadonlyArray<ShTreeNode>;
 }
 
+/** Props of {@link ShTree}. */
 export interface ShTreeProps {
+  /** The first level of items. */
   nodes: ReadonlyArray<ShTreeNode>;
   /** The tree's name ("Folders"). */
   label: string;
   /** The ids of the open branches; the caller holds them. */
   open: ReadonlyArray<string>;
+  /** Runs with the new list of open branch ids when one opens or closes. */
   onOpenChange: (open: string[]) => void;
   /** With it, A picks an item, which shows selected; without it, A opens and closes a branch. */
   onSelect?: (id: string) => void;
+  /** The id of the item shown as selected. */
   selected?: string;
 }
 
@@ -136,6 +145,9 @@ function TreeItem(p: { item: Shown; a: TreeActions }) {
 }
 
 /** A tree of items, each a focus stop drawn as a row one step further in per level: right and left
+ *
+ * @example
+ * <ShTree label="Folders" nodes={folders} open={open} onOpenChange={setOpen} onSelect={choose} selected={chosen} />
  *  open and close a branch, and left goes up to the parent. */
 export function ShTree(p: ShTreeProps) {
   const { ui } = useSh();

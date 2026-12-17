@@ -3,12 +3,15 @@ import type { CSSProperties, ReactNode } from "react";
 import { useOverflows } from "../code/code-block";
 import { ShFocusable } from "../focus";
 
+/** Props of {@link ShExpandableText}. */
 export interface ShExpandableTextProps {
+  /** The text; the button shows only when it runs past `lines`. */
   children: ReactNode;
-  /** The lines shown while it is closed; 3 by default. */
+  /** The lines shown while it is closed; 3 by default. @default 3 */
   lines?: number;
   /** The button's label while closed and while open. */
   moreLabel: string;
+  /** The button's label while the text is open. */
   lessLabel: string;
 }
 

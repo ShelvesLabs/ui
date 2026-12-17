@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+/** Props of {@link ShFigure}. */
 export interface ShFigureProps {
   /** The number as the caller writes it, in the locale's form. */
   value: ReactNode;

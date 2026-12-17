@@ -13,17 +13,30 @@ import {
 import type { ShDialogHandle, ShDialogPlace } from "../provider";
 import { confirmOnStart } from "./modal";
 
+/**
+ * Props of {@link ShConfirm}, and of {@link openShConfirm}.
+ *
+ * @example
+ * ```tsx
+ * <ShConfirm title="Remove the rule?" confirmLabel="Remove" cancelLabel="Cancel" destructive onConfirm={remove} />
+ * ```
+ */
 export interface ShConfirmProps {
   /** The question ("Install Clock Overlay?"). */
   title: ReactNode;
+  /** A line under the question. */
   description?: ReactNode;
+  /** Text of the confirm button. */
   confirmLabel: string;
   /** Without it the dialog has the confirm button alone; B still runs `onCancel`. */
   cancelLabel?: string;
+  /** Runs when the user confirms. */
   onConfirm: () => void;
+  /** Runs on the cancel button or B. */
   onCancel?: () => void;
   /** Optional third button between cancel and confirm. */
   middle?: { label: string; onActivate: () => void };
+  /** Draws the confirm button as a danger action. */
   destructive?: boolean;
   /** While set, the confirm button shows a loading ring and this text, and neither a button nor
    *  B runs anything. The host's prompt has no such state: a confirm that may turn busy opens

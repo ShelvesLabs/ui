@@ -2,7 +2,9 @@ import type { ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShArtBox } from "../media";
 
+/** Props of {@link ShResultRow}. */
 export interface ShResultRowProps {
+  /** The result's name, on one line. */
   title: ReactNode;
   /** The art's image address; the title shows over the art without it. */
   image?: string;
@@ -12,8 +14,9 @@ export interface ShResultRowProps {
   detail?: ReactNode;
   /** Short text at the end. */
   meta?: ReactNode;
-  /** The art's shape: `landscape` by default, `portrait` or `square`. */
+  /** The art's shape: `landscape` by default, `portrait` or `square`. @default "landscape" */
   artRatio?: "landscape" | "portrait" | "square";
+  /** A, click, Enter or Space on the row. */
   onActivate?: () => void;
 }
 

@@ -13,6 +13,8 @@ from ISO/IEC 18004. The client
 entry's wrappers are written from the host contract's member table and the client's own property
 names as read on the device, and its notes reader from the organization's notes subset. The React
 stand-in forwards React's public API, under its public names, to the React a host hands a plugin.
+The kept sections' memory, the overlays' own focus and search delay, and the card layer's
+arrangements and focus stop are adapted from the author's own Deck Shelves and QuickLayer code.
 The reorder list and its gesture handling are adapted from the author's own Deck Shelves code, the
 built-in icons are the organization's drawings after Lucide, Feather and Tabler icons, credited in
 `THIRD_PARTY_NOTICES`, and the controller button marks are the organization's own drawings except

@@ -1,16 +1,19 @@
 import { ShFocusable } from "../focus";
 import type { ShDirection } from "../focus";
 
+/** Props of {@link ShRating}. */
 export interface ShRatingProps {
+  /** How many marks are filled, from 0 to `count`. */
   value: number;
   /** Without it, the rating is read-only: an image named by `valueText`. */
   onChange?: (value: number) => void;
-  /** How many marks; 5 by default. */
+  /** How many marks; 5 by default. @default 5 */
   count?: number;
   /** Accessible name ("Your rating"). */
   label: string;
   /** The value in words ("3 of 5"). */
   valueText: string;
+  /** Ignores input; the marks look dimmed. */
   disabled?: boolean;
 }
 

@@ -1,6 +1,8 @@
 import type { CSSProperties, ReactNode } from "react";
 
+/** Props of {@link ShIconTile}. */
 export interface ShIconTileProps {
+  /** The icon drawn on the tile. */
   icon: ReactNode;
   /** A color or a gradient; the surface's lighter gray by default. */
   background?: string;
@@ -8,6 +10,7 @@ export interface ShIconTileProps {
   size?: "sm" | "md" | "lg";
   /** Names the tile as an image; without it the text beside the tile names it. */
   label?: string;
+  /** Added to the tile. */
   className?: string;
 }
 

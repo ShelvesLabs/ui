@@ -5,10 +5,23 @@ import { ShRow } from "../controls";
 /** What a request for a file answers, as the host's file member does: the chosen file's name, or
  *  why there is none. A `cancelled` reason is the user closing the picker. */
 export type ShFileAnswer =
-  | { ok: true; name: string }
-  | { ok: false; reason: string; message?: string };
+  | {
+      /** A file was chosen. */
+      ok: true;
+      /** The chosen file's name. */
+      name: string;
+    }
+  | {
+      ok: false;
+      /** Why there is no file; `cancelled` when the user closed the picker. */
+      reason: string;
+      /** A text that says why, for the user. */
+      message?: string;
+    };
 
+/** The texts of a file row; the library has none of its own. */
 export interface ShFileRowTexts {
+  /** The button's label. */
   button: string;
   /** The button's label while the request is out ("Opening…"). */
   busy: string;
@@ -18,13 +31,17 @@ export interface ShFileRowTexts {
   failed: string;
 }
 
+/** Props of {@link ShFileRow}. */
 export interface ShFileRowProps {
+  /** The row's name. */
   label: ReactNode;
   /** Asks the host for a file, such as opening or saving one through its picker. */
   pick: () => Promise<ShFileAnswer>;
   /** The file chosen before, shown until another one is. */
   name?: string;
+  /** The row's button, busy, empty and failure texts. */
   texts: ShFileRowTexts;
+  /** Dims the row and ignores activation. */
   disabled?: boolean;
 }
 
@@ -67,6 +84,13 @@ function FileLine(p: { state: Picked; name?: string; texts: ShFileRowTexts }) {
 }
 
 /** A file asked of the host: the row's label, the chosen file's name under it, and the button
+ *
+ * @example
+ * <ShFileRow
+ *   label="Backup file"
+ *   pick={() => host.files.save("backup.json")}
+ *   texts={{ button: "Choose", busy: "Opening…", none: "No file chosen", failed: "Could not open" }}
+ * />
  *  that asks, which waits for the answer and says when it failed. */
 export function ShFileRow(p: ShFileRowProps) {
   const { state, run } = usePick(p.pick);

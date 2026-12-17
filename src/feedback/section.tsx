@@ -3,10 +3,15 @@ import { ShCount, ShHairline } from "../controls";
 import { cx } from "../kernel";
 import { ShSpinner } from "./progress";
 
+/** Props of {@link ShSection}. */
 export interface ShSectionProps {
+  /** The header text; with no title and no `headerControl`, no header is drawn. */
   title?: ReactNode;
+  /** Drawn before the title. */
   icon?: ReactNode;
+  /** A count after the title. */
   count?: number | string;
+  /** Accessible text for the count ("4 plugins"). */
   countLabel?: string;
   /** `panel`: the Quick Access group title (the default). `page`: a settings page's subheader.
    *  `list`: the count in gray and a line to the end. `detail`: an app page's section, with an
@@ -22,7 +27,9 @@ export interface ShSectionProps {
   headerControl?: ReactNode;
   /** With `detail`, a column at the end of pages at least 960 px wide, under the body below. */
   aside?: ReactNode;
+  /** The section's rows. */
   children?: ReactNode;
+  /** Extra class on the section. */
   className?: string;
 }
 

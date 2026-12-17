@@ -1,8 +1,11 @@
 import type { CSSProperties, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 
+/** One column of a {@link ShTable}. */
 export interface ShTableColumn {
+  /** Names the column; rows give their cells by it. */
   key: string;
+  /** The head cell's text. */
   label: ReactNode;
   /** The column's share of the width as a grid track ("2fr", "96px"); the columns share it evenly
    *  by default. */
@@ -11,16 +14,21 @@ export interface ShTableColumn {
   align?: "end";
 }
 
+/** One row of a {@link ShTable}. */
 export interface ShTableRow {
+  /** Stable key of the row; what `onActivate` receives. */
   key: string;
   /** A cell per column key; a column without one stays empty. */
   cells: Readonly<Record<string, ReactNode>>;
 }
 
+/** Props of {@link ShTable}. */
 export interface ShTableProps {
   /** The table's name ("Play time by game"). */
   label: string;
+  /** The columns, left to right. */
   columns: ReadonlyArray<ShTableColumn>;
+  /** The rows, top to bottom. */
   rows: ReadonlyArray<ShTableRow>;
   /** A with a row focused; without it the rows are read-only stops. */
   onActivate?: (key: string) => void;
@@ -37,6 +45,13 @@ function Cells(p: { columns: ReadonlyArray<ShTableColumn>; role: string; of?: Sh
 }
 
 /** A table of a few columns: a head row, then one focus stop per row that the D-pad moves along,
+ *
+ * @example
+ * <ShTable
+ *   label="Play time by game"
+ *   columns={[{ key: "game", label: "Game" }, { key: "hours", label: "Hours", align: "end" }]}
+ *   rows={[{ key: "a", cells: { game: "Alpha", hours: "12" } }]}
+ * />
  *  its cells wrapping when they do not fit. */
 export function ShTable(p: ShTableProps) {
   const style = {
