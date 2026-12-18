@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.2 - 2026-12-18
+
+- Icon marks, banner buttons, overlay picks and long modal rows
+
 ## 1.0.0-beta.1 - 2026-12-17
 
 - Update design system structure
