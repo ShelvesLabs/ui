@@ -57,6 +57,9 @@ function GroupStart(p: {
 type OwnFocus = ReturnType<typeof useOwnFocus>;
 
 function SideItem({ item, nav, own }: { item: ShNavItem; nav: ShSideNavProps; own: OwnFocus }) {
+  const pick = () => {
+    if (!item.disabled) nav.onPick(item.id);
+  };
   return (
     <ShFocusable
       as="button"
@@ -66,7 +69,7 @@ function SideItem({ item, nav, own }: { item: ShNavItem; nav: ShSideNavProps; ow
       disabled={item.disabled}
       elementRef={own.keep(item.id)}
       onActivate={() => nav.onPick(item.id)}
-      onPress={own.onPress(item.id)}
+      onPress={own.onPress(item.id, pick)}
       onFocus={() => nav.onItemFocus?.(item.id)}
       onBlur={() => nav.onItemBlur?.(item.id)}
     >

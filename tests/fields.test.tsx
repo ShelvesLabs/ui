@@ -12,7 +12,7 @@ import {
   ShTimeField,
 } from "../src";
 import { readTime } from "../src/controls/number-field";
-import { click, createMockFocusable, key, render, withProvider } from "./helpers";
+import { click, createMockFocusable, key, readCss, render, withProvider } from "./helpers";
 
 const type = (input: HTMLInputElement, text: string) =>
   act(() => {
@@ -212,6 +212,18 @@ describe("Buttons, sliders, banners and status lines", () => {
     expect(buttons[1]?.getAttribute("data-sh-variant")).toBe("secondary");
     click(buttons[2] ?? null);
     expect(ran).toEqual(["Logs"]);
+  });
+
+  it("keeps a banner's lone action at its width and a stacked set at the whole width", () => {
+    const base = readCss("base.css");
+    expect(base).toContain(
+      ":where([data-sh-plugin]) .sh-banner .sh-btn { align-self: flex-start; }",
+    );
+    // More specific than the lone button's rule: it wins whichever copy of the library comes last.
+    expect(base).toContain(
+      ":where([data-sh-plugin]) .sh-banner .sh-btn-set > .sh-btn { align-self: auto; }",
+    );
+    expect(base).toMatch(/\.sh-btn-set\[data-sh-stacked="true"\] \{[^}]*align-items: stretch;/);
   });
 
   it("draws a status line's icon in place of its dot, the state still written", () => {

@@ -538,7 +538,7 @@ describe("Theming", () => {
 
   it("lets a root in a tab follow the tab's color and font, painting nothing", () => {
     expect(rule(':where([data-sh-plugin][data-sh-surface="strip"])')).toMatch(
-      /\{ display: inline-flex; color: inherit; font: inherit; $/,
+      /\{\s+display: inline-flex; align-self: center; color: inherit; font: inherit;\s+$/,
     );
   });
 

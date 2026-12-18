@@ -94,7 +94,7 @@ function Result({
       aria-selected={false}
       elementRef={own.keep(ofResult(result.id))}
       onActivate={() => search.onPick?.(result.id)}
-      onPress={own.onPress(ofResult(result.id))}
+      onPress={own.onPress(ofResult(result.id), () => search.onPick?.(result.id))}
     >
       <span className="sh-choice__text">
         <span className="sh-choice__label">{result.label}</span>
