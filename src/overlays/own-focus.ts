@@ -64,12 +64,18 @@ export function useOwnFocus(o: OwnFocusOptions) {
     if (el) stops.current.set(id, el);
     else stops.current.delete(id);
   };
-  const onPress = (id: string) => (press: ShPress) => {
+  const move = (id: string, button: ShPress["button"]) => {
     const now = latest.current;
-    pressed.current = true;
-    now.onPress?.();
-    if (!now.closes(press.button)) return focus(nextStop(now.order, id, press.button));
+    if (!now.closes(button)) return focus(nextStop(now.order, id, button));
     now.onClose();
+    return true;
+  };
+  // The client's navigation does not reach the layer, so A comes only as a press: `pick` takes it.
+  const onPress = (id: string, pick?: () => void) => (press: ShPress) => {
+    pressed.current = true;
+    latest.current.onPress?.();
+    if (!pick || press.button !== "OK") return move(id, press.button);
+    pick();
     return true;
   };
   return { keep, onPress };

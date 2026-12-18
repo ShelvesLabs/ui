@@ -104,7 +104,18 @@ describe("Side nav", () => {
     expect(lastFocused(h.moveTo)).toBe("Open the editor");
     h.pressOn(lead, "DIR_UP");
     expect(lastFocused(h.moveTo)).toBe("A plugin's entry");
-    expect(h.pressOn(lead, "OK")).toBe(false);
+  });
+
+  it("picks the item A is pressed on at once, and nothing on a disabled one", () => {
+    const h = host();
+    const { p, element } = sideNav({ onActivity: vi.fn() });
+    render(withProvider(element, h.ui));
+    const [, , b, off] = h.stops("sh-nav-item", 5);
+    expect(h.pressOn(b, "OK")).toBe(true);
+    expect(p.onPick).toHaveBeenCalledWith("b");
+    expect(h.pressOn(off, "OK")).toBe(true);
+    expect(p.onPick).toHaveBeenCalledTimes(1);
+    expect(p.onActivity).toHaveBeenCalledTimes(2);
   });
 
   it("closes by B and by the direction away from its edge", () => {
@@ -158,12 +169,15 @@ describe("Side nav", () => {
     expect(onItemBlur.mock.calls).toEqual([["lead"], ["a"]]);
   });
 
-  it("moves the focus by the arrow keys without a host", () => {
-    const { container } = render(withProvider(sideNav().element));
+  it("moves the focus by the arrow keys and picks by Enter without a host", () => {
+    const onPick = vi.fn();
+    const { container } = render(withProvider(sideNav({ onPick }).element));
     const items = container.querySelectorAll<HTMLElement>(".sh-nav-item");
     expect(document.activeElement).toBe(items[0]);
     key(items[0], "ArrowUp");
     expect(document.activeElement).toBe(items[4]);
+    key(items[4], "Enter");
+    expect(onPick.mock.calls).toEqual([["p"]]);
   });
 
   it("asks for the focus again for a second after it opens, until the user presses", () => {
@@ -298,6 +312,18 @@ describe("Overlay search", () => {
     expect(results[1].querySelector(".sh-choice__desc")?.textContent).toBe("Sequel");
     click(results[1]);
     expect(onPick).toHaveBeenCalledWith("2");
+  });
+
+  it("picks the result A is pressed on at once, and leaves A in the field to the field", () => {
+    const h = host();
+    const onPick = vi.fn();
+    render(withProvider(<Search first="star" results={RESULTS} onPick={onPick} />, h.ui));
+    const [field] = h.stops("sh-overlay-search__field", 1);
+    const [one] = h.stops("sh-choice", 2);
+    expect(h.pressOn(one, "OK")).toBe(true);
+    expect(onPick.mock.calls).toEqual([["1"]]);
+    expect(h.pressOn(field, "OK")).toBe(false);
+    expect(onPick).toHaveBeenCalledTimes(1);
   });
 
   it("closes by B and by the buttons the plugin adds", () => {

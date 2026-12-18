@@ -19,8 +19,11 @@
 :where([data-sh-plugin]) *::before, :where([data-sh-plugin]) *::after { box-sizing: inherit; }
 :where([data-sh-plugin][data-sh-surface="page"]) { --sh-row-h: var(--sh-row-h-page); }
 :where([data-sh-plugin][data-sh-surface="qam"]) { background: var(--sh-panel-bg); }
-/* A tab's icon: the root follows the tab's own color and font, selected or not. */
-:where([data-sh-plugin][data-sh-surface="strip"]) { display: inline-flex; color: inherit; font: inherit; }
+/* A tab's icon: the root follows the tab's own color and font, selected or not, and keeps the
+ * icon's height where the tab stretches what it holds, so a mark sits on the icon's corner. */
+:where([data-sh-plugin][data-sh-surface="strip"]) {
+  display: inline-flex; align-self: center; color: inherit; font: inherit;
+}
 :where([data-sh-plugin]) :where(button) { font: inherit; color: inherit; }
 :where([data-sh-plugin]) :where(a) { color: var(--sh-look-link, var(--sh-link)); }
 :where([data-sh-plugin]) .sh-sr-only {
@@ -562,6 +565,9 @@
 :where([data-sh-plugin]) .sh-banner__title { font-weight: 700; overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-banner__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-banner .sh-btn { align-self: flex-start; }
+/* A set's buttons follow the set, at the full width once stacked: the longer selector wins over the
+ * lone button's rule from any version of the library that shares the page. */
+:where([data-sh-plugin]) .sh-banner .sh-btn-set > .sh-btn { align-self: auto; }
 /* Status, empty */
 :where([data-sh-plugin]) .sh-status { display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-status__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
@@ -1215,6 +1221,10 @@
   display: flex; flex-direction: column; gap: var(--sh-gap-md); flex: 1 1 auto; min-height: 0; overflow-y: auto;
   margin: -4px; padding: 4px;
 }
+/* What the body holds keeps its height and the body scrolls instead: a row's own minimum height
+ * would let it shrink under its text. A part that fills the body and scrolls itself sets its own
+ * flex, which wins over this one. */
+:where([data-sh-plugin] .sh-modal__body) > * { flex-shrink: 0; }
 :where([data-sh-plugin]) .sh-modal__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
 /* In the client's look the full modal is the client's large modal: a card of the client's width,
  * its content 26 px inside, with no cap on its height, scrolled whole by the band around it, which

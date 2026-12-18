@@ -1,7 +1,7 @@
 import { act, useState } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
-import { ShButton, ShComboDialog, ShConfirm, ShModal, ShPillTabs } from "../src";
+import { ShButton, ShComboDialog, ShConfirm, ShModal, ShPillTabs, ShToggleRow } from "../src";
 import type { ShComboKey } from "../src";
 import {
   BUTTON_CODES,
@@ -167,6 +167,27 @@ describe("Modal", () => {
     expect(readCss("base.css")).toMatch(
       /\.sh-modal__body \{[^}]*flex: 1 1 auto; min-height: 0; overflow-y: auto;/,
     );
+  });
+
+  it("keeps a long body's rows at their height and lets a part's own flex win", () => {
+    const sheet = document.createElement("style");
+    sheet.textContent = `.filled { flex: 1 1 auto; }\n${readCss("base.css")}`;
+    document.head.appendChild(sheet);
+    const { container } = render(
+      withProvider(
+        <ShModal title="Import">
+          <ShToggleRow label="Couch" description="Visible" checked onChange={noop} />
+          <div className="filled">log</div>
+        </ShModal>,
+      ),
+    );
+    const [row, filled] = Array.from(
+      container.querySelectorAll(".sh-modal__body > *"),
+      (part) => getComputedStyle(part).flexShrink,
+    );
+    sheet.remove();
+    expect(row).toBe("0");
+    expect(filled).toBe("1");
   });
 
   it("keeps the band inside the plugin root a host's frame holds", () => {
