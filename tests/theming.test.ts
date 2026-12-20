@@ -308,6 +308,105 @@ describe("Theming", () => {
     expect(tokens).not.toMatch(/--gp/);
   });
 
+  it("reads no variable but its own tokens and the client's accent and blue colors", () => {
+    const read = (css: string) => Array.from(css.matchAll(/var\((--[a-z0-9-]+)/g), (m) => m[1]);
+    const outside = [...read(tokens), ...read(fullBase)].filter(
+      (name) => !name.startsWith("--sh-"),
+    );
+    expect(new Set(outside)).toEqual(new Set(["--color-accent-8", "--color-blue-8"]));
+  });
+
+  it("tints the soft accent from the accent, so a host's or a theme's accent reaches it", () => {
+    expect(declaration(tokens, "--sh-accent-soft")).toBe(
+      "color-mix(in srgb, var(--sh-accent) 18%, transparent)",
+    );
+  });
+
+  it("fills a switch that is on, a tick, the chosen segment and the slider from the accent", () => {
+    const fills = {
+      '.sh-switch[data-sh-on="true"]': "var(--sh-switch-on, var(--sh-accent))",
+      '.sh-tick[data-sh-on="true"]': "var(--sh-accent)",
+      ".sh-slider__fill": "var(--sh-accent)",
+    };
+    for (const [selector, fill] of Object.entries(fills))
+      expect(rule(`:where([data-sh-plugin]) ${selector}`), selector).toContain(
+        `background: ${fill}`,
+      );
+    expect(rule(':where([data-sh-plugin]) .sh-segmented__opt[aria-checked="true"]')).toContain(
+      "var(--sh-seg-checked, radial-gradient(color-mix(in srgb, var(--sh-accent) 73%, transparent), var(--sh-accent)))",
+    );
+    expect(
+      rule(':where([data-sh-plugin]) .sh-choice-card[aria-checked="true"] .sh-choice-card__marker'),
+    ).toContain("background: var(--sh-accent)");
+  });
+
+  it("draws a switch's off track and its knobs from optional tokens, the client's by default", () => {
+    expect(rule(":where([data-sh-plugin]) .sh-switch")).toContain(
+      "background: var(--sh-switch-track, var(--sh-switch-off, var(--sh-look-control-bg, var(--sh-control-bg))))",
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-switch::after")).toContain(
+      "background: var(--sh-switch-knob, #fff)",
+    );
+    expect(rule(':where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after')).toContain(
+      "background: var(--sh-switch-knob-on, var(--sh-switch-knob, #fff))",
+    );
+    const shTokens = defined(tokens, "--sh-");
+    for (const name of ["--sh-switch-off", "--sh-switch-knob", "--sh-switch-knob-on"]) {
+      expect(shTokens.has(name), name).toBe(false);
+      expect(readCss("tokens.css"), name).toContain(name);
+    }
+  });
+
+  it("draws buttons and focused rows from optional tokens a client look fills", () => {
+    const focusedRow =
+      ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within)";
+    expect(rule(":where([data-sh-plugin]) .sh-btn")).toContain(
+      "background: var(--sh-look-control-bg, var(--sh-button-bg, var(--sh-control-bg))); color: var(--sh-look-text, var(--sh-button-text, var(--sh-text)))",
+    );
+    expect(rule(`${focusedRow} .sh-row__desc`)).toContain(
+      "color: var(--sh-look-text, var(--sh-focus-text-dim, var(--sh-text)))",
+    );
+    expect(rule(`${focusedRow} .sh-switch::after`)).toContain(
+      "border: var(--sh-row-knob-edge, var(--sh-focus-knob-border, 2px solid var(--sh-focus-knob-edge)))",
+    );
+    expect(base).toContain("color: var(--sh-focus-text, var(--sh-text-strong));");
+    const shTokens = defined(tokens, "--sh-");
+    const optional = [
+      "--sh-button-bg",
+      "--sh-button-text",
+      "--sh-focus-text",
+      "--sh-focus-text-dim",
+    ];
+    for (const name of [...optional, "--sh-focus-knob-border"]) {
+      expect(shTokens.has(name), name).toBe(false);
+      expect(readCss("tokens.css"), name).toContain(name);
+    }
+  });
+
+  it("draws a pressed button as a focused one, as the client does", () => {
+    expect(base).toContain(
+      ':where([data-sh-plugin]) .sh-btn:where(:not([aria-disabled="true"]):active) {\n  outline: none; box-shadow: var(--sh-ctl-focus-ring, none); background: var(--sh-ctl-focus-bg, var(--sh-focus));',
+    );
+  });
+
+  it("shows the client's focus class on the library's own pieces", () => {
+    const focus = ".gpfocus";
+    for (const piece of [
+      ".sh-segmented__opt",
+      ".sh-pill-tab",
+      ".sh-tab",
+      ".sh-btn",
+      ".sh-circle-btn",
+    ])
+      expect(base, piece).toMatch(new RegExp(`:is\\([^)]*\\${piece}[,)][^{]*\\${focus}`));
+    for (const selector of [".sh-tick", ".sh-switch", ".sh-choice-card:is("])
+      expect(base, selector).toMatch(
+        new RegExp(
+          `\\.gpfocus[^{]*${selector.replace(/[.(:]/g, "\\$&")}|${selector.replace(/[.(:]/g, "\\$&")}[^{]*\\.gpfocus`,
+        ),
+      );
+  });
+
   it("sets the page container, 960 px columns and pointer target size", () => {
     expect(base).toMatch(/container: sh-page \/ inline-size/);
     expect(base).toMatch(/@container sh-page \(min-width: 960px\)/);
@@ -333,10 +432,18 @@ describe("Theming", () => {
   it("targets no particular plugin and defines only prefixed properties", () => {
     for (const css of [tokens, base]) {
       expect(css).not.toMatch(/data-sh-plugin\s*[~|^$*]?=/);
-      for (const match of css.matchAll(/(?<![\w-])(--[a-zA-Z0-9-]+)\s*:/g)) {
-        expect(match[1]).toMatch(/^--sh-/);
-      }
+      const names = Array.from(css.matchAll(/(?<![\w-])(--[a-zA-Z0-9-]+)\s*:/g), (m) => m[1]);
+      expect(names.filter((name) => !name.startsWith("--sh-"))).toEqual(
+        css === base ? ["--field-negative-horizontal-margin"] : [],
+      );
     }
+  });
+
+  it("sets the client's own property only where its toggle row is lent in a panel", () => {
+    const setting = base.match(/[^{}]+\{[^{}]*--field-negative-horizontal-margin:[^{}]*\}/g) ?? [];
+    expect(setting.map((text) => text.split("{")[0].trim())).toEqual([
+      ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-member-row--switch',
+    ]);
   });
 
   it("ships exactly the two stylesheets as the two stylesheet subpaths", () => {
@@ -431,13 +538,13 @@ describe("Theming", () => {
       /\.sh-nav-item:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*border-inline-start-color: var\(--sh-accent\);[^}]*var\(--sh-accent\) 40%/,
     );
     expect(base).toMatch(
-      /:is\(\.sh-btn, \.sh-circle-btn, \.sh-chip, \.sh-tab, \.sh-pill-tab, \.sh-segmented__opt, \.sh-launch\):is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*box-shadow: var\(--sh-ctl-focus-ring, none\); background: var\(--sh-ctl-focus-bg, var\(--sh-focus\)\); color: var\(--sh-ctl-focus-text, var\(--sh-text-on-focus\)\);/,
+      /:is\(\.sh-btn, \.sh-circle-btn, \.sh-chip, \.sh-tab, \.sh-pill-tab, \.sh-segmented__opt, \.sh-launch\):is\(\.sh-focus, \.gpfocus, :focus-visible\),[^{]*\{[^}]*box-shadow: var\(--sh-ctl-focus-ring, none\); background: var\(--sh-ctl-focus-bg, var\(--sh-focus\)\); color: var\(--sh-ctl-focus-text, var\(--sh-text-on-focus\)\);/,
     );
     expect(base).toMatch(
       /\) \.sh-switch \{\s*--sh-switch-track: var\(--sh-row-switch-track, var\(--sh-focus-track\)\);\s*box-shadow: var\(--sh-row-switch-ring, 0 0 0 4px var\(--sh-focus-ring\)\);/,
     );
     expect(base).toMatch(
-      /\) \.sh-switch::after \{[^}]*width: var\(--sh-row-knob-size, calc\(var\(--sh-knob\) \+ 4px\)\);[^}]*border: var\(--sh-row-knob-edge, 2px solid var\(--sh-focus-knob-edge\)\);/,
+      /\) \.sh-switch::after \{[^}]*width: var\(--sh-row-knob-size, calc\(var\(--sh-knob\) \+ 4px\)\);[^}]*border: var\(--sh-row-knob-edge, var\(--sh-focus-knob-border, 2px solid var\(--sh-focus-knob-edge\)\)\);/,
     );
     expect(base).toMatch(
       /\) \.sh-pill \{\s*background: var\(--sh-focus\); color: var\(--sh-text-on-focus\); box-shadow: var\(--sh-focus-lift\);/,
@@ -569,7 +676,7 @@ describe("Theming", () => {
       /\[data-sh-surface="qam"\]\) \.sh-row::after \{[^}]*bottom: 0; left: var\(--sh-pad-x\); right: var\(--sh-pad-x\); height: 1px;/,
     );
     expect(base).toMatch(
-      /\.sh-section > :is\(\.sh-btn, \.sh-btn-set, \.sh-member-button\) \{ margin: 10px var\(--sh-pad-x\); \}/,
+      /:is\(\.sh-section, \.sh-section-rows\) > :is\(\.sh-btn, \.sh-btn-set, \.sh-member-button\) \{ margin: 10px var\(--sh-pad-x\); \}/,
     );
     expect(tokens).toMatch(/--sh-pad-x: 16px;/);
   });
@@ -583,12 +690,10 @@ describe("Theming", () => {
     const page = ':where([data-sh-plugin][data-sh-surface="page"])';
     expect(inset(rule(`${scope} .sh-member-row`))[0]).toBe(inset(rule(`${scope} .sh-row`))[0]);
     expect(inset(rule(`${page} .sh-member-row`))).toEqual(inset(rule(`${page} .sh-row`)));
-    // The end inset is the row's, less the room a toggle row's switch keeps inside the member.
+    // In a panel the end inset is the row's, less the room a toggle row's switch keeps inside the
+    // member.
     expect(rule(`${scope} .sh-member-row`)).toMatch(
       /padding-inline-end: calc\(var\(--sh-pad-x\) - var\(--sh-member-room, 0px\)\);/,
-    );
-    expect(rule(`${page} .sh-member-row`)).toMatch(
-      /padding-inline-end: calc\(var\(--sh-row-pad-page\) - var\(--sh-member-room, 0px\)\);/,
     );
     expect(rule(`${scope} .sh-member-row--switch`)).toMatch(/--sh-member-room: 4px;/);
     for (const level of ["1", "2", "3"]) {
@@ -596,13 +701,13 @@ describe("Theming", () => {
         `:is(.sh-row, .sh-member-row)[data-sh-indent="${level}"] { --sh-indent: ${level}; }`,
       );
     }
-    for (const holder of [".sh-section", ".sh-collapsible__content"]) {
+    for (const holder of [":is(.sh-section, .sh-section-rows)", ".sh-collapsible__content"]) {
       expect(base).toContain(
         `${holder} > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }`,
       );
     }
     expect(base).toContain(
-      ":is(.sh-section, .sh-collapsible__content) > .sh-input { margin: 8px var(--sh-pad-x); }",
+      ":is(.sh-section, .sh-section-rows, .sh-collapsible__content) > .sh-input { margin: 8px var(--sh-pad-x); }",
     );
     expect(base).toContain(
       ".sh-collapsible--box .sh-collapsible__content > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 0; }",
@@ -613,7 +718,7 @@ describe("Theming", () => {
   });
 
   it("insets a tag picker, a rating and a copy button straight in a section as rows are", () => {
-    const holders = ":is(.sh-section, .sh-collapsible__content)";
+    const holders = ":is(.sh-section, .sh-section-rows, .sh-collapsible__content)";
     const boxed = ".sh-collapsible--box .sh-collapsible__content";
     expect(base).toContain(
       `${holders} > :is(.sh-tags, .sh-rating) { margin-inline: var(--sh-pad-x); }`,
@@ -980,7 +1085,7 @@ describe("Theming: the client's measures", () => {
 
   it("shows a primary button's own focus, and the accent at 49 % under the pointer", () => {
     expect(base).toMatch(
-      /\.sh-btn\[data-sh-variant="primary"\] \{ background: var\(--sh-btn-primary-bg, var\(--sh-look-control-bg, var\(--sh-control-bg\)\)\); color: var\(--sh-btn-primary-text, var\(--sh-look-text, var\(--sh-text\)\)\); \}/,
+      /\.sh-btn\[data-sh-variant="primary"\] \{ background: var\(--sh-btn-primary-bg, var\(--sh-look-control-bg, var\(--sh-button-bg, var\(--sh-control-bg\)\)\)\); color: var\(--sh-btn-primary-text, var\(--sh-look-text, var\(--sh-button-text, var\(--sh-text\)\)\)\); \}/,
     );
     expect(base).toMatch(
       /\.sh-btn\[data-sh-variant="primary"\]:hover \{[^}]*background: color-mix\(in srgb, var\(--sh-accent\) 49%, transparent\);/,
@@ -1329,6 +1434,172 @@ const declaration = (css: string, name: string) => {
   if (found === undefined) throw new Error(`no ${name} in ${css.slice(0, 60)}`);
   return found;
 };
+
+describe("Theming: a lent row's box", () => {
+  const panel = ":where([data-sh-plugin])";
+  const page = ':where([data-sh-plugin][data-sh-surface="page"])';
+  // The client's own rows in a Quick Access panel keep this much on each side of their text; its
+  // row lent to a plugin has no padding there, so its box is where that text goes.
+  const CLIENT_PANEL_INSET = 16;
+
+  // The room a toggle row's frame keeps at its end, from the frame's own rule.
+  const switchRoom = () => declaration(rule(`${panel} .sh-member-row--switch`), "--sh-member-room");
+
+  // A frame's padding and the margin its member takes, in px, at an indent level; `toggle` for a
+  // toggle row's frame.
+  const sides = (surface: string, level: number, toggle = false) => {
+    const ctx = tokenContext("native", "client");
+    ctx.set("--sh-indent", String(level));
+    if (toggle) ctx.set("--sh-member-room", switchRoom());
+    const frame = rule(`${surface} .sh-member-row`);
+    const member = base.includes(`${surface} .sh-member-row > * {`)
+      ? declaration(rule(`${surface} .sh-member-row > *`), "margin-inline")
+      : "0px";
+    return {
+      start: length(declaration(frame, "padding-inline-start"), ctx),
+      end: length(declaration(frame, "padding-inline-end"), ctx),
+      reach: length(member, ctx),
+    };
+  };
+  // The member's own box, its edges from the frame's start, in a frame `width` wide.
+  const memberBox = (surface: string, level: number, width: number, toggle = false) => {
+    const s = sides(surface, level, toggle);
+    return [s.start + s.reach, width - s.end - s.reach];
+  };
+
+  it("takes the library row's room on a page and the client's row paints all of it", () => {
+    const ctx = tokenContext("native", "client");
+    const row = rule(`${page} .sh-row`);
+    for (const level of [0, 1, 2]) {
+      ctx.set("--sh-indent", String(level));
+      const own = length(declaration(row, "padding-inline-start"), ctx);
+      const { start, end } = sides(page, level);
+      expect(start + end, `level ${level}`).toBe(own + length(declaration(row, "padding"), ctx));
+    }
+    expect(memberBox(page, 0, 409)).toEqual([0, 409]);
+    expect(memberBox(page, 1, 409)).toEqual([20, 409]);
+    expect(memberBox(page, 0, 409, true)).toEqual([0, 409]);
+  });
+
+  it("insets a panel row's text as the client's own rows, on both ends", () => {
+    expect(memberBox(panel, 0, 300)).toEqual([CLIENT_PANEL_INSET, 300 - CLIENT_PANEL_INSET]);
+    expect(memberBox(panel, 2, 300)).toEqual([CLIENT_PANEL_INSET + 40, 300 - CLIENT_PANEL_INSET]);
+    expect(base).not.toContain(`${panel} .sh-member-row > * {`);
+  });
+
+  it("gives a panel toggle row 4 px more at its end, where its switch keeps its own room", () => {
+    expect(switchRoom()).toBe("4px");
+    expect(memberBox(panel, 0, 300, true)).toEqual([CLIENT_PANEL_INSET, 288]);
+    expect(memberBox(panel, 1, 300, true)).toEqual([CLIENT_PANEL_INSET + 20, 288]);
+  });
+});
+
+describe("Theming: a focused lent toggle row", () => {
+  // The client's toggle row in its own panels reaches over their side inset by this property; the
+  // panel a plugin draws in leaves it at 0.
+  const CLIENT_INSET = "--field-negative-horizontal-margin";
+  // Focused, the client's knob is 22 px wide with a 2 px edge, and reaches 2 px past its track
+  // above and below; its toggle keeps 4 px of its own at the end.
+  const KNOB = 22;
+  const EDGE = 2;
+  const SWITCH_END = 4;
+
+  // A toggle row lent on `surface`, as the frame wraps it: field, toggle, knob.
+  const lent = (surface: string, level = 0) => {
+    document.body.innerHTML = `<div data-sh-plugin="p" data-sh-surface="${surface}">
+      <div class="sh-member-row sh-member-row--switch" data-sh-indent="${level}">
+        <div class="field"><div class="toggle"><div class="knob"></div></div></div>
+      </div>
+      <div class="sh-row"><span class="sh-switch"></span></div>
+    </div>`;
+    return (part: string) => document.querySelector(`.${part}`);
+  };
+
+  it.each(["qam", "page"])("keeps the knob a circle on a %s", (surface) => {
+    const part = lent(surface);
+    const width = cascaded(part("knob"), "box-sizing") === "content-box" ? KNOB + 2 * EDGE : KNOB;
+    expect(width).toBe(KNOB + 2 * EDGE);
+    expect(cascaded(part("sh-switch"), "box-sizing")).toBe("border-box");
+  });
+
+  // The field's box, where the client paints its focus, its text and its switch's end, in px from
+  // the frame's start in a panel 300 px wide.
+  const panelRow = (level: number) => {
+    const frame = lent("qam", level)("sh-member-row");
+    const ctx = tokenContext("native", "client");
+    for (const name of ["--sh-indent", "--sh-member-room"])
+      ctx.set(name, cascaded(frame, name, true) ?? "0px");
+    const size = (name: string, inherits = false) =>
+      length(cascaded(frame, name, inherits) ?? "0px", ctx);
+    const reach = size(CLIENT_INSET, true);
+    const start = size("padding-inline-start");
+    const end = 300 - size("padding-inline-end");
+    const clip = cascaded(frame, "overflow-x") === "clip";
+    const box = [start - reach, end + reach].map((at) =>
+      clip ? Math.min(Math.max(at, 0), 300) : at,
+    );
+    return { box, text: start, switchEnd: end - SWITCH_END };
+  };
+
+  it("paints its focus from one side of the panel to the other, text and switch in place", () => {
+    for (const level of [0, 1, 2]) {
+      expect(panelRow(level), `level ${level}`).toEqual({
+        box: [0, 300],
+        text: 16 + 20 * level,
+        switchEnd: 284,
+      });
+    }
+  });
+
+  it("leaves a page's toggle row to its own box", () => {
+    const frame = lent("page")("sh-member-row");
+    expect(cascaded(frame, CLIENT_INSET, true)).toBeUndefined();
+    expect(cascaded(frame, "overflow-x")).toBeUndefined();
+  });
+});
+
+// Each declaration of `name` in the library's rules, once per selector, in their order.
+const declarationsOf = (name: string) =>
+  Array.from(base.matchAll(/([^{}]+)\{([^{}]*)\}/g)).flatMap(([, selectors, body]) => {
+    const found = value(body, name);
+    return found === undefined
+      ? []
+      : splitTopLevel(selectors.trim()).map((selector) => ({ selector, found }));
+  });
+
+const matching = (el: Element, selector: string) => {
+  try {
+    return !selector.includes("::") && el.matches(selector);
+  } catch {
+    return false;
+  }
+};
+
+// The value `name` takes on `el` from the library's rules alone: the most specific matching
+// declaration, the later one on a tie, else the parent's when it says `inherit` or the property
+// inherits.
+function cascaded(el: Element | null, name: string, inherits = false): string | undefined {
+  if (!el) return undefined;
+  type Found = { selector: string; found: string };
+  const winner = declarationsOf(name)
+    .filter(({ selector }) => matching(el, selector))
+    .reduce<Found | undefined>(
+      (best, next) =>
+        best && larger(specificity(best.selector), specificity(next.selector)) ? best : next,
+      undefined,
+    );
+  const fromParent = winner ? winner.found === "inherit" : inherits;
+  return fromParent ? cascaded(el.parentElement, name, inherits) : winner?.found;
+}
+
+// A length in px from a calc() of sums and differences of products, as the frame rules write them.
+function length(expr: string, ctx: Map<string, string>): number {
+  const terms = substitute(expr, ctx)
+    .replace(/calc\(|\)|px/g, "")
+    .replace(/ - /g, " + -")
+    .split(" + ");
+  return terms.reduce((sum, term) => sum + term.split("*").reduce((n, f) => n * Number(f), 1), 0);
+}
 
 describe("Theming: highlights follow the corner around them", () => {
   const strip = ":where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header)";

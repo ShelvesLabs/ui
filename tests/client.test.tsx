@@ -34,7 +34,13 @@ import type { Recorded } from "./helpers";
 type Kind = "component" | "helper" | "data";
 type Families = Exclude<
   keyof HostUiPort,
-  "revisions" | "reportFailure" | "reportFallback" | "look" | "keyboard"
+  | "revisions"
+  | "reportFailure"
+  | "reportFallback"
+  | "look"
+  | "clientLook"
+  | "subscribe"
+  | "keyboard"
 >;
 
 // The menu members a host may lend beyond the contract's table.
@@ -233,7 +239,15 @@ const WRAPPERS: ReadonlyArray<{
         <span>rows</span>
       </ControlGroup>
     ),
-    props: { title: "Network", children: inside(<span>rows</span>) },
+    props: {
+      title: "Network",
+      children: inside(
+        expect.objectContaining({
+          type: "div",
+          props: { className: "sh-section-rows", children: [<span>rows</span>, null] },
+        }),
+      ),
+    },
     fallback: "section.sh-section",
   },
   {

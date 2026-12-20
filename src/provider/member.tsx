@@ -1,6 +1,10 @@
-import { Component, createElement, useState } from "react";
+import { Component, createElement, useContext, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 import type { HostUiPort } from "../host-port";
+import { useSh } from "./context";
+import type { ShContextValue } from "./context";
+import { useKeptFocus } from "./kept-focus";
+import { PortRevision } from "./port-notices";
 
 // What an error says of itself on one line, cut short: its name and message, never its stack. A
 // thrown function would say its source, so only its kind is told.
@@ -71,4 +75,41 @@ export function useMember(
   return drawn && !threw
     ? createElement(boundary(), { ui, path, threw: setThrew }, drawn)
     : fallback();
+}
+
+type MemberProps = Record<string, unknown>;
+
+// The member at `path` (`controls.ToggleRow`), when the port holds it at revision 1, the one whose
+// props the library passes; a member without an entry in `revisions` is at revision 1.
+export function memberOf(ui: HostUiPort, path: string): ComponentType<MemberProps> | undefined {
+  const [family, name] = path.split(".");
+  const members = (ui as Record<string, unknown>)[family] as MemberProps | undefined;
+  const revision: unknown = ui.revisions?.[path];
+  return revision === undefined || revision === 1
+    ? (members?.[name] as ComponentType<MemberProps> | undefined)
+    : undefined;
+}
+
+// Whether a piece may draw the client's member: it has props for it, and the root is not in the
+// own look, which draws the library's pieces only.
+export const lendable = (ctx: ShContextValue, props: object | undefined): boolean =>
+  props !== undefined && ctx.look !== "own";
+
+// Draws the client's member at `path` with its revision's props; the fallback when there are no
+// props for it, in the own look, when the port lacks the member, holds it at another revision, or
+// its render throws.
+export function useClientMember(
+  path: string,
+  props: MemberProps | undefined,
+  fallback: ReactNode,
+): ReactNode {
+  const ctx = useSh();
+  useContext(PortRevision);
+  const { ui } = ctx;
+  const member = lendable(ctx, props) ? memberOf(ui, path) : undefined;
+  return useKeptFocus(
+    member !== undefined,
+    ui,
+    useMember(ui, path, member && createElement(member, props), () => fallback),
+  );
 }

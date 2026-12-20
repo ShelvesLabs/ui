@@ -154,7 +154,7 @@ describe("Button set layout", () => {
     );
     // Later than the rule that shares the width, so it wins while measuring.
     expect(base).toMatch(
-      /\.sh-btn-set\[data-sh-fill="true"\] > \.sh-btn \{ flex: 1 1 0; \}[\s\S]*\.sh-btn-set\[data-sh-measure\] > \.sh-btn \{ flex: none; \}/,
+      /\.sh-btn-set\[data-sh-fill="true"\] > :is\(\.sh-btn, \.sh-member-button\) \{ flex: 1 1 0; \}[\s\S]*\.sh-btn-set\[data-sh-measure\] > :is\(\.sh-btn, \.sh-member-button\) \{ flex: none; \}/,
     );
     const set = (fill: boolean) => (
       <ShButtonSet fill={fill}>

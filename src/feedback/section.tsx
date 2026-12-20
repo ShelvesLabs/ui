@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import { ShCount, ShHairline } from "../controls";
 import { cx } from "../kernel";
+import { callerContent, setOnly, textOrNone, useClientMember } from "../provider";
 import { ShSpinner } from "./progress";
 
 /** Props of {@link ShSection}. */
 export interface ShSectionProps {
+  /** The library's own piece, even where the host's port holds the client's. */
+  own?: boolean;
   /** The header text; with no title and no `headerControl`, no header is drawn. */
   title?: ReactNode;
   /** Drawn before the title. */
@@ -33,8 +36,35 @@ export interface ShSectionProps {
   className?: string;
 }
 
-/** A titled group of rows; `ShCollapsible` is the one that folds. */
+const noteOf = (note: ReactNode) => (note ? <p className="sh-section__note">{note}</p> : null);
+
+// The client's group has a text title and nothing else in its header, and no page, list or detail
+// form. The rows go in a box of the library's inside it, which insets what sits in it as a section
+// of the library's does.
+function groupProps(p: ShSectionProps) {
+  const plain =
+    (p.variant ?? "panel") === "panel" &&
+    textOrNone(p.title) &&
+    setOnly(p, "title children note variant");
+  if (!plain) return undefined;
+  return {
+    title: p.title,
+    children: callerContent(
+      <div className="sh-section-rows">
+        {p.children}
+        {noteOf(p.note)}
+      </div>,
+    ),
+  };
+}
+
+/** A titled group of rows; `ShCollapsible` is the one that folds. The client's group when the
+ *  host lends it and the section is a panel's with a text title and nothing beside it. */
 export function ShSection(p: ShSectionProps) {
+  return useClientMember("page.ControlGroup", groupProps(p), <OwnSection {...p} />);
+}
+
+function OwnSection(p: ShSectionProps) {
   const variant = p.variant ?? "panel";
   const header = p.title || p.headerControl;
   return (
@@ -60,7 +90,7 @@ export function ShSection(p: ShSectionProps) {
       ) : (
         p.children
       )}
-      {p.note ? <p className="sh-section__note">{p.note}</p> : null}
+      {noteOf(p.note)}
     </section>
   );
 }

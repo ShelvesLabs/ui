@@ -56,7 +56,7 @@
   outline: none;
   background-color: var(--sh-look-focus-bg, var(--sh-focus-bg));
   box-shadow: none;
-  color: var(--sh-text-strong);
+  color: var(--sh-focus-text, var(--sh-text-strong));
 }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
 :where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
@@ -85,6 +85,20 @@
   padding-inline-end: calc(var(--sh-pad-x) - var(--sh-member-room, 0px));
 }
 :where([data-sh-plugin]) .sh-member-row--switch { --sh-member-room: 4px; }
+/* The client sizes its switch's knob by the content box, its focus edge outside that width, so a
+ * lent toggle row keeps the browser's own box sizing. */
+:where([data-sh-plugin]) .sh-member-row--switch > * { box-sizing: content-box; }
+/* The client's toggle row paints its focus over its own box, which in the client's panels reaches
+ * over their side inset by this property and pads its text back by it. Here the frame sets it to
+ * its own start inset, so the box starts at the panel's edge and the text stays where it was. The
+ * frame's end inset is the switch's room shorter, so the box reaches that much past the panel's
+ * other edge, where it is clipped. */
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-member-row--switch {
+  --field-negative-horizontal-margin: calc(
+    var(--sh-pad-x) + var(--sh-indent) * var(--sh-indent-step)
+  );
+  overflow-x: clip;
+}
 /* The selected item of a list (the plugin whose side panel is open, the current place): the
  * client's mark, its accent fading out from the left, with white text. */
 :where([data-sh-plugin]) .sh-row[data-sh-selected="true"] {
@@ -118,7 +132,7 @@
 }
 :where([data-sh-plugin]) .sh-row__label { line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-look-text, var(--sh-focus-text-dim, var(--sh-text))); }
 :where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-row__value { color: var(--sh-look-text-faint, var(--sh-text-faint)); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
@@ -156,10 +170,16 @@
   padding-inline-start: calc(var(--sh-row-pad-page) + var(--sh-indent) * var(--sh-indent-step));
   border-radius: var(--sh-box-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background-color: var(--sh-row-panel);
 }
+/* On a page the client's row paints its own panel and padding, so it reaches over its frame's
+ * padding to the frame's edges. The frame keeps the library row's padding all the same, so it takes
+ * the room that row takes where a layout shares space by content. */
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-member-row {
   margin-block-end: var(--sh-row-gap-page);
   padding-inline-start: calc(var(--sh-row-pad-page) + var(--sh-indent) * var(--sh-indent-step));
-  padding-inline-end: calc(var(--sh-row-pad-page) - var(--sh-member-room, 0px));
+  padding-inline-end: var(--sh-row-pad-page);
+}
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-member-row > * {
+  margin-inline: calc(-1 * var(--sh-row-pad-page));
 }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-row__label { font-weight: var(--sh-box-label-weight, inherit); }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
@@ -182,7 +202,7 @@
 :where([data-sh-plugin]) .sh-switch {
   position: relative; display: inline-block; flex: 0 0 auto;
   width: calc(var(--sh-switch-w) + var(--sh-switch-grow, 0px)); height: calc(var(--sh-knob) + var(--sh-switch-rise, 0px));
-  border-radius: var(--sh-radius-pill); background: var(--sh-switch-track, var(--sh-look-control-bg, var(--sh-control-bg)));
+  border-radius: var(--sh-radius-pill); background: var(--sh-switch-track, var(--sh-switch-off, var(--sh-look-control-bg, var(--sh-control-bg))));
   box-shadow: var(--sh-switch-edge, none);
   transition: background var(--sh-motion-control), box-shadow var(--sh-motion-control);
 }
@@ -190,10 +210,12 @@
   content: ""; position: absolute; top: var(--sh-knob-inset, 0px); left: var(--sh-knob-inset, 0px);
   width: calc(var(--sh-knob) + var(--sh-switch-rise, 0px) - 2 * var(--sh-knob-inset, 0px));
   height: calc(var(--sh-knob) + var(--sh-switch-rise, 0px) - 2 * var(--sh-knob-inset, 0px));
-  border-radius: 50%; background: #fff; box-shadow: var(--sh-look-knob-shadow, var(--sh-knob-shadow)); transition: transform var(--sh-motion-knob);
+  border-radius: 50%; background: var(--sh-switch-knob, #fff); box-shadow: var(--sh-look-knob-shadow, var(--sh-knob-shadow)); transition: transform var(--sh-motion-knob);
 }
-/* --sh-switch-on: optional token (see tokens.css); a plugin sets it on its root for its own switches. */
+/* --sh-switch-on, --sh-switch-off, --sh-switch-knob and --sh-switch-knob-on: optional tokens (see
+ * tokens.css). */
 :where([data-sh-plugin]) .sh-switch[data-sh-on="true"] { background: var(--sh-switch-on, var(--sh-accent)); }
+:where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after { background: var(--sh-switch-knob-on, var(--sh-switch-knob, #fff)); }
 :where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after { transform: translateX(calc(var(--sh-switch-w) + var(--sh-switch-grow, 0px) - var(--sh-knob) - var(--sh-switch-rise, 0px))); }
 /* In a focused row the client darkens the off track and draws a larger knob with a gray edge,
  * all on a gray ring. */
@@ -204,7 +226,7 @@
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-switch::after {
   top: var(--sh-row-knob-at, -2px); left: var(--sh-row-knob-at, -2px);
   width: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px)); height: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px));
-  border: var(--sh-row-knob-edge, 2px solid var(--sh-focus-knob-edge));
+  border: var(--sh-row-knob-edge, var(--sh-focus-knob-border, 2px solid var(--sh-focus-knob-edge)));
 }
 /* Disabled, the client's switch has a gray track, no fill and a gray knob. */
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-switch { background: var(--sh-text-disabled); }
@@ -308,9 +330,9 @@
 :where([data-sh-plugin]) .sh-btn {
   position: relative; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
   min-height: var(--sh-look-btn-h, var(--sh-btn-h)); padding: 0 var(--sh-btn-pad-x); border: 0; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
-  background: var(--sh-look-control-bg, var(--sh-control-bg)); color: var(--sh-look-text, var(--sh-text)); font-size: var(--sh-btn-fs, var(--sh-fs-md)); line-height: var(--sh-lh-md); white-space: nowrap;
+  background: var(--sh-look-control-bg, var(--sh-button-bg, var(--sh-control-bg))); color: var(--sh-look-text, var(--sh-button-text, var(--sh-text))); font-size: var(--sh-btn-fs, var(--sh-fs-md)); line-height: var(--sh-lh-md); white-space: nowrap;
 }
-:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"] { background: var(--sh-btn-primary-bg, var(--sh-look-control-bg, var(--sh-control-bg))); color: var(--sh-btn-primary-text, var(--sh-look-text, var(--sh-text))); }
+:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"] { background: var(--sh-btn-primary-bg, var(--sh-look-control-bg, var(--sh-button-bg, var(--sh-control-bg)))); color: var(--sh-btn-primary-text, var(--sh-look-text, var(--sh-button-text, var(--sh-text)))); }
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="danger"] { background: var(--sh-danger-soft); color: var(--sh-danger); }
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="ghost"] { background: transparent; }
 :where([data-sh-plugin]) .sh-btn[aria-disabled="true"] { background: var(--sh-disabled-bg); }
@@ -319,12 +341,12 @@
 :where([data-sh-plugin]) .sh-btn[data-sh-shape="wide"] { display: flex; width: auto; padding-block: var(--sh-pad-y); white-space: normal; }
 /* A button straight in a section sits as the client's panel buttons do: 16 px in from each side
  * and 20 px from the next one. A lent button's frame and a bare text box sit the same way. */
-:where([data-sh-plugin]) .sh-section > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows) > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible__content > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 10px var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > :is(.sh-btn, .sh-btn-set, .sh-member-button) { margin: 0; }
-:where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > .sh-input { margin: 8px var(--sh-pad-x); }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows, .sh-collapsible__content) > .sh-input { margin: 8px var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-input { margin: 0; }
-:where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > .sh-segmented { margin: 6px var(--sh-pad-x) 10px; }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows, .sh-collapsible__content) > .sh-segmented { margin: 6px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-segmented { margin: 0; }
 /* The icon buttons of the panel's header and of the side panel's tab bar are the hub's own,
  * smaller than the client's buttons, with the counter beside the icon. */
@@ -360,11 +382,11 @@
 :where([data-sh-plugin]) .sh-btn-set[data-sh-align="start"] { justify-content: flex-start; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-align="center"] { justify-content: center; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-gap="wide"] { gap: var(--sh-gap-lg); }
-:where([data-sh-plugin]) .sh-btn-set > .sh-btn { min-width: var(--sh-action-min-w); }
-:where([data-sh-plugin]) .sh-btn-set[data-sh-fill="true"] > .sh-btn { flex: 1 1 0; }
+:where([data-sh-plugin]) .sh-btn-set > :is(.sh-btn, .sh-member-button) { min-width: var(--sh-action-min-w); }
+:where([data-sh-plugin]) .sh-btn-set[data-sh-fill="true"] > :is(.sh-btn, .sh-member-button) { flex: 1 1 0; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-stacked="true"] { flex-direction: column; align-items: stretch; }
 :where([data-sh-plugin]) .sh-btn-set[data-sh-measure] > * { flex: none; width: max-content; align-self: flex-start; }
-:where([data-sh-plugin]) .sh-btn-set[data-sh-measure] > .sh-btn { flex: none; }
+:where([data-sh-plugin]) .sh-btn-set[data-sh-measure] > :is(.sh-btn, .sh-member-button) { flex: none; }
 
 /* Launch button: a game's main button, green to play and the accent to install or update; while
  * busy its share fills it. */
@@ -484,7 +506,7 @@
 
 /* Field */
 :where([data-sh-plugin]) .sh-field { display: flex; flex-direction: column; gap: var(--sh-gap-sm); padding: 8px 0; }
-:where([data-sh-plugin]) .sh-section > .sh-field { padding-inline: var(--sh-pad-x); }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows) > .sh-field { padding-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible__content > .sh-field { padding-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-field { padding-inline: 0; }
 :where([data-sh-plugin]) .sh-field__label { font-size: var(--sh-fs-sm); font-weight: 600; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
@@ -501,6 +523,8 @@
   font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8);
 }
 :where([data-sh-plugin]) .sh-section { display: flex; flex-direction: column; padding-block: 4px; }
+/* A section's rows inside the client's group the host lends, set in as the section's own. */
+:where([data-sh-plugin]) .sh-section-rows { display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-section__header { display: flex; align-items: center; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x) 6px; }
 :where([data-sh-plugin]) .sh-section__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-section__control { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); margin-inline-start: auto; }
@@ -810,8 +834,10 @@
 
 /* Focus on controls: buttons, chips and tabs fill white with dark text, as the client's focused
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
- * goes black. After the components, so it wins over their variants and the selected state. */
-:where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn, .sh-chip, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):is(.sh-focus, .gpfocus, :focus-visible) {
+ * goes black. After the components, so it wins over their variants and the selected state. The
+ * client draws a pressed button as a focused one. */
+:where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn, .sh-chip, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):is(.sh-focus, .gpfocus, :focus-visible),
+:where([data-sh-plugin]) .sh-btn:where(:not([aria-disabled="true"]):active) {
   outline: none; box-shadow: var(--sh-ctl-focus-ring, none); background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus));
 }
 :where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"]:is(.sh-focus, .gpfocus, :focus-visible) {
@@ -1566,7 +1592,7 @@
 }
 :where([data-sh-plugin]) .sh-rating__mark[data-sh-on] { fill: var(--sh-warning); stroke: var(--sh-warning); }
 /* Straight in a section the chips and the marks start at the rows' inset, as a button does. */
-:where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > :is(.sh-tags, .sh-rating) { margin-inline: var(--sh-pad-x); }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows, .sh-collapsible__content) > :is(.sh-tags, .sh-rating) { margin-inline: var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > :is(.sh-tags, .sh-rating) { margin-inline: 0; }
 :where([data-sh-plugin][data-sh-input="pointer"]) .sh-rating__mark { width: var(--sh-circle-sm); height: var(--sh-circle-sm); cursor: pointer; }
 :where([data-sh-plugin]) .sh-help { position: relative; display: inline-flex; }
@@ -1594,7 +1620,7 @@
 :where([data-sh-plugin]) .sh-code__body[data-sh-wrap] .sh-code__text { white-space: pre-wrap; overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-copy { display: inline-flex; }
 /* Its wrapper hides the button from the section's button rule, so it repeats the inset here. */
-:where([data-sh-plugin]) :is(.sh-section, .sh-collapsible__content) > .sh-copy { margin: 10px var(--sh-pad-x); }
+:where([data-sh-plugin]) :is(.sh-section, .sh-section-rows, .sh-collapsible__content) > .sh-copy { margin: 10px var(--sh-pad-x); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-copy { margin: 0; }
 :where([data-sh-plugin]) .sh-copy[data-sh-answer="failed"] .sh-btn { color: var(--sh-danger); }
 

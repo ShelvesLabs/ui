@@ -41,7 +41,7 @@ dependency, provided by the host.
 | `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
 | `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
-| `@shelveslabs/ui/client` | Typed wrappers over the client's own components a host lends (toggle row, slider row, button, text field, group, rich text), each falling back to the library's look, plus the release notes view, the notes box and their notes reader |
+| `@shelveslabs/ui/client` | Typed wrappers with the client's own props only (toggle row, slider row, button, text field, group, rich text), each drawing the client's component a host lends and the library's look without it, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
 | `@shelveslabs/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
@@ -258,6 +258,33 @@ clientUi.read();
 The map fills as reads find members. With an empty map, or one missing members, each piece draws
 its own form, so the panel works either way.
 
+## The client's own pieces first
+
+A toggle row, a slider row, a plain text button, a row that only shows a value, the box of a text
+field, a dropdown row and a panel's section draw the client's component the host lends for them
+(`controls.ToggleRow`, `controls.SliderRow`, `controls.ActionButton`, `controls.LabeledRow`,
+`controls.TextInput`, `choice.PickerRow`, `page.ControlGroup`), so the client's theme reaches them.
+A piece asks for its own form when it is given something the client's component cannot draw (an
+icon, a footer hint, buttons after the row, a value's text on a slider, a colored button, a page
+section), and takes it whenever the host lacks the member, holds it at another revision or the
+member throws, which the host hears of through `host.ui.reportFailure`. A toggle row's children,
+the nesting level and a button set work the same around the client's component.
+
+`own` asks for the library's piece in one place, and `look="own"` on a root for all of it:
+
+```tsx
+<ShToggleRow own label="Reduce motion" checked={reduced} onChange={setReduced} />
+```
+
+A member the host adds after the panel is drawn is used at the piece's next draw, or right away
+when the port has `subscribe(listener)` and the host calls the listener after each change; the
+focus stays where it was.
+
+The host can also give the client's look once, as `clientLook` on the port (`read()` and
+`subscribe(listener)`). Each root then sets the tokens it fills on its own element, the accent,
+text, font, corner, buttons, switches and focused rows among them, and follows each change, so the
+library's own pieces take the client's theme too. The root's `style` still wins over them.
+
 ## Dialogs from anywhere
 
 `openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
@@ -327,7 +354,12 @@ wins without `!important`. Text styles come as classes (`sh-text-title`, `sh-tex
 `sh-text-body`, `sh-text-desc`, `sh-text-note`, `sh-truncate`). Under the host's `FocusTarget` the
 focused piece carries `sh-focus`, and a group holding the focus `sh-focus-within`; both names stay
 the same across versions, so a theme can select them. The optional `--sh-switch-on` token
-sets the fill of a switch that is on and falls back to `--sh-accent`:
+sets the fill of a switch that is on and falls back to `--sh-accent`; `--sh-switch-off`,
+`--sh-switch-knob` and `--sh-switch-knob-on` set its off track and its knob, the client's colors by
+default. `--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
+`--sh-focus-text-dim` and `--sh-focus-knob-border` a focused row's label, description and switch
+knob. The tokens a host's client look fills sit on the root itself, over a rule on
+`[data-sh-plugin]`. The soft accent is mixed from `--sh-accent`, so it follows it:
 
 ```css
 :where([data-sh-plugin="my-plugin"]) {
@@ -347,9 +379,9 @@ host's choice; a plugin that draws outside the library reads the same choice fro
 `host.density`. The size tokens are declared again under `[data-sh-density]`, so a theme sets them
 on `[data-sh-density="compact"]` to change compact.
 
-The client draws its toggle row, slider row, action button and text input at one size, so under
-a compact root the wrappers of `@shelveslabs/ui/client` draw the library's own piece in their place,
-and tell the host once per member through `host.ui.reportFallback` when the host has it.
+The client draws its rows, buttons and text input at one size, so under a compact root the
+library draws its own piece in their place, and tells the host once per member through
+`host.ui.reportFallback` when the host has it.
 
 ## Development
 

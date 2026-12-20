@@ -1,8 +1,11 @@
 import { createContext, createElement, useContext, useLayoutEffect } from "react";
 import type { ReactElement, ReactNode } from "react";
+import { useClientLook } from "./client-look";
 import { ShContextBridge } from "./context";
 import type { ShContextValue } from "./context";
+import { RootElement } from "./kept-focus";
 import { forcedLookOf } from "./look";
+import { PortRevision, usePortRevision } from "./port-notices";
 import { useHeldStyles } from "./provider";
 
 /** Where a dialog opens from outside a render: a root's context (`useSh()`), or the host's port
@@ -58,11 +61,14 @@ type Slot = ReturnType<typeof closeSlot>;
 export function DialogRoot(p: { value: ShContextValue; stacked?: boolean; children?: ReactNode }) {
   const { value } = p;
   const ref = useHeldStyles(value.css);
+  const style = useClientLook(value.ui);
+  const revision = usePortRevision(value.ui);
   return createElement(
     "div",
     {
       ref,
       className: "sh-root",
+      style,
       "data-sh-plugin": value.pluginId ?? "",
       "data-sh-surface": "modal",
       "data-sh-stack": p.stacked ? "true" : undefined,
@@ -71,7 +77,11 @@ export function DialogRoot(p: { value: ShContextValue; stacked?: boolean; childr
       "data-sh-look": value.look,
       "data-sh-look-forced": value.lookForced ? value.look : undefined,
     },
-    p.children,
+    createElement(
+      RootElement.Provider,
+      { value: ref },
+      createElement(PortRevision.Provider, { value: revision }, p.children),
+    ),
   );
 }
 

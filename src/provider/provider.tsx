@@ -10,7 +10,10 @@ import type { CSSProperties, ReactNode } from "react";
 import type { HostUiPort } from "../host-port";
 import { cx, holdStyles } from "../kernel";
 import type { ShDensity, ShInputMode, ShLook, ShSurface } from "../kernel";
+import { useClientLook, withLook } from "./client-look";
 import { IndentContext, ShContext } from "./context";
+import { RootElement } from "./kept-focus";
+import { PortRevision, usePortRevision } from "./port-notices";
 import { forcedLookOf } from "./look";
 import type { ShContextValue } from "./context";
 
@@ -40,7 +43,7 @@ export interface ShProviderProps {
   css?: string;
   /** Added to the root element. */
   className?: string;
-  /** Inline style of the root element. */
+  /** Inline style of the root element; over the tokens the port's client look fills there. */
   style?: CSSProperties;
   /** The plugin's panel, drawn inside the root. */
   children?: ReactNode;
@@ -87,6 +90,8 @@ export function ShProvider(props: ShProviderProps) {
   const forced = useForcedLook(ui);
   const look = forced ?? props.look ?? parent.look;
   const rootRef = useHeldStyles(css);
+  const tokens = useClientLook(ui);
+  const revision = usePortRevision(ui);
   const value = useMemo<ShContextValue>(
     () => ({
       pluginId: props.pluginId,
@@ -106,7 +111,7 @@ export function ShProvider(props: ShProviderProps) {
         <div
           ref={rootRef}
           className={cx("sh-root", props.className)}
-          style={props.style}
+          style={withLook(tokens, props.style)}
           data-sh-plugin={props.pluginId}
           data-sh-surface={props.surface}
           data-sh-input={input}
@@ -114,7 +119,9 @@ export function ShProvider(props: ShProviderProps) {
           data-sh-look={look}
           data-sh-look-forced={forced}
         >
-          {props.children}
+          <RootElement.Provider value={rootRef}>
+            <PortRevision.Provider value={revision}>{props.children}</PortRevision.Provider>
+          </RootElement.Provider>
         </div>
       </IndentContext.Provider>
     </ShContext.Provider>

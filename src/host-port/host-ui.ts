@@ -47,6 +47,89 @@ export interface HostKeyboardInput {
 /** What opening the host's keyboard answers: open, with the call that closes it, or not open. */
 export type HostKeyboardOpening = { readonly ok: true; close(): void } | { readonly ok: false };
 
+/** The client's dialog button, as a host reads it. */
+export interface ShClientButtonLook {
+  /** Its background. */
+  readonly background?: string;
+  /** Its text. */
+  readonly text?: string;
+  /** Its background while it has the focus, or is pressed. */
+  readonly focusBackground?: string;
+  /** Its text while it has the focus, or is pressed. */
+  readonly focusText?: string;
+}
+
+/** The client's switch, as a host reads it. */
+export interface ShClientToggleLook {
+  /** The track while the switch is off. */
+  readonly track?: string;
+  /** The track while it is on, under its fill. */
+  readonly trackOn?: string;
+  /** The knob while it is off. */
+  readonly thumb?: string;
+  /** The knob while it is on. */
+  readonly thumbOn?: string;
+  /** The fill of a switch that is on, as a color. */
+  readonly fill?: string;
+  /** The same fill as an image, when it is a gradient. */
+  readonly fillImage?: string;
+}
+
+/** The client's settings row while it has the focus, as a host reads it. */
+export interface ShClientFocusLook {
+  /** The row's background. */
+  readonly rowBackground?: string;
+  /** How long the row takes to change to it. */
+  readonly duration?: string;
+  /** The row's label. */
+  readonly text?: string;
+  /** The row's description. */
+  readonly mutedText?: string;
+  /** The track of the row's switch. */
+  readonly track?: string;
+  /** The halo behind the row's switch. */
+  readonly ring?: string;
+  /** The border of the row's switch knob. */
+  readonly thumbBorder?: string;
+}
+
+/**
+ * The client's look as CSS values, a theme's included, which a root turns into the library's
+ * tokens. A value left out keeps its token as it is.
+ */
+export interface ShClientLook {
+  /** The highlight color. */
+  readonly accent?: string;
+  /** The highlight as an image, when it is a gradient. */
+  readonly accentImage?: string;
+  /** A row's label. */
+  readonly text?: string;
+  /** A row's description. */
+  readonly mutedText?: string;
+  /** The font family. */
+  readonly fontFamily?: string;
+  /** A row's font size. */
+  readonly fontSize?: string;
+  /** The background of a settings row on a page. */
+  readonly surface?: string;
+  /** The corner radius of controls. */
+  readonly radius?: string;
+  /** The dialog button. */
+  readonly button?: ShClientButtonLook;
+  /** The switch. */
+  readonly toggle?: ShClientToggleLook;
+  /** A settings row with the focus. */
+  readonly focus?: ShClientFocusLook;
+}
+
+/** Where a host reads the client's look, and hears when it changes. */
+export interface ShClientLookSource {
+  /** The look now. */
+  read(): ShClientLook;
+  /** Calls `listener` with each new look; answers the call that stops it. */
+  subscribe(listener: (look: ShClientLook) => void): () => void;
+}
+
 /**
  * The client members a host passes as `ShProvider`'s `ui`, in the host contract's families.
  * Structural, so a host's `ui` object fits as is; each family and member is optional, and a
@@ -140,4 +223,10 @@ export interface HostUiPort {
     readonly current: () => ShLook | null;
     readonly onChange: (listener: (look: ShLook | null) => void) => () => void;
   };
+  /** The client's look, given once: each root sets the tokens it fills on its own element when
+   *  first drawn and again on each change, and the library's own pieces follow them. */
+  readonly clientLook?: ShClientLookSource;
+  /** Calls `listener` after the host changed this port, a member put in, taken out or replaced;
+   *  answers the call that stops it. Each root then draws its pieces that lend a member again. */
+  readonly subscribe?: (listener: () => void) => () => void;
 }

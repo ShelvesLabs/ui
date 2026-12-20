@@ -3,7 +3,7 @@ import { cx } from "../kernel";
 import type { ShState } from "../kernel";
 import { ShFocusable, useShFocusAtMount } from "../focus";
 import type { ShDirection, ShPress } from "../focus";
-import { ShIndent, useShIndent } from "../provider";
+import { ShIndent, callerContent, setOnly, textOrNone, useLent, useShIndent } from "../provider";
 import { ShIcon } from "../icons";
 import { ShButton } from "./button";
 import { ShDot } from "./chip";
@@ -22,6 +22,8 @@ export interface ShRowAction {
 
 /** Props of {@link ShRow}, which the other rows take as well. */
 export interface ShRowProps {
+  /** The library's own piece, even where the host's port holds the client's. */
+  own?: boolean;
   /** The row's title. */
   label: ReactNode;
   /** Short line under the label. */
@@ -135,8 +137,35 @@ function activationProps(p: ShRowProps, focusRef: (element: HTMLElement | null) 
   };
 }
 
-/** Base list row: icon, label, short description, right control, optional trailing buttons. */
+export const thinLine = (line: ShRowProps["line"]): boolean =>
+  line === undefined || line === "thin";
+
+// Whether one of the client's rows can stand for the row: a text label and description, the line
+// every row has, and nothing else set but `taken`.
+export const plainRow = (p: Pick<ShRowProps, "label" | "description" | "line">, taken: string) =>
+  typeof p.label === "string" &&
+  textOrNone(p.description) &&
+  thinLine(p.line) &&
+  setOnly(p, `label description indent line ${taken}`);
+
+// The client's labeled row holds no press of its own, so only a row without an action is lent.
+const labeledProps = (p: ShRowProps) =>
+  plainRow(p, "control")
+    ? {
+        label: p.label,
+        description: p.description,
+        children: p.control && callerContent(p.control),
+      }
+    : undefined;
+
+/** Base list row: icon, label, short description, right control, optional trailing buttons. The
+ *  client's labeled row when the host lends it and the row has no action. */
 export function ShRow(p: ShRowProps) {
+  return useLent("row", "controls.LabeledRow", labeledProps(p), <OwnRow {...p} />, p.indent);
+}
+
+// The library's own row.
+export function OwnRow(p: ShRowProps) {
   const inherited = useShIndent();
   const level = p.indent ?? inherited;
   const className = cx("sh-row", p.className);
@@ -210,22 +239,41 @@ export interface ShToggleRowProps
   children?: ReactNode;
 }
 
-/** A row announced as a switch; its children show one level deeper while it is on. */
+const toggleProps = (p: ShToggleRowProps) =>
+  plainRow(p, "checked onChange disabled children")
+    ? {
+        label: p.label,
+        description: p.description,
+        checked: p.checked,
+        disabled: p.disabled,
+        onChange: p.onChange,
+      }
+    : undefined;
+
+/** A row announced as a switch; its children show one level deeper while it is on. The client's
+ *  toggle row when the host lends it. */
 export function ShToggleRow(props: ShToggleRowProps) {
   const { checked, onChange, children, ...row } = props;
   const inherited = useShIndent();
   const level = row.indent ?? inherited;
   const showChildren = checked && children != null;
+  const toggle = useLent(
+    "switch",
+    "controls.ToggleRow",
+    toggleProps(props),
+    <OwnRow
+      {...row}
+      indent={level}
+      role="switch"
+      ariaChecked={checked}
+      control={<ShSwitch checked={checked} />}
+      onActivate={() => onChange(!checked)}
+    />,
+    level,
+  );
   return (
     <>
-      <ShRow
-        {...row}
-        indent={level}
-        role="switch"
-        ariaChecked={checked}
-        control={<ShSwitch checked={checked} />}
-        onActivate={() => onChange(!checked)}
-      />
+      {toggle}
       {showChildren ? (
         <div className="sh-row-children" role="group">
           <ShIndent level={level + 1}>{children}</ShIndent>
@@ -261,7 +309,7 @@ export interface ShTickRowProps
 export function ShTickRow(props: ShTickRowProps) {
   const { checked, onChange, ...row } = props;
   return (
-    <ShRow
+    <OwnRow
       {...row}
       role="checkbox"
       ariaChecked={checked}
@@ -291,7 +339,8 @@ export function ValueBox(props: { children: ReactNode }) {
   );
 }
 
-/** A row that shows a value at its end, as plain text, monospaced or in a box with an arrow. */
+/** A row that shows a value at its end, as plain text, monospaced or in a box with an arrow; the
+ *  client's labeled row with the value in it when the host lends it and the row has no action. */
 export function ShValueRow(props: ShValueRowProps) {
   const { value, pill, mono, ...row } = props;
   const control = pill ? (
@@ -322,5 +371,5 @@ export function ShNavRow(props: ShNavRowProps) {
       <ShIcon name="chevron" className="sh-chevron" />
     </>
   );
-  return <ShRow {...row} control={control} />;
+  return <OwnRow {...row} control={control} />;
 }

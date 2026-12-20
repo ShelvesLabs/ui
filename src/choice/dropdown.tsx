@@ -7,11 +7,12 @@ import {
   useCloseOnCancel,
   useFocusOnOpen,
 } from "../focus";
-import { useSh } from "../provider";
+import { useLent, useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 import { ShIcon } from "../icons";
-import { ShRow, ValueBox } from "../controls";
+import { ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
+import { OwnRow, plainRow } from "../controls/row";
 
 /** One option of a dropdown or an action list; `value` is what {@link ShChoiceProps} reports. */
 export interface ShChoiceOption<T = string> {
@@ -192,13 +193,45 @@ function ChoiceOption<T>(p: {
 export type ShDropdownRowProps<T = string> = ShChoiceProps<T> &
   Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
 
-/** Row with the value in a box with an arrow that opens the host menu (or an inline list). */
+// The client's picker hands back the option it was given; anything that names no place in the list
+// is no choice.
+function pickAt<T>(p: ShDropdownRowProps<T>, data: unknown) {
+  const option = typeof data === "number" ? p.options[data] : undefined;
+  if (option) p.onChange(option.value);
+}
+
+// The client's picker row names an option by its `data`, a text or a number, so each option goes
+// by its place in the list. It takes no description, and draws every option it is given as one to
+// pick, so a row with either, or with a value outside its options, stays the library's.
+function pickerProps<T>(p: ShDropdownRowProps<T>) {
+  const at = p.options.findIndex((o) => Object.is(o.value, p.value));
+  const plain =
+    at >= 0 &&
+    p.description === undefined &&
+    plainRow(p, "options value onChange menuTitle showTitle disabled") &&
+    p.options.every((o) => !o.disabled);
+  if (!plain) return undefined;
+  return {
+    label: p.label,
+    rgOptions: p.options.map((o, data) => ({ data, label: o.label })),
+    selectedOption: at,
+    onChange: (picked?: { data?: unknown }) => pickAt(p, picked?.data),
+    disabled: p.disabled,
+  };
+}
+
+/** Row with the value in a box with an arrow that opens the host menu (or an inline list). The
+ *  client's picker row when the host lends it. */
 export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
+  return useLent("row", "choice.PickerRow", pickerProps(p), <OwnDropdownRow {...p} />, p.indent);
+}
+
+function OwnDropdownRow<T>(p: ShDropdownRowProps<T>) {
   const { options, value, onChange, menuTitle, showTitle, ...row } = p;
   const choice = useShChoice({ options, value, onChange, menuTitle, showTitle });
   return (
     <>
-      <ShRow
+      <OwnRow
         {...row}
         control={<ValueBox>{choiceLabel(options, value)}</ValueBox>}
         onActivate={choice.open}
