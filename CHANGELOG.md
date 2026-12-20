@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.3 - 2026-12-20
+
+- Draw the client's own pieces first and follow its look
+
 ## 1.0.0-beta.2 - 2026-12-18
 
 - Icon marks, banner buttons, overlay picks and long modal rows
