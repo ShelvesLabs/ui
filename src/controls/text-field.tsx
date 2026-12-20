@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
 import { ShFocusable, useShFocusAtMount } from "../focus";
+import { setOnly, useLent } from "../provider";
 import { ShField, useTextFocus } from "./field";
 
 interface TextFieldBase {
@@ -20,6 +21,8 @@ interface TextFieldBase {
   autoFocus?: boolean;
   /** Still a focus stop, drawn faded; nothing goes into the input. */
   disabled?: boolean;
+  /** The library's own piece, even where the host's port holds the client's. */
+  own?: boolean;
 }
 
 /** A labelled field, or with `inline` the box alone for a value inside a row or a sentence, named
@@ -42,8 +45,41 @@ export type ShTextFieldProps = TextFieldBase &
       }
   );
 
-/** A text input whose box is a focus stop; activating the box puts the caret in the input. */
+// The props of the client's text input, which draws with the look its class gives it and hands
+// its change event over.
+export const inputProps = (p: {
+  value: string;
+  placeholder?: string;
+  onChange: (value: string) => void;
+}) => ({
+  value: p.value,
+  placeholder: p.placeholder,
+  className: "sh-input__field",
+  onChange: (e: ChangeEvent<HTMLInputElement>) => p.onChange(e.target.value),
+});
+
+// Only the library's box sits in a line, takes Enter, the focus at mount or a disabled state, and
+// asks the keyboard for an address.
+const lentProps = (p: ShTextFieldProps) =>
+  (p.type ?? "text") === "text" &&
+  setOnly(p, "id value onChange placeholder type label description")
+    ? inputProps(p)
+    : undefined;
+
+/** A text input whose box is a focus stop; activating the box puts the caret in the input. The
+ *  box is the client's text input when the host lends it and the field asks for none of the
+ *  library's box's own. */
 export function ShTextField(p: ShTextFieldProps) {
+  const box = useLent("field", "controls.TextInput", lentProps(p), <TextBox {...p} />);
+  if (p.inline) return box;
+  return (
+    <ShField label={p.label} description={p.description} htmlFor={p.id}>
+      {box}
+    </ShField>
+  );
+}
+
+function TextBox(p: ShTextFieldProps) {
   const input = useRef<HTMLInputElement>(null);
   const submit = () => p.onSubmit?.(p.value);
   const stop = useTextFocus(
@@ -56,7 +92,7 @@ export function ShTextField(p: ShTextFieldProps) {
     if (e.key === "Enter") submit();
   };
   const description = p.inline ? undefined : p.description;
-  const box = (
+  return (
     <ShFocusable
       className="sh-input"
       flow="horizontal"
@@ -80,11 +116,5 @@ export function ShTextField(p: ShTextFieldProps) {
         onKeyDown={onKeyDown}
       />
     </ShFocusable>
-  );
-  if (p.inline) return box;
-  return (
-    <ShField label={p.label} description={description} htmlFor={p.id}>
-      {box}
-    </ShField>
   );
 }

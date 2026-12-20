@@ -10,6 +10,15 @@
  * Optional tokens stay undeclared and base.css reads them with a fallback, so by default they
  * follow that token, a plugin's own override of it included:
  *   --sh-switch-on   Fill of a switch that is on, a gradient included. Falls back to --sh-accent.
+ *   --sh-switch-off  Track of a switch that is off. Falls back to the control background.
+ *   --sh-switch-knob The knob of a switch. Falls back to white.
+ *   --sh-switch-knob-on The knob of a switch that is on. Falls back to --sh-switch-knob.
+ *   --sh-button-bg   A button's background. Falls back to the control background.
+ *   --sh-button-text A button's text. Falls back to --sh-text.
+ *   --sh-focus-text  The label of a focused row, card or notice. Falls back to --sh-text-strong.
+ *   --sh-focus-text-dim The description of a focused row. Falls back to --sh-text.
+ *   --sh-focus-knob-border The knob border of a switch in a focused row. Falls back to a 2 px
+ *                    border of --sh-focus-knob-edge.
  *   --sh-update      Tone of an update waiting (dots, marks, banners). Falls back to --sh-info.
  *   --sh-mark-halo   The ring that sets a mark apart from its icon, the color around the icon.
  *                    Falls back to --sh-qam-bg.
@@ -72,7 +81,7 @@
   /* The client's accent scale exists on the main window's root only; its blue scale, on every
    * document's root. */
   --sh-accent: var(--color-accent-8, var(--color-blue-8, #1a9fff));
-  --sh-accent-soft: rgba(26, 159, 255, 0.18);
+  --sh-accent-soft: color-mix(in srgb, var(--sh-accent) 18%, transparent);
   --sh-ok: #59bf40;
   --sh-ok-soft: rgba(89, 191, 64, 0.14);
   --sh-warning: #ffcf6b;

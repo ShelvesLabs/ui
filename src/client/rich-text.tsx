@@ -1,6 +1,6 @@
 import { Fragment } from "react";
 import type { ReactNode } from "react";
-import { useClientMember } from "./member";
+import { useClientMember } from "../provider";
 import type { ShNotesBlock, ShNotesRun } from "./notes";
 
 // The client's markup tags are named where they are used: `h3`, `p`, `list`, `olist`, `*`, `code`,

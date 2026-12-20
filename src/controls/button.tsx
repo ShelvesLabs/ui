@@ -1,10 +1,13 @@
 import type { ReactNode } from "react";
 import { ShFocusable, useShFocusAtMount } from "../focus";
 import type { ShHints } from "../focus";
+import { callerContent, setOnly, useLent } from "../provider";
 import { ShCount } from "./chip";
 
 /** Props of {@link ShButton}. */
 export interface ShButtonProps {
+  /** The library's own piece, even where the host's port holds the client's. */
+  own?: boolean;
   /** The button's text. */
   children?: ReactNode;
   /** Drawn before the text, or alone in a `square` button. */
@@ -37,8 +40,38 @@ export interface ShButtonProps {
   autoFocus?: boolean;
 }
 
+// The client's action button is a text button in one look, with no hint, count or focus of the
+// library's.
+const CLIENT_LOOK: readonly unknown[] = [undefined, "secondary"];
+const CLIENT_SHAPE: readonly unknown[] = [undefined, "default"];
+
+const busyContent = (text: string) => (
+  <>
+    <span className="sh-spinner" data-sh-size="sm" aria-hidden="true" />
+    {text}
+  </>
+);
+
+// The client's button keeps its place while busy, so the focus stays on it.
+function actionProps(p: ShButtonProps) {
+  const plain =
+    CLIENT_LOOK.includes(p.variant) &&
+    CLIENT_SHAPE.includes(p.shape) &&
+    setOnly(p, "onActivate disabled children variant shape busy");
+  if (!plain) return undefined;
+  return {
+    onClick: () => {
+      if (!p.busy) p.onActivate();
+    },
+    disabled: p.disabled,
+    children: callerContent(p.busy ? busyContent(p.busy) : p.children),
+  };
+}
+
 /**
- * A button that is a gamepad focus stop; it shows the icon, the text and the count, and a loading ring while busy.
+ * A button that is a gamepad focus stop; it shows the icon, the text and the count, and a loading
+ * ring while busy. The client's action button when the host lends it and the button is a plain
+ * text one.
  *
  * @example
  * ```tsx
@@ -46,6 +79,10 @@ export interface ShButtonProps {
  * ```
  */
 export function ShButton(props: ShButtonProps) {
+  return useLent("button", "controls.ActionButton", actionProps(props), <OwnButton {...props} />);
+}
+
+function OwnButton(props: ShButtonProps) {
   const showCount = typeof props.count === "number" && props.count > 0;
   const busy = Boolean(props.busy);
   const focusRef = useShFocusAtMount(props.autoFocus);

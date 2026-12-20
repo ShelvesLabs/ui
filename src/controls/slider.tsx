@@ -1,8 +1,9 @@
 import type { CSSProperties, PointerEvent, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import type { ShDirection } from "../focus";
-import { useShIndent } from "../provider";
+import { callerContent, setOnly, textOrNone, useLent, useShIndent } from "../provider";
 import { cx } from "../kernel";
+import { thinLine } from "./row";
 
 /** A labelled stop of a slider. */
 export interface ShSliderMark {
@@ -14,6 +15,8 @@ export interface ShSliderMark {
 
 /** Props of {@link ShSliderRow}. */
 export interface ShSliderRowProps {
+  /** The library's own piece, even where the host's port holds the client's. */
+  own?: boolean;
   /** The row's title. */
   label: ReactNode;
   /** A line under the title. */
@@ -92,12 +95,41 @@ function nextMark(marks: ReadonlyArray<ShSliderMark>, value: number, dir: -1 | 1
 
 const at = (share: number) => ({ "--sh-at": share }) as CSSProperties;
 
+// The client's slider shows neither the value's text, nor marks, ends or a default.
+const SLIDER_TAKES = "label description icon value min max step onChange disabled indent line";
+
+function sliderProps(p: ShSliderRowProps) {
+  const plain =
+    typeof p.label === "string" &&
+    textOrNone(p.description) &&
+    thinLine(p.line) &&
+    setOnly(p, SLIDER_TAKES);
+  if (!plain) return undefined;
+  return {
+    label: p.label,
+    description: p.description,
+    icon: p.icon && callerContent(p.icon),
+    value: p.value,
+    min: p.min,
+    max: p.max,
+    step: p.step ?? 1,
+    disabled: p.disabled,
+    onChange: p.onChange,
+  };
+}
+
 /**
  * A slider row: the label and the value on one line, an optional icon and the track, then the end
  * labels or the marks under it. Left and right move one step, or to the next mark; at either end
- * the press passes on, so focus can reach the next control. The pointer drags the track.
+ * the press passes on, so focus can reach the next control. The pointer drags the track. The
+ * client's slider row when the host lends it and the row asks for none of the library's value
+ * text, marks, ends or default.
  */
 export function ShSliderRow(p: ShSliderRowProps) {
+  return useLent("row", "controls.SliderRow", sliderProps(p), <OwnSliderRow {...p} />, p.indent);
+}
+
+function OwnSliderRow(p: ShSliderRowProps) {
   const inherited = useShIndent();
   const level = p.indent ?? inherited;
   const step = p.step ?? 1;
