@@ -11,6 +11,7 @@ export default defineConfig({
     client: "src/client/index.ts",
     charts: "src/charts/index.ts",
     items: "src/items/index.ts",
+    game: "src/game/index.ts",
     people: "src/people/index.ts",
     conversations: "src/conversations/index.ts",
     "qr-code": "src/qr-code/index.ts",

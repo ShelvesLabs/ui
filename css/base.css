@@ -1663,6 +1663,22 @@
 :where([data-sh-plugin]) :is(.sh-progress-row__art, .sh-feed-item__avatar) { flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-progress-row__art :is(.sh-art, .sh-icon-tile) { width: var(--sh-thumb-w); }
 :where([data-sh-plugin]) .sh-progress-row[data-sh-locked] .sh-progress-row__art { opacity: 0.4; filter: grayscale(1); }
+/* The game entry: an achievement bar and a mark of how many play now. In the native look the
+   client's classes on the same elements draw them; these rules stay as their base. */
+:where([data-sh-plugin]) .sh-achievement-bar { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: var(--sh-gap-sm); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); }
+:where([data-sh-plugin]) .sh-achievement-bar:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__head { display: flex; justify-content: space-between; gap: var(--sh-gap-md); font-size: var(--sh-fs-desc); line-height: 18px; }
+:where([data-sh-plugin]) .sh-achievement-bar__count { flex: 0 0 auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-achievement-bar__track { position: relative; display: block; height: 6px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__fill { display: block; width: var(--sh-fill, 0%); height: 100%; border-radius: inherit; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-achievement-bar__marks { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
+:where([data-sh-plugin]) .sh-achievement-bar__mark { position: relative; flex: 0 0 auto; width: 36px; height: 36px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+:where([data-sh-plugin]) .sh-achievement-bar__mark:not([data-sh-achieved]) > img { opacity: 0.4; filter: grayscale(1); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark-progress { position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(to right, var(--sh-accent) var(--sh-fill, 0%), transparent var(--sh-fill, 0%)); }
+:where([data-sh-plugin]) .sh-live-count { display: inline-flex; align-items: center; gap: 5px; font-size: var(--sh-fs-desc); line-height: 18px; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-live-count__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-live-count__trend { font-size: 0.75em; }
 :where([data-sh-plugin]) :is(.sh-progress-row__text, .sh-feed-item__text) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-progress-row__title { font-weight: 700; overflow-wrap: anywhere; }
 :where([data-sh-plugin]) :is(.sh-progress-row__desc, .sh-feed-item__body) { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }

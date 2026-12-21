@@ -28,6 +28,7 @@ dependency, provided by the host.
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
+| `@shelveslabs/ui/game` | An achievement bar, in the client's look or the library's, and a mark of how many play now, from the plugin's own data |
 | `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |
 | `@shelveslabs/ui/conversations` | Conversation lists, messages, the field to write in and the open conversations' tabs, from the plugin's own data |
 | `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
@@ -238,6 +239,29 @@ const icon = (
   </ShProvider>
 );
 ```
+
+## A game's own state
+
+`@shelveslabs/ui/game` draws a game's own state from the plugin's data, and reads nothing itself:
+the plugin gets the numbers from where it reads the client (such as `@open-gaming-tools/steam`) and
+keeps any cache, pace or trend of its own.
+
+```tsx
+import { ShAchievementBar, ShLiveCount } from "@shelveslabs/ui/game";
+
+<ShAchievementBar
+  label="Achievements"
+  unlocked={11}
+  total={35}
+  countText="11 of 35 (31%)"
+  marks={nearest} // [{ id, name, image, achieved, progress }]
+  native={clientClasses} // the client's class names; without them the library's look
+/>;
+<ShLiveCount label="Playing now" count={players} trend="up" />;
+```
+
+The bar is drawn in the client's look when the plugin passes the client's class names in `native`,
+and in the library's own otherwise, as the other pieces lend the client's look first.
 
 ## Outside a host
 

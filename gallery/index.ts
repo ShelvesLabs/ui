@@ -13,6 +13,7 @@ import { focus } from "./focus";
 import { gallery } from "./gallery";
 import { inputs } from "./inputs";
 import { items } from "./items";
+import { game } from "./game";
 import { layout } from "./layout";
 import { media } from "./media";
 import { page } from "./page";
@@ -38,6 +39,7 @@ export const FAMILIES: GalleryFamily[] = [
   layout,
   media,
   items,
+  game,
   people,
   conversations,
   text,
