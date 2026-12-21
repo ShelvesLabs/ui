@@ -92,6 +92,7 @@ const COVERS_EVERY_TONE: Exclude<ShTagTone, (typeof TONES)[number] | "neutral"> 
 const value = (css: string, name: string) =>
   new RegExp(`(?<![\\w-])${name}: ([^;]+);`).exec(css)?.[1];
 const block = (prelude: string) => tokens.slice(tokens.indexOf(`${prelude} {`)).split("}")[0];
+const ROOTS = ":where([data-sh-plugin])";
 const NATIVE = ':where(:root, [data-sh-density="native"])';
 const COMPACT = ':where([data-sh-density="compact"])';
 const OWN_LOOK =
@@ -278,9 +279,25 @@ describe("Theming", () => {
     );
   });
 
+  it("reads the theme's corner on each root, where a host sets it", () => {
+    const again = defined(block(ROOTS), "--sh-");
+    expect([...again].sort()).toEqual([
+      "--sh-layer-card-radius",
+      "--sh-radius-lg",
+      "--sh-radius-md",
+      "--sh-radius-sm",
+      "--sh-radius-xs",
+    ]);
+    for (const name of again) {
+      expect(value(block(ROOTS), name), name).toBe(value(block(":where(:root)"), name));
+    }
+    expect(value(block(ROOTS), "--sh-radius-md")).toBe("var(--sh-corner, 2px)");
+    expect(value(block(ROOTS), "--sh-layer-card-radius")).toBe("var(--sh-radius-md)");
+  });
+
   it("declares the density sizes for native on the root and for compact on its attribute", () => {
     const preludes = Array.from(tokens.matchAll(/([^{}]+)\{/g), (m) => m[1].trim());
-    expect(preludes).toEqual([":where(:root)", NATIVE, COMPACT, OWN_LOOK, CLIENT_LOOK]);
+    expect(preludes).toEqual([":where(:root)", ROOTS, NATIVE, COMPACT, OWN_LOOK, CLIENT_LOOK]);
     const native = defined(block(NATIVE), "--sh-");
     const compact = defined(block(COMPACT), "--sh-");
     expect([...compact].sort()).toEqual([...native].sort());

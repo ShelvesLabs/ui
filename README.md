@@ -126,9 +126,11 @@ theme that wants pills sets `--sh-seg-opt-radius`, `--sh-tab-radius` or `--sh-pi
 
 In the client look the library's own pieces (boxes, lists, fields, chips, dialogs, cards) round
 their corners as little as the client's buttons and rows, 2 px. A host that knows the user's theme
-rounds its corners sets `--sh-corner` on a document's root, and every radius token follows it;
-marks of a state and pills keep their shape. The own look keeps its larger corners unless a theme
-sets `--sh-corner`.
+changes the corners sets `--sh-corner` on each plugin's root, and `--sh-radius-xs` to
+`--sh-radius-lg` and the card layer's corner follow it; marks of a state, pills, choice cards and
+toasts keep their shape. Those corners are declared again on that root, so a theme that changes
+one of them sets it on `[data-sh-plugin]`, not on `:root`. The own look keeps its larger corners
+unless a theme sets `--sh-corner`.
 
 The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 and 42 px). Pages
 leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme

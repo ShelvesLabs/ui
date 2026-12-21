@@ -1,5 +1,6 @@
 /* @shelveslabs/ui tokens, declared under :where(:root) (zero specificity): a theme that sets any
- * --sh-* token on :root, or on [data-sh-plugin="<id>"] for one plugin, wins. Where Steam has an
+ * --sh-* token on :root, or on [data-sh-plugin="<id>"] for one plugin, wins, except the corners a
+ * plugin's root declares again, which a theme sets on [data-sh-plugin]. Where Steam has an
  * equivalent variable, it is read first with a fixed fallback. The fixed values are the client's
  * own colors and sizes.
  *
@@ -22,7 +23,7 @@
  *   --sh-update      Tone of an update waiting (dots, marks, banners). Falls back to --sh-info.
  *   --sh-mark-halo   The ring that sets a mark apart from its icon, the color around the icon.
  *                    Falls back to --sh-qam-bg.
- *   --sh-corner      A theme's corner radius, set by a host on a document's root; every radius
+ *   --sh-corner      A theme's corner radius, set by a host on each plugin's root; every radius
  *                    token reads it in place of its own value.
  *   --sh-toast-lines How many lines a toast's body takes at most. Falls back to 3. */
 :where(:root) {
@@ -147,6 +148,8 @@
   --sh-radius-pill: 999px;
   --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
+  /* The client's room between two Quick Access groups. */
+  --sh-group-gap: 24px;
 
   /* The room the client's top bar and its footer of button hints take at the screen's edges;
    * what the library places on the whole screen (a page, a dialog on the host's modal stack)
@@ -226,6 +229,17 @@
 
   /* Reordering: the label of a row lifted by a touch or mouse drag */
   --sh-lifted-opacity: 0.6;
+}
+
+/* The client's radii again on each root: a host sets the corner its controls draw there, and a
+ * token the root only inherits was read on :root, without it. The ones that are the client's own
+ * 2 px stay the same where no theme changes the client's corners. */
+:where([data-sh-plugin]) {
+  --sh-radius-xs: var(--sh-corner, 2px);
+  --sh-radius-sm: var(--sh-corner, 2px);
+  --sh-radius-md: var(--sh-corner, 2px);
+  --sh-radius-lg: var(--sh-corner, 2px);
+  --sh-layer-card-radius: var(--sh-radius-md);
 }
 
 /* Native density: the client's sizes, and the hub's own parts at the size its mockups draw them. */
