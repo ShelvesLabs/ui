@@ -124,3 +124,63 @@ describe("ShLiveCount", () => {
     expect(shown[0]?.querySelector(".sh-live-count__trend")).toBeNull();
   });
 });
+
+describe("ShAchievementBar for the QuickLayer's cards", () => {
+  const mixed = [
+    { id: "a", name: "First flight", achieved: true },
+    { id: "b", name: "Tidewater", achieved: true },
+    { id: "c", name: "Collector", achieved: false, progress: 0.25 },
+    { id: "d", name: "Hidden achievement", achieved: false, hidden: true, progress: 0.5 },
+  ];
+
+  it("parts the unlocked icons from the locked ones and draws a hidden one as a question mark", () => {
+    const { container } = render(
+      withProvider(
+        <ShAchievementBar
+          label="Achievements"
+          unlocked={2}
+          total={35}
+          marks={mixed}
+          hint="Last 2 you got, then the closest"
+        />,
+      ),
+    );
+    const row = container.querySelector(".sh-achievement-bar__marks") as HTMLElement;
+    expect(Array.from(row.children, (el) => el.className)).toEqual([
+      "sh-achievement-bar__mark",
+      "sh-achievement-bar__mark",
+      "sh-achievement-bar__divider",
+      "sh-achievement-bar__mark",
+      "sh-achievement-bar__mark",
+    ]);
+    const hidden = row.querySelector("[data-sh-hidden]") as HTMLElement;
+    expect(hidden.getAttribute("aria-label")).toBe("Hidden achievement");
+    expect(hidden.textContent).toBe("?");
+    expect(hidden.querySelector(".sh-achievement-bar__mark-progress")).toBeNull();
+    expect(container.querySelector(".sh-achievement-bar__hint")?.textContent).toBe(
+      "Last 2 you got, then the closest",
+    );
+  });
+
+  it("puts the icons first and the count at the end in the strip layout, with no hint", () => {
+    const { container } = render(
+      withProvider(
+        <ShAchievementBar
+          label="Achievements"
+          unlocked={2}
+          total={35}
+          marks={mixed}
+          hint="not shown"
+          layout="strip"
+        />,
+      ),
+    );
+    const bar = container.querySelector(".sh-achievement-bar") as HTMLElement;
+    expect(bar.dataset.shLayout).toBe("strip");
+    expect(bar.firstElementChild?.className).toBe("sh-achievement-bar__row");
+    expect(bar.lastElementChild?.className).toBe("sh-achievement-bar__end");
+    expect(bar.querySelector(".sh-achievement-bar__end [role='progressbar']")).not.toBeNull();
+    expect(bar.querySelector(".sh-achievement-bar__hint")).toBeNull();
+    expect(bar.getAttribute("aria-label")).toBe("Achievements");
+  });
+});

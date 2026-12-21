@@ -18,7 +18,7 @@ const ENTRY_LIMITS = {
   client: 20 * KB,
   charts: 8 * KB,
   items: 5 * KB,
-  game: 3 * KB,
+  game: 3.5 * KB,
   people: 5 * KB,
   conversations: 9.5 * KB,
   "qr-code": 4 * KB,

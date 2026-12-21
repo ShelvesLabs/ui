@@ -1676,6 +1676,15 @@
 :where([data-sh-plugin]) .sh-achievement-bar__mark > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
 :where([data-sh-plugin]) .sh-achievement-bar__mark:not([data-sh-achieved]) > img { opacity: 0.4; filter: grayscale(1); }
 :where([data-sh-plugin]) .sh-achievement-bar__mark-progress { position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(to right, var(--sh-accent) var(--sh-fill, 0%), transparent var(--sh-fill, 0%)); }
+:where([data-sh-plugin]) .sh-achievement-bar__row { display: flex; align-items: center; gap: var(--sh-gap-md); min-width: 0; }
+:where([data-sh-plugin]) .sh-achievement-bar__divider { flex: 0 0 auto; align-self: stretch; width: 1px; margin-inline: 2px; background: var(--sh-look-border, var(--sh-border-strong)); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark[data-sh-hidden] { display: grid; place-items: center; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-weight: 700; }
+:where([data-sh-plugin]) .sh-achievement-bar__hint { flex: 1 1 auto; min-width: 0; font-size: var(--sh-fs-desc); line-height: 16px; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-achievement-bar[data-sh-layout="strip"] { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-achievement-bar[data-sh-layout="strip"] .sh-achievement-bar__label { display: none; }
+:where([data-sh-plugin]) .sh-achievement-bar__end { display: flex; flex: 0 0 96px; flex-direction: column; gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-achievement-bar__end .sh-achievement-bar__head { justify-content: flex-end; }
+:where([data-sh-plugin]) .sh-layer-card__attached { display: block; margin-top: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-live-count { display: inline-flex; align-items: center; gap: 5px; font-size: var(--sh-fs-desc); line-height: 18px; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-live-count__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-live-count__trend { font-size: 0.75em; }

@@ -29,6 +29,20 @@ const bars = () => (
   </>
 );
 
+const strip = () => (
+  <ShAchievementBar
+    label="Achievements"
+    unlocked={11}
+    total={35}
+    countText="11 of 35"
+    layout="strip"
+    marks={[
+      ...marks.slice(0, 3),
+      { id: "e", name: "Hidden achievement", achieved: false, hidden: true },
+    ]}
+  />
+);
+
 const counts = () => (
   <>
     <ShLiveCount label="Playing now" count={4512} trend="up" locale="en" />{" "}
@@ -55,6 +69,7 @@ export const game: GalleryFamily = {
           states: [
             { label: "Rest", render: bars },
             { label: "Focused", focus: ".sh-achievement-bar", render: bars },
+            { label: "Strip, with a hidden one", render: strip },
           ],
         },
       ],
@@ -71,6 +86,20 @@ export const game: GalleryFamily = {
   marks={nearest}
   native={clientClasses}
   onActivate={openAchievements}
+/>;`,
+        },
+        {
+          title: "Glue a strip under the current game's card",
+          code: `import { ShLayerCard } from "@shelveslabs/ui/card-layer";
+import { ShAchievementBar } from "@shelveslabs/ui/game";
+
+<ShLayerCard
+  title="Current session"
+  name={game.name}
+  onActivate={openGame}
+  attached={
+    <ShAchievementBar label="Achievements" unlocked={11} total={35} marks={nearest} layout="strip" />
+  }
 />;`,
         },
       ],
