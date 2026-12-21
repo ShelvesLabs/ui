@@ -158,6 +158,8 @@ export function createMockFocusable() {
       actionDescriptionMap: _map,
       onMoveUp: _up,
       onMoveDown: _down,
+      onGamepadFocus: _gf,
+      onGamepadBlur: _gbl,
       children,
       ...rest
     } = props;

@@ -1,5 +1,12 @@
 import { createElement } from "react";
-import type { ComponentType, HTMLAttributes, KeyboardEvent, ReactNode, Ref } from "react";
+import type {
+  ComponentType,
+  FocusEvent,
+  HTMLAttributes,
+  KeyboardEvent,
+  ReactNode,
+  Ref,
+} from "react";
 import type { ButtonCodesPort, HostUiPort } from "../host-port";
 import { callerContent, useMember, useSh } from "../provider";
 import { cx } from "../kernel";
@@ -54,6 +61,11 @@ export interface ShFocusableProps
   focusWithin?: boolean;
   /** Receives the DOM element, to move focus to it or measure it. */
   elementRef?: Ref<HTMLElement>;
+  /**
+   * The stop took (true) or lost (false) the focus: through the host, the client's own gamepad
+   * focus, which also follows a move the client's navigation makes; in the fallback, the element's.
+   */
+  onFocusChange?: (focused: boolean) => void;
 }
 
 const noop = () => undefined;
@@ -123,6 +135,11 @@ function hostOnlyProps(p: ShFocusableProps): Record<string, unknown> {
   if (p.focusWithin) out.focusWithinClassName = "sh-focus-within";
   if (p.flow) out["flow-children"] = CLIENT_FLOW[p.flow];
   for (const [ours, client] of CLIENT_NAMES) if (p[ours]) out[client] = p[ours];
+  const { onFocusChange } = p;
+  if (onFocusChange) {
+    out.onGamepadFocus = () => onFocusChange(true);
+    out.onGamepadBlur = () => onFocusChange(false);
+  }
   return out;
 }
 
@@ -177,6 +194,7 @@ function stripOwnProps(p: ShFocusableProps): HTMLAttributes<HTMLElement> {
     disabled: _di,
     focusWithin: _fw,
     elementRef: _r,
+    onFocusChange: _fc,
     onPress: _p,
     onRelease: _rl,
     onOk: _k,
@@ -243,6 +261,22 @@ function renderHost(
   return createElement(FocusTarget, props, callerContent(p.children));
 }
 
+// The fallback hears its own element's focus, next to the caller's own focus handlers.
+function domFocusChange(p: ShFocusableProps) {
+  const { onFocusChange, onFocus, onBlur } = p;
+  if (!onFocusChange) return {};
+  return {
+    onFocus: (e: FocusEvent<HTMLElement>) => {
+      onFocus?.(e);
+      onFocusChange(true);
+    },
+    onBlur: (e: FocusEvent<HTMLElement>) => {
+      onBlur?.(e);
+      onFocusChange(false);
+    },
+  };
+}
+
 function renderFallback(p: ShFocusableProps, activate?: (evt?: unknown) => void) {
   const base = baseProps(p);
   const tag = p.as ?? "div";
@@ -257,6 +291,7 @@ function renderFallback(p: ShFocusableProps, activate?: (evt?: unknown) => void)
       tabIndex: base.tabIndex ?? (tabbable ? 0 : undefined),
       onClick: activate ? () => activate() : undefined,
       onKeyDown: keyHandler(p, activate, nativeButton),
+      ...domFocusChange(p),
     },
     p.children,
   );
