@@ -62,6 +62,7 @@ const FULL: ShClientLook = {
 
 const FILLED: Record<string, string> = {
   "--sh-slider-fill": "linear-gradient(red, blue)",
+  "--sh-new-badge-bg": "linear-gradient(red, blue)",
   "--sh-text": "rgb(220, 222, 223)",
   "--sh-text-dim": "rgb(184, 188, 191)",
   "--sh-font": '"Motiva Sans", sans-serif',
@@ -110,6 +111,7 @@ describe("The client's look on a root", () => {
     tell({ accent: "rgb(255, 0, 0)", radius: "8px" });
     expect(tokensOf(rootIn(container))).toEqual({
       "--sh-slider-fill": "rgb(255, 0, 0)",
+      "--sh-new-badge-bg": "rgb(255, 0, 0)",
       "--sh-corner": "8px",
     });
   });
@@ -138,11 +140,12 @@ describe("The client's look on a root", () => {
     });
   });
 
-  it("fills the slider with the highlight, its image over its color", () => {
+  it("fills the slider and the new badge with the highlight, its image over its color", () => {
     const { look } = source({ accent: "red", accentImage: "linear-gradient(red, blue)" });
     const { container } = drawn({ clientLook: look });
     expect(tokensOf(rootIn(container))).toEqual({
       "--sh-slider-fill": "linear-gradient(red, blue)",
+      "--sh-new-badge-bg": "linear-gradient(red, blue)",
     });
   });
 
@@ -179,6 +182,7 @@ describe("The client's look on a root", () => {
     );
     expect(tokensOf(rootIn(container))).toEqual({
       "--sh-slider-fill": "green",
+      "--sh-new-badge-bg": "blue",
       "--sh-text": "white",
     });
   });
@@ -202,8 +206,14 @@ describe("The client's look on a root", () => {
     const { look, tell } = source({ accent: "blue" });
     const value = { pluginId: "test-plugin", ui: { clientLook: look }, input: "gamepad" as const };
     const { container } = render(<DialogRoot value={value} />);
-    expect(tokensOf(rootIn(container))).toEqual({ "--sh-slider-fill": "blue" });
+    expect(tokensOf(rootIn(container))).toEqual({
+      "--sh-slider-fill": "blue",
+      "--sh-new-badge-bg": "blue",
+    });
     tell({ accent: "red" });
-    expect(tokensOf(rootIn(container))).toEqual({ "--sh-slider-fill": "red" });
+    expect(tokensOf(rootIn(container))).toEqual({
+      "--sh-slider-fill": "red",
+      "--sh-new-badge-bg": "red",
+    });
   });
 });

@@ -1,4 +1,4 @@
-import { ShAchievementBar, ShLiveCount } from "@shelveslabs/ui/game";
+import { ShAchievementBar, ShLiveCount, ShNewBadge } from "@shelveslabs/ui/game";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
 
@@ -51,11 +51,13 @@ const counts = () => (
   </>
 );
 
+const badge = () => <ShNewBadge label="New" />;
+
 export const game: GalleryFamily = {
   id: "game",
   title: "game",
   summary:
-    "A game's own state, from `@shelveslabs/ui/game`: how far the user is in its achievements and how many play it now. The data comes from the plugin; the pieces read nothing themselves.",
+    "A game's own state, from `@shelveslabs/ui/game`: how far the user is in its achievements, how many play it now and whether it is new in the library. The data comes from the plugin; the pieces read nothing themselves.",
   entries: [
     {
       name: "ShAchievementBar",
@@ -116,6 +118,22 @@ import { ShAchievementBar } from "@shelveslabs/ui/game";
           code: `import { ShLiveCount } from "@shelveslabs/ui/game";
 
 <ShLiveCount label="Playing now" count={players} trend={trend} />;`,
+        },
+      ],
+    },
+    {
+      name: "ShNewBadge",
+      entry: "./game",
+      client: "The new badge over a game's art in the client's recent games",
+      summary:
+        "The word the caller gives, in capitals, in a small capsule of the client's highlight, a theme's included. Not a focus stop.",
+      panels: [{ surface: "inline", states: [{ label: "Rest", render: badge }] }],
+      examples: [
+        {
+          title: "Mark a game new in the library",
+          code: `import { ShNewBadge } from "@shelveslabs/ui/game";
+
+<ShNewBadge label={t("new")} />;`,
         },
       ],
     },

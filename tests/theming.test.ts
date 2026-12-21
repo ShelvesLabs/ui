@@ -67,6 +67,7 @@ const LOCAL = new Set([
 const OPTIONAL: Record<string, string> = {
   "--sh-switch-on": "--sh-accent",
   "--sh-slider-fill": "--sh-accent",
+  "--sh-new-badge-bg": "--sh-accent",
   "--sh-update": "--sh-info",
   "--sh-mark-halo": "--sh-qam-bg",
 };
@@ -543,10 +544,11 @@ describe("Theming", () => {
     }
   });
 
-  it("keeps a theme's highlight on the switch and the slider, not on the accent", () => {
+  it("keeps a theme's highlight on the switch, the slider and the new badge, not on the accent", () => {
     const look = { accent: "#ff00aa", accentImage: "linear-gradient(#ff00aa, #00aaff)" };
     expect(lookTokens({ ...look, toggle: { fillImage: look.accentImage } })).toEqual({
       "--sh-slider-fill": look.accentImage,
+      "--sh-new-badge-bg": look.accentImage,
       "--sh-switch-on": look.accentImage,
     });
     expect(declaration(tokens, "--sh-accent")).toBe(
@@ -558,6 +560,26 @@ describe("Theming", () => {
       ".sh-bar-list__bar",
     ])
       expect(rule(`:where([data-sh-plugin]) ${selector}`), selector).toMatch(/var\(--sh-accent\)/);
+  });
+
+  it("draws the new badge as the client does, in its sizes in both densities", () => {
+    const badge = rule(":where([data-sh-plugin]) .sh-new-badge");
+    for (const part of [
+      "box-sizing: border-box",
+      "padding: var(--sh-new-badge-pad)",
+      "border-radius: var(--sh-corner, 0)",
+      "background: var(--sh-new-badge-bg, var(--sh-accent))",
+      "color: var(--sh-text-on-accent)",
+      "font-size: var(--sh-fs-xxs)",
+      "line-height: var(--sh-new-badge-lh)",
+      "text-transform: uppercase",
+    ])
+      expect(badge).toContain(part);
+    const root = block(":where(:root)");
+    expect(value(root, "--sh-new-badge-lh")).toBe("20px");
+    expect(value(root, "--sh-new-badge-pad")).toBe("2px 12px");
+    expect(value(root, "--sh-new-badge-shadow")).toBe("0 1px 8px #253553");
+    expect(DENSITY_TABLE["--sh-fs-xxs"]).toEqual(["10px", "10px"]);
   });
 
   it("draws the navigation in the client's own accent, which a client look does not replace", () => {
@@ -1359,7 +1381,14 @@ describe("Theming: the client's measures", () => {
       .filter(([, , body]) => /border-radius:\s*(?!0[;\s])/.test(body))
       .map(([, selector]) => selector.trim().replace(/^:where\(\[data-sh-plugin\]\)\s*/, ""));
     expect(rounded.sort()).toEqual(
-      [".sh-bar-list__track", ".sh-group-tile", ".sh-launch", ".sh-meter__bar", ".sh-tile"].sort(),
+      [
+        ".sh-bar-list__track",
+        ".sh-group-tile",
+        ".sh-launch",
+        ".sh-meter__bar",
+        ".sh-new-badge",
+        ".sh-tile",
+      ].sort(),
     );
     const scrolling = Array.from(base.matchAll(/([^{}]+)\{([^{}]*)\}/g))
       .filter(([, , body]) => /overflow(-[xy])?:\s*(auto|scroll)\b/.test(body))

@@ -1688,6 +1688,26 @@
 :where([data-sh-plugin]) .sh-layer-card__attached { display: block; margin-top: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-live-count { display: inline-flex; align-items: center; gap: 5px; font-size: var(--sh-fs-desc); line-height: 18px; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-live-count__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-new-badge {
+  display: block;
+  box-sizing: border-box;
+  max-width: 90%;
+  margin: auto;
+  padding: var(--sh-new-badge-pad);
+  overflow: hidden;
+  border-radius: var(--sh-corner, 0);
+  background: var(--sh-new-badge-bg, var(--sh-accent));
+  color: var(--sh-text-on-accent);
+  box-shadow: var(--sh-new-badge-shadow);
+  font-size: var(--sh-fs-xxs);
+  font-weight: 700;
+  line-height: var(--sh-new-badge-lh);
+  letter-spacing: var(--sh-new-badge-spacing);
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
 :where([data-sh-plugin]) .sh-live-count__trend { font-size: 0.75em; }
 :where([data-sh-plugin]) :is(.sh-progress-row__text, .sh-feed-item__text) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-progress-row__title { font-weight: 700; overflow-wrap: anywhere; }

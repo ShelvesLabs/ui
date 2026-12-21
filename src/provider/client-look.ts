@@ -6,9 +6,10 @@ type Value = (look: ShClientLook) => string | undefined;
 
 // The token each value of the client's look fills. Its sizes are left out, since the density
 // gives the library's. A theme's highlight reaches only the pieces it paints in the client, the
-// switch and the slider; the accent of everything else stays the client's own.
+// switch, the slider and the new badge; the accent of everything else stays the client's own.
 const TOKENS: ReadonlyArray<readonly [string, Value]> = [
   ["--sh-slider-fill", (look) => look.accentImage ?? look.accent],
+  ["--sh-new-badge-bg", (look) => look.accentImage ?? look.accent],
   ["--sh-text", (look) => look.text],
   ["--sh-text-dim", (look) => look.mutedText],
   ["--sh-font", (look) => look.fontFamily],
