@@ -66,6 +66,7 @@ const LOCAL = new Set([
 // there, so they follow a plugin's own override of the fallback token.
 const OPTIONAL: Record<string, string> = {
   "--sh-switch-on": "--sh-accent",
+  "--sh-slider-fill": "--sh-accent",
   "--sh-update": "--sh-info",
   "--sh-mark-halo": "--sh-qam-bg",
 };
@@ -344,7 +345,7 @@ describe("Theming", () => {
     const fills = {
       '.sh-switch[data-sh-on="true"]': "var(--sh-switch-on, var(--sh-accent))",
       '.sh-tick[data-sh-on="true"]': "var(--sh-accent)",
-      ".sh-slider__fill": "var(--sh-accent)",
+      ".sh-slider__fill": "var(--sh-slider-fill, var(--sh-accent))",
     };
     for (const [selector, fill] of Object.entries(fills))
       expect(rule(`:where([data-sh-plugin]) ${selector}`), selector).toContain(
@@ -540,6 +541,23 @@ describe("Theming", () => {
       );
       expect(base, item).toMatch(rule);
     }
+  });
+
+  it("keeps a theme's highlight on the switch and the slider, not on the accent", () => {
+    const look = { accent: "#ff00aa", accentImage: "linear-gradient(#ff00aa, #00aaff)" };
+    expect(lookTokens({ ...look, toggle: { fillImage: look.accentImage } })).toEqual({
+      "--sh-slider-fill": look.accentImage,
+      "--sh-switch-on": look.accentImage,
+    });
+    expect(declaration(tokens, "--sh-accent")).toBe(
+      "var(--color-accent-8, var(--color-blue-8, #1a9fff))",
+    );
+    for (const selector of [
+      '.sh-tag[data-sh-tone="accent"]',
+      ".sh-progress__fill",
+      ".sh-bar-list__bar",
+    ])
+      expect(rule(`:where([data-sh-plugin]) ${selector}`), selector).toMatch(/var\(--sh-accent\)/);
   });
 
   it("draws the navigation in the client's own accent, which a client look does not replace", () => {

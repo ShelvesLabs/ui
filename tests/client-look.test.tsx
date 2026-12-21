@@ -61,7 +61,7 @@ const FULL: ShClientLook = {
 };
 
 const FILLED: Record<string, string> = {
-  "--sh-accent": "rgb(26, 159, 255)",
+  "--sh-slider-fill": "linear-gradient(red, blue)",
   "--sh-text": "rgb(220, 222, 223)",
   "--sh-text-dim": "rgb(184, 188, 191)",
   "--sh-font": '"Motiva Sans", sans-serif',
@@ -109,7 +109,7 @@ describe("The client's look on a root", () => {
     const { container } = drawn({ clientLook: look });
     tell({ accent: "rgb(255, 0, 0)", radius: "8px" });
     expect(tokensOf(rootIn(container))).toEqual({
-      "--sh-accent": "rgb(255, 0, 0)",
+      "--sh-slider-fill": "rgb(255, 0, 0)",
       "--sh-corner": "8px",
     });
   });
@@ -138,6 +138,20 @@ describe("The client's look on a root", () => {
     });
   });
 
+  it("fills the slider with the highlight, its image over its color", () => {
+    const { look } = source({ accent: "red", accentImage: "linear-gradient(red, blue)" });
+    const { container } = drawn({ clientLook: look });
+    expect(tokensOf(rootIn(container))).toEqual({
+      "--sh-slider-fill": "linear-gradient(red, blue)",
+    });
+  });
+
+  it("leaves the accent of pieces the client does not have to the stylesheet", () => {
+    const { look } = source(FULL);
+    const { container } = drawn({ clientLook: look });
+    expect(tokensOf(rootIn(container))).not.toHaveProperty("--sh-accent");
+  });
+
   it("sets nothing without a source", () => {
     const { container } = drawn({});
     expect(tokensOf(rootIn(container))).toEqual({});
@@ -159,11 +173,14 @@ describe("The client's look on a root", () => {
 
   it("keeps the root's own style over the look", () => {
     const { look } = source({ accent: "blue", text: "white" });
-    const style = { "--sh-accent": "green" } as CSSProperties;
+    const style = { "--sh-slider-fill": "green" } as CSSProperties;
     const { container } = render(
       <ShProvider pluginId="test-plugin" ui={{ clientLook: look }} style={style} />,
     );
-    expect(tokensOf(rootIn(container))).toEqual({ "--sh-accent": "green", "--sh-text": "white" });
+    expect(tokensOf(rootIn(container))).toEqual({
+      "--sh-slider-fill": "green",
+      "--sh-text": "white",
+    });
   });
 
   it("reads once for the roots that share a source, and again for a root drawn after them", () => {
@@ -185,8 +202,8 @@ describe("The client's look on a root", () => {
     const { look, tell } = source({ accent: "blue" });
     const value = { pluginId: "test-plugin", ui: { clientLook: look }, input: "gamepad" as const };
     const { container } = render(<DialogRoot value={value} />);
-    expect(tokensOf(rootIn(container))).toEqual({ "--sh-accent": "blue" });
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-slider-fill": "blue" });
     tell({ accent: "red" });
-    expect(tokensOf(rootIn(container))).toEqual({ "--sh-accent": "red" });
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-slider-fill": "red" });
   });
 });

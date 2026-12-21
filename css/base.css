@@ -453,7 +453,7 @@
   margin-block: calc((var(--sh-look-slider-knob, var(--sh-slider-knob)) - var(--sh-slider-track)) / 2); border-radius: var(--sh-slider-track-radius, var(--sh-radius-pill));
   background: var(--sh-look-control-bg, var(--sh-control-bg)); touch-action: none;
 }
-:where([data-sh-plugin]) .sh-slider__fill { position: absolute; inset: 0 auto 0 0; width: var(--sh-fill, 0%); border-radius: inherit; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-slider__fill { position: absolute; inset: 0 auto 0 0; width: var(--sh-fill, 0%); border-radius: inherit; background: var(--sh-slider-fill, var(--sh-accent)); }
 :where([data-sh-plugin]) .sh-slider__thumb {
   position: absolute; top: 50%; left: var(--sh-fill, 0%);
   width: var(--sh-look-slider-knob, var(--sh-slider-knob)); height: var(--sh-look-slider-knob, var(--sh-slider-knob));

@@ -308,9 +308,11 @@ when the port has `subscribe(listener)` and the host calls the listener after ea
 focus stays where it was.
 
 The host can also give the client's look once, as `clientLook` on the port (`read()` and
-`subscribe(listener)`). Each root then sets the tokens it fills on its own element, the accent,
-text, font, corner, buttons, switches and focused rows among them, and follows each change, so the
-library's own pieces take the client's theme too. The root's `style` still wins over them.
+`subscribe(listener)`). Each root then sets the tokens it fills on its own element, the text, font,
+corner, buttons, switches, slider fill and focused rows among them, and follows each change, so the
+library's own pieces take the client's theme too. A theme's highlight reaches only the switch and
+the slider, as in the client; every other piece keeps the client's own accent. The root's `style`
+still wins over them.
 
 ## Dialogs from anywhere
 
@@ -383,8 +385,10 @@ focused piece carries `sh-focus`, and a group holding the focus `sh-focus-within
 the same across versions, so a theme can select them. The optional `--sh-switch-on` token
 sets the fill of a switch that is on and falls back to `--sh-accent`; `--sh-switch-off`,
 `--sh-switch-knob` and `--sh-switch-knob-on` set its off track and its knob, the client's colors by
-default. `--sh-nav-accent` colors the navigation list's focus and current item with the client's own
-accent, as its settings navigation does; a look read from the client's switches leaves it alone.
+default. The optional `--sh-slider-fill` sets a slider's filled part, a gradient included, and
+falls back to `--sh-accent`. `--sh-nav-accent` colors the navigation list's focus and current item
+with the client's own accent, as its settings navigation does; a look read from the client's
+switches leaves it alone.
 `--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
 `--sh-focus-text-dim` and `--sh-focus-knob-border` a focused row's label, description and switch
 knob. The tokens a host's client look fills sit on the root itself, over a rule on
