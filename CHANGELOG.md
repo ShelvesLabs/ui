@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.0-beta.4 - 2026-12-21
+
+- Group gap and the theme's corner on each root
+
 ## 1.0.0-beta.3 - 2026-12-20
 
 - Draw the client's own pieces first and follow its look
