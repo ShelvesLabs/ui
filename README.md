@@ -214,9 +214,10 @@ const space = elementSpace(root);
 Where a plugin draws a layer over a screen that the client's navigation does not reach, the pieces
 of `@shelveslabs/ui/overlays` move the focus themselves. `ShSideNav` is a column at the screen's
 edge: up and down go through its items and wrap at the ends, it opens on the item it is given, and
-B, the direction away from its edge or a pointer outside it close it. `ShOverlaySearch` is a field
-with its results under it: it searches on Enter, or by itself a while after the last change, and
-up and down go between the field and the results.
+B, the direction away from its edge or a pointer outside it close it. It tells the plugin which item
+has the focus by the client's own gamepad focus, so an item the user rests on can act by itself.
+`ShOverlaySearch` is a field with its results under it: it searches on Enter, or by itself a while
+after the last change, and up and down go between the field and the results.
 
 ```tsx
 import { ShOverlaySearch, ShSideNav } from "@shelveslabs/ui/overlays";
@@ -380,7 +381,9 @@ focused piece carries `sh-focus`, and a group holding the focus `sh-focus-within
 the same across versions, so a theme can select them. The optional `--sh-switch-on` token
 sets the fill of a switch that is on and falls back to `--sh-accent`; `--sh-switch-off`,
 `--sh-switch-knob` and `--sh-switch-knob-on` set its off track and its knob, the client's colors by
-default. `--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
+default. `--sh-nav-accent` colors the navigation list's focus and current item with the client's own
+accent, as its settings navigation does; a look read from the client's switches leaves it alone.
+`--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
 `--sh-focus-text-dim` and `--sh-focus-knob-border` a focused row's label, description and switch
 knob. The tokens a host's client look fills sit on the root itself, over a rule on
 `[data-sh-plugin]`. The soft accent is mixed from `--sh-accent`, so it follows it:
