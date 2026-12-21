@@ -2,6 +2,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 import { cx, ensureStyles } from "../src";
+import { lookTokens } from "../src/provider/client-look";
 import { baseCss, libraryCss, tokensCss } from "../src/css-text";
 import type { ShBadgeKind, ShTagTone } from "../src";
 import { readCss } from "./helpers";
@@ -512,16 +513,27 @@ describe("Theming", () => {
       /\[(?:aria-(?:checked|selected)|data-sh-selected)="true"\][^{]*\{[^}]*\}/g,
     ))
       expect(selected[0]).not.toMatch(/(box-shadow|border[a-z-]*):[^;]*var\(--sh-accent\)/);
-    for (const item of [
-      '.sh-row[data-sh-selected="true"]',
-      '.sh-nav-item:is([aria-selected="true"], [aria-current="true"])',
+    for (const [item, accent] of [
+      ['.sh-row[data-sh-selected="true"]', "--sh-accent"],
+      ['.sh-nav-item:is([aria-selected="true"], [aria-current="true"])', "--sh-nav-accent"],
     ]) {
       const rule = new RegExp(
         `${item.replace(/[.[\]()]/g, "\\$&")} \\{[^}]*color: var\\(--sh-text-strong\\);[^}]*` +
-          "color-mix\\(in srgb, var\\(--sh-accent\\) 22%, transparent\\), transparent\\)",
+          `color-mix\\(in srgb, var\\(${accent}\\) 22%, transparent\\), transparent\\)`,
       );
       expect(base, item).toMatch(rule);
     }
+  });
+
+  it("draws the navigation in the client's own accent, which a client look does not replace", () => {
+    expect(declaration(tokens, "--sh-nav-accent")).toBe(
+      "var(--color-accent-8, var(--color-blue-8, #1a9fff))",
+    );
+    const navRules = Array.from(base.matchAll(/[^{}]*\.sh-nav-item[^{]*\{[^}]*\}/g), (m) => m[0]);
+    expect(navRules.length).toBeGreaterThan(0);
+    for (const rule of navRules) expect(rule).not.toMatch(/var\(--sh-accent\)/);
+    expect(navRules.join("\n")).toMatch(/border-inline-start-color: var\(--sh-nav-accent\)/);
+    expect(JSON.stringify(lookTokens({ accent: "#ff00aa" }))).not.toMatch(/--sh-nav-accent/);
   });
 
   it("shows focus as a band, a white fill or a gray ring, never a glow", () => {
@@ -535,7 +547,7 @@ describe("Theming", () => {
       /\.sh-btn\[data-sh-variant="primary"\]:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{\s*background: var\(--sh-btn-primary-focus-bg, var\(--sh-accent\)\);/,
     );
     expect(base).toMatch(
-      /\.sh-nav-item:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*border-inline-start-color: var\(--sh-accent\);[^}]*var\(--sh-accent\) 40%/,
+      /\.sh-nav-item:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*border-inline-start-color: var\(--sh-nav-accent\);[^}]*var\(--sh-nav-accent\) 40%/,
     );
     expect(base).toMatch(
       /:is\(\.sh-btn, \.sh-circle-btn, \.sh-chip, \.sh-tab, \.sh-pill-tab, \.sh-segmented__opt, \.sh-launch\):is\(\.sh-focus, \.gpfocus, :focus-visible\),[^{]*\{[^}]*box-shadow: var\(--sh-ctl-focus-ring, none\); background: var\(--sh-ctl-focus-bg, var\(--sh-focus\)\); color: var\(--sh-ctl-focus-text, var\(--sh-text-on-focus\)\);/,

@@ -744,7 +744,8 @@
 
 /* Navigation list: the client's settings navigation, in gray, its groups split by a line; the
  * selected item white over the accent fading out from the left, its content a tenth larger; the
- * focused one the same with a stronger accent and an accent edge on the left. On a page the column
+ * focused one the same with a stronger accent and an accent edge on the left, in the client's own
+ * accent (--sh-nav-accent), as its settings navigation draws them. On a page the column
  * takes the client's navigation color and starts 40 px down. */
 :where([data-sh-plugin]) .sh-nav-list { display: flex; flex-direction: column; padding-block: 8px; }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-nav-list { padding-top: var(--sh-bar-top); background: var(--sh-nav-bg); }
@@ -766,12 +767,12 @@
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"]) {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 22%, transparent), transparent);
 }
 :where([data-sh-plugin]) .sh-nav-item:is(.sh-focus, .gpfocus, :focus-visible) {
-  outline: none; box-shadow: none; color: var(--sh-text-strong); border-inline-start-color: var(--sh-accent);
+  outline: none; box-shadow: none; color: var(--sh-text-strong); border-inline-start-color: var(--sh-nav-accent);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.4), rgba(26, 159, 255, 0));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 40%, transparent), transparent);
 }
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
@@ -1956,8 +1957,8 @@
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice[data-sh-tone="ok"]:hover { background: var(--sh-menu-ok); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice[data-sh-tone="accent"]:hover { background: var(--sh-menu-accent); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-nav-item:hover {
-    color: var(--sh-text-strong); border-inline-start-color: var(--sh-accent);
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
+    color: var(--sh-text-strong); border-inline-start-color: var(--sh-nav-accent);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 40%, transparent), transparent);
   }
   :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-btn, .sh-chip, .sh-circle-btn, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):hover {
     background: var(--sh-focus); color: var(--sh-text-on-focus);

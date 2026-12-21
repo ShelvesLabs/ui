@@ -82,6 +82,9 @@
    * document's root. */
   --sh-accent: var(--color-accent-8, var(--color-blue-8, #1a9fff));
   --sh-accent-soft: color-mix(in srgb, var(--sh-accent) 18%, transparent);
+  /* The navigation's highlight is the client's settings navigation's: the client's own accent,
+   * which a look read from the client's switches does not replace. */
+  --sh-nav-accent: var(--color-accent-8, var(--color-blue-8, #1a9fff));
   --sh-ok: #59bf40;
   --sh-ok-soft: rgba(89, 191, 64, 0.14);
   --sh-warning: #ffcf6b;
