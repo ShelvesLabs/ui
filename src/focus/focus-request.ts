@@ -22,12 +22,20 @@ export function useCloseOnCancel(open: boolean, close: () => void) {
   return open ? closeOnCancel(ui, close) : {};
 }
 
+// Whether the document's focus is on the element or inside it.
+const holdsFocus = (element: Element): boolean => {
+  const active = element.ownerDocument.activeElement;
+  return active !== null && element.contains(active);
+};
+
 /**
  * Puts focus on `element` through the host's focus request, or through the element's own focus
- * when the host has none, does not take it, or throws. One attempt; false when nothing took it.
+ * when the host has none, does not take it, or throws. One attempt; true when the host says it
+ * took it or, through the element's own focus, when the document's focus is then on it or inside
+ * it; false for an element that is not in the document, or when nothing took it.
  */
 export function focusElement(ui: HostUiPort, element: Element | null | undefined): boolean {
-  if (!element) return false;
+  if (!element?.isConnected) return false;
   try {
     if (ui.focus?.moveTo?.(element)) return true;
   } catch {
@@ -35,10 +43,10 @@ export function focusElement(ui: HostUiPort, element: Element | null | undefined
   }
   try {
     (element as HTMLElement).focus();
-    return true;
   } catch {
     return false;
   }
+  return holdsFocus(element);
 }
 
 /**
