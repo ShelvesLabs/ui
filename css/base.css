@@ -824,13 +824,13 @@
 :where([data-sh-plugin]) .sh-pill-tabs > .sh-mark {
   margin-block: calc((var(--sh-tab-h) - var(--sh-mark-h)) / 2); color: var(--sh-look-text-faint, var(--sh-text-faint));
 }
-:where([data-sh-plugin]) .sh-pill-tabs__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
-/* A page's tabs keep one line, as the client's page tabs do, and scroll sideways when they do not fit. */
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list {
-  position: relative; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none;
+/* Tabs keep one line wherever they are, as the client's page tabs do, and scroll sideways when they do not fit. */
+:where([data-sh-plugin]) .sh-pill-tabs__list {
+  position: relative; display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 6px; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
 }
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list::-webkit-scrollbar { display: none; }
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tab { flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-pill-tabs__list::-webkit-scrollbar { display: none; }
+:where([data-sh-plugin]) .sh-pill-tab { flex: 0 0 auto; }
 
 /* Focus on controls: buttons, chips and tabs fill white with dark text, as the client's focused
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
