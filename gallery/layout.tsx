@@ -138,6 +138,16 @@ export const layout: GalleryFamily = {
   ))}
 </ShScrollArea>;`,
         },
+        {
+          title: "Keep the focused row in view",
+          code: `import { ShRow, ShScrollArea } from "@shelveslabs/ui";
+
+<ShScrollArea maxHeight={240} followFocus label="Saves">
+  {saves.map((save) => (
+    <ShRow key={save.id} label={save.name} onActivate={() => open(save.id)} />
+  ))}
+</ShScrollArea>;`,
+        },
       ],
     },
     {

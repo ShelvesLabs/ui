@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { FocusEvent, ReactNode, RefObject } from "react";
 import { ShFocusable } from "../focus";
 import { ShButton } from "../controls";
 import { cx } from "../kernel";
@@ -19,6 +19,10 @@ export interface ShScrollAreaProps {
   startKey?: string;
   /** When the user's scrolling takes the area to its end or away from it. */
   onEndChange?: (atEnd: boolean) => void;
+  /** Keeps an element that takes the focus inside the area in view, scrolling the area alone and
+   *  only as far as it needs: nothing moves when the element already shows, as when the client's
+   *  navigation scrolled to it first. */
+  followFocus?: boolean;
   /** The scrolling element. */
   elementRef?: RefObject<HTMLDivElement | null>;
   className?: string;
@@ -54,12 +58,33 @@ function useEndAnchor(p: ShScrollAreaProps, area: RefObject<HTMLDivElement | nul
   };
 }
 
+// Room kept between a focused element and the area's edge, in CSS pixels.
+const FOCUS_ROOM = 8;
+
+/**
+ * Scrolls `area` alone, by the least that shows `target` inside it with a little room: up when it
+ * starts above the visible part, down when it ends below it, the start first when it does not fit.
+ */
+function keepInView(area: HTMLElement, target: Element) {
+  const box = area.getBoundingClientRect();
+  const it = target.getBoundingClientRect();
+  const top = box.top + FOCUS_ROOM;
+  const bottom = box.bottom - FOCUS_ROOM;
+  if (it.top < top) area.scrollTop -= top - it.top;
+  else if (it.bottom > bottom) area.scrollTop += Math.min(it.bottom - bottom, it.top - top);
+}
+
 /** Content that scrolls itself, at most `maxHeight` tall or as tall as its parent lets it be;
  *  never a focus stop. */
 export function ShScrollArea(p: ShScrollAreaProps) {
   const own = useRef<HTMLDivElement>(null);
   const area = p.elementRef ?? own;
   const onScroll = useEndAnchor(p, area);
+  const onFocus = p.followFocus
+    ? (e: FocusEvent<HTMLDivElement>) => {
+        if (area.current && e.target !== area.current) keepInView(area.current, e.target);
+      }
+    : undefined;
   return (
     <div
       ref={area}
@@ -68,6 +93,7 @@ export function ShScrollArea(p: ShScrollAreaProps) {
       role={p.label ? "region" : undefined}
       aria-label={p.label}
       onScroll={onScroll}
+      onFocus={onFocus}
     >
       {p.children}
     </div>
