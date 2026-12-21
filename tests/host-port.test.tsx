@@ -376,6 +376,7 @@ describe("Host port", () => {
 
   it("moves focus through the host's request, else through the element", () => {
     const el = document.createElement("button");
+    document.body.append(el);
     const own = vi.spyOn(el, "focus");
     const seen: Element[] = [];
     const yes: HostUiPort = { focus: { moveTo: (e) => (seen.push(e), true) } };
@@ -397,6 +398,37 @@ describe("Host port", () => {
     expect(own).toHaveBeenCalledTimes(3);
     expect(focusElement(yes, null)).toBe(false);
     expect(seen).toHaveLength(1);
+    el.remove();
+  });
+
+  it("answers true through the element's own focus only when the focus is then on it", () => {
+    const button = document.createElement("button");
+    const plain = document.createElement("div");
+    const holder = document.createElement("div");
+    holder.tabIndex = -1;
+    const inner = document.createElement("button");
+    holder.append(inner);
+    document.body.append(button, plain, holder);
+    // A host that refuses, then the element's own focus.
+    const no: HostUiPort = { focus: { moveTo: () => false } };
+    expect(focusElement(no, button)).toBe(true);
+    expect(document.activeElement).toBe(button);
+    // An element that takes no focus leaves it where it was.
+    expect(focusElement(no, plain)).toBe(false);
+    expect(document.activeElement).toBe(button);
+    // An element that is not in the document never takes it, not even through the host.
+    const seen: Element[] = [];
+    const yes: HostUiPort = { focus: { moveTo: (e) => (seen.push(e), true) } };
+    const detached = document.createElement("button");
+    expect(focusElement(yes, detached)).toBe(false);
+    expect(focusElement({}, detached)).toBe(false);
+    expect(seen).toHaveLength(0);
+    // The focus on an element inside counts as on it.
+    inner.focus();
+    expect(focusElement({}, holder)).toBe(true);
+    button.remove();
+    plain.remove();
+    holder.remove();
   });
 });
 

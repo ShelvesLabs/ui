@@ -30,7 +30,7 @@ export interface ShPillTabsProps<T extends string = string> {
   ariaLabel?: string;
 }
 
-// Scrolls a strip that keeps one line just enough to show the tab at `index`. The strip may be in
+// Scrolls the strip, which keeps one line, just enough to show the tab at `index`. The strip may be in
 // another window than the library's code, so the tab is not checked against this window's types.
 function reveal(list: HTMLElement | null, index: number) {
   const tab = list?.children[index] as HTMLElement | undefined;
@@ -78,8 +78,8 @@ function useFocusFollows(list: RefObject<HTMLDivElement | null>, index: number, 
 /**
  * A page's centered tab strip, each tab a pill with its label and an optional icon. Inside a page
  * shell or a side panel, L1 and R1 switch the tab wherever focus is in that area, and the focus moves
- * with the selection when it was on the strip. A page shell keeps the tabs on one line, scrolled to
- * the selected one; elsewhere they wrap between the marks.
+ * with the selection when it was on the strip. The tabs keep one line wherever the strip is, scrolled
+ * sideways to the selected one when they do not fit; they never wrap to a second line.
  */
 export function ShPillTabs<T extends string>(p: ShPillTabsProps<T>) {
   useTabStep(p.tabs, p.active, p.onChange);

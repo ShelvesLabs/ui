@@ -33,6 +33,10 @@ export interface ShLayerCardProps {
   optionsLabel?: string;
   /** Added to the card. */
   className?: string;
+  /** Drawn inside the card under its body, glued to it at its width, such as a strip of
+   *  achievements under the current game; give it without a focus stop of its own, since A on the
+   *  card is the card's. */
+  attached?: ReactNode;
 }
 
 const textOf = (p: ShLayerCardProps) => p.label ?? (typeof p.name === "string" ? p.name : "");
@@ -86,6 +90,7 @@ function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
         {...menu.triggerProps}
       >
         <Body p={p} place={place} />
+        {p.attached != null ? <span className="sh-layer-card__attached">{p.attached}</span> : null}
       </ShFocusable>
       {menu.list}
     </>
@@ -116,6 +121,7 @@ export function ShLayerCard(p: ShLayerCardProps) {
       aria-label={p.label}
     >
       <Body p={p} place={place} />
+      {p.attached != null ? <span className="sh-layer-card__attached">{p.attached}</span> : null}
     </div>
   );
 }

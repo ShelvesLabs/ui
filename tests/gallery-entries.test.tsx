@@ -17,6 +17,7 @@ const SOURCES: Record<string, () => Promise<object>> = {
   "./client": () => import("../src/client"),
   "./charts": () => import("../src/charts"),
   "./items": () => import("../src/items"),
+  "./game": () => import("../src/game"),
   "./people": () => import("../src/people"),
   "./conversations": () => import("../src/conversations"),
   "./qr-code": () => import("../src/qr-code"),

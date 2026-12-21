@@ -107,3 +107,54 @@ describe("Layout", () => {
     expect(container.querySelector(".sh-btn")).toBeNull();
   });
 });
+
+describe("ShScrollArea following the focus", () => {
+  // Boxes laid out as on a screen: the area 100 px tall from y 0, each row 40 px tall.
+  function laidOut(container: HTMLElement) {
+    const area = container.querySelector(".sh-scroll-area") as HTMLElement;
+    const rows = Array.from(area.querySelectorAll("button"));
+    const box = (top: number, height: number) =>
+      ({ top, bottom: top + height, left: 0, right: 100, width: 100, height }) as DOMRect;
+    let scrolled = 0;
+    Object.defineProperty(area, "scrollTop", {
+      get: () => scrolled,
+      set: (to: number) => {
+        scrolled = Math.max(0, to);
+      },
+    });
+    area.getBoundingClientRect = () => box(0, 100);
+    rows.forEach((row, at) => {
+      row.getBoundingClientRect = () => box(at * 40 - area.scrollTop, 40);
+    });
+    return { area, rows };
+  }
+  const list = (follow: boolean) => (
+    <ShScrollArea maxHeight={100} followFocus={follow}>
+      {["a", "b", "c", "d", "e"].map((id) => (
+        <button key={id} type="button">
+          {id}
+        </button>
+      ))}
+    </ShScrollArea>
+  );
+
+  it("scrolls the area by the least that shows the focused element", () => {
+    const { container } = render(withProvider(list(true)));
+    const { area, rows } = laidOut(container);
+    rows[1]?.focus();
+    expect(area.scrollTop).toBe(0);
+    rows[3]?.focus();
+    expect(area.scrollTop).toBe(68);
+    rows[0]?.focus();
+    expect(area.scrollTop).toBe(0);
+    rows[2]?.focus();
+    expect(area.scrollTop).toBe(28);
+  });
+
+  it("leaves the area where it is without followFocus", () => {
+    const { container } = render(withProvider(list(false)));
+    const { area, rows } = laidOut(container);
+    rows[4]?.focus();
+    expect(area.scrollTop).toBe(0);
+  });
+});

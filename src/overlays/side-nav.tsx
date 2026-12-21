@@ -26,9 +26,10 @@ export interface ShSideNavProps {
   label: string;
   /** The screen's edge the column sits at; `start` by default. @default "start" */
   side?: "start" | "end";
-  /** An item took the focus. */
+  /** An item took the focus: the client's gamepad focus through the host, the element's in the
+   *  fallback. */
   onItemFocus?: (id: string) => void;
-  /** An item lost the focus. */
+  /** An item lost the focus, the same way. */
   onItemBlur?: (id: string) => void;
   /** Each press and pointer move over the column, as a sign the user is still there. */
   onActivity?: () => void;
@@ -70,8 +71,9 @@ function SideItem({ item, nav, own }: { item: ShNavItem; nav: ShSideNavProps; ow
       elementRef={own.keep(item.id)}
       onActivate={() => nav.onPick(item.id)}
       onPress={own.onPress(item.id, pick)}
-      onFocus={() => nav.onItemFocus?.(item.id)}
-      onBlur={() => nav.onItemBlur?.(item.id)}
+      onFocusChange={(focused) =>
+        focused ? nav.onItemFocus?.(item.id) : nav.onItemBlur?.(item.id)
+      }
     >
       <span className="sh-nav-item__content">
         {item.icon ? <span className="sh-nav-item__icon">{item.icon}</span> : null}

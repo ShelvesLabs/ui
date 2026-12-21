@@ -102,13 +102,11 @@ describe("Pill tabs", () => {
     expect(strip.children).toHaveLength(3);
   });
 
-  it("keeps a page's tabs on one line, scrolling sideways, and lets a dialog's wrap", () => {
+  it("keeps the tabs on one line wherever they are, scrolling sideways", () => {
     const css = readCss("base.css");
     expect(css).toMatch(/\.sh-pill-tabs \{[^}]*flex-wrap: nowrap;/);
-    expect(css).toMatch(/\.sh-pill-tabs__list \{[^}]*flex-wrap: wrap;/);
-    expect(css).toMatch(
-      /\.sh-page__tabs \.sh-pill-tabs__list \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/,
-    );
+    expect(css).toMatch(/\.sh-pill-tabs__list \{[^}]*flex-wrap: nowrap;[^}]*overflow-x: auto;/);
+    expect(css).not.toMatch(/\.sh-pill-tabs__list \{[^}]*flex-wrap: wrap;/);
   });
 
   it("scrolls its list just enough to show the selected tab", () => {

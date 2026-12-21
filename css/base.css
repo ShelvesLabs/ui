@@ -744,7 +744,8 @@
 
 /* Navigation list: the client's settings navigation, in gray, its groups split by a line; the
  * selected item white over the accent fading out from the left, its content a tenth larger; the
- * focused one the same with a stronger accent and an accent edge on the left. On a page the column
+ * focused one the same with a stronger accent and an accent edge on the left, in the client's own
+ * accent (--sh-nav-accent), as its settings navigation draws them. On a page the column
  * takes the client's navigation color and starts 40 px down. */
 :where([data-sh-plugin]) .sh-nav-list { display: flex; flex-direction: column; padding-block: 8px; }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-nav-list { padding-top: var(--sh-bar-top); background: var(--sh-nav-bg); }
@@ -766,12 +767,12 @@
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"]) {
   color: var(--sh-text-strong);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 22%, transparent), transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 22%, transparent), transparent);
 }
 :where([data-sh-plugin]) .sh-nav-item:is(.sh-focus, .gpfocus, :focus-visible) {
-  outline: none; box-shadow: none; color: var(--sh-text-strong); border-inline-start-color: var(--sh-accent);
+  outline: none; box-shadow: none; color: var(--sh-text-strong); border-inline-start-color: var(--sh-nav-accent);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.4), rgba(26, 159, 255, 0));
-  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
+  background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 40%, transparent), transparent);
 }
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
 :where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
@@ -824,13 +825,13 @@
 :where([data-sh-plugin]) .sh-pill-tabs > .sh-mark {
   margin-block: calc((var(--sh-tab-h) - var(--sh-mark-h)) / 2); color: var(--sh-look-text-faint, var(--sh-text-faint));
 }
-:where([data-sh-plugin]) .sh-pill-tabs__list { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; min-width: 0; }
-/* A page's tabs keep one line, as the client's page tabs do, and scroll sideways when they do not fit. */
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list {
-  position: relative; flex-wrap: nowrap; justify-content: safe center; overflow-x: auto; scrollbar-width: none;
+/* Tabs keep one line wherever they are, as the client's page tabs do, and scroll sideways when they do not fit. */
+:where([data-sh-plugin]) .sh-pill-tabs__list {
+  position: relative; display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 6px; min-width: 0;
+  overflow-x: auto; scrollbar-width: none;
 }
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tabs__list::-webkit-scrollbar { display: none; }
-:where([data-sh-plugin]) .sh-page__tabs .sh-pill-tab { flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-pill-tabs__list::-webkit-scrollbar { display: none; }
+:where([data-sh-plugin]) .sh-pill-tab { flex: 0 0 auto; }
 
 /* Focus on controls: buttons, chips and tabs fill white with dark text, as the client's focused
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
@@ -1663,6 +1664,31 @@
 :where([data-sh-plugin]) :is(.sh-progress-row__art, .sh-feed-item__avatar) { flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-progress-row__art :is(.sh-art, .sh-icon-tile) { width: var(--sh-thumb-w); }
 :where([data-sh-plugin]) .sh-progress-row[data-sh-locked] .sh-progress-row__art { opacity: 0.4; filter: grayscale(1); }
+/* The game entry: an achievement bar and a mark of how many play now. In the native look the
+   client's classes on the same elements draw them; these rules stay as their base. */
+:where([data-sh-plugin]) .sh-achievement-bar { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: var(--sh-gap-sm); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); }
+:where([data-sh-plugin]) .sh-achievement-bar:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__head { display: flex; justify-content: space-between; gap: var(--sh-gap-md); font-size: var(--sh-fs-desc); line-height: 18px; }
+:where([data-sh-plugin]) .sh-achievement-bar__count { flex: 0 0 auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
+:where([data-sh-plugin]) .sh-achievement-bar__track { position: relative; display: block; height: 6px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__fill { display: block; width: var(--sh-fill, 0%); height: 100%; border-radius: inherit; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-achievement-bar__marks { display: flex; flex-wrap: nowrap; gap: 6px; overflow: hidden; }
+:where([data-sh-plugin]) .sh-achievement-bar__mark { position: relative; flex: 0 0 auto; width: 36px; height: 36px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark > img { display: block; width: 100%; height: 100%; border-radius: inherit; object-fit: cover; }
+:where([data-sh-plugin]) .sh-achievement-bar__mark:not([data-sh-achieved]) > img { opacity: 0.4; filter: grayscale(1); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark-progress { position: absolute; inset: auto 0 0; height: 3px; background: linear-gradient(to right, var(--sh-accent) var(--sh-fill, 0%), transparent var(--sh-fill, 0%)); }
+:where([data-sh-plugin]) .sh-achievement-bar__row { display: flex; align-items: center; gap: var(--sh-gap-md); min-width: 0; }
+:where([data-sh-plugin]) .sh-achievement-bar__divider { flex: 0 0 auto; align-self: stretch; width: 1px; margin-inline: 2px; background: var(--sh-look-border, var(--sh-border-strong)); }
+:where([data-sh-plugin]) .sh-achievement-bar__mark[data-sh-hidden] { display: grid; place-items: center; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-weight: 700; }
+:where([data-sh-plugin]) .sh-achievement-bar__hint { flex: 1 1 auto; min-width: 0; font-size: var(--sh-fs-desc); line-height: 16px; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-achievement-bar[data-sh-layout="strip"] { flex-direction: row; align-items: center; justify-content: space-between; gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-achievement-bar[data-sh-layout="strip"] .sh-achievement-bar__label { display: none; }
+:where([data-sh-plugin]) .sh-achievement-bar__end { display: flex; flex: 0 0 96px; flex-direction: column; gap: var(--sh-gap-xs); }
+:where([data-sh-plugin]) .sh-achievement-bar__end .sh-achievement-bar__head { justify-content: flex-end; }
+:where([data-sh-plugin]) .sh-layer-card__attached { display: block; margin-top: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-live-count { display: inline-flex; align-items: center; gap: 5px; font-size: var(--sh-fs-desc); line-height: 18px; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-live-count__dot { width: 7px; height: 7px; border-radius: 50%; background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-live-count__trend { font-size: 0.75em; }
 :where([data-sh-plugin]) :is(.sh-progress-row__text, .sh-feed-item__text) { display: flex; flex-direction: column; gap: 4px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-progress-row__title { font-weight: 700; overflow-wrap: anywhere; }
 :where([data-sh-plugin]) :is(.sh-progress-row__desc, .sh-feed-item__body) { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
@@ -1931,8 +1957,8 @@
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice[data-sh-tone="ok"]:hover { background: var(--sh-menu-ok); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-choice[data-sh-tone="accent"]:hover { background: var(--sh-menu-accent); }
   :where([data-sh-plugin][data-sh-input="pointer"]) .sh-nav-item:hover {
-    color: var(--sh-text-strong); border-inline-start-color: var(--sh-accent);
-    background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-accent) 40%, transparent), transparent);
+    color: var(--sh-text-strong); border-inline-start-color: var(--sh-nav-accent);
+    background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 40%, transparent), transparent);
   }
   :where([data-sh-plugin][data-sh-input="pointer"]) :is(.sh-btn, .sh-chip, .sh-circle-btn, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):hover {
     background: var(--sh-focus); color: var(--sh-text-on-focus);

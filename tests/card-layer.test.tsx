@@ -355,3 +355,25 @@ describe("Card layer styles", () => {
     expect(base).not.toMatch(/sh-layer-card[^{]*\{[^}]*border-(left|inline-start):/);
   });
 });
+describe("A card with something attached", () => {
+  it("draws it inside the card, under its body, as or without a focus stop", () => {
+    const { container } = render(
+      withProvider(
+        <ShCardArrangement layout="list">
+          <ShLayerCard
+            name="Saltwind Harbor"
+            onActivate={() => undefined}
+            attached={<i>strip</i>}
+          />
+          <ShLayerCard name="Tidebound" attached={<i>note</i>} />
+          <ShLayerCard name="Quiet Orbit" />
+        </ShCardArrangement>,
+      ),
+    );
+    const cards = Array.from(container.querySelectorAll(".sh-layer-card"));
+    expect(cards[0]?.lastElementChild?.className).toBe("sh-layer-card__attached");
+    expect(cards[0]?.querySelector(".sh-layer-card__attached")?.textContent).toBe("strip");
+    expect(cards[1]?.querySelector(".sh-layer-card__attached")?.textContent).toBe("note");
+    expect(cards[2]?.querySelector(".sh-layer-card__attached")).toBeNull();
+  });
+});

@@ -28,6 +28,7 @@ dependency, provided by the host.
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
 | `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
+| `@shelveslabs/ui/game` | An achievement bar, in the client's look or the library's, and a mark of how many play now, from the plugin's own data |
 | `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |
 | `@shelveslabs/ui/conversations` | Conversation lists, messages, the field to write in and the open conversations' tabs, from the plugin's own data |
 | `@shelveslabs/ui/qr-code` | A QR code drawn from a text, and its encoder |
@@ -125,9 +126,11 @@ theme that wants pills sets `--sh-seg-opt-radius`, `--sh-tab-radius` or `--sh-pi
 
 In the client look the library's own pieces (boxes, lists, fields, chips, dialogs, cards) round
 their corners as little as the client's buttons and rows, 2 px. A host that knows the user's theme
-rounds its corners sets `--sh-corner` on a document's root, and every radius token follows it;
-marks of a state and pills keep their shape. The own look keeps its larger corners unless a theme
-sets `--sh-corner`.
+changes the corners sets `--sh-corner` on each plugin's root, and `--sh-radius-xs` to
+`--sh-radius-lg` and the card layer's corner follow it; marks of a state, pills, choice cards and
+toasts keep their shape. Those corners are declared again on that root, so a theme that changes
+one of them sets it on `[data-sh-plugin]`, not on `:root`. The own look keeps its larger corners
+unless a theme sets `--sh-corner`.
 
 The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 and 42 px). Pages
 leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
@@ -213,9 +216,10 @@ const space = elementSpace(root);
 Where a plugin draws a layer over a screen that the client's navigation does not reach, the pieces
 of `@shelveslabs/ui/overlays` move the focus themselves. `ShSideNav` is a column at the screen's
 edge: up and down go through its items and wrap at the ends, it opens on the item it is given, and
-B, the direction away from its edge or a pointer outside it close it. `ShOverlaySearch` is a field
-with its results under it: it searches on Enter, or by itself a while after the last change, and
-up and down go between the field and the results.
+B, the direction away from its edge or a pointer outside it close it. It tells the plugin which item
+has the focus by the client's own gamepad focus, so an item the user rests on can act by itself.
+`ShOverlaySearch` is a field with its results under it: it searches on Enter, or by itself a while
+after the last change, and up and down go between the field and the results.
 
 ```tsx
 import { ShOverlaySearch, ShSideNav } from "@shelveslabs/ui/overlays";
@@ -238,6 +242,29 @@ const icon = (
   </ShProvider>
 );
 ```
+
+## A game's own state
+
+`@shelveslabs/ui/game` draws a game's own state from the plugin's data, and reads nothing itself:
+the plugin gets the numbers from where it reads the client (such as `@open-gaming-tools/steam`) and
+keeps any cache, pace or trend of its own.
+
+```tsx
+import { ShAchievementBar, ShLiveCount } from "@shelveslabs/ui/game";
+
+<ShAchievementBar
+  label="Achievements"
+  unlocked={11}
+  total={35}
+  countText="11 of 35 (31%)"
+  marks={nearest} // [{ id, name, image, achieved, progress }]
+  native={clientClasses} // the client's class names; without them the library's look
+/>;
+<ShLiveCount label="Playing now" count={players} trend="up" />;
+```
+
+The bar is drawn in the client's look when the plugin passes the client's class names in `native`,
+and in the library's own otherwise, as the other pieces lend the client's look first.
 
 ## Outside a host
 
@@ -356,7 +383,9 @@ focused piece carries `sh-focus`, and a group holding the focus `sh-focus-within
 the same across versions, so a theme can select them. The optional `--sh-switch-on` token
 sets the fill of a switch that is on and falls back to `--sh-accent`; `--sh-switch-off`,
 `--sh-switch-knob` and `--sh-switch-knob-on` set its off track and its knob, the client's colors by
-default. `--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
+default. `--sh-nav-accent` colors the navigation list's focus and current item with the client's own
+accent, as its settings navigation does; a look read from the client's switches leaves it alone.
+`--sh-button-bg` and `--sh-button-text` set a button's colors, and `--sh-focus-text`,
 `--sh-focus-text-dim` and `--sh-focus-knob-border` a focused row's label, description and switch
 knob. The tokens a host's client look fills sit on the root itself, over a rule on
 `[data-sh-plugin]`. The soft accent is mixed from `--sh-accent`, so it follows it:

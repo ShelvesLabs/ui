@@ -169,6 +169,20 @@ describe("Side nav", () => {
     expect(onItemBlur.mock.calls).toEqual([["lead"], ["a"]]);
   });
 
+  it("tells the item the client's gamepad focus reaches through the host, and not the DOM's", () => {
+    const onItemFocus = vi.fn();
+    const onItemBlur = vi.fn();
+    const h = host();
+    render(withProvider(sideNav({ onItemFocus, onItemBlur }).element, h.ui));
+    const [, a, b] = h.stops("sh-nav-item", 5);
+    expect(a.onFocus).toBeUndefined();
+    act(() => (a.onGamepadFocus as () => void)());
+    act(() => (a.onGamepadBlur as () => void)());
+    act(() => (b.onGamepadFocus as () => void)());
+    expect(onItemFocus.mock.calls).toEqual([["a"], ["b"]]);
+    expect(onItemBlur.mock.calls).toEqual([["a"]]);
+  });
+
   it("moves the focus by the arrow keys and picks by Enter without a host", () => {
     const onPick = vi.fn();
     const { container } = render(withProvider(sideNav({ onPick }).element));
