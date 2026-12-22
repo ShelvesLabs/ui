@@ -14,6 +14,8 @@
  *   --sh-switch-off  Track of a switch that is off. Falls back to the control background.
  *   --sh-switch-knob The knob of a switch. Falls back to white.
  *   --sh-switch-knob-on The knob of a switch that is on. Falls back to --sh-switch-knob.
+ *   --sh-slider-fill The filled part of a slider, a gradient included. Falls back to --sh-accent.
+ *   --sh-new-badge-bg The fill of the new badge, a gradient included. Falls back to --sh-accent.
  *   --sh-button-bg   A button's background. Falls back to the control background.
  *   --sh-button-text A button's text. Falls back to --sh-text.
  *   --sh-focus-text  The label of a focused row, card or notice. Falls back to --sh-text-strong.
@@ -216,6 +218,12 @@
   --sh-elevation-1: 2px 2px 4px rgba(0, 0, 0, 0.25);
   --sh-elevation-2: 5px 5px 6px rgba(0, 0, 0, 0.25);
   --sh-lift-shadow: 0 4px 8px rgba(0, 0, 0, 0.25);
+
+  /* The client's new badge, which keeps its size in both densities. */
+  --sh-new-badge-lh: 20px;
+  --sh-new-badge-pad: 2px 12px;
+  --sh-new-badge-spacing: 0.5px;
+  --sh-new-badge-shadow: 0 1px 8px #253553;
 
   /* Motion, the same in both densities; reduced motion stops all of it. The switch's knob
    * overshoots a little, as the client's does. */

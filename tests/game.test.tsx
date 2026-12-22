@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { ShAchievementBar, ShLiveCount } from "../src/game";
+import { ShAchievementBar, ShLiveCount, ShNewBadge } from "../src/game";
 import { click, render, withProvider } from "./helpers";
 
 const marks = [
@@ -182,5 +182,15 @@ describe("ShAchievementBar for the QuickLayer's cards", () => {
     expect(bar.querySelector(".sh-achievement-bar__end [role='progressbar']")).not.toBeNull();
     expect(bar.querySelector(".sh-achievement-bar__hint")).toBeNull();
     expect(bar.getAttribute("aria-label")).toBe("Achievements");
+  });
+});
+
+describe("ShNewBadge", () => {
+  it("draws the caller's word on the badge, with no focus stop", () => {
+    const { container } = render(withProvider(<ShNewBadge label="New" />));
+    const badge = container.querySelector(".sh-new-badge") as HTMLElement;
+    expect(badge.textContent).toBe("New");
+    expect(badge.tabIndex).toBe(-1);
+    expect(badge.closest("[data-sh-plugin]")).not.toBeNull();
   });
 });

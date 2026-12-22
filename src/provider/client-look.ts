@@ -5,9 +5,11 @@ import type { HostUiPort, ShClientLook, ShClientLookSource } from "../host-port"
 type Value = (look: ShClientLook) => string | undefined;
 
 // The token each value of the client's look fills. Its sizes are left out, since the density
-// gives the library's, and so is a gradient for the accent, which is a color everywhere.
+// gives the library's. A theme's highlight reaches only the pieces it paints in the client, the
+// switch, the slider and the new badge; the accent of everything else stays the client's own.
 const TOKENS: ReadonlyArray<readonly [string, Value]> = [
-  ["--sh-accent", (look) => look.accent],
+  ["--sh-slider-fill", (look) => look.accentImage ?? look.accent],
+  ["--sh-new-badge-bg", (look) => look.accentImage ?? look.accent],
   ["--sh-text", (look) => look.text],
   ["--sh-text-dim", (look) => look.mutedText],
   ["--sh-font", (look) => look.fontFamily],
