@@ -21,6 +21,8 @@ jobs:
       id-token: write
       attestations: write
       artifact-metadata: write
+      pull-requests: read
+      checks: read
     uses: shelveslabs/.github/.github/workflows/release-npm.yml@main
     with:
       scripts: "check build"
