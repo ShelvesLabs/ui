@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
 import { ShButton, ShProvider, ShToggleRow } from "../src";
 import type { HostUiPort, ShClientLook } from "../src";
-import { composeHostUi } from "../src/host-ui";
+import { composeHostUi, holdClientLook } from "../src/host-ui";
 import type { HostUiMember, HostUiSource } from "../src/host-ui";
 import { render, silenced, withProvider } from "./helpers";
 
@@ -276,13 +276,71 @@ describe("A port made from another one", () => {
   });
 });
 
+// A look source that tells its listeners each new look.
+function lookSource(first: ShClientLook) {
+  let now = first;
+  const listeners = new Set<(look: ShClientLook) => void>();
+  const read = vi.fn(() => now);
+  const subscribe = vi.fn((listener: (look: ShClientLook) => void) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  });
+  const tell = (next: ShClientLook) => {
+    now = next;
+    for (const listener of [...listeners]) listener(next);
+  };
+  return { look: { read, subscribe }, read, subscribe, listeners, tell };
+}
+
+describe("A held client look", () => {
+  it("reads and follows the look it holds", () => {
+    const { look, tell } = lookSource({ text: "white" });
+    const { source } = holdClientLook(look);
+    const heard = vi.fn();
+    source.subscribe(heard);
+    tell({ text: "gray" });
+    expect(heard).toHaveBeenCalledWith({ text: "gray" });
+    expect(source.read()).toEqual({ text: "gray" });
+  });
+
+  it("ends every subscription at its stop, a root's left on screen included", () => {
+    const { look, listeners } = lookSource({ text: "white" });
+    const { source, stop } = holdClientLook(look);
+    source.subscribe(noop);
+    const { unmount } = render(<ShProvider pluginId="test-plugin" ui={{ clientLook: source }} />);
+    expect(listeners.size).toBe(2);
+    stop();
+    expect(listeners.size).toBe(0);
+    expect(unmount).not.toThrow();
+  });
+
+  it("ends one subscription once, whatever ends it", () => {
+    const end = vi.fn();
+    const { source, stop } = holdClientLook({ read: () => ({}), subscribe: () => end });
+    const leave = source.subscribe(noop);
+    leave();
+    leave();
+    stop();
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+
+  it("follows nothing for a listener that comes after its stop, and still reads", () => {
+    const { look, subscribe } = lookSource({ text: "white" });
+    const { source, stop } = holdClientLook(look);
+    stop();
+    source.subscribe(noop)();
+    expect(subscribe).not.toHaveBeenCalled();
+    expect(source.read()).toEqual({ text: "white" });
+  });
+});
+
 describe("Pieces on a port made from sources", () => {
   const shown = (container: Element) =>
     container.querySelector("[data-piece]")?.getAttribute("data-piece");
 
-  it("reads the look once for two roots on two ports", () => {
-    const read = vi.fn((): ShClientLook => ({ text: "white" }));
-    const clientLook = { read, subscribe: () => noop };
+  it.each(["given", "held"])("reads a %s look once for two roots on two ports", (kind) => {
+    const { look, read } = lookSource({ text: "white" });
+    const clientLook = kind === "held" ? holdClientLook(look).source : look;
     const ports = [1, 2].map(() => composeHostUi([], { members, clientLook }).port);
     render(
       <>

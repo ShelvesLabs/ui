@@ -380,6 +380,24 @@ sections.map((section) => <MySection key={section.id} section={section} />);`,
       ],
     },
     {
+      name: "holdClientLook",
+      entry: "./host-ui",
+      summary:
+        "A client look source over another whose subscriptions all end with one call, those of a root left on screen too, for a plugin that is taken down while its roots may still be up.",
+      panels: [],
+      examples: [
+        {
+          title: "Follow the look until the plugin stops",
+          code: `const look = holdClientLook(clientLook);
+const { port, stop } = composeHostUi(sources, { members, clientLook: look.source });
+onUnload(() => {
+  stop();
+  look.stop();
+});`,
+        },
+      ],
+    },
+    {
       name: "bindHostReact",
       entry: "./host-react",
       summary:

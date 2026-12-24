@@ -307,6 +307,10 @@ change. A member that throws while it is drawn is put aside in every source. A s
 same component for as long as the piece is the same; one wrapped anew at each call is
 mounted again and loses what it held, the focus too. A composed port can be a source of another one.
 
+`stop()` ends what the port follows, for when the plugin is taken down. `clientLook` goes on the
+port as it is; `holdClientLook(look)`, from the same entry, gives a look source whose subscriptions
+all end with its own `stop()`, those of a root left on screen too.
+
 ## The client's own pieces first
 
 A toggle row, a slider row, a plain text button, a row that only shows a value, the box of a text
