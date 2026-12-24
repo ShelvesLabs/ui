@@ -15,11 +15,10 @@ pointer mode enlarges targets to 44 px.
 ## Install
 
 ```sh
-pnpm add @shelveslabs/ui@next   # or: npm install @shelveslabs/ui@next
+pnpm add @shelveslabs/ui   # or: npm install @shelveslabs/ui
 ```
 
-This is a pre-release, so it installs from the `next` tag. React 18 or newer is an optional peer
-dependency, provided by the host.
+React 18 or newer is an optional peer dependency, provided by the host.
 
 | Entry | What it is |
 |---|---|
