@@ -363,6 +363,23 @@ sections.map((section) => <MySection key={section.id} section={section} />);`,
       ],
     },
     {
+      name: "composeHostUi",
+      entry: "./host-ui",
+      summary:
+        "Makes a port from sources in order, for a plugin that runs without a host: each member is the one of the first source that has it, read only when a piece asks for it.",
+      panels: [],
+      examples: [
+        {
+          title: "Two sources for one port",
+          code: `const { port, stop } = composeHostUi([client, spare], {
+  members: ["focus.FocusTarget", "controls.ToggleRow"],
+  onFailure: (path, detail) => log.warn(\`\${path}: \${detail}\`),
+});
+<ShProvider pluginId="weather" ui={port}><Panel /></ShProvider>`,
+        },
+      ],
+    },
+    {
       name: "bindHostReact",
       entry: "./host-react",
       summary:

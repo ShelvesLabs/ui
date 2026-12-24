@@ -32,6 +32,7 @@ const SOURCES: Record<string, () => Promise<object>> = {
   "./scrolling-text": () => import("../src/scrolling-text"),
   "./card-layer": () => import("../src/card-layer"),
   "./file-picker": () => import("../src/file-picker"),
+  "./host-ui": () => import("../src/host-ui"),
   "./host-react": () => import("../src/host-react"),
   "./host-react/jsx-runtime": () => import("../src/host-react/jsx-runtime"),
   "./vanilla": () => import("../src/vanilla"),

@@ -4,6 +4,8 @@ import type { HostUiPort } from "../host-port";
 import { useSh } from "./context";
 import type { ShContextValue } from "./context";
 import { useKeptFocus } from "./kept-focus";
+import { memberOf } from "./member-of";
+import type { MemberProps } from "./member-of";
 import { PortRevision } from "./port-notices";
 
 // What an error says of itself on one line, cut short: its name and message, never its stack. A
@@ -75,19 +77,6 @@ export function useMember(
   return drawn && !threw
     ? createElement(boundary(), { ui, path, threw: setThrew }, drawn)
     : fallback();
-}
-
-type MemberProps = Record<string, unknown>;
-
-// The member at `path` (`controls.ToggleRow`), when the port holds it at revision 1, the one whose
-// props the library passes; a member without an entry in `revisions` is at revision 1.
-export function memberOf(ui: HostUiPort, path: string): ComponentType<MemberProps> | undefined {
-  const [family, name] = path.split(".");
-  const members = (ui as Record<string, unknown>)[family] as MemberProps | undefined;
-  const revision: unknown = ui.revisions?.[path];
-  return revision === undefined || revision === 1
-    ? (members?.[name] as ComponentType<MemberProps> | undefined)
-    : undefined;
 }
 
 // Whether a piece may draw the client's member: it has props for it, and the root is not in the

@@ -11,8 +11,9 @@ const LIMIT = 25 * KB;
 // reader, a budget of its own when it is all a bundle takes from the library. The charts, the
 // items, the game pieces, the people and conversation pieces, the QR code, the pickers, the code pieces, the slides,
 // the inputs, the table, the gallery, the disclosure pieces, the overlays, the scrolling text, the
-// card layer and the file picker go only into the few plugins that draw them, and the React
-// stand-in into every plugin that aliases it, so they stay small.
+// card layer and the file picker go only into the few plugins that draw them, the composed port
+// into those without a host, and the React stand-in into every plugin that aliases it, so they
+// stay small.
 const ENTRY_LIMITS = {
   index: 33 * KB,
   client: 20 * KB,
@@ -33,6 +34,7 @@ const ENTRY_LIMITS = {
   "scrolling-text": 1.5 * KB,
   "card-layer": 9 * KB,
   "file-picker": 10 * KB,
+  "host-ui": 0.75 * KB,
   "host-react": 2.5 * KB,
 };
 const NOTES_LIMIT = 5 * KB;

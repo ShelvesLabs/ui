@@ -4,7 +4,8 @@ import type { HostUiPort } from "../host-port";
 import { useSh, useShIndent } from "./context";
 import type { ShContextValue } from "./context";
 import { useKeptFocus } from "./kept-focus";
-import { lendable, memberOf, useMember } from "./member";
+import { lendable, useMember } from "./member";
+import { memberOf } from "./member-of";
 import { PortRevision } from "./port-notices";
 
 // The client's rows, buttons and fields take their side inset from what holds them, so a lent one

@@ -42,6 +42,7 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers with the client's own props only (toggle row, slider row, button, text field, group, rich text), each drawing the client's component a host lends and the library's look without it, plus the release notes view, the notes box and their notes reader |
+| `@shelveslabs/ui/host-ui` | A port made from several sources of client members, for a plugin that runs without a host; it brings no React |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
 | `@shelveslabs/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
@@ -285,6 +286,26 @@ clientUi.read();
 
 The map fills as reads find members. With an empty map, or one missing members, each piece draws
 its own form, so the panel works either way.
+
+When the client's components come from more than one place, `composeHostUi` makes one port of them.
+The sources go in order, and each member is the one of the first source that has it:
+
+```tsx
+import { composeHostUi } from "@shelveslabs/ui/host-ui";
+
+const { port, stop } = composeHostUi([client, spare], {
+  members: ["focus.FocusTarget", "controls.ToggleRow", "controls.ActionButton"],
+  onFailure: (path, detail) => log.warn(`${path}: ${detail}`),
+});
+
+<ShProvider pluginId="my-plugin" ui={port}>…</ShProvider>
+```
+
+A source has `current()`, the port it holds now, and `subscribe(listener)` when that can change. A
+member is read when a piece first asks for it, and the answer stands until a source tells of a
+change. A member that throws while it is drawn is put aside in every source. A source answers the
+same component for as long as the piece is the same; one wrapped anew at each call is
+mounted again and loses what it held, the focus too. A composed port can be a source of another one.
 
 ## The client's own pieces first
 
