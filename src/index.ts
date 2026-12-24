@@ -19,6 +19,7 @@ export type {
   ShClientFocusLook,
   ShClientLook,
   ShClientLookSource,
+  ShClientNewBadgeLook,
   ShClientToggleLook,
   ShSettingValue,
   ShSettingWriteResult,

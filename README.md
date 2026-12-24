@@ -338,7 +338,10 @@ The host can also give the client's look once, as `clientLook` on the port (`rea
 corner, buttons, switches, slider fill, new badge and focused rows among them, and follows each
 change, so the library's own pieces take the client's theme too. A theme's highlight reaches only
 the switch, the slider and the new badge, as in the client; every other piece keeps the client's
-own accent. The root's `style` still wins over them.
+own accent. The new badge's corner is its own, `newBadge.radius` in the look and
+`--sh-new-badge-corner` as a token: `newBadge` with no radius is a square badge, and a look without
+`newBadge` keeps the last corner read, or the root's `--sh-corner` when none was. The root's `style`
+still wins over them.
 
 ## Dialogs from anywhere
 

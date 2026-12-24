@@ -1695,7 +1695,7 @@
   margin: auto;
   padding: var(--sh-new-badge-pad);
   overflow: hidden;
-  border-radius: var(--sh-corner, 0);
+  border-radius: var(--sh-new-badge-corner, var(--sh-corner, 0));
   background: var(--sh-new-badge-bg, var(--sh-accent));
   color: var(--sh-text-on-accent);
   box-shadow: var(--sh-new-badge-shadow);

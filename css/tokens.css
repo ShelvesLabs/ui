@@ -16,6 +16,7 @@
  *   --sh-switch-knob-on The knob of a switch that is on. Falls back to --sh-switch-knob.
  *   --sh-slider-fill The filled part of a slider, a gradient included. Falls back to --sh-accent.
  *   --sh-new-badge-bg The fill of the new badge, a gradient included. Falls back to --sh-accent.
+ *   --sh-new-badge-corner The new badge's corner radius. Falls back to --sh-corner, else square.
  *   --sh-button-bg   A button's background. Falls back to the control background.
  *   --sh-button-text A button's text. Falls back to --sh-text.
  *   --sh-focus-text  The label of a focused row, card or notice. Falls back to --sh-text-strong.

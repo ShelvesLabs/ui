@@ -31,15 +31,33 @@ const TOKENS: ReadonlyArray<readonly [string, Value]> = [
   ["--sh-focus-knob-border", (look) => look.focus?.thumbBorder],
 ];
 
-/** The tokens a look fills, as a root's style; what it leaves out, or is no text, is not set. */
-export function lookTokens(look: ShClientLook | undefined): CSSProperties | undefined {
+const isText = (value: unknown): value is string => typeof value === "string" && value !== "";
+
+/** The tokens a look fills, as a root's style, and the new badge's `corner`; what the look leaves
+ *  out, or is no text, is not set. */
+export function lookTokens(
+  look: ShClientLook | undefined,
+  corner?: string,
+): CSSProperties | undefined {
   if (!look) return undefined;
   const tokens: Record<string, string> = {};
   for (const [name, value] of TOKENS) {
     const text = value(look);
-    if (typeof text === "string" && text !== "") tokens[name] = text;
+    if (isText(text)) tokens[name] = text;
   }
+  if (corner) tokens["--sh-new-badge-corner"] = corner;
   return tokens;
+}
+
+// The last corner read of the client's new badge, by source: a look read while no badge is on
+// screen has none.
+const corners = new WeakMap<ShClientLookSource, string>();
+
+function keepCorner(source: ShClientLookSource, look: ShClientLook | undefined) {
+  const badge = look?.newBadge;
+  const corner = badge && (badge.radius ?? "0px");
+  if (isText(corner)) corners.set(source, corner);
+  return look;
 }
 
 // A source that throws, or answers no object, reads as no look.
@@ -64,7 +82,7 @@ const followed = new WeakMap<ShClientLookSource, Followed>();
 function entryOf(source: ShClientLookSource): Followed {
   let entry = followed.get(source);
   if (!entry) {
-    entry = { look: readFrom(source), roots: 0 };
+    entry = { look: keepCorner(source, readFrom(source)), roots: 0 };
     followed.set(source, entry);
   }
   return entry;
@@ -82,7 +100,7 @@ function follow(source: ShClientLookSource, changed: () => void): () => void {
   const entry = entryOf(source);
   entry.roots += 1;
   const stop = subscribeTo(source, (look) => {
-    entry.look = look;
+    entry.look = keepCorner(source, look);
     changed();
   });
   return () => {
@@ -103,7 +121,7 @@ export function useClientLook(ui: HostUiPort): CSSProperties | undefined {
   );
   const read = () => (source ? entryOf(source).look : undefined);
   const look = useSyncExternalStore(subscribe, read, read);
-  return useMemo(() => lookTokens(look), [look]);
+  return useMemo(() => lookTokens(look, source && corners.get(source)), [look, source]);
 }
 
 /** A root's style: the client's look under the style the caller gives the root. */

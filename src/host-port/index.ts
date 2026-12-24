@@ -7,6 +7,7 @@ export type {
   ShClientFocusLook,
   ShClientLook,
   ShClientLookSource,
+  ShClientNewBadgeLook,
   ShClientToggleLook,
 } from "./host-ui";
 export type {

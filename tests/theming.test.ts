@@ -68,6 +68,7 @@ const OPTIONAL: Record<string, string> = {
   "--sh-switch-on": "--sh-accent",
   "--sh-slider-fill": "--sh-accent",
   "--sh-new-badge-bg": "--sh-accent",
+  "--sh-new-badge-corner": "--sh-corner, 0",
   "--sh-update": "--sh-info",
   "--sh-mark-halo": "--sh-qam-bg",
 };
@@ -567,7 +568,7 @@ describe("Theming", () => {
     for (const part of [
       "box-sizing: border-box",
       "padding: var(--sh-new-badge-pad)",
-      "border-radius: var(--sh-corner, 0)",
+      "border-radius: var(--sh-new-badge-corner, var(--sh-corner, 0))",
       "background: var(--sh-new-badge-bg, var(--sh-accent))",
       "color: var(--sh-text-on-accent)",
       "font-size: var(--sh-fs-xxs)",
