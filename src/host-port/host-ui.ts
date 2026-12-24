@@ -93,7 +93,7 @@ export interface ShClientFocusLook {
   readonly thumbBorder?: string;
 }
 
-/** The client's badge for a game new in the library, as a host reads it from one on screen. */
+/** The client's badge for a game new in the library. */
 export interface ShClientNewBadgeLook {
   /** Its corner radius, one to four corners; left out, the client draws it square. */
   readonly radius?: string;
@@ -126,7 +126,7 @@ export interface ShClientLook {
   readonly toggle?: ShClientToggleLook;
   /** A settings row with the focus. */
   readonly focus?: ShClientFocusLook;
-  /** The new badge; left out while none is on screen, which keeps the last corner read. */
+  /** The new badge; left out, the last corner given stays. */
   readonly newBadge?: ShClientNewBadgeLook;
 }
 
