@@ -619,6 +619,21 @@ describe("Native first, a port that tells of its changes", () => {
     expect(document.activeElement?.getAttribute("data-member")).toBe("controls.ToggleRow");
   });
 
+  it("keeps the focus in place when the port swaps a member for another", async () => {
+    const { ui, tell } = noticedPort();
+    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
+    const row = <ShToggleRow label="Wi-Fi" checked onChange={noop} />;
+    const { container } = render(withProvider(row, ui));
+    const before = container.querySelector<HTMLElement>("[data-member]");
+    before?.focus();
+
+    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
+    await act(async () => tell());
+    const after = container.querySelector("[data-member]");
+    expect(after).not.toBe(before);
+    expect(document.activeElement).toBe(after);
+  });
+
   it("draws once for the notices of one task", async () => {
     const { ui, tell } = noticedPort();
     render(withProvider(<ShToggleRow label="Wi-Fi" checked onChange={noop} />, ui));

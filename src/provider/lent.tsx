@@ -91,7 +91,7 @@ export function useLent(
   const inherited = useShIndent();
   const member = useSized(ctx, path, props);
   return useKeptFocus(
-    member !== undefined,
+    member,
     ctx.ui,
     useMember(
       ctx.ui,

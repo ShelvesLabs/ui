@@ -305,7 +305,7 @@ A source has `current()`, the port it holds now, and `subscribe(listener)` when 
 member is read when a piece first asks for it, and the answer stands until a source tells of a
 change. A member that throws while it is drawn is put aside in every source. A source answers the
 same component for as long as the piece is the same; one wrapped anew at each call is
-mounted again and loses what it held, the focus too. A composed port can be a source of another one.
+mounted again and loses what it held. A composed port can be a source of another one.
 
 `stop()` ends what the port follows, for when the plugin is taken down. `clientLook` goes on the
 port as it is; `holdClientLook(look)`, from the same entry, gives a look source whose subscriptions

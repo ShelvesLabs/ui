@@ -351,14 +351,16 @@ describe("Pieces on a port made from sources", () => {
     expect(read).toHaveBeenCalledTimes(1);
   });
 
-  it("draws the spare member, then the client's once it is there", async () => {
+  it("draws the spare member, then the client's, with the focus kept", async () => {
     const first = counted({});
     const spare = counted({ [BUTTON]: Spare });
     const { port } = composeHostUi([first.source, spare.source], { members });
     const { container } = render(withProvider(<ShButton onActivate={noop}>Check</ShButton>, port));
     expect(shown(container)).toBe("spare");
+    container.querySelector<HTMLElement>("[data-piece]")?.focus();
     await act(async () => first.change({ [BUTTON]: Client }));
     expect(shown(container)).toBe("client");
+    expect(document.activeElement?.getAttribute("data-piece")).toBe("client");
     expect(spare.reads).toEqual([BUTTON]);
   });
 

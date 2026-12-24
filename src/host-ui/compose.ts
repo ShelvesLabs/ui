@@ -21,7 +21,7 @@ export type HostUiMember = {
 export interface HostUiSource {
   /** What the source holds now. A member must stay the same value while the piece is the same: a
    *  component wrapped anew at each call is another one to React, which mounts it again and loses
-   *  what it held, the focus too. */
+   *  what it held. */
   current(): HostUiPort | undefined;
   /** Calls `listener` after what `current` answers changed; answers the call that stops it. Without
    *  it the first answer for each member stands. */

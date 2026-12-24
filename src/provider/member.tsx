@@ -97,7 +97,7 @@ export function useClientMember(
   const { ui } = ctx;
   const member = lendable(ctx, props) ? memberOf(ui, path) : undefined;
   return useKeptFocus(
-    member !== undefined,
+    member,
     ui,
     useMember(ui, path, member && createElement(member, props), () => fallback),
   );
