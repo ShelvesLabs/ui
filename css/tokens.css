@@ -59,6 +59,7 @@
   --sh-text-strong: #fff;
   --sh-text-dim: #b8bcbf;
   --sh-text-faint: #8b929a;
+  --sh-text-title: rgba(255, 255, 255, 0.7);
   --sh-text-disabled: #67707b;
   --sh-text-on-accent: #fff;
   --sh-text-on-focus: #23262e;
@@ -319,6 +320,8 @@
   --sh-circle-sm: 36px;
   --sh-circle-lg: 56px;
   --sh-section-h: 48px;
+  --sh-section-under-title: 8px;
+  --sh-section-end: 24px;
   --sh-kv-h: 36px;
   --sh-log-h: 38px;
   --sh-card-h: 64px;
@@ -411,6 +414,8 @@
   --sh-circle-sm: 30px;
   --sh-circle-lg: 44px;
   --sh-section-h: 36px;
+  --sh-section-under-title: 6px;
+  --sh-section-end: 18px;
   --sh-kv-h: 28px;
   --sh-log-h: 28px;
   --sh-card-h: 48px;
@@ -491,6 +496,8 @@
   --sh-section-title-weight: 700;
   --sh-section-title-spacing: 0.08em;
   --sh-section-title-color: rgba(255, 255, 255, 0.8);
+  --sh-look-section-room: 4px;
+  --sh-look-section-title-room: var(--sh-pad-y) 6px;
   --sh-list-radius: var(--sh-look-radius-md);
   --sh-look-text: #fff;
   --sh-look-text-dim: rgba(255, 255, 255, 0.65);
@@ -633,6 +640,8 @@
   --sh-section-title-weight: initial;
   --sh-section-title-spacing: initial;
   --sh-section-title-color: initial;
+  --sh-look-section-room: initial;
+  --sh-look-section-title-room: initial;
   --sh-list-radius: initial;
   --sh-look-text: initial;
   --sh-look-text-dim: initial;

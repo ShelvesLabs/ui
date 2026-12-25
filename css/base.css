@@ -526,6 +526,10 @@
   font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
   letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
 }
+/* In a Quick Access panel it is the client's lighter gray. */
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__title {
+  color: var(--sh-section-title-color, var(--sh-text-title));
+}
 :where([data-sh-plugin]) .sh-collapsible__title {
   font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8);
 }
@@ -533,6 +537,8 @@
 /* A section's rows inside the client's group the host lends, set in as the section's own. */
 :where([data-sh-plugin]) .sh-section-rows { display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-section__header { display: flex; align-items: center; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x) 6px; }
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) { padding-block: var(--sh-look-section-room, 0 var(--sh-section-end)); }
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__header { padding-block: var(--sh-look-section-title-room, 0 var(--sh-section-under-title)); }
 :where([data-sh-plugin]) .sh-section__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-section__control { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); margin-inline-start: auto; }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title { font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var(--sh-look-text, var(--sh-text)); }

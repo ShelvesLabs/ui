@@ -154,6 +154,8 @@ const DENSITY_TABLE: Record<string, [native: string, compact: string]> = {
   "--sh-chip-h": ["30px", "24px"],
   "--sh-label-h": ["20px", "16px"],
   "--sh-section-h": ["48px", "36px"],
+  "--sh-section-under-title": ["8px", "6px"],
+  "--sh-section-end": ["24px", "18px"],
   "--sh-kv-h": ["36px", "28px"],
   "--sh-log-h": ["38px", "28px"],
   "--sh-card-h": ["64px", "48px"],
@@ -995,6 +997,34 @@ describe("Theming: the client's measures", () => {
     expect(tokens).toMatch(/--sh-link: var\(--sh-accent\);/);
     expect(rule(":where([data-sh-plugin]) :where(a)")).toMatch(
       /color: var\(--sh-look-link, var\(--sh-link\)\);/,
+    );
+  });
+
+  it("draws a panel section's title at 70 % white, the other kinds in their own gray", () => {
+    expect(tokens).toMatch(/--sh-text-title: rgba\(255, 255, 255, 0\.7\);/);
+    expect(tokens).toMatch(/--sh-text-faint: #8b929a;/);
+    expect(
+      rule(
+        ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__title',
+      ),
+    ).toMatch(/color: var\(--sh-section-title-color, var\(--sh-text-title\)\);/);
+    expect(rule(":where([data-sh-plugin]) .sh-section__title")).toMatch(/--sh-text-faint/);
+  });
+
+  it("gives a panel section the client's room, the own look its own", () => {
+    const panel =
+      ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant]))';
+    expect(rule(panel)).toMatch(
+      /padding-block: var\(--sh-look-section-room, 0 var\(--sh-section-end\)\);/,
+    );
+    expect(rule(`${panel} .sh-section__header`)).toMatch(
+      /padding-block: var\(--sh-look-section-title-room, 0 var\(--sh-section-under-title\)\);/,
+    );
+    expect(value(block(OWN_LOOK), "--sh-look-section-room")).toBe("4px");
+    expect(value(block(OWN_LOOK), "--sh-look-section-title-room")).toBe("var(--sh-pad-y) 6px");
+    expect(rule(":where([data-sh-plugin]) .sh-section")).toMatch(/padding-block: 4px;/);
+    expect(rule(":where([data-sh-plugin]) .sh-section__header")).toMatch(
+      /padding: var\(--sh-pad-y\) var\(--sh-pad-x\) 6px;/,
     );
   });
 
