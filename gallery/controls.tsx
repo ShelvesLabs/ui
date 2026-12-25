@@ -474,7 +474,7 @@ export const controls: GalleryFamily = {
       entry: ".",
       parts: [{ name: "ToggleRow", entry: "./client" }],
       summary:
-        "A row announced as a switch; its child rows show one level deeper while it is on. When focused, the off track darkens and the knob grows with a grey border, in a grey ring. A label that does not fit wraps beside the switch, which stays at the row's middle. `ShSwitch` is the drawing alone.",
+        "A row announced as a switch; its child rows show one level deeper while it is on. When focused, the off track darkens and the knob grows with a grey border, in a grey ring. A label that does not fit wraps beside the switch, which stays level with the label's first line. `ShSwitch` is the drawing alone.",
       panels: [
         {
           surface: "qam",

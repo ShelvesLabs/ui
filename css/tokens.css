@@ -151,6 +151,8 @@
   --sh-radius-pill: 999px;
   --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
+  /* What the client leaves between a toggle row's texts and its switch, over the row's gap. */
+  --sh-switch-room: 2px;
   /* The client's room between two Quick Access groups. */
   --sh-group-gap: 24px;
 
@@ -293,6 +295,7 @@
 
   /* Rows, controls and parts */
   --sh-row-h: 44px;
+  --sh-row-h-toggle: 42px;
   --sh-row-h-page: 64px;
   --sh-btn-h: 40px;
   --sh-segment-h: 32px;
@@ -384,6 +387,7 @@
   --sh-card-pad-end: 44px;
 
   --sh-row-h: 36px;
+  --sh-row-h-toggle: 36px;
   --sh-row-h-page: 48px;
   --sh-btn-h: 36px;
   --sh-segment-h: 24px;

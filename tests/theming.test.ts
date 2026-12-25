@@ -141,6 +141,7 @@ const DENSITY_TABLE: Record<string, [native: string, compact: string]> = {
   "--sh-btn-h": ["40px", "36px"],
   "--sh-row-h": ["44px", "36px"],
   "--sh-row-h-page": ["64px", "48px"],
+  "--sh-row-h-toggle": ["42px", "36px"],
   "--sh-segment-h": ["32px", "24px"],
   "--sh-tab-h": ["34px", "24px"],
   "--sh-action-min-w": ["160px", "120px"],
@@ -224,7 +225,7 @@ describe("Theming", () => {
     }
     expect(tokens).toMatch(/--sh-row-h: 44px/);
     expect(tokens).toMatch(/--sh-row-h-page: 64px/);
-    expect(base).toMatch(/\[data-sh-surface="page"\]\) \{ --sh-row-h: var\(--sh-row-h-page\); \}/);
+    expect(base).toMatch(/\[data-sh-surface="page"\]\) \{ --sh-row-h: var\(--sh-row-h-page\);/);
   });
 
   it("declares the look tokens only for the own look, read with the client's value as fallback", () => {
@@ -674,6 +675,21 @@ describe("Theming", () => {
     expect(base).not.toMatch(
       /\[data-sh-selected="true"\] \{ box-shadow: inset 0 0 0 \dpx var\(--sh-accent\)/,
     );
+  });
+
+  it("keeps a toggle row's switch level with the label's first line", () => {
+    expect(rule(':where([data-sh-plugin]) [role="switch"] > .sh-row__control')).toMatch(
+      /align-self: flex-start; margin-inline-start: var\(--sh-switch-room\);/,
+    );
+    // In a row taller than its texts the two stay level in its middle.
+    expect(rule(':where([data-sh-plugin]) :is(.sh-row, .sh-row__main)[role="switch"]')).toMatch(
+      /flex-wrap: wrap; align-content: center;/,
+    );
+    expect(base).toContain(
+      '.sh-row:where(:has(> [role="switch"])) { min-height: var(--sh-row-h-toggle); }',
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-row__control")).not.toMatch(/align-self/);
+    expect(rule(":where([data-sh-plugin]) .sh-row")).toMatch(/align-items: center;/);
   });
 
   it("focuses an item card by the lighter panel, and a tile and the pickers' areas by a white ring", () => {

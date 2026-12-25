@@ -18,7 +18,7 @@
 :where([data-sh-plugin]) :where(*) { box-sizing: inherit; }
 /* A pseudo-element inside :where() or :is() drops out of the list, so these stand apart. */
 :where([data-sh-plugin]) *::before, :where([data-sh-plugin]) *::after { box-sizing: inherit; }
-:where([data-sh-plugin][data-sh-surface="page"]) { --sh-row-h: var(--sh-row-h-page); }
+:where([data-sh-plugin][data-sh-surface="page"]) { --sh-row-h: var(--sh-row-h-page); --sh-row-h-toggle: var(--sh-row-h-page); }
 :where([data-sh-plugin][data-sh-surface="qam"]) { background: var(--sh-panel-bg); }
 /* A tab's icon: the root follows the tab's own color and font, selected or not, and keeps the
  * icon's height where the tab stretches what it holds, so a mark sits on the icon's corner. */
@@ -136,6 +136,11 @@
 :where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-row__desc { color: var(--sh-look-text, var(--sh-focus-text-dim, var(--sh-text))); }
 :where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+/* A toggle row's switch stays level with the label's first line, whatever the texts take under it. */
+:where([data-sh-plugin]) .sh-row:where([role="switch"]),
+:where([data-sh-plugin]) .sh-row:where(:has(> [role="switch"])) { min-height: var(--sh-row-h-toggle); }
+:where([data-sh-plugin]) :is(.sh-row, .sh-row__main)[role="switch"] { flex-wrap: wrap; align-content: center; }
+:where([data-sh-plugin]) [role="switch"] > .sh-row__control { align-self: flex-start; margin-inline-start: var(--sh-switch-room); }
 :where([data-sh-plugin]) .sh-row__value { color: var(--sh-look-text-faint, var(--sh-text-faint)); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-row__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* A plain value sits at the row's end while it fits on the label's line. Otherwise it goes under
