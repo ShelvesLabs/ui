@@ -1028,6 +1028,17 @@ describe("Theming: the client's measures", () => {
     );
   });
 
+  it("turns a focused row's description from the dimmer gray to the light one", () => {
+    const row = ":where([data-sh-plugin]) .sh-row";
+    expect(tokens).toMatch(/--sh-text: #dcdedf;/);
+    expect(rule(`${row}__desc`)).toMatch(/color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/);
+    expect(
+      rule(
+        `${row}:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within) .sh-row__desc`,
+      ),
+    ).toMatch(/color: var\(--sh-look-text, var\(--sh-focus-text-dim, var\(--sh-text\)\)\);/);
+  });
+
   it("draws a page section's subtitle at 16/36, weight 500, in the light gray", () => {
     expect(
       rule(':where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title'),

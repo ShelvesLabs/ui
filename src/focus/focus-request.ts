@@ -64,18 +64,23 @@ export function useShFocusAtMount(ask = true): (element: HTMLElement | null) => 
 }
 
 /**
- * Moves focus to the first `entry` inside `list` each time `opened` turns to a new truthy value: a
- * new port while it stays open keeps the entry the user is on.
+ * Moves focus to the first `entry` inside `list`, the one that is `current` when there is one, each
+ * time `opened` turns to a new truthy value: a new port while it stays open keeps the entry the
+ * user is on.
  */
 export function useFocusOnOpen(
   opened: unknown,
   list: RefObject<HTMLElement | null>,
   entry: string,
+  current = "",
 ) {
   const { ui } = useSh();
   const last = useRef<unknown>(null);
   useEffect(() => {
-    if (opened && opened !== last.current) focusElement(ui, list.current?.querySelector(entry));
+    if (opened && opened !== last.current) {
+      const all = list.current;
+      focusElement(ui, all?.querySelector(entry + current) ?? all?.querySelector(entry));
+    }
     last.current = opened;
   }, [opened, ui]);
 }

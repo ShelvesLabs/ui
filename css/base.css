@@ -261,9 +261,10 @@
 }
 /* The box sits at the row's end, and drops under the label, no wider than the row, wherever the
  * label beside it would get less than its 120 px, so the label stays. In a Quick Access panel it
- * always goes under the label, the panel's width, as the client's does; on a page it is 250 px
- * wide, 200 in a narrow page. */
+ * always goes right under the label, the panel's width, as the client's does; on a page it is
+ * 250 px wide, 200 in a narrow page. */
 :where([data-sh-plugin]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { flex-wrap: wrap; row-gap: 4px; }
+:where([data-sh-plugin][data-sh-surface="qam"]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { row-gap: 0; }
 :where([data-sh-plugin]) .sh-row__text:has(~ .sh-row__control > .sh-pill) { flex: 1 1 120px; }
 :where([data-sh-plugin]) .sh-row__control:has(> .sh-pill) { min-width: 0; max-width: 100%; }
 :where([data-sh-plugin]) .sh-row__control > .sh-pill { flex: 1 1 auto; min-width: 0; }

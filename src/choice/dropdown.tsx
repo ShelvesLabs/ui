@@ -95,7 +95,7 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   const { ui } = ctx;
   const [expanded, setExpanded] = useState(false);
   const listRef = useRef<HTMLElement>(null);
-  useFocusOnOpen(expanded, listRef, OPTION);
+  useFocusOnOpen(expanded, listRef, OPTION, '[aria-selected="true"]');
 
   // Focus goes back while the list is still there, so it never sits on a removed option.
   const close = () => {
