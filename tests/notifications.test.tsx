@@ -137,7 +137,7 @@ describe("Notification components", () => {
     click(dismiss);
     expect(onDismiss).toHaveBeenCalledTimes(1);
     expect(base).toMatch(
-      /\.sh-notification[^)]*\):is\(\.sh-focus, \.gpfocus, :focus-visible, \.sh-focus-within, :focus-within\)/,
+      /\.sh-notification[^)]*\):is\(\.sh-focus, \.gpfocus, \.sh-focus-within, \.gpfocuswithin, :focus-within/,
     );
   });
 

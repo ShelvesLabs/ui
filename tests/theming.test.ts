@@ -7,7 +7,14 @@ import { baseCss, libraryCss, tokensCss } from "../src/css-text";
 import type { ShBadgeKind, ShTagTone } from "../src";
 import { readCss } from "./helpers";
 
-const read = (name: string) => readCss(name).replace(/\/\*[\s\S]*?\*\//g, "");
+// The element's own focus counts only on a stop without this mark. One test reads it on every
+// rule; the others read the rules without it.
+const UNMARKED = ":where(:not([data-sh-target]))";
+const read = (name: string) =>
+  readCss(name)
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split(UNMARKED)
+    .join("");
 const readFile = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
 const tokens = read("tokens.css");
 // Keyframe blocks hold steps, not rules; a test of their own checks their names.
@@ -380,7 +387,7 @@ describe("Theming", () => {
 
   it("draws buttons and focused rows from optional tokens a client look fills", () => {
     const focusedRow =
-      ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within)";
+      ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)";
     expect(rule(":where([data-sh-plugin]) .sh-btn")).toContain(
       "background: var(--sh-look-control-bg, var(--sh-button-bg, var(--sh-control-bg))); color: var(--sh-look-text, var(--sh-button-text, var(--sh-text)))",
     );
@@ -510,6 +517,24 @@ describe("Theming", () => {
     expect(base).toMatch(/\.sh-focusable \{ outline: none;/);
   });
 
+  it("counts the element's own focus only on a stop no focus target drew", () => {
+    const rules = readCss("base.css")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .split("}")
+      .map((one) => one.split("{")[0])
+      .filter((selector) => /:focus-(visible|within)/.test(selector));
+    expect(rules.length).toBeGreaterThan(80);
+    // The rule that drops a clicked stop's ring, and a button the D-pad does not reach.
+    const apart = [".sh-focusable, .sh-tile):focus:not(", ".sh-composer__send"];
+    for (const selector of rules.filter((one) => !apart.some((known) => one.includes(known))))
+      expect(selector.split(UNMARKED).join("*"), selector).not.toMatch(
+        /:focus-(visible|within)(?!\*)/,
+      );
+    expect(readCss("base.css")).toContain(
+      ":where([data-sh-plugin]) :where([data-sh-target]) { outline: none; }",
+    );
+  });
+
   it("marks states by shape", () => {
     expect(base).toMatch(/\.sh-dot\[data-sh-state="warning"\] \{[^}]*transform: rotate\(45deg\)/);
     expect(base).toMatch(/\.sh-dot\[data-sh-state="danger"\] \{[^}]*border-radius: 1px/);
@@ -596,7 +621,7 @@ describe("Theming", () => {
 
   it("shows focus as a band, a white fill or a gray ring, never a glow", () => {
     expect(base).toMatch(
-      /\.sh-notification, \.sh-notice\):is\(\.sh-focus, \.gpfocus, :focus-visible, \.sh-focus-within, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
+      /\.sh-notification, \.sh-notice\):is\(\.sh-focus, \.gpfocus, \.sh-focus-within, \.gpfocuswithin, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
     );
     expect(base).toMatch(
       /\.sh-choice:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*background: var\(--sh-focus\); color: var\(--sh-menu-text-on-focus\);/,
@@ -976,13 +1001,19 @@ describe("Theming: the client's measures", () => {
     expect(rule(":where([data-sh-plugin]) .sh-input__field::placeholder")).toMatch(
       /font-style: italic; color: var\(--sh-text-disabled\);/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within)")).toMatch(
-      /background: var\(--sh-focus\);/,
+    expect(
+      rule(
+        ":where([data-sh-plugin]) .sh-input:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)",
+      ),
+    ).toMatch(/background: var\(--sh-focus\);/);
+    expect(
+      rule(
+        ":where([data-sh-plugin]) .sh-search:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)",
+      ),
+    ).toMatch(/background: var\(--sh-focus\);/);
+    expect(base).not.toMatch(
+      /:is\(\.sh-focus, \.gpfocus, \.sh-focus-within, \.gpfocuswithin, :focus-within\) \{ box-shadow: 0 0 0 2px/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within)")).toMatch(
-      /background: var\(--sh-focus\);/,
-    );
-    expect(base).not.toMatch(/:is\(\.sh-focus-within, :focus-within\) \{ box-shadow: 0 0 0 2px/);
   });
 
   it("puts the dropdown box at 250 px on a page, 200 on a narrow one, faded when disabled", () => {

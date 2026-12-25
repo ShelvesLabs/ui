@@ -9,8 +9,9 @@ grants no privilege.
 The library has no texts of its own: every label comes from the plugin, which keeps its own i18n.
 It schedules nothing outside a gesture in progress (a row held or grabbed for reordering), and
 undoes that work when the gesture ends; it never imports `react-dom` and never mounts React
-roots. State is never shown by color alone, focus shows even when Steam adds no `.gpfocus`, and
-pointer mode enlarges targets to 44 px.
+roots. State is never shown by color alone, and pointer mode enlarges targets to 44 px. Inside Steam
+a stop shows the focus only while it has the gamepad focus, as the client's own do; drawn without
+the host's focus target, it shows the keyboard's.
 
 ## Install
 

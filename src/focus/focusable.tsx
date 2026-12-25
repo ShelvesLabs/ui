@@ -254,6 +254,8 @@ function renderHost(
 ) {
   const props: Record<string, unknown> = {
     ...baseProps(p),
+    // The stylesheet shows the focus of a stop with this mark by the gamepad focus alone.
+    "data-sh-target": "",
     ...hostOnlyProps(p),
     ...gamepadHandlers(p, ui),
   };

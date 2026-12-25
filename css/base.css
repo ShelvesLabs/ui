@@ -2,8 +2,9 @@
  * :where([data-sh-plugin]), which adds no specificity: a component's own rule is one class, so a
  * theme rule such as `.sh-row { ... }` loaded later wins over it, and a state, part or focus rule
  * adds only what selects it (a theme repeats that selector to change it). No ids; importance only
- * in the reduced-motion rule. Focus shows through .sh-focus (the host's focus target), Steam's
- * .gpfocus or :focus-visible. */
+ * in the reduced-motion rule. A stop drawn by the host's focus target carries [data-sh-target] and
+ * shows the focus by .sh-focus and .sh-focus-within, or Steam's .gpfocus and .gpfocuswithin, alone;
+ * any other also by :focus-visible and :focus-within. */
 
 /* Root */
 :where([data-sh-plugin]) {
@@ -42,25 +43,26 @@
 :where([data-sh-plugin]) .sh-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Focus. Controls and tabs fill white further down, under "Focus on controls". */
+:where([data-sh-plugin]) :where([data-sh-target]) { outline: none; }
 :where([data-sh-plugin]) .sh-focusable { outline: none; cursor: pointer; transition: background var(--sh-ease), color var(--sh-ease), box-shadow var(--sh-ease); }
 /* Tiles, the pickers' areas and a code block's body are focus stops even without an action, so they
  * get the ring without .sh-focusable; a search box takes its input's ring around the whole box. */
-:where([data-sh-plugin]) .sh-search:has(> .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible)),
-:where([data-sh-plugin]) :is(.sh-focusable, .sh-tile, .sh-color-area, .sh-hue, .sh-rating, .sh-code__body):is(.sh-focus, .gpfocus, :focus-visible) {
+:where([data-sh-plugin]) .sh-search:has(> .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target])))),
+:where([data-sh-plugin]) :is(.sh-focusable, .sh-tile, .sh-color-area, .sh-hue, .sh-rating, .sh-code__body):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) {
   outline: none;
   box-shadow: 0 0 0 2px var(--sh-focus), var(--sh-focus-glow, 0 0 transparent);
 }
 /* Rows, cards and notifications show focus as a band behind them, as the client's Quick Access
  * rows do, read-only ones too. Only the color changes, so a selected row keeps its mark under focus. */
-:where([data-sh-plugin]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification, .sh-notice):is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+:where([data-sh-plugin]) :is(.sh-row, .sh-item-card, .sh-collapsible__header, .sh-notification, .sh-notice):is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) {
   outline: none;
   background-color: var(--sh-look-focus-bg, var(--sh-focus-bg));
   box-shadow: none;
   color: var(--sh-focus-text, var(--sh-text-strong));
 }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
-:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
-:where([data-sh-plugin]) :is(.sh-notification__main, .sh-notice__main):is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) :is(.sh-notification__main, .sh-notice__main):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) [aria-disabled="true"] { opacity: 0.4; cursor: default; }
 
 /* Rows. Rows and menu items fade in as the client's do. */
@@ -115,7 +117,7 @@
 }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row[data-sh-line="thick"]::after { height: 1.5px; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is([data-sh-line="none"], [data-sh-line="top"])::after { content: none; }
-:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within)::after { display: none; }
+:where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target])))::after { display: none; }
 /* The hub's own sections and side panel, which the client does not have, keep their rows bare. */
 :where([data-sh-plugin]) :is(.sh-collapsible, .sh-sidecar) .sh-row::after { content: none; }
 :where([data-sh-plugin]) .sh-row[data-sh-dim="true"] :is(.sh-row__label, .sh-row__desc) { opacity: 0.5; }
@@ -132,10 +134,10 @@
 }
 :where([data-sh-plugin]) .sh-row__label { line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-row__desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__desc { color: var(--sh-look-text, var(--sh-focus-text-dim, var(--sh-text))); }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-row__desc { color: var(--sh-look-text, var(--sh-focus-text-dim, var(--sh-text))); }
 :where([data-sh-plugin]) .sh-row__control { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-row__value { color: var(--sh-look-text-faint, var(--sh-text-faint)); line-height: var(--sh-lh-md); overflow-wrap: anywhere; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-row__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-row__value { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* A plain value sits at the row's end while it fits on the label's line. Otherwise it goes under
  * the label, as wide as the row, and breaks on words, as the client's value rows do. */
 :where([data-sh-plugin]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-row__value) { flex-wrap: wrap; row-gap: var(--sh-gap-xs); }
@@ -182,7 +184,7 @@
   margin-inline: calc(-1 * var(--sh-row-pad-page));
 }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-row__label { font-weight: var(--sh-box-label-weight, inherit); }
-:where([data-sh-plugin][data-sh-surface="page"]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+:where([data-sh-plugin][data-sh-surface="page"]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) {
   border-radius: var(--sh-box-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background-color: var(--sh-page-row-focus-bg, var(--sh-card-focus)); box-shadow: var(--sh-box-focus-ring, none);
 }
 
@@ -194,7 +196,7 @@
   width: auto;
 }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-row { margin-block-end: 0; padding-block: var(--sh-pad-y); padding-inline-end: var(--sh-pad-x); }
-:where([data-sh-plugin]) .sh-collapsible--box .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-collapsible--box .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content { display: flex; flex-direction: column; gap: var(--sh-gap-md); padding: var(--sh-gap-md) 12px 12px; }
 
 /* Switch: the knob is as tall as the track and casts the knob shadow; it slides with a little
@@ -219,11 +221,11 @@
 :where([data-sh-plugin]) .sh-switch[data-sh-on="true"]::after { transform: translateX(calc(var(--sh-switch-w) + var(--sh-switch-grow, 0px) - var(--sh-knob) - var(--sh-switch-rise, 0px))); }
 /* In a focused row the client darkens the off track and draws a larger knob with a gray edge,
  * all on a gray ring. */
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-switch {
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-switch {
   --sh-switch-track: var(--sh-row-switch-track, var(--sh-focus-track));
   box-shadow: var(--sh-row-switch-ring, 0 0 0 4px var(--sh-focus-ring));
 }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-switch::after {
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-switch::after {
   top: var(--sh-row-knob-at, -2px); left: var(--sh-row-knob-at, -2px);
   width: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px)); height: var(--sh-row-knob-size, calc(var(--sh-knob) + 4px));
   border: var(--sh-row-knob-edge, var(--sh-focus-knob-border, 2px solid var(--sh-focus-knob-edge)));
@@ -242,7 +244,7 @@
   content: ""; position: absolute; left: 34%; top: 14%; width: 30%; height: 52%; box-sizing: content-box;
   border: solid var(--sh-text-on-accent); border-width: 0 2px 2px 0; transform: rotate(45deg);
 }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-tick { box-shadow: 0 0 0 4px var(--sh-focus-ring); }
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-tick { box-shadow: 0 0 0 4px var(--sh-focus-ring); }
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-tick { opacity: 0.4; }
 
 /* Value box (the client's dropdown), count, dot */
@@ -262,22 +264,22 @@
 :where([data-sh-plugin]) .sh-row__control > .sh-pill { flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row__control:has(> .sh-pill) { flex: 1 0 100%; }
 :where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control:has(> .sh-pill) { flex: 0 1 250px; }
-:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) .sh-pill {
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-pill {
   background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: var(--sh-focus-lift);
 }
 /* A disabled box is faded over the client's disabled ground, and black when focused. */
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-pill { opacity: 0.4; background: var(--sh-disabled-bg); }
-:where([data-sh-plugin]) [aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) .sh-pill { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
+:where([data-sh-plugin]) [aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-pill { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
 /* The box's arrow is the chevron icon turned to point down; a chip keeps its text caret. */
 :where([data-sh-plugin]) .sh-pill__caret { width: var(--sh-icon-sm); height: var(--sh-icon-sm); transform: rotate(90deg); }
 :where([data-sh-plugin]) .sh-caret { font-size: 0.8em; opacity: 0.85; }
 /* The box alone, beside other controls in a row: white with dark text when focused, as in a row. */
 :where([data-sh-plugin]) .sh-dropdown-box { min-width: 0; border: 0; font: inherit; text-align: start; }
-:where([data-sh-plugin]) .sh-dropdown-box:is(.sh-focus, .gpfocus, :focus-visible) {
+:where([data-sh-plugin]) .sh-dropdown-box:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) {
   outline: none; background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: var(--sh-focus-lift);
 }
 :where([data-sh-plugin]) .sh-dropdown-box[aria-disabled="true"] { opacity: 0.4; background: var(--sh-disabled-bg); }
-:where([data-sh-plugin]) .sh-dropdown-box[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
+:where([data-sh-plugin]) .sh-dropdown-box[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
 :where([data-sh-plugin]) .sh-dropdown-box__value { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-count {
   display: inline-flex; align-items: center; justify-content: center; min-width: calc(var(--sh-label-h) + 6px); height: var(--sh-label-h); padding: 0 7px;
@@ -445,7 +447,7 @@
 :where([data-sh-plugin]) .sh-slider__top .sh-row__text { flex: 1 1 auto; container-type: normal; overflow: visible; }
 :where([data-sh-plugin]) .sh-slider__value { flex: 0 0 auto; font-weight: var(--sh-slider-value-weight, inherit); font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-slider__box { padding: 2px 8px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
-:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__box { background: var(--sh-focus); color: var(--sh-text-on-focus); }
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-slider__box { background: var(--sh-focus); color: var(--sh-text-on-focus); }
 :where([data-sh-plugin]) .sh-slider__icon { grid-column: 1; display: inline-flex; margin-inline-end: var(--sh-gap-md); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-slider__icon > * { width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-slider__track {
@@ -460,7 +462,7 @@
   transform: translate(calc(var(--sh-fill, 0%) * -1), -50%);
   border-radius: 50%; background: #fff; box-shadow: var(--sh-knob-shadow); transition: box-shadow var(--sh-motion-control);
 }
-:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) .sh-slider__thumb { box-shadow: 0 0 0 3px var(--sh-look-focus-bg, var(--sh-focus-bg)), var(--sh-knob-shadow); }
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-slider__thumb { box-shadow: 0 0 0 3px var(--sh-look-focus-bg, var(--sh-focus-bg)), var(--sh-knob-shadow); }
 :where([data-sh-plugin]) .sh-slider__default {
   position: absolute; top: -3px; bottom: -3px; width: 2px; border-radius: 1px; background: var(--sh-look-text-dim, var(--sh-text-dim));
   left: calc(var(--sh-at) * (100% - var(--sh-slider-knob)) + var(--sh-slider-knob) / 2 - 1px);
@@ -487,7 +489,7 @@
 :where([data-sh-plugin]) .sh-slider__mark:first-child { left: 0; transform: none; }
 :where([data-sh-plugin]) .sh-slider__mark:last-child { left: auto; right: 0; transform: none; }
 :where([data-sh-plugin]) .sh-slider-row[data-sh-marks="true"] :is(.sh-slider__track, .sh-slider__marks) { margin-inline: 10px; }
-:where([data-sh-plugin]) .sh-slider-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) :is(.sh-slider__ends, .sh-slider__marks) { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-slider-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) :is(.sh-slider__ends, .sh-slider__marks) { color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-slider-row[data-sh-layout="inline"] .sh-row__main {
   grid-template-columns: auto minmax(0, 1fr) var(--sh-slider-inline-w) auto; column-gap: var(--sh-gap-md);
 }
@@ -545,7 +547,7 @@
 }
 :where([data-sh-plugin]) .sh-collapsible__title { flex: 1 1 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-md); min-width: 0; }
 :where([data-sh-plugin]) .sh-collapsible__main { display: flex; align-items: center; gap: var(--sh-gap-md); flex: 1 1 auto; min-width: 0; align-self: stretch; }
-:where([data-sh-plugin]) .sh-collapsible__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) .sh-collapsible__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) .sh-collapsible__after { flex: 0 0 auto; display: inline-flex; align-items: center; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-collapsible__chevron { font-size: 9px; opacity: 0.75; width: 12px; text-align: center; }
 :where([data-sh-plugin]) .sh-collapsible__status { flex: 0 0 auto; font-weight: 700; line-height: 1; }
@@ -565,11 +567,11 @@
 /* Reading text: each block a stop, focused on the row's band, as release notes are. */
 :where([data-sh-plugin]) .sh-text-block { padding: var(--sh-gap-xs) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
 :where([data-sh-plugin]) .sh-text-block > :is(h2, h3, p) { margin: 0; }
-:where([data-sh-plugin]) .sh-text-block:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-text-block:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-text-list { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 :where([data-sh-plugin]) .sh-text-list > .sh-text-block { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-text-list__bullet { flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: currentColor; transform: translateY(-3px); }
-:where([data-sh-plugin]) .sh-banner:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-banner:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 
 /* Banner: the client's warning box, its panel with the icon at the start and a border in its tone. */
 :where([data-sh-plugin]) .sh-banner {
@@ -717,12 +719,12 @@
 :where([data-sh-plugin]) .sh-sidecar-tabs[data-sh-variant="icons"] .sh-sidecar-tabs__list { justify-content: space-around; gap: 0; }
 :where([data-sh-plugin]) .sh-icon-tab { width: var(--sh-look-icon-tab-w, 24px); height: var(--sh-look-icon-tab-h, 30px); padding: var(--sh-look-icon-tab-pad, 3px 0 0); background: none; color: var(--sh-look-icon-tab, var(--sh-menu-selected)); transition: color 0.05s ease-out; }
 :where([data-sh-plugin]) .sh-icon-tab[aria-selected="true"] { color: var(--sh-look-icon-tab-current, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-icon-tab:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-icon-tab-focus-bg, none); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-icon-tab:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-icon-tab-focus-bg, none); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-icon-tab .sh-tab__icon > * { width: var(--sh-look-icon-size, 24px); height: var(--sh-look-icon-size, 24px); }
 :where([data-sh-plugin]) .sh-sidecar-tabs__mark {
   display: inline-flex; flex: 0 0 auto; height: var(--sh-look-tab-mark-h, 22px); margin: 7px 7px 0; opacity: 0.4; transition: opacity 0.32s cubic-bezier(0.17, 0.45, 0.14, 0.83);
 }
-:where([data-sh-plugin]) .sh-sidecar:is(:focus-within, .sh-focus-within) .sh-sidecar-tabs__mark { opacity: 1; }
+:where([data-sh-plugin]) .sh-sidecar:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-sidecar-tabs__mark { opacity: 1; }
 
 /* Tabs, in the side panel and on pages, are the client's page tabs, pills there and with the small
  * radius in the library's own look: an
@@ -769,13 +771,13 @@
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.22), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 22%, transparent), transparent);
 }
-:where([data-sh-plugin]) .sh-nav-item:is(.sh-focus, .gpfocus, :focus-visible) {
+:where([data-sh-plugin]) .sh-nav-item:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) {
   outline: none; box-shadow: none; color: var(--sh-text-strong); border-inline-start-color: var(--sh-nav-accent);
   background-image: linear-gradient(90deg, rgba(26, 159, 255, 0.4), rgba(26, 159, 255, 0));
   background-image: linear-gradient(90deg, color-mix(in srgb, var(--sh-nav-accent) 40%, transparent), transparent);
 }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__content { transform: scale(1.1); }
-:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-nav-item__content { transform: scale(1.1); }
+:where([data-sh-plugin]) .sh-nav-item:is([aria-selected="true"], [aria-current="true"], .sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-nav-item__icon { width: calc(var(--sh-icon) * 1.1); height: calc(var(--sh-icon) * 1.1); }
 :where([data-sh-plugin]) .sh-nav-item[aria-disabled="true"] { opacity: 1; color: var(--sh-nav-disabled); }
 /* Side menu: the navigation's column at the screen's edge, with no ground of its own, over a shade
  * that fades out toward the middle; the layer it is drawn in decides what it covers. A group's
@@ -837,16 +839,16 @@
  * buttons and tabs do; a primary or danger button fills with its own color, and a disabled one
  * goes black. After the components, so it wins over their variants and the selected state. The
  * client draws a pressed button as a focused one. */
-:where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn, .sh-chip, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):is(.sh-focus, .gpfocus, :focus-visible),
+:where([data-sh-plugin]) :is(.sh-btn, .sh-circle-btn, .sh-chip, .sh-tab, .sh-pill-tab, .sh-segmented__opt, .sh-launch):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))),
 :where([data-sh-plugin]) .sh-btn:where(:not([aria-disabled="true"]):active) {
   outline: none; box-shadow: var(--sh-ctl-focus-ring, none); background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus));
 }
-:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"]:is(.sh-focus, .gpfocus, :focus-visible) {
+:where([data-sh-plugin]) .sh-btn[data-sh-variant="primary"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) {
   background: var(--sh-btn-primary-focus-bg, var(--sh-accent)); color: var(--sh-btn-primary-focus-text, var(--sh-text-on-accent));
 }
-:where([data-sh-plugin]) .sh-btn[data-sh-variant="danger"]:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-danger-fill); color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-btn[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible) { background: #000; color: var(--sh-look-text, var(--sh-text)); }
-:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus)); }
+:where([data-sh-plugin]) .sh-btn[data-sh-variant="danger"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-danger-fill); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-btn[aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: #000; color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented__opt:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus)); }
 :where([data-sh-plugin]) .sh-columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--sh-gap-lg); align-items: start; }
 :where([data-sh-plugin]) .sh-column { display: flex; flex-direction: column; gap: var(--sh-gap-lg); min-width: 0; }
 @container sh-page (min-width: 960px) {
@@ -870,7 +872,7 @@
 /* A chosen card or tile is 15 % white with the client's green check before its title; a card is
  * focused as the client's card selector shows it, a lighter panel, and a tile by a white ring. */
 :where([data-sh-plugin]) .sh-item-card[data-sh-selected="true"] { background-color: var(--sh-control-bg); }
-:where([data-sh-plugin]) .sh-item-card:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) {
+:where([data-sh-plugin]) .sh-item-card:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) {
   background-color: var(--sh-card-focus-bg, var(--sh-card-focus)); box-shadow: var(--sh-box-focus-ring, none);
 }
 :where([data-sh-plugin]) :is(.sh-item-card__check, .sh-tile__check) {
@@ -882,7 +884,7 @@
   display: flex; align-items: center; gap: var(--sh-gap-md); flex: 1 1 auto; min-width: 0;
   border: 0; padding: 0; background: transparent; text-align: start;
 }
-:where([data-sh-plugin]) .sh-item-card__main:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; }
+:where([data-sh-plugin]) .sh-item-card__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; box-shadow: none; }
 :where([data-sh-plugin]) .sh-item-card__text { display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 :where([data-sh-plugin]) .sh-item-card__title { display: inline-flex; align-items: center; gap: 8px; font-weight: 600; min-width: 0; }
 :where([data-sh-plugin]) .sh-item-card__sub { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
@@ -937,12 +939,12 @@
 :where([data-sh-plugin]) .sh-group-tile__art { flex: 1 1 0; min-width: 0; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); box-shadow: var(--sh-elevation-1); }
 :where([data-sh-plugin]) .sh-group-tile__name { position: relative; font-size: var(--sh-fs-md); font-weight: 700; overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-group-tile__count { position: relative; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-group-tile:is(.sh-focus, .gpfocus, :focus-visible) {
+:where([data-sh-plugin]) .sh-group-tile:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) {
   background: #6278a3;
   background: color-mix(in srgb, var(--sh-group-color, var(--sh-group-tile-bg)), #fff 25%);
   box-shadow: 0 14px 22px rgba(0, 0, 0, 0.3);
 }
-:where([data-sh-plugin]) .sh-group-tile:is(.sh-focus, .gpfocus, :focus-visible) .sh-group-tile__preview { transform: translateY(-10px); }
+:where([data-sh-plugin]) .sh-group-tile:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-group-tile__preview { transform: translateY(-10px); }
 
 /* Shelf: a row that scrolls sideways under a mask at its end; the client scrolls the focused item
  * into view, and the focused item rises on the lift shadow. */
@@ -958,7 +960,7 @@
 }
 :where([data-sh-plugin]) .sh-shelf__items::-webkit-scrollbar { display: none; }
 :where([data-sh-plugin]) .sh-shelf__items > * { flex: 0 0 auto; transition: filter var(--sh-motion-lift); }
-:where([data-sh-plugin]) .sh-shelf__items > :is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within) { filter: drop-shadow(var(--sh-lift-shadow)); }
+:where([data-sh-plugin]) .sh-shelf__items > :is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { filter: drop-shadow(var(--sh-lift-shadow)); }
 
 /* Media: art at a ratio, button marks, keys. The art shows the page color while it loads and fades
  * its image in. */
@@ -974,8 +976,8 @@
 :where([data-sh-plugin]) .sh-art-box__title { position: relative; max-height: 100%; overflow: hidden; padding: 8px; font-size: var(--sh-fs-sm); font-weight: 700; color: var(--sh-look-text, var(--sh-text)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-art-box__badges { position: absolute; top: 6px; right: 6px; display: flex; gap: var(--sh-gap-xs); }
 :where([data-sh-plugin]) .sh-art-box__caption { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
-:where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
+:where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-art-box:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
 :where([data-sh-plugin]) .sh-mark {
   display: inline-block; flex: 0 0 auto; width: auto; height: var(--sh-mark-h); vertical-align: middle;
   fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round;
@@ -1002,8 +1004,8 @@
 :where([data-sh-plugin]) .sh-media-card[data-sh-size="square"] { --sh-card-ratio: 1; }
 :where([data-sh-plugin]) .sh-media-card:is([data-sh-size="wide"], [data-sh-size="featured"]) { --sh-card-ratio: 16 / 9; }
 :where([data-sh-plugin]) .sh-shelf__items > .sh-media-card { width: calc(var(--sh-shelf-h) * (var(--sh-card-ratio))); }
-:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
-:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
+:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-media-card:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-art-box__frame { box-shadow: 0 0 0 2px var(--sh-focus); }
 :where([data-sh-plugin]) .sh-media-card__art { position: relative; display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-media-card__icon { position: absolute; left: 8px; bottom: 8px; display: flex; }
 :where([data-sh-plugin]) .sh-media-card__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
@@ -1049,7 +1051,7 @@
 :where([data-sh-plugin]) .sh-choice-card__text { display: flex; flex-direction: column; gap: var(--sh-gap-xs); min-width: 0; }
 :where([data-sh-plugin]) .sh-choice-card__title { line-height: var(--sh-lh-md); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-choice-card__body { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-choice-card:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-card-focus); box-shadow: none; }
+:where([data-sh-plugin]) .sh-choice-card:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-card-focus); box-shadow: none; }
 
 /* Hero, overlay card */
 :where([data-sh-plugin]) .sh-hero {
@@ -1173,20 +1175,20 @@
 :where([data-sh-plugin]) .sh-choice__check { order: 1; width: 14px; color: var(--sh-look-check, var(--sh-check)); }
 :where([data-sh-plugin]) .sh-choice__icon { flex: 0 0 auto; display: inline-flex; width: var(--sh-icon); height: var(--sh-icon); }
 :where([data-sh-plugin]) .sh-choice[data-sh-tone="danger"] { color: var(--sh-danger); }
-:where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; box-shadow: none; background: var(--sh-focus); color: var(--sh-menu-text-on-focus); }
-:where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible) .sh-choice__desc { color: inherit; }
-:where([data-sh-plugin]) .sh-choice[data-sh-tone="danger"]:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-danger-fill); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; box-shadow: none; background: var(--sh-focus); color: var(--sh-menu-text-on-focus); }
+:where([data-sh-plugin]) .sh-choice:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-choice__desc { color: inherit; }
+:where([data-sh-plugin]) .sh-choice[data-sh-tone="danger"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-danger-fill); color: var(--sh-text-strong); }
 
 /* Search: white with dark text when focused, as the client's is. */
 :where([data-sh-plugin]) .sh-search {
   display: flex; align-items: center; gap: 8px; min-height: var(--sh-btn-h); padding: 0 4px 0 12px;
   border-radius: var(--sh-field-radius, var(--sh-look-radius-xs, var(--sh-radius-xs))); background: var(--sh-field-look-bg, var(--sh-look-control-bg, var(--sh-control-bg))); box-shadow: var(--sh-field-border, none);
 }
-:where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
-:where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within) :is(.sh-search__input, .sh-search__icon, .sh-circle-btn) { color: var(--sh-menu-text-on-focus); }
+:where([data-sh-plugin]) .sh-search:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-search:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) :is(.sh-search__input, .sh-search__icon, .sh-circle-btn) { color: var(--sh-menu-text-on-focus); }
 /* The input's stop fills the box, which draws its ring. */
 :where([data-sh-plugin]) .sh-search__field { display: flex; flex: 1 1 auto; align-items: center; min-width: 0; align-self: stretch; }
-:where([data-sh-plugin]) .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-search__field:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
 :where([data-sh-plugin]) .sh-search__icon { color: var(--sh-look-text-dim, var(--sh-text-dim)); width: 18px; height: 18px; }
 :where([data-sh-plugin]) .sh-search__input {
   flex: 1 1 auto; min-width: 0; height: calc(var(--sh-btn-h) - 4px); border: 0; outline: none; background: transparent;
@@ -1195,7 +1197,7 @@
 :where([data-sh-plugin]) .sh-search__input::placeholder { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-search__input::-webkit-search-cancel-button { display: none; }
 :where([data-sh-plugin]) :is(.sh-search, .sh-secret) .sh-circle-btn { width: calc(var(--sh-btn-h) - 8px); height: calc(var(--sh-btn-h) - 8px); background: transparent; }
-:where([data-sh-plugin]) :is(.sh-search, .sh-secret) .sh-circle-btn:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-menu-text-on-focus); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) :is(.sh-search, .sh-secret) .sh-circle-btn:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-menu-text-on-focus); color: var(--sh-text-strong); }
 
 /* Declared settings and inputs. A text field is the client's: 10 % white with no radius, its text
  * gray and its placeholder italic; white with black text when focused, with no ring. */
@@ -1204,24 +1206,24 @@
   display: flex; align-items: center; min-height: var(--sh-btn-h); padding: 0 12px;
   border-radius: var(--sh-field-radius, 0); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
 }
-:where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-input:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-input__field {
   flex: 1 1 auto; min-width: 0; height: calc(var(--sh-btn-h) - 4px); border: 0; outline: none; background: transparent;
   color: var(--sh-field-text, var(--sh-look-text-faint, var(--sh-text-faint))); font: inherit; font-size: var(--sh-fs-md);
 }
 :where([data-sh-plugin]) .sh-input__field::placeholder { font-style: italic; color: var(--sh-text-disabled); }
-:where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within) .sh-input__field { color: #000; }
+:where([data-sh-plugin]) .sh-input:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-input__field { color: #000; }
 /* Text box: several lines, one tall at first and growing with the text. */
 :where([data-sh-plugin]) .sh-textbox {
   display: flex; padding: 8px; border-radius: var(--sh-field-radius, var(--sh-look-radius-sm, var(--sh-radius-sm))); background: var(--sh-field-look-bg, var(--sh-field-bg)); box-shadow: var(--sh-field-border, none);
 }
-:where([data-sh-plugin]) .sh-textbox:is(.sh-focus-within, :focus-within) { background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-textbox:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-textbox__input {
   flex: 1 1 auto; min-width: 0; min-height: var(--sh-lh-area); margin: 0; padding: 0; resize: none; border: 0; outline: none;
   background: transparent; color: var(--sh-look-text, var(--sh-text)); font: inherit; font-size: var(--sh-fs-area); line-height: var(--sh-lh-area); field-sizing: content;
 }
 :where([data-sh-plugin]) .sh-textbox__input::placeholder { font-style: italic; color: var(--sh-text-disabled); }
-:where([data-sh-plugin]) .sh-textbox:is(.sh-focus-within, :focus-within) .sh-textbox__input { color: var(--sh-menu-text-on-focus); }
+:where([data-sh-plugin]) .sh-textbox:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-textbox__input { color: var(--sh-menu-text-on-focus); }
 
 /* Modal: a width from its size, never wider than the space it has nor sized by its content, so a
  * frame that fits what it holds takes the modal's width; its height follows the content up to its
@@ -1377,8 +1379,8 @@
 :where([data-sh-plugin]) .sh-notice-list__items { display: flex; flex-direction: column; margin: 0; padding: 0; list-style: none; }
 :where([data-sh-plugin]) .sh-notice { position: relative; display: flex; flex-direction: column; gap: 8px; padding: 10px; border-radius: var(--sh-radius-xs); }
 :where([data-sh-plugin]) .sh-notice + .sh-notice::before { content: ""; position: absolute; inset: -1px 10px auto; height: 1px; background: #3d4450; }
-:where([data-sh-plugin]) .sh-notice:is(.sh-focus-within, :focus-within)::before,
-:where([data-sh-plugin]) .sh-notice:is(.sh-focus-within, :focus-within) + .sh-notice::before { content: none; }
+:where([data-sh-plugin]) .sh-notice:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target])))::before,
+:where([data-sh-plugin]) .sh-notice:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) + .sh-notice::before { content: none; }
 :where([data-sh-plugin]) .sh-notice__top { display: flex; align-items: flex-start; gap: var(--sh-gap-sm); }
 :where([data-sh-plugin]) .sh-notice__main { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-notice__media {
@@ -1443,12 +1445,12 @@
 :where([data-sh-plugin]) .sh-release__stop {
   margin-inline: calc(-1 * var(--sh-gap-xs)); padding: var(--sh-gap-xs); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; overflow-wrap: anywhere;
 }
-:where([data-sh-plugin]) .sh-release__stop:is(.sh-focus, .gpfocus, :focus-visible) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-release__stop:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background-color: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-release__more { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 /* Notes box: a version's notes in short on the row panel, the body cut with a fade at the
  * caller's height; one focus stop. */
 :where([data-sh-plugin]) .sh-notes-box { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: 10px 15px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
-:where([data-sh-plugin]) .sh-notes-box:is(.sh-focus, .gpfocus, :focus-visible) { background-color: var(--sh-card-focus); box-shadow: none; }
+:where([data-sh-plugin]) .sh-notes-box:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background-color: var(--sh-card-focus); box-shadow: none; }
 :where([data-sh-plugin]) .sh-notes-box__date { font-size: var(--sh-fs-xs); font-weight: 700; letter-spacing: 0.5px; text-transform: uppercase; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-notes-box__title { font-weight: 700; line-height: var(--sh-lh-md); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-notes-box__body {
@@ -1458,7 +1460,7 @@
 
 /* Number and time fields: the field's box with the unit after the value. */
 :where([data-sh-plugin]) .sh-stepped__unit { flex: 0 0 auto; padding-inline-start: 6px; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-stepped:is(.sh-focus-within, :focus-within) .sh-stepped__unit { color: var(--sh-text-on-focus); }
+:where([data-sh-plugin]) .sh-stepped:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-stepped__unit { color: var(--sh-text-on-focus); }
 :where([data-sh-plugin]) .sh-input[aria-disabled="true"] .sh-input__field { color: var(--sh-text-disabled); }
 :where([data-sh-plugin]) .sh-btn[data-sh-align="start"] { justify-content: flex-start; text-align: start; }
 :where([data-sh-plugin]) .sh-banner .sh-btn-set { margin-top: 4px; }
@@ -1571,8 +1573,8 @@
 }
 :where([data-sh-plugin]) .sh-day[aria-current="date"] { box-shadow: inset 0 0 0 1px var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-day[aria-selected="true"] { background: var(--sh-accent); color: var(--sh-text-on-accent); }
-:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
-:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-cursor] {
+:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-days:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) [data-sh-cursor] {
   background: var(--sh-ctl-focus-bg, var(--sh-focus)); color: var(--sh-ctl-focus-text, var(--sh-text-on-focus)); box-shadow: var(--sh-ctl-focus-ring, none);
 }
 :where([data-sh-plugin][data-sh-input="pointer"]) .sh-day { height: var(--sh-hit-min); }
@@ -1582,7 +1584,7 @@
   left: calc(var(--sh-lo) * (100% - var(--sh-slider-knob)) + var(--sh-slider-knob) / 2);
   width: calc((var(--sh-hi) - var(--sh-lo)) * (100% - var(--sh-slider-knob)));
 }
-:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-idle] { box-shadow: var(--sh-knob-shadow); }
+:where([data-sh-plugin]) .sh-row__main:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) [data-sh-idle] { box-shadow: var(--sh-knob-shadow); }
 
 /* Tags, rating and the help balloon. */
 :where([data-sh-plugin]) .sh-tags { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sh-gap-sm); }
@@ -1634,7 +1636,7 @@
 }
 :where([data-sh-plugin]) .sh-letter-rail__letter[data-sh-empty] { color: var(--sh-text-disabled); }
 :where([data-sh-plugin]) .sh-letter-rail__letter[aria-current="true"] { color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-letter-rail__letter:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: none; }
+:where([data-sh-plugin]) .sh-letter-rail__letter:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: none; }
 :where([data-sh-plugin][data-sh-input="pointer"]) .sh-letter-rail__letter { width: var(--sh-hit-min); height: 28px; }
 :where([data-sh-plugin]) .sh-block-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-block { grid-column: span 6; min-width: 0; }
@@ -1660,14 +1662,14 @@
   display: flex; align-items: flex-start; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x);
   border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs));
 }
-:where([data-sh-plugin]) :is(.sh-progress-row, .sh-feed-item):is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) :is(.sh-progress-row, .sh-feed-item):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; color: var(--sh-text-strong); }
 :where([data-sh-plugin]) :is(.sh-progress-row__art, .sh-feed-item__avatar) { flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-progress-row__art :is(.sh-art, .sh-icon-tile) { width: var(--sh-thumb-w); }
 :where([data-sh-plugin]) .sh-progress-row[data-sh-locked] .sh-progress-row__art { opacity: 0.4; filter: grayscale(1); }
 /* The game entry: an achievement bar and a mark of how many play now. In the native look the
    client's classes on the same elements draw them; these rules stay as their base. */
 :where([data-sh-plugin]) .sh-achievement-bar { display: flex; flex-direction: column; gap: var(--sh-gap-xs); padding: var(--sh-gap-sm); border-radius: var(--sh-look-radius-sm, var(--sh-radius-sm)); }
-:where([data-sh-plugin]) .sh-achievement-bar:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-achievement-bar:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 :where([data-sh-plugin]) .sh-achievement-bar__head { display: flex; justify-content: space-between; gap: var(--sh-gap-md); font-size: var(--sh-fs-desc); line-height: 18px; }
 :where([data-sh-plugin]) .sh-achievement-bar__count { flex: 0 0 auto; color: var(--sh-look-text-dim, var(--sh-text-dim)); font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-achievement-bar__track { position: relative; display: block; height: 6px; border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-look-control-bg, var(--sh-control-bg)); }
@@ -1763,8 +1765,8 @@
   border: 2px solid var(--sh-qam-bg); border-radius: 50%; background: linear-gradient(var(--sh-qam-bg) 0 0) center / 60% 1.5px no-repeat var(--sh-do-not-disturb);
 }
 :where([data-sh-plugin]) .sh-person-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-person-row-h); padding: 2px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
-:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person, .sh-person-list__toggle):is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
-:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person):is(.sh-focus, .gpfocus, :focus-visible) :is(.sh-person-row__name, .sh-person-row__status) { text-shadow: var(--sh-look-focus-text-shadow, 1px 1px var(--sh-qam-bg)); }
+:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person, .sh-person-list__toggle):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) :is(.sh-person-row, .sh-person-header__person):is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) :is(.sh-person-row__name, .sh-person-row__status) { text-shadow: var(--sh-look-focus-text-shadow, 1px 1px var(--sh-qam-bg)); }
 :where([data-sh-plugin]) .sh-person-row__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-person-row__name {
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-name-fs); line-height: var(--sh-name-lh);
@@ -1803,7 +1805,7 @@
 :where([data-sh-plugin]) .sh-conversation-list__empty { padding: var(--sh-pad-y) var(--sh-pad-x); font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-conversation-row { display: flex; align-items: center; gap: var(--sh-gap-md); min-height: var(--sh-person-row-h); padding: 4px var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
 :where([data-sh-plugin]) .sh-conversation-row[aria-current] { background: var(--sh-menu-selected); }
-:where([data-sh-plugin]) .sh-conversation-row:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
+:where([data-sh-plugin]) .sh-conversation-row:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); box-shadow: none; }
 :where([data-sh-plugin]) .sh-conversation-row__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-conversation-row__top { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 :where([data-sh-plugin]) .sh-conversation-row__title {
@@ -1837,16 +1839,16 @@
 :where([data-sh-plugin]) .sh-message[data-sh-delivery="pending"] .sh-message__text { opacity: 0.6; }
 :where([data-sh-plugin]) .sh-message__delivery { margin-inline-start: 6px; font-size: var(--sh-fs-xxs); color: var(--sh-look-message-break, var(--sh-message-break)); }
 :where([data-sh-plugin]) .sh-message[data-sh-delivery="failed"] .sh-message__delivery { color: var(--sh-danger); }
-:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-menu-selected)); box-shadow: none; outline: none; transition: none; }
+:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-menu-selected)); box-shadow: none; outline: none; transition: none; }
 :where([data-sh-plugin]) .sh-message__time { margin-inline-start: 6px; opacity: 0; }
-:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible, :hover) .sh-message__time { opacity: 1; }
+:where([data-sh-plugin]) .sh-message:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target])), :hover) .sh-message__time { opacity: 1; }
 :where([data-sh-plugin]) .sh-message__content { margin: 4px 0; white-space: normal; }
 :where([data-sh-plugin]) .sh-message-break {
   display: flex; align-items: center; gap: 8px; min-height: 18px; margin-block: 6px; margin-inline: 0 16px;
   font-size: var(--sh-fs-xxs); line-height: 18px; font-weight: 700; text-transform: uppercase; color: var(--sh-look-message-break, var(--sh-message-break));
 }
 :where([data-sh-plugin]) .sh-message-break::before, :where([data-sh-plugin]) .sh-message-break::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-look-break-rule, rgba(79, 82, 87, 0.5)); }
-:where([data-sh-plugin]) .sh-messages:is(:focus-within, .sh-focus-within) .sh-message-break { color: var(--sh-look-text-dim, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-messages__log:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-message-break { color: var(--sh-look-text-dim, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-messages .sh-message-break[data-sh-tone="new"] { color: var(--sh-look-message-new, var(--sh-message-new)); }
 :where([data-sh-plugin]) .sh-typing {
   position: relative; z-index: 1; box-sizing: border-box; min-height: var(--sh-typing-h); margin-top: calc(-1 * var(--sh-typing-h)); padding-block: 18px 4px; padding-inline: 14px 4px;
@@ -1858,7 +1860,7 @@
   display: flex; flex-wrap: wrap; align-items: stretch; flex: 0 0 auto; min-height: var(--sh-composer-h); margin: 0 10px 10px;
   border-radius: var(--sh-look-radius-sm, 3px); background: var(--sh-look-composer-bg, var(--sh-composer-bg)); box-shadow: 0 0 10px var(--sh-qam-bg);
 }
-:where([data-sh-plugin]) .sh-composer:has(.sh-composer__box:is(.sh-focus, .gpfocus, .sh-focus-within, :focus-within)) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
+:where([data-sh-plugin]) .sh-composer:has(.sh-composer__box:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target])))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); }
 :where([data-sh-plugin]) .sh-composer__box { display: flex; flex: 1 1 0; min-width: 0; }
 :where([data-sh-plugin]) .sh-composer__reply { flex: 1 0 100%; min-width: 0; padding: 6px 8px 0; font-size: var(--sh-fs-xs); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-composer__attach { display: flex; align-items: center; }
@@ -1868,7 +1870,7 @@
   field-sizing: content; resize: none; border: 0; outline: none; background: transparent; overflow-y: auto; white-space: pre-wrap;
   font: inherit; font-size: var(--sh-composer-fs); line-height: var(--sh-lh-lg); color: var(--sh-look-composer-text, #aaa);
 }
-:where([data-sh-plugin]) .sh-composer:has(:focus-within, .sh-focus-within, .sh-focus) .sh-composer__input { color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-composer:has(:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target])))) .sh-composer__input { color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-composer__send {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 var(--sh-composer-h); padding: 0; border: 0; border-radius: inherit;
   background: transparent; color: var(--sh-look-send, #898989); cursor: pointer;
@@ -1882,7 +1884,7 @@
 
 /* Charts: numbers drawn for the D-pad, each value a focus stop; nothing in them moves. */
 :where([data-sh-plugin]) .sh-metric { display: flex; flex-direction: column; gap: 2px; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); background: var(--sh-row-panel); }
-:where([data-sh-plugin]) .sh-metric:is(.sh-focus, .gpfocus, :focus-visible) { outline: none; background: var(--sh-card-focus); }
+:where([data-sh-plugin]) .sh-metric:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { outline: none; background: var(--sh-card-focus); }
 :where([data-sh-plugin]) .sh-metric__label { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-metric__value { font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; }
 :where([data-sh-plugin]) .sh-metric__detail { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
@@ -1892,15 +1894,15 @@
 :where([data-sh-plugin]) .sh-column-chart__bar { position: absolute; inset: auto 0 0; height: var(--sh-share, 0%); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)) var(--sh-look-radius-xs, var(--sh-radius-xs)) 0 0; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-column-chart__value { font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; opacity: 0; }
 :where([data-sh-plugin]) .sh-column-chart__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
-:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__value { opacity: 1; }
-:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-column-chart__bar { background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__value { opacity: 1; }
+:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__bar { background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-bar-list { display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-bar-list__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px var(--sh-gap-md); align-items: center; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; }
 :where([data-sh-plugin]) .sh-bar-list__item[data-sh-lead] { grid-template-columns: auto minmax(0, 1fr); }
 :where([data-sh-plugin]) .sh-bar-list__item[data-sh-lead] > :not(.sh-bar-list__lead) { grid-column: 2; }
 :where([data-sh-plugin]) .sh-bar-list__lead { grid-row: 1 / span 2; display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-bar-list__place { min-width: 2ch; text-align: end; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-bar-list__item:is(.sh-focus, .gpfocus, :focus-visible) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-bar-list__item:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-look-focus-bg, var(--sh-focus-bg)); color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-bar-list__head { display: flex; align-items: baseline; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-bar-list__label { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 :where([data-sh-plugin]) .sh-bar-list__meta { font-size: var(--sh-fs-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
@@ -1928,7 +1930,7 @@
 :where([data-sh-plugin]) .sh-trend-chart { position: relative; display: flex; align-items: stretch; gap: var(--sh-gap-xs); height: var(--sh-chart-h); }
 :where([data-sh-plugin]) .sh-trend-chart .sh-chart-line polyline { stroke: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-trend-chart__point { position: absolute; left: 50%; bottom: var(--sh-share, 0%); width: 8px; height: 8px; margin: 0 0 -4px -4px; border-radius: 50%; background: var(--sh-accent); opacity: 0; }
-:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible) .sh-trend-chart__point { opacity: 1; background: var(--sh-focus); }
+:where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-trend-chart__point { opacity: 1; background: var(--sh-focus); }
 :where([data-sh-plugin]) .sh-level { display: inline-flex; align-items: center; gap: 6px; }
 :where([data-sh-plugin]) .sh-level__body {
   position: relative; display: inline-block; width: 24px; height: 12px; margin-inline-end: 2px;
@@ -2006,7 +2008,7 @@
 :where([data-sh-plugin]) .sh-slide-strip { display: flex; align-items: center; gap: var(--sh-gap-xs); }
 :where([data-sh-plugin]) .sh-slide-strip__part { flex: 1 1 0; height: 4px; border-radius: var(--sh-radius-pill); background: var(--sh-look-control-bg, var(--sh-control-bg)); transition: background var(--sh-motion-control); }
 :where([data-sh-plugin]) .sh-slide-strip__part:is([data-sh-step="done"], [data-sh-step="current"]) { background: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-slides:is(.sh-focus, .gpfocus, :focus-visible) [data-sh-step="current"] { background: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-slides:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) [data-sh-step="current"] { background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] { justify-content: center; gap: 8px; }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] .sh-slide-strip__part { flex: none; width: 8px; height: 8px; }
 :where([data-sh-plugin]) .sh-slide-strip[data-sh-variant="dots"] [data-sh-step="done"] { background: var(--sh-look-control-bg, var(--sh-control-bg)); }
@@ -2026,8 +2028,8 @@
  * as the hold takes. Under reduced motion the bar shows whole while it is held. */
 :where([data-sh-plugin]) .sh-secret { gap: 8px; padding-inline-end: 4px; }
 :where([data-sh-plugin]) .sh-secret__box { display: flex; flex: 1 1 auto; align-items: center; align-self: stretch; min-width: 0; }
-:where([data-sh-plugin]) .sh-secret__box:is(.sh-focus, .gpfocus, :focus-visible) { box-shadow: none; }
-:where([data-sh-plugin]) .sh-secret:is(.sh-focus-within, :focus-within) .sh-circle-btn { color: var(--sh-menu-text-on-focus); }
+:where([data-sh-plugin]) .sh-secret__box:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
+:where([data-sh-plugin]) .sh-secret:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-circle-btn { color: var(--sh-menu-text-on-focus); }
 :where([data-sh-plugin]) .sh-suggest { display: flex; flex-direction: column; gap: 4px; }
 :where([data-sh-plugin]) .sh-suggest > .sh-choice-list { margin: 0; }
 /* Search over a screen: the field and its results in the middle of the screen's width, a third of
@@ -2046,7 +2048,7 @@
 }
 :where([data-sh-plugin]) .sh-hold[data-sh-variant="danger"]::before { background: var(--sh-danger); }
 /* Focused, the button fills with its own color, so the bar takes the text's. */
-:where([data-sh-plugin]) .sh-hold:is(.sh-focus, .gpfocus, :focus-visible)::before { background: currentColor; }
+:where([data-sh-plugin]) .sh-hold:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target])))::before { background: currentColor; }
 :where([data-sh-plugin]) .sh-hold[data-sh-hold]::before { transform: scaleX(1); }
 :where([data-sh-plugin]) .sh-hold[data-sh-hold="held"]::before { transition: transform var(--sh-hold-ms) linear; }
 :where([data-sh-plugin]) .sh-hold__label { position: relative; }
@@ -2116,8 +2118,8 @@
   display: block; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   transition: --sh-scrolling-focus 1ms;
 }
-:where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible) .sh-scrolling-text,
-:where([data-sh-plugin]) .sh-row:is(.sh-focus-within, :focus-within) .sh-scrolling-text { --sh-scrolling-focus: 1; }
+:where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-scrolling-text,
+:where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-scrolling-text { --sh-scrolling-focus: 1; }
 :where([data-sh-plugin]) .sh-result-row .sh-row__label:has(> .sh-scrolling-text) { display: flex; align-items: center; }
 :where([data-sh-plugin]) .sh-art-box__title .sh-scrolling-text { white-space: normal; }
 :where([data-sh-plugin]) .sh-scrolling-text[data-sh-moving] { text-overflow: clip; }

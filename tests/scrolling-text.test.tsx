@@ -1,4 +1,5 @@
 import { act } from "react";
+import type { ReactNode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import * as main from "../src";
 import { ShEntryRow, ShMediaCard, ShResultRow, ShRow } from "../src";
@@ -201,6 +202,26 @@ describe("Scrolling text", () => {
     act(() => own.classList.remove("sh-focus"));
     focusChanged(inOwn);
     expect(motions[1].cancel).toHaveBeenCalled();
+  });
+
+  it("stays still in a stop of the host's until it has the gamepad focus", () => {
+    const FocusTarget = (p: Record<string, unknown>) => (
+      <div tabIndex={0} data-sh-target={p["data-sh-target"] as string}>
+        {p.children as ReactNode}
+      </div>
+    );
+    const { container } = render(
+      withProvider(<ShRow label={scrolling(LONG)} focusable />, { focus: { FocusTarget } }),
+    );
+    const stop = container.querySelector<HTMLElement>("[data-sh-target]");
+    const text = container.querySelector(".sh-scrolling-text") as Element;
+    focusOn(stop);
+    focusChanged(text);
+    expect(observing()).toEqual([]);
+    act(() => stop?.classList.add("gpfocus"));
+    focusChanged(text);
+    resized();
+    expect(motions).toHaveLength(1);
   });
 
   it("moves at once when it mounts inside a focused stop, and stops when it unmounts", () => {
