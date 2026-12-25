@@ -3,7 +3,7 @@ import type { HostUiPort } from "../host-port";
 
 /** How many times the closest root's port told of a change; the pieces that lend a member read it,
  *  so they draw again and look at the port once more. */
-export const PortRevision = createContext(0);
+export const PortRevision = /* @__PURE__ */ createContext(0);
 
 function listen(ui: HostUiPort, changed: () => void): (() => void) | undefined {
   try {

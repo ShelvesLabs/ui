@@ -19,13 +19,13 @@ export interface LayerWay {
 const EVERY_EDGE: ReadonlySet<ShDirection> = new Set(["up", "down", "left", "right"]);
 
 // A card outside an arrangement is alone, so it touches every edge.
-export const PlaceContext = createContext<CardPlace>({
+export const PlaceContext = /* @__PURE__ */ createContext<CardPlace>({
   edges: EVERY_EDGE,
   featured: false,
   dense: false,
 });
 
-export const LayerContext = createContext<LayerWay | null>(null);
+export const LayerContext = /* @__PURE__ */ createContext<LayerWay | null>(null);
 
 /** The rows and columns of the cards, a featured card left out. */
 export interface Grid {

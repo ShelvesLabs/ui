@@ -16,7 +16,7 @@ export function nextTabId<T extends string>(
 type Step = (dir: -1 | 1) => boolean;
 type Slot = RefObject<Step | null>;
 
-const TabStepContext = createContext<Slot | null>(null);
+const TabStepContext = /* @__PURE__ */ createContext<Slot | null>(null);
 
 /**
  * An area whose tab strip L1 and R1 switch wherever focus is inside it, as in the client's

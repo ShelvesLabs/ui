@@ -3,7 +3,9 @@ import type { ComponentType, ReactNode, RefObject } from "react";
 import type { HostUiPort } from "../host-port";
 
 /** The element of the closest root, whose document holds the focus its pieces take. */
-export const RootElement = createContext<RefObject<HTMLElement | null> | null>(null);
+export const RootElement = /* @__PURE__ */ createContext<RefObject<HTMLElement | null> | null>(
+  null,
+);
 
 const FOCUSABLE = "button, input, select, textarea, [tabindex]";
 

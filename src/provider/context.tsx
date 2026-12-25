@@ -32,8 +32,8 @@ const DEFAULT_CONTEXT: ShContextValue = Object.freeze({
   input: "gamepad",
 });
 
-export const ShContext = createContext<ShContextValue>(DEFAULT_CONTEXT);
-export const IndentContext = createContext(0);
+export const ShContext = /* @__PURE__ */ createContext<ShContextValue>(DEFAULT_CONTEXT);
+export const IndentContext = /* @__PURE__ */ createContext(0);
 
 /** Host UI, plugin id and input mode of the closest `ShProvider`. */
 export function useSh(): ShContextValue {
