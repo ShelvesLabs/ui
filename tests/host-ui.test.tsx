@@ -364,13 +364,16 @@ describe("Pieces on a port made from sources", () => {
     expect(spare.reads).toEqual([BUTTON]);
   });
 
-  it("keeps the focus when the client's member replaces the library's piece", async () => {
+  it("draws the client's member once the focus leaves the library's piece", async () => {
     const first = counted({});
     const { port } = composeHostUi([first.source], { members });
     const { container } = render(withProvider(<ShButton onActivate={noop}>Check</ShButton>, port));
-    container.querySelector<HTMLElement>("button.sh-btn")?.focus();
+    const own = container.querySelector<HTMLElement>("button.sh-btn");
+    own?.focus();
     await act(async () => first.change({ [BUTTON]: Client }));
-    expect(document.activeElement?.getAttribute("data-piece")).toBe("client");
+    expect(document.activeElement).toBe(own);
+    await act(async () => own?.blur());
+    await vi.waitFor(() => expect(shown(container)).toBe("client"));
   });
 
   it("draws the library's piece in place of a member that throws", async () => {

@@ -331,8 +331,9 @@ the nesting level and a button set work the same around the client's component.
 ```
 
 A member the host adds after the panel is drawn is used at the piece's next draw, or right away
-when the port has `subscribe(listener)` and the host calls the listener after each change; the
-focus stays where it was.
+when the port has `subscribe(listener)` and the host calls the listener after each change. A piece
+that has the focus, an open list or a press in progress keeps its form until that ends, and a
+section or a row that holds the plugin's own content keeps it until it is mounted again.
 
 The host can also give the client's look once, as `clientLook` on the port (`read()` and
 `subscribe(listener)`). Each root then sets the tokens it fills on its own element, the text, font,

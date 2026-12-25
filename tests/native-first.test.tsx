@@ -481,18 +481,25 @@ function focusableDouble(path: string) {
   return { seen, members: { [family]: { [name]: Member } } };
 }
 
-describe("Native first, a member the port gets later", () => {
-  it.each(PAIRS)("draws $path at the next draw once the port holds it", (pair) => {
-    const ui: HostUiPort = {};
-    const { container, rerender } = render(withProvider(pair.element, ui));
-    expect(container.querySelector(pair.own)).not.toBeNull();
+// The members that draw the caller's content wait for the piece to be mounted anew.
+const joinsLate = ({ path }: { path: string }) =>
+  path !== "controls.LabeledRow" && path !== "page.ControlGroup";
 
-    const later = double(pair.path);
-    Object.assign(ui, later.ui);
-    rerender(withProvider(cloneElement(pair.element), ui));
-    expect(container.querySelector(pair.own)).toBeNull();
-    expect(later.seen[later.seen.length - 1]).toEqual(pair.props);
-  });
+describe("Native first, a member the port gets later", () => {
+  it.each(PAIRS.filter(joinsLate))(
+    "draws $path at the next draw once the port holds it",
+    (pair) => {
+      const ui: HostUiPort = {};
+      const { container, rerender } = render(withProvider(pair.element, ui));
+      expect(container.querySelector(pair.own)).not.toBeNull();
+
+      const later = double(pair.path);
+      Object.assign(ui, later.ui);
+      rerender(withProvider(cloneElement(pair.element), ui));
+      expect(container.querySelector(pair.own)).toBeNull();
+      expect(later.seen[later.seen.length - 1]).toEqual(pair.props);
+    },
+  );
 
   it("draws the member of a port given in place of the first", () => {
     const element = <ShToggleRow label="Wi-Fi" checked onChange={noop} />;
@@ -520,35 +527,6 @@ describe("Native first, a member the port gets later", () => {
     expect(later.seen[later.seen.length - 1].checked).toBe(true);
   });
 
-  it("moves the focus the own piece held to the member in its place", () => {
-    const ui: HostUiPort = {};
-    const panel = () => (
-      <>
-        <ShButton onActivate={noop}>Before</ShButton>
-        <ShToggleRow label="Wi-Fi" checked onChange={noop} />
-      </>
-    );
-    const { container, rerender } = render(withProvider(panel(), ui));
-    container.querySelector<HTMLElement>(".sh-row[role='switch']")?.focus();
-    expect(document.activeElement?.closest(".sh-row")).not.toBeNull();
-
-    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
-    rerender(withProvider(panel(), ui));
-    expect(document.activeElement?.getAttribute("data-member")).toBe("controls.ToggleRow");
-  });
-
-  it("asks the host's focus request first", () => {
-    const moveTo = vi.fn(() => true);
-    const ui: HostUiPort = { focus: { moveTo } };
-    const element = <ShButton onActivate={noop}>Check now</ShButton>;
-    const { container, rerender } = render(withProvider(element, ui));
-    container.querySelector<HTMLElement>("button.sh-btn")?.focus();
-
-    Object.assign(ui, focusableDouble("controls.ActionButton").members);
-    rerender(withProvider(cloneElement(element), ui));
-    expect(moveTo).toHaveBeenCalledWith(container.querySelector("[data-member]"));
-  });
-
   it("leaves the focus where it is when it was not in the piece", () => {
     const ui: HostUiPort = {};
     const panel = () => (
@@ -565,23 +543,6 @@ describe("Native first, a member the port gets later", () => {
     rerender(withProvider(panel(), ui));
     expect(container.querySelector("[data-member]")).not.toBeNull();
     expect(document.activeElement).toBe(elsewhere);
-  });
-
-  it("moves the focus of a row inside a group to the same row in the lent group", () => {
-    const ui: HostUiPort = {};
-    const element = (
-      <ShSection title="Network">
-        <ShButton onActivate={noop}>First</ShButton>
-        <ShButton onActivate={noop}>Second</ShButton>
-      </ShSection>
-    );
-    const { container, rerender } = render(withProvider(element, ui));
-    container.querySelectorAll<HTMLElement>("button.sh-btn")[1].focus();
-
-    Object.assign(ui, double("page.ControlGroup").ui);
-    rerender(withProvider(cloneElement(element), ui));
-    expect(container.querySelector("[data-member]")).not.toBeNull();
-    expect(document.activeElement?.textContent).toBe("Second");
   });
 });
 
@@ -601,22 +562,14 @@ function noticedPort() {
 }
 
 describe("Native first, a port that tells of its changes", () => {
-  it("draws the member as soon as the port tells, with the focus in the same place", async () => {
+  it("draws the member as soon as the port tells", async () => {
     const { ui, tell } = noticedPort();
     const { container } = render(
-      withProvider(
-        <>
-          <ShButton onActivate={noop}>Before</ShButton>
-          <ShToggleRow label="Wi-Fi" checked onChange={noop} />
-        </>,
-        ui,
-      ),
+      withProvider(<ShToggleRow label="Wi-Fi" checked onChange={noop} />, ui),
     );
-    container.querySelector<HTMLElement>(".sh-row[role='switch']")?.focus();
-
     Object.assign(ui, focusableDouble("controls.ToggleRow").members);
     await act(async () => tell());
-    expect(document.activeElement?.getAttribute("data-member")).toBe("controls.ToggleRow");
+    expect(container.querySelector("[data-member]")).not.toBeNull();
   });
 
   it("keeps the focus in place when the port swaps a member for another", async () => {

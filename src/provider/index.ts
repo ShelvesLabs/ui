@@ -6,5 +6,6 @@ export { DialogRoot, openInHostModal, showInHostModal, useDialogClose } from "./
 export type { ShDialogContent, ShDialogHandle, ShDialogPlace } from "./modal-bridge";
 export { callerContent, useClientMember, useMember } from "./member";
 export { memberOf } from "./member-of";
+export { HeldPiece } from "./late-member";
 export { setOnly, textOrNone, useLent } from "./lent";
 export type { LentFrame } from "./lent";

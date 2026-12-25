@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useContext } from "react";
 import type {
   ComponentType,
   FocusEvent,
@@ -8,7 +8,7 @@ import type {
   Ref,
 } from "react";
 import type { ButtonCodesPort, HostUiPort } from "../host-port";
-import { callerContent, useMember, useSh } from "../provider";
+import { HeldPiece, callerContent, useMember, useSh } from "../provider";
 import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
 import type { GamepadEventLike, ShHints, ShPressButton, ShPressProps } from "./press";
@@ -225,13 +225,15 @@ function fallbackRole(
  */
 export function ShFocusable(p: ShFocusableProps) {
   const { ui } = useSh();
+  const held = useContext(HeldPiece);
+  const stop = held ? { ...p, "data-sh-held": held } : p;
   const activate = activationOf(p);
   const FocusTarget = ui.focus?.FocusTarget as ComponentType<Record<string, unknown>> | undefined;
   return useMember(
     ui,
     "focus.FocusTarget",
-    FocusTarget && renderHost(p, ui, FocusTarget, activate),
-    () => renderFallback(p, activate),
+    FocusTarget && renderHost(stop, ui, FocusTarget, activate),
+    () => renderFallback(stop, activate),
   );
 }
 

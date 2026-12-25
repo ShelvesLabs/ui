@@ -4,6 +4,7 @@ import type { HostUiPort } from "../host-port";
 import { useSh } from "./context";
 import type { ShContextValue } from "./context";
 import { useKeptFocus } from "./kept-focus";
+import { useLateMember } from "./late-member";
 import { memberOf } from "./member-of";
 import type { MemberProps } from "./member-of";
 import { PortRevision } from "./port-notices";
@@ -95,7 +96,7 @@ export function useClientMember(
   const ctx = useSh();
   useContext(PortRevision);
   const { ui } = ctx;
-  const member = lendable(ctx, props) ? memberOf(ui, path) : undefined;
+  const { member } = useLateMember(path, lendable(ctx, props) ? memberOf(ui, path) : undefined);
   return useKeptFocus(
     member,
     ui,
