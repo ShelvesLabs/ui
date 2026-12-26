@@ -68,6 +68,10 @@ export function Panel({ host, manifest, settings, set }) {
 }
 ```
 
+A section drawn inside one of the client's own tabs, not in a panel of the plugin's, takes
+`<ShSection title="Playing now" variant="tab" meta="3 of 12">`: a small title with a quiet text
+beside it. Give its `ShProvider` `style={{ lineHeight: "inherit" }}` for the tab's line height.
+
 With the host's `FocusTarget` in `host.ui.focus`, every row, button, chip, tab and card joins Steam's
 gamepad navigation; without it, they fall back to plain elements reached by Tab. A component of
 the client's that throws while it is drawn gives its place to the library's own piece, and the

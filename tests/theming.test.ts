@@ -1039,6 +1039,27 @@ describe("Theming: the client's measures", () => {
     ).toMatch(/color: var\(--sh-look-text, var\(--sh-focus-text-dim, var\(--sh-text\)\)\);/);
   });
 
+  it("draws the small title of a section in a client's tab, its lines as the tab's", () => {
+    const tab = ':where([data-sh-plugin]) .sh-section[data-sh-variant="tab"]';
+    expect(rule(`${tab} .sh-section__header`)).toMatch(
+      /flex-wrap: wrap; gap: var\(--sh-tab-title-gap\); padding: var\(--sh-tab-title-pad\); font-size: var\(--sh-tab-title-size\);/,
+    );
+    expect(rule(`${tab} .sh-section__title`)).toMatch(
+      /font-weight: 700; line-height: inherit; letter-spacing: 0\.08em; color: var\(--sh-tab-title-text\);/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-section__meta")).toMatch(
+      /font-weight: 400; white-space: nowrap; color: var\(--sh-tab-title-meta\);/,
+    );
+    const values: Record<string, string> = {
+      "--sh-tab-title-pad": "12px 16px 6px",
+      "--sh-tab-title-size": "13px",
+      "--sh-tab-title-gap": "2px 8px",
+      "--sh-tab-title-text": "rgba(255, 255, 255, 0.8)",
+      "--sh-tab-title-meta": "rgba(255, 255, 255, 0.5)",
+    };
+    for (const name in values) expect(value(tokens, name), name).toBe(values[name]);
+  });
+
   it("draws a page section's subtitle at 16/36, weight 500, in the light gray", () => {
     expect(
       rule(':where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title'),

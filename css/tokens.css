@@ -60,6 +60,8 @@
   --sh-text-dim: #b8bcbf;
   --sh-text-faint: #8b929a;
   --sh-text-title: rgba(255, 255, 255, 0.7);
+  --sh-tab-title-text: rgba(255, 255, 255, 0.8);
+  --sh-tab-title-meta: rgba(255, 255, 255, 0.5);
   --sh-text-disabled: #67707b;
   --sh-text-on-accent: #fff;
   --sh-text-on-focus: #23262e;
@@ -154,6 +156,9 @@
   --sh-gap-xs: 4px;
   /* What the client leaves between a toggle row's texts and its switch, over the row's gap. */
   --sh-switch-room: 2px;
+  --sh-tab-title-pad: 12px 16px 6px;
+  --sh-tab-title-size: 13px;
+  --sh-tab-title-gap: 2px 8px;
   /* The client's room between two Quick Access groups. */
   --sh-group-gap: 24px;
 

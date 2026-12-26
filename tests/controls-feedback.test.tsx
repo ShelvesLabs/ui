@@ -88,6 +88,26 @@ describe("Controls", () => {
     );
   });
 
+  it("puts a quiet text after the title of a section inside a client's tab", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShSection title="Playing now" variant="tab" meta="3 of 12" />
+          <ShSection title="Alone" variant="tab" />
+          <ShSection title="A panel's" meta="3 of 12" />
+        </>,
+      ),
+    );
+    const [both, alone, panel] = Array.from(container.querySelectorAll(".sh-section__header"));
+    expect(Array.from(both.children, (el) => el.className)).toEqual([
+      "sh-section__title",
+      "sh-section__meta",
+    ]);
+    expect(both.parentElement?.getAttribute("data-sh-variant")).toBe("tab");
+    expect(alone.children).toHaveLength(1);
+    expect(panel.textContent).toBe("A panel's");
+  });
+
   it("puts a section's header control at the end of the line, even without a title", () => {
     const { container } = render(
       withProvider(

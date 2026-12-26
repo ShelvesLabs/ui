@@ -188,6 +188,7 @@ const OWN_ONLY: ReadonlyArray<[string, string, ReactElement]> = [
   ["a dropdown with a description", "choice.PickerRow", dropdown({ description: "How" })],
   ["a dropdown off its options", "choice.PickerRow", dropdown({ value: "z" })],
   ["a page section", "page.ControlGroup", <ShSection title="Network" variant="page" />],
+  ["a section inside a client's tab", "page.ControlGroup", section({ variant: "tab" })],
   ["a section with a header control", "page.ControlGroup", section({ headerControl: <span /> })],
   ["a section with a count", "page.ControlGroup", section({ count: 3 })],
   ["a toggle row asked to be its own", "controls.ToggleRow", toggle({ own: true })],

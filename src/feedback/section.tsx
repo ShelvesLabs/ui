@@ -18,8 +18,13 @@ export interface ShSectionProps {
   countLabel?: string;
   /** `panel`: the Quick Access group title (the default). `page`: a settings page's subheader.
    *  `list`: the count in gray and a line to the end. `detail`: an app page's section, with an
-   *  optional `aside` column on wide pages. */
-  variant?: "panel" | "page" | "list" | "detail";
+   *  optional `aside` column on wide pages. `tab`: a small title for a section inside one of the
+   *  client's own tabs, never the client's group. Its look needs a root around it as every piece's
+   *  does, and its lines take the height of the text around them: a `ShProvider` with
+   *  `style={{ lineHeight: "inherit" }}` passes the tab's on. */
+  variant?: "panel" | "page" | "list" | "detail" | "tab";
+  /** With `tab` only, a quiet text after the title, or under it where they do not fit on a line. */
+  meta?: ReactNode;
   /** A loading ring beside the title while true. */
   loading?: boolean;
   /** Accessible name of the loading ring; without it the ring is hidden. */
@@ -38,9 +43,9 @@ export interface ShSectionProps {
 
 const noteOf = (note: ReactNode) => (note ? <p className="sh-section__note">{note}</p> : null);
 
-// The client's group has a text title and nothing else in its header, and no page, list or detail
-// form. The rows go in a box of the library's inside it, which insets what sits in it as a section
-// of the library's does.
+// The client's group has a text title and nothing else in its header, and no page, list, detail or
+// tab form. The rows go in a box of the library's inside it, which insets what sits in it as a
+// section of the library's does.
 function groupProps(p: ShSectionProps) {
   const plain =
     (p.variant ?? "panel") === "panel" &&
@@ -64,32 +69,48 @@ export function ShSection(p: ShSectionProps) {
   return useClientMember("page.ControlGroup", groupProps(p), <OwnSection {...p} />);
 }
 
+const headerPart = (className: string, content: ReactNode) =>
+  content ? <span className={className}>{content}</span> : null;
+
+const sectionStatus = (p: ShSectionProps) => (
+  <>
+    {p.loading ? <ShSpinner size="xs" label={p.loadingLabel} /> : null}
+    {p.count != null ? <ShCount value={p.count} label={p.countLabel} /> : null}
+  </>
+);
+
+function sectionHeader(p: ShSectionProps) {
+  if (!p.title && !p.headerControl) return null;
+  return (
+    <div className="sh-section__header">
+      {headerPart("sh-row__icon", p.icon)}
+      {headerPart("sh-section__title", p.title)}
+      {p.variant === "tab" ? headerPart("sh-section__meta", p.meta) : null}
+      {sectionStatus(p)}
+      {p.variant === "list" ? <ShHairline /> : null}
+      {headerPart("sh-section__control", p.headerControl)}
+    </div>
+  );
+}
+
+function sectionBody(p: ShSectionProps) {
+  if (p.variant !== "detail" || !p.aside) return p.children;
+  return (
+    <div className="sh-section__detail">
+      <div className="sh-section__body">{p.children}</div>
+      <div className="sh-section__aside">{p.aside}</div>
+    </div>
+  );
+}
+
 function OwnSection(p: ShSectionProps) {
-  const variant = p.variant ?? "panel";
-  const header = p.title || p.headerControl;
   return (
     <section
       className={cx("sh-section", p.className)}
-      data-sh-variant={variant === "panel" ? undefined : variant}
+      data-sh-variant={p.variant === "panel" ? undefined : p.variant}
     >
-      {header ? (
-        <div className="sh-section__header">
-          {p.icon ? <span className="sh-row__icon">{p.icon}</span> : null}
-          {p.title ? <span className="sh-section__title">{p.title}</span> : null}
-          {p.loading ? <ShSpinner size="xs" label={p.loadingLabel} /> : null}
-          {p.count != null ? <ShCount value={p.count} label={p.countLabel} /> : null}
-          {variant === "list" ? <ShHairline /> : null}
-          {p.headerControl ? <span className="sh-section__control">{p.headerControl}</span> : null}
-        </div>
-      ) : null}
-      {variant === "detail" && p.aside ? (
-        <div className="sh-section__detail">
-          <div className="sh-section__body">{p.children}</div>
-          <div className="sh-section__aside">{p.aside}</div>
-        </div>
-      ) : (
-        p.children
-      )}
+      {sectionHeader(p)}
+      {sectionBody(p)}
       {noteOf(p.note)}
     </section>
   );

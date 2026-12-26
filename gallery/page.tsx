@@ -511,7 +511,7 @@ export const page: GalleryFamily = {
       entry: ".",
       parts: [{ name: "ControlGroup", entry: "./client" }],
       summary:
-        "A titled group in the style of the client's panel group title (small, bold, uppercase, grey), with an optional count, a control at the end of the header and a note under the rows. `variant` is `panel`, `page`, `list` or `detail`, and `loading` shows a spinner. `ControlGroup` is the same group for a plugin that should take the client's own when the host lends it.",
+        "A titled group in the style of the client's panel group title (small, bold, uppercase, grey), with an optional count, a control at the end of the header and a note under the rows. `variant` is `panel`, `page`, `list`, `detail` or `tab`, the small title of a section inside one of the client's own tabs, which takes a quiet `meta` text beside it; `loading` shows a spinner. `ControlGroup` is the same group for a plugin that should take the client's own when the host lends it.",
       panels: [
         {
           surface: "qam",
@@ -526,6 +526,14 @@ export const page: GalleryFamily = {
                   countLabel="3 shelves"
                   note="Button combos are changed in Controls."
                 >
+                  <ShRow label="Recently played" onActivate={noop} />
+                </ShSection>
+              ),
+            },
+            {
+              label: "Inside a tab of the client's",
+              render: () => (
+                <ShSection title="Playing now" variant="tab" meta="3 of 12">
                   <ShRow label="Recently played" onActivate={noop} />
                 </ShSection>
               ),

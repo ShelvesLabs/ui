@@ -550,6 +550,12 @@
 :where([data-sh-plugin]) .sh-section[data-sh-variant="detail"] .sh-section__title {
   font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--sh-text-strong);
 }
+/* The small title of a section inside a tab of the client's, a quiet text after it or, where that
+ * does not fit, under it. The lines keep the height the place around the section gives them. */
+:where([data-sh-plugin]) .sh-section[data-sh-variant="tab"] { padding-block: 0; }
+:where([data-sh-plugin]) .sh-section[data-sh-variant="tab"] .sh-section__header { flex-wrap: wrap; gap: var(--sh-tab-title-gap); padding: var(--sh-tab-title-pad); font-size: var(--sh-tab-title-size); }
+:where([data-sh-plugin]) .sh-section[data-sh-variant="tab"] .sh-section__title { font-size: inherit; font-weight: 700; line-height: inherit; letter-spacing: 0.08em; color: var(--sh-tab-title-text); }
+:where([data-sh-plugin]) .sh-section__meta { font-weight: 400; white-space: nowrap; color: var(--sh-tab-title-meta); }
 :where([data-sh-plugin]) .sh-section__detail { display: grid; gap: var(--sh-gap-lg); }
 :where([data-sh-plugin]) :is(.sh-section__body, .sh-section__aside) { min-width: 0; }
 :where([data-sh-plugin]) .sh-collapsible { display: flex; flex-direction: column; }
