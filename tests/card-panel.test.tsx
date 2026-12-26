@@ -1,7 +1,9 @@
+import { act } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ShCardArrangement, ShCardLayer, ShLayerCard, createShLayerEntry } from "../src/card-layer";
 import type { ShCardArrangementProps, ShCardLayerProps } from "../src/card-layer";
-import { act } from "react";
+import { flyoutArea } from "../src/card-layer/flyout-space";
+
 import { key, readCss, render, withProvider } from "./helpers";
 
 const NAMES = ["Starlit Harbor", "Low Orbit", "Paper Lanterns", "Tidewater", "Ember Trail", "Kite"];
@@ -91,24 +93,31 @@ describe("Panel of cards styles", () => {
   const tokens = readCss("tokens.css");
   const base = readCss("base.css");
 
+  // The panel's width as the browser resolves its token, which the first test holds to these numbers.
+  const width = (room: number, em = 16) =>
+    Math.max(Math.min(room, 19 * em), Math.min(room * 0.62, room - 12 * em, 32.5 * em));
+  const widths = (rooms: number[], em?: number) => rooms.map((room) => Math.round(width(room, em)));
+
   it("takes 62 % of the space, between a card and a list, or all of a narrow one", () => {
-    const [, least, share, most] =
-      /--sh-layer-panel-width: clamp\(min\(100cqi, ([\d.]+)em\), ([\d.]+)cqi, ([\d.]+)em\);/
-        .exec(tokens)
-        ?.map(Number) ?? [];
-    const width = (room: number, em = 16) =>
-      Math.round(
-        Math.max(
-          Math.min(room, (least ?? 0) * em),
-          Math.min((room * (share ?? 0)) / 100, (most ?? 0) * em),
-        ),
-      );
-    expect([292, 303, 304, 505, 612, 932, 1572].map((room) => width(room))).toEqual([
+    expect(tokens).toContain(
+      "clamp(min(100cqi, 19em), min(62cqi, 100cqi - var(--sh-layer-flyout-min)), 32.5em);",
+    );
+    expect(tokens).toContain("--sh-layer-flyout-min: 12em;");
+    expect(widths([292, 303, 304, 505, 612, 932, 1572])).toEqual([
       292, 303, 304, 313, 379, 520, 520,
     ]);
-    expect([292, 455, 456, 932, 1572].map((room) => width(room, 24))).toEqual([
-      292, 455, 456, 578, 780,
-    ]);
+    expect(widths([292, 455, 456, 932, 1572], 24)).toEqual([292, 455, 456, 578, 780]);
+  });
+
+  it("gives up a little so a flyout still fits beside it, never under a card's width", () => {
+    const beside = (room: number) => {
+      const panel = width(room);
+      const area = { document, left: 0, width: room, height: 451 };
+      return flyoutArea(area, panel, { least: 192, most: 360, start: false }).left === 0;
+    };
+    const rooms = [505.33, 504.33, 500, 496, 495, 480];
+    expect(widths(rooms)).toEqual([313, 312, 308, 304, 304, 304]);
+    expect(rooms.map(beside)).toEqual([true, true, true, true, false, false]);
   });
 
   it("draws nothing of its own by default and takes the pointer only on a card that acts", () => {

@@ -6,5 +6,7 @@ export { ShCardLayer, createShLayerEntry } from "./card-layer";
 export type { ShCardLayerProps, ShLayerEntry } from "./card-layer";
 export { ShCardArrangement } from "./arrangement";
 export type { ShCardArrangementProps, ShCardLayout, ShCardPanelHeader } from "./arrangement";
+export { ShLayerFlyout } from "./flyout";
+export type { ShLayerFlyoutProps } from "./flyout";
 export { ShLayerCard } from "./layer-card";
 export type { ShLayerCardProps } from "./layer-card";

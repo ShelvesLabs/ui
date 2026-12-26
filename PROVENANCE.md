@@ -22,4 +22,5 @@ the L, R, 1 and 4 marks, which follow Tabler letters and numbers credited there 
 
 The game entry, the achievement bar with its strip on a card and the count of players in a game
 right now, was written for the package from the organization's mockups; it draws the achievements
-and the count a caller passes and reads nothing from the client itself.
+and the count a caller passes and reads nothing from the client itself. The card layer's panel and
+the flyout beside it were written for the package from the same mockups.

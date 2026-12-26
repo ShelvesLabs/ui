@@ -1181,6 +1181,18 @@
 :where([data-sh-plugin]) .sh-card-panel .sh-layer-card.sh-focusable { pointer-events: auto; }
 :where([data-sh-plugin]) .sh-card-panel .sh-layer-card[data-sh-featured] { padding: 16px 18px; }
 :where([data-sh-plugin]) [data-sh-arrange="panel"][data-sh-dense] .sh-card-arrangement__items { gap: 6px; }
+/* The card a flyout is open from points at it. */
+:where([data-sh-plugin]) .sh-layer-card[aria-expanded="true"] { position: relative; }
+:where([data-sh-plugin]) .sh-layer-card[aria-expanded="true"]::before { content: ""; position: absolute; top: calc(50% - 6px); left: 0; border: solid transparent; border-width: 6px 7px 6px 0; border-right-color: var(--sh-layer-accent); }
+:where([data-sh-plugin]) [data-sh-edge="start"] .sh-layer-card[aria-expanded="true"]::before { left: auto; right: 0; transform: scaleX(-1); }
+/* The flyout's place is worked out from these limits; it comes from the panel's side. */
+:where([data-sh-plugin]) .sh-layer-flyout { min-width: var(--sh-layer-flyout-min); max-width: var(--sh-layer-flyout-max); }
+:where([data-sh-plugin]) .sh-layer-flyout__body { overflow-y: auto; scrollbar-width: none; }
+:where([data-sh-plugin].sh-layer-flyout__root) { background: var(--sh-layer-flyout-bg); animation: sh-flyout-in var(--sh-layer-flyout-motion); }
+:where([data-sh-plugin].sh-layer-flyout__root--leaving) { animation: sh-flyout-out var(--sh-layer-flyout-motion) forwards; pointer-events: none; }
+:where([data-sh-plugin] [data-sh-edge="start"] ~ .sh-layer-flyout) { --sh-flyout-side: -1; }
+@keyframes sh-flyout-in { from { opacity: 0; transform: translateX(calc(var(--sh-layer-flyout-shift) * var(--sh-flyout-side, 1))); } }
+@keyframes sh-flyout-out { to { opacity: 0; transform: translateX(calc(var(--sh-layer-flyout-shift) * var(--sh-flyout-side, 1))); } }
 
 /* Pickers and menus: the library's own list, popover and menu, for hosts that lend no menu, drawn
  * as the client's menus: a centered title, 48 px items in gray, the current one lighter with white

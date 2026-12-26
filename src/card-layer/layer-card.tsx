@@ -25,6 +25,8 @@ export interface ShLayerCardProps {
   label?: string;
   /** A on the card; without it the card only shows and is never a focus stop. */
   onActivate?: () => void;
+  /** Names the card for a {@link ShLayerFlyout} opened from it, which marks it while open. */
+  cardId?: string;
   /** What the options button offers for the card. */
   menu?: ReadonlyArray<ShMenuAction>;
   /** The menu's title; the label or the name by default. */
@@ -69,6 +71,10 @@ function takesBack(way: LayerWay | null, place: CardPlace, dir: ShDirection): bo
 const cancelBack = (ui: HostUiPort, way: LayerWay | null) =>
   way && hasFocusTarget(ui) ? closeOnCancel(ui, way.leave) : {};
 
+// Told only while something is open from the card.
+const isOpened = (way: LayerWay | null, card?: string) =>
+  card !== undefined && way?.opened === card ? true : undefined;
+
 function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
   const { p, place } = props;
   const { ui } = useSh();
@@ -80,6 +86,7 @@ function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
         className={cx("sh-layer-card", p.className)}
         data-sh-featured={place.featured || undefined}
         aria-label={p.label}
+        aria-expanded={isOpened(way, p.cardId)}
         focusable
         elementRef={menu.triggerRef}
         onActivate={p.onActivate}

@@ -1,6 +1,8 @@
 // Where each card sits in its arrangement, and the layer's way back, shared with the cards.
 import { createContext } from "react";
 import type { ShDirection } from "../focus";
+import type { ShColumnSpace } from "../navigation/sidecar-column";
+import { firstStop } from "../navigation/stops";
 
 /** A card's place: the arrangement's edges it touches, whether it leads, and whether the cards are
  * dense. */
@@ -10,11 +12,18 @@ export interface CardPlace {
   readonly dense: boolean;
 }
 
-/** The layer around the cards: the directions that lead back from an edge, and the way back. */
+/** The layer around the cards: its space, the directions that lead back from an edge and the way
+ *  back, and the card a flyout is open from. */
 export interface LayerWay {
+  readonly space: ShColumnSpace;
   readonly back: ReadonlyArray<ShDirection>;
   leave(): void;
+  readonly opened: string | null;
+  open(card: string | null): void;
 }
+
+export const firstCard = (root: HTMLElement | null) =>
+  root?.querySelector<HTMLElement>(".sh-layer-card.sh-focusable") ?? firstStop(root);
 
 const EVERY_EDGE: ReadonlySet<ShDirection> = new Set(["up", "down", "left", "right"]);
 

@@ -1411,7 +1411,7 @@ describe("Theming: the client's measures", () => {
     expect(rule(":where([data-sh-plugin]) .sh-btn")).toMatch(oneLine);
   });
 
-  it("moves no label with focus: no animation under a focus class, and only four motions", () => {
+  it("moves no label with focus: no animation under a focus class, and only these motions", () => {
     const focused = Array.from(fullBase.matchAll(/([^{}]+)\{([^{}]*)\}/g)).filter(([, prelude]) =>
       /\.sh-focus|\.gpfocus|:focus/.test(prelude),
     );
@@ -1419,6 +1419,8 @@ describe("Theming: the client's measures", () => {
     for (const [, prelude, body] of focused) expect(body, prelude.trim()).not.toMatch(/animation/);
     expect(Array.from(fullBase.matchAll(KEYFRAMES), (m) => m[1]).sort()).toEqual([
       "sh-enter",
+      "sh-flyout-in",
+      "sh-flyout-out",
       "sh-progress-slide",
       "sh-pulse",
       "sh-spin",

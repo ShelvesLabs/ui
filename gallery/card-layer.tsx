@@ -1,5 +1,11 @@
 import type { ReactNode } from "react";
-import { ShCardArrangement, ShCardLayer, ShLayerCard } from "@shelveslabs/ui/card-layer";
+import { ShButton, ShValueRow } from "@shelveslabs/ui";
+import {
+  ShCardArrangement,
+  ShCardLayer,
+  ShLayerCard,
+  ShLayerFlyout,
+} from "@shelveslabs/ui/card-layer";
 import type { ShCardArrangementProps } from "@shelveslabs/ui/card-layer";
 import { useStageSpace } from "./conversations";
 import { noop } from "./types";
@@ -20,6 +26,7 @@ const cards = (count: number, act = false) =>
   GAMES.slice(0, count).map((game, at) => (
     <ShLayerCard
       key={game.name}
+      cardId={game.name}
       title={at === 0 ? "Playing now" : "Recent"}
       name={game.name}
       detail={game.detail}
@@ -49,6 +56,27 @@ const arranged =
       <ShCardArrangement {...p}>{cards(count, act)}</ShCardArrangement>
     </LayerStage>
   );
+
+const detail = () => (
+  <>
+    <ShValueRow label="This week" value="3 h 05 min" />
+    <ShValueRow label="On this Deck" value="41 h" />
+    <ShButton shape="wide" onActivate={noop}>
+      Open statistics
+    </ShButton>
+  </>
+);
+
+const flyout = () => (
+  <LayerStage>
+    <ShCardArrangement layout="panel" dense header={HEADER}>
+      {cards(4, true)}
+    </ShCardArrangement>
+    <ShLayerFlyout card="Low Orbit" label="Low Orbit" onClose={noop}>
+      {detail()}
+    </ShLayerFlyout>
+  </LayerStage>
+);
 
 const HEADER = { name: "Suggestions", text: "Starlit Harbor is open" };
 
@@ -153,6 +181,42 @@ if (cards.enter()) handled();`,
 >
   {list}
 </ShCardArrangement>;`,
+        },
+      ],
+    },
+    {
+      name: "ShLayerFlyout",
+      entry: "./card-layer",
+      summary:
+        "A narrow column that a card of a panel opens beside it, as tall as the panel, or over it where the space leaves less than 12em. The card it came from points at it. The focus goes to its first stop, and B or the direction of the panel closes it and gives the focus back to the card.",
+      panels: [
+        {
+          surface: "wide",
+          states: [{ label: "Open from the second card", focus: ".sh-btn", render: flyout }],
+        },
+      ],
+      examples: [
+        {
+          title: "A game's times beside its card",
+          code: `import {
+  ShCardArrangement,
+  ShCardLayer,
+  ShLayerCard,
+  ShLayerFlyout,
+} from "@shelveslabs/ui/card-layer";
+
+const [open, setOpen] = useState<string | null>(null);
+
+<ShCardLayer space={space} label="Suggestions" back={["right"]} onBack={toPanel}>
+  <ShCardArrangement layout="panel">
+    {games.map((game) => (
+      <ShLayerCard key={game.id} cardId={game.id} name={game.name} onActivate={() => setOpen(game.id)} />
+    ))}
+  </ShCardArrangement>
+  <ShLayerFlyout card={open} label="Times" onClose={() => setOpen(null)}>
+    <Times game={open} />
+  </ShLayerFlyout>
+</ShCardLayer>;`,
         },
       ],
     },

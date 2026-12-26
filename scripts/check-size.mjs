@@ -32,7 +32,7 @@ const ENTRY_LIMITS = {
   disclosure: 5 * KB,
   overlays: 6 * KB,
   "scrolling-text": 1.5 * KB,
-  "card-layer": 9 * KB,
+  "card-layer": 10 * KB,
   "file-picker": 10 * KB,
   "host-ui": 0.75 * KB,
   "host-react": 2.5 * KB,

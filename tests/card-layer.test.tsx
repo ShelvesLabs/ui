@@ -93,6 +93,7 @@ describe("Card layer entry", () => {
       "ShCardArrangement",
       "ShCardLayer",
       "ShLayerCard",
+      "ShLayerFlyout",
       "createShLayerEntry",
     ]);
     for (const name of Object.keys(entry)) expect(name in main).toBe(false);
