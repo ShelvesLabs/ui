@@ -124,7 +124,6 @@
         "src/feedback/feedback.tsx",
         "src/feedback/placeholder.tsx",
         "src/feedback/progress.tsx",
-        "src/feedback/section.tsx",
         "src/focus/focusable.tsx",
         "src/focus/press.ts",
         "src/host-react/core.ts",

@@ -10,9 +10,12 @@ import {
 import { useLent, useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 import { ShIcon } from "../icons";
-import { ValueBox } from "../controls";
+import { cx } from "../kernel";
+import { ShSegmented, ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
 import { OwnRow, plainRow } from "../controls/row";
+import { sitsInline } from "./presentation";
+import type { ShChoicePresentation } from "./presentation";
 
 /** One option of a dropdown or an action list; `value` is what {@link ShChoiceProps} reports. */
 export interface ShChoiceOption<T = string> {
@@ -191,11 +194,17 @@ function ChoiceOption<T>(p: {
 
 /** Props of {@link ShDropdownRow}: the choice and a row's props. */
 export type ShDropdownRowProps<T = string> = ShChoiceProps<T> &
-  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
+  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"> & {
+    /** Where the options are offered; one option, or more than four, always stay in the menu.
+     *  @default "menu" */
+    presentation?: ShChoicePresentation;
+  };
+
+type ChoiceRowProps<T> = Omit<ShDropdownRowProps<T>, "presentation">;
 
 // The client's picker hands back the option it was given; anything that names no place in the list
 // is no choice.
-function pickAt<T>(p: ShDropdownRowProps<T>, data: unknown) {
+function pickAt<T>(p: ChoiceRowProps<T>, data: unknown) {
   const option = typeof data === "number" ? p.options[data] : undefined;
   if (option) p.onChange(option.value);
 }
@@ -203,7 +212,7 @@ function pickAt<T>(p: ShDropdownRowProps<T>, data: unknown) {
 // The client's picker row names an option by its `data`, a text or a number, so each option goes
 // by its place in the list. It takes no description, and draws every option it is given as one to
 // pick, so a row with either, or with a value outside its options, stays the library's.
-function pickerProps<T>(p: ShDropdownRowProps<T>) {
+function pickerProps<T>(p: ChoiceRowProps<T>) {
   const at = p.options.findIndex((o) => Object.is(o.value, p.value));
   const plain =
     at >= 0 &&
@@ -221,12 +230,46 @@ function pickerProps<T>(p: ShDropdownRowProps<T>) {
 }
 
 /** Row with the value in a box with an arrow that opens the host menu (or an inline list). The
- *  client's picker row when the host lends it. */
+ *  client's picker row when the host lends it. A short choice can sit on the row instead, by
+ *  `presentation`. */
 export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
+  const { presentation, ...row } = p;
+  const labels = p.options.map((o) => o.label);
+  return sitsInline(labels, presentation) ? <InlineChoiceRow {...row} /> : <MenuRow {...row} />;
+}
+
+/** Row with the options as buttons at its end, or under a label that would get too little room. */
+export function InlineChoiceRow<T>(p: ChoiceRowProps<T>) {
+  const { options, value, onChange, menuTitle, showTitle: _, autoFocus, ...row } = p;
+  return (
+    <OwnRow
+      {...row}
+      className={cx("sh-choice-row", row.className)}
+      focusWithin
+      control={
+        <ShSegmented
+          // The options go by their place, as a value may be anything.
+          options={options.map((o, at) => ({
+            value: String(at),
+            label: o.label,
+            disabled: o.disabled,
+          }))}
+          value={String(options.findIndex((o) => Object.is(o.value, value)))}
+          onChange={(at) => onChange(options[Number(at)].value)}
+          ariaLabel={menuTitle}
+          disabled={p.disabled}
+          autoFocus={autoFocus}
+        />
+      }
+    />
+  );
+}
+
+function MenuRow<T>(p: ChoiceRowProps<T>) {
   return useLent("row", "choice.PickerRow", pickerProps(p), <OwnDropdownRow {...p} />, p.indent);
 }
 
-function OwnDropdownRow<T>(p: ShDropdownRowProps<T>) {
+function OwnDropdownRow<T>(p: ChoiceRowProps<T>) {
   const { options, value, onChange, menuTitle, showTitle, ...row } = p;
   const choice = useShChoice({ options, value, onChange, menuTitle, showTitle });
   return (

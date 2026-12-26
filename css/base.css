@@ -435,6 +435,12 @@
   background: var(--sh-accent);
   background: var(--sh-seg-checked, radial-gradient(color-mix(in srgb, var(--sh-accent) 73%, transparent), var(--sh-accent)));
 }
+/* A row's choice: the options at their own width at the row's end, or under the label, as wide as
+ * the row, where the label beside them would get less than 120 px. */
+:where([data-sh-plugin]) :is(.sh-choice-row, .sh-choice-row > .sh-row__main) { flex-wrap: wrap; row-gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-choice-row .sh-row__text { flex: 9999 1 120px; }
+:where([data-sh-plugin]) .sh-choice-row .sh-row__control { flex: 1 0 auto; max-width: 100%; }
+:where([data-sh-plugin]) .sh-choice-row .sh-segmented { flex-wrap: wrap; }
 :where([data-sh-plugin]) :is(.sh-section__header, .sh-collapsible__header) .sh-segmented {
   display: inline-flex; flex: 0 0 auto; gap: 2px; padding: 3px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: var(--sh-surface);
 }

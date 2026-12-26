@@ -14,7 +14,7 @@ import {
   ShSection,
   ShSegmented,
 } from "@shelveslabs/ui";
-import type { ShMenuAction } from "@shelveslabs/ui";
+import type { ShDropdownRowProps, ShMenuAction } from "@shelveslabs/ui";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
 
@@ -40,7 +40,7 @@ const levels = [
   { value: "error", label: "Error" },
 ];
 
-const textSize = (extra: { label?: string; description?: string; disabled?: boolean } = {}) => (
+const textSize = (extra: Partial<ShDropdownRowProps> = {}) => (
   <ShDropdownRow
     label="Text size"
     options={sizes}
@@ -178,7 +178,7 @@ export const choice: GalleryFamily = {
       client: "the client's dropdown row and its box",
       entry: ".",
       summary:
-        "A row with the current value in the client's dropdown box: translucent white, rounded, with a down arrow. In the quick access panel the box sits under the label at the panel's width; on a page it sits at the end of the row. A opens the host's menu, or the library's list under the row. A label that does not fit wraps, above the box in the panel and beside it on a page.",
+        "A row with the current value in the client's dropdown box: translucent white, rounded, with a down arrow. In the quick access panel the box sits under the label at the panel's width; on a page it sits at the end of the row. A opens the host's menu, or the library's list under the row. A label that does not fit wraps, above the box in the panel and beside it on a page. With `presentation` set to `auto`, two or three short options sit on the row as buttons, and a longer choice stays in the menu; `inline` asks for the buttons with up to four options.",
       panels: [
         {
           surface: "qam",
@@ -196,6 +196,11 @@ export const choice: GalleryFamily = {
               render: () => textSize(),
             },
             { label: "Disabled", render: () => textSize({ disabled: true }) },
+            {
+              label: "On its row",
+              focus: ".sh-segmented__opt:nth-child(2)",
+              render: () => textSize({ presentation: "auto" }),
+            },
             {
               label: "Label that does not fit",
               render: () => textSize({ label: "Size of the text under the art of each game" }),
@@ -235,6 +240,19 @@ const sizes = [
   value={value}
   onChange={setValue}
 />;`,
+        },
+        {
+          title: "A short choice on its row",
+          code: `import { ShDropdownRow } from "@shelveslabs/ui";
+
+<ShDropdownRow
+  label="Card look"
+  menuTitle="Card look"
+  options={looks}
+  value={look}
+  onChange={setLook}
+  presentation="auto"
+/>`,
         },
         {
           title: "Open the choice from your own trigger",

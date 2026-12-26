@@ -1,3 +1,4 @@
+import type { ShChoicePresentation } from "../choice";
 import type { ShSettingValue } from "../host-port";
 import type { ShLocalizedText } from "./text";
 
@@ -34,6 +35,9 @@ export interface ShDeclaredField {
   readonly default: ShSettingValue;
   /** The choices of a `select` field. */
   readonly options?: readonly ShDeclaredOption[];
+  /** Where a `select` field offers its choices, unless the component that draws it says so; the
+   *  menu by default. */
+  readonly presentation?: ShChoicePresentation;
   /** The lowest value of a `slider` or `number` field. */
   readonly min?: number;
   /** The highest value of a `slider` or `number` field. */

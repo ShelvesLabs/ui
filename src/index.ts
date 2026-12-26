@@ -155,6 +155,7 @@ export type {
   ShChoiceCard,
   ShChoiceCardsProps,
   ShChoiceOption,
+  ShChoicePresentation,
   ShChoiceProps,
   ShColor,
   ShColorChoiceProps,

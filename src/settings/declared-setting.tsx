@@ -3,6 +3,9 @@ import type { ChangeEvent, KeyboardEvent, ReactElement } from "react";
 import { ShFocusable } from "../focus";
 import { ShField, ShRow, ShSliderRow, ShToggleRow, ValueBox, useTextFocus } from "../controls";
 import { useShChoice } from "../choice";
+import type { ShChoicePresentation } from "../choice";
+import { InlineChoiceRow } from "../choice/dropdown";
+import { sitsInline } from "../choice/presentation";
 import type { ShSettingValue, ShSettingsPort } from "../host-port";
 import { pickLocalizedText } from "./text";
 import type { ShDeclaredField } from "./types";
@@ -17,6 +20,8 @@ export interface ShDeclaredSettingProps {
   locale?: string;
   /** Draws the field disabled. */
   disabled?: boolean;
+  /** Where a `select` field offers its choices, over what the field says. */
+  presentation?: ShChoicePresentation;
   /** The port refused a write: the field id and the port's reason. */
   onRefused?: (id: string, reason: string) => void;
 }
@@ -61,7 +66,29 @@ function ToggleControl({ p, value, label, description, write }: FieldParts) {
   );
 }
 
-function SelectControl({ p, value, label, description, write }: FieldParts) {
+function SelectControl(parts: FieldParts) {
+  const { p, value, label, description, write } = parts;
+  const options = (p.field.options ?? []).map((o) => ({
+    value: o.value,
+    label: pickLocalizedText(o.label, p.locale),
+  }));
+  const labels = options.map((o) => o.label);
+  if (!sitsInline(labels, p.presentation ?? p.field.presentation))
+    return <MenuControl {...parts} />;
+  return (
+    <InlineChoiceRow
+      label={label}
+      description={description}
+      options={options}
+      value={value}
+      menuTitle={label}
+      disabled={p.disabled}
+      onChange={write}
+    />
+  );
+}
+
+function MenuControl({ p, value, label, description, write }: FieldParts) {
   const declared = p.field.options ?? [];
   const options = declared.map((o, i) => ({
     value: String(i),
