@@ -451,6 +451,20 @@ root?.render(<Panel />);`,
       ],
     },
     {
+      name: "createHostPlace",
+      entry: "./host-react",
+      summary:
+        "Draws a section in an element that comes and goes, in a root of its own or by portal from its `Carrier`, and says whether it is drawn or what it waits for.",
+      panels: [],
+      examples: [
+        {
+          title: "A section inside a tab of the client's",
+          code: `const place = createHostPlace({ children: <Section />, element: () => tab.element() });
+place.look();`,
+        },
+      ],
+    },
+    {
       name: "createH",
       entry: "./vanilla",
       summary:

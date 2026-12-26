@@ -42,6 +42,8 @@ export {
   version,
 } from "./core";
 export { bindClientReact, createHostRoot, createPortal } from "./dom";
+export { createHostPlace } from "./place";
+export type { ShHostPlace, ShHostPlaceOptions, ShPlaceAnswer } from "./place";
 export { bindHostReactDom } from "./dom-binding";
 export type { ShClientReact } from "./dom";
 export type { ShReactDom, ShReactRoot } from "./dom-binding";

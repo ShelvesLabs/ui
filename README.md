@@ -409,6 +409,20 @@ export function mount(client, place) {
 }
 ```
 
+`createHostPlace` does both for a section in an element that comes and goes, such as one inside a
+tab of the client's. It answers `drawn`, or `waiting` with the reason: no ReactDOM bound, its
+`Carrier` not mounted where the ReactDOM makes no roots, or no element in the document yet:
+
+```tsx
+const place = createHostPlace({
+  children: <ShProvider pluginId="weather" ui={port} css={libraryCss}><Forecast /></ShProvider>,
+  element: () => tab.element(),
+  onAnswer: (answer) => log.info(answer.state, answer.reason),
+});
+place.look(); // the element may have changed
+place.close(); // the plugin stops
+```
+
 ## Theming
 
 Tokens are declared under `:where(:root)` and every rule is scoped under
