@@ -50,6 +50,8 @@ const arranged =
     </LayerStage>
   );
 
+const HEADER = { name: "Suggestions", text: "Starlit Harbor is open" };
+
 const FIRST = ".sh-layer-card:nth-child(1)";
 const SECOND = ".sh-layer-card:nth-child(2)";
 
@@ -57,7 +59,7 @@ export const cardLayer: GalleryFamily = {
   id: "card-layer",
   title: "card layer",
   summary:
-    "Cards beside the Quick Access panel, from `@shelveslabs/ui/card-layer`: a layer in the space the plugin gives, set out as a stack, a list or a grid, the widths following the interface's text size and never passing that space.",
+    "Cards beside the Quick Access panel, from `@shelveslabs/ui/card-layer`: a layer in the space the plugin gives, set out as a stack, a list, a grid or a full-height panel, the widths following the interface's text size and never passing that space.",
   entries: [
     {
       name: "ShCardLayer",
@@ -104,7 +106,7 @@ if (cards.enter()) handled();`,
       name: "ShCardArrangement",
       entry: "./card-layer",
       summary:
-        "The cards as a stack on the panel's side, a list or a grid in the middle of the space. With `featured` the first card leads: wider and taller in the stack, a larger first line in the list, a row of its own above the grid. The widths come from the text size, so they keep their size at any screen scale, and shrink only when the space is narrower. The grid's blocks fit its height as well as its width, with the text under the media or beside it; four cards or more can be dense in the stack and the list.",
+        "The cards as a stack on the panel's side, a list or a grid in the middle of the space, or a panel: a column over its whole height, against the Quick Access panel, whose cards scroll under an optional header. With `featured` the first card leads: wider and taller in the stack, taller in the panel, a larger first line in the list, a row of its own above the grid. The widths come from the text size, so they keep their size at any screen scale, and shrink only when the space is narrower. The grid's blocks fit its height as well as its width, with the text under the media or beside it; four cards or more can be dense in the stack, the list and the panel.",
       panels: [
         {
           surface: "wide",
@@ -115,6 +117,11 @@ if (cards.enter()) handled();`,
               render: arranged({ layout: "stack", featured: true, dense: true }, 6),
             },
             { label: "List", render: arranged({ layout: "list", featured: true }) },
+            {
+              label: "Panel",
+              focus: SECOND,
+              render: arranged({ layout: "panel", featured: true, dense: true, header: HEADER }, 6),
+            },
             { label: "Grid", render: arranged({ layout: "grid" }, 6) },
             {
               label: "Grid, leading card, text beside",
@@ -132,6 +139,19 @@ if (cards.enter()) handled();`,
   {games.map((game) => (
     <ShLayerCard key={game.id} name={game.name} detail={game.why} onActivate={() => open(game.id)} />
   ))}
+</ShCardArrangement>;`,
+        },
+        {
+          title: "A panel over the whole height, with a header",
+          code: `import { ShCardArrangement } from "@shelveslabs/ui/card-layer";
+
+<ShCardArrangement
+  layout="panel"
+  featured={playing}
+  dense={games.length > 3}
+  header={{ name: "Suggestions", text: openGame }}
+>
+  {list}
 </ShCardArrangement>;`,
         },
       ],

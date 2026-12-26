@@ -1,32 +1,47 @@
 import { Children, isValidElement } from "react";
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, FocusEvent, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
 import { PlaceContext, edgesOf, featuredEdges, gridOf } from "./place";
 import type { CardPlace } from "./place";
 
 /** How {@link ShCardArrangement} sets its cards out. */
-export type ShCardLayout = "stack" | "list" | "grid";
+export type ShCardLayout = "stack" | "list" | "grid" | "panel";
+
+/** The line over the cards of a panel, which stays in place while they scroll. */
+export interface ShCardPanelHeader {
+  /** At the line's start. */
+  name: ReactNode;
+  /** At its end. */
+  text?: ReactNode;
+}
 
 /** Props of {@link ShCardArrangement}. */
 export interface ShCardArrangementProps {
-  /** A `stack` on the panel's side of the space, a `list` or a `grid` in its middle. */
+  /**
+   * A `stack` on the panel's side of the space, a `list` or a `grid` in its middle, or a `panel`:
+   * one column over the space's height, touching that side, whose cards scroll when they do not
+   * fit.
+   */
   layout: ShCardLayout;
   /** The cards, in order, usually {@link ShLayerCard}s. */
   children?: ReactNode;
   /**
-   * The first card leads: wider and taller in the stack, a larger first line in the list, a row
-   * of its own above the grid.
+   * The first card leads: wider and taller in the stack, taller in the panel, a larger first line
+   * in the list, a row of its own above the grid.
    */
   featured?: boolean;
   /** The grid's columns; by default at most three to a row, the rows as even as they can be. */
   columns?: number;
-  /** In the stack and the list: closer cards, whose titles are left out but the leading one's. */
+  /** Everywhere but in the grid: closer cards, whose titles are left out but the leading one's. */
   dense?: boolean;
   /** In the grid: the text under each card's media, or beside it. @default "below" */
   text?: "below" | "beside";
-  /** In the stack: the side of the space the cards keep to, the panel's. @default "end" */
+  /** In the stack and the panel: the side of the space the cards keep to, the Quick Access
+   *  panel's. @default "end" */
   edge?: "start" | "end";
+  /** In the panel: a line over the cards. */
+  header?: ShCardPanelHeader;
   /** Accessible name of the cards. */
   label?: string;
   /** Added to the arrangement's root. */
@@ -68,13 +83,33 @@ const marks = (p: ShCardArrangementProps, count: number) => ({
   "data-sh-edge": p.edge === "start" ? "start" : undefined,
 });
 
+// The client may move the focus without scrolling to it, so the panel does.
+const showWhole = (e: FocusEvent<HTMLElement>) =>
+  (e.target as HTMLElement).scrollIntoView?.({ block: "nearest" });
+
+function Panel(p: { header?: ShCardPanelHeader; children: ReactNode }) {
+  const { header } = p;
+  return (
+    <div className="sh-card-panel">
+      {header ? (
+        <div className="sh-card-panel__header">
+          <span className="sh-layer-card__title">{header.name}</span>
+          {header.text != null ? <span className="sh-card-panel__text">{header.text}</span> : null}
+        </div>
+      ) : null}
+      {p.children}
+    </div>
+  );
+}
+
 const keyOf = (card: ReactNode, at: number) =>
   isValidElement(card) && card.key !== null ? card.key : at;
 
 /**
- * Cards set out in the space of a {@link ShCardLayer}: a stack beside the panel, a list or a grid,
- * the first one leading when `featured`. The widths follow the interface's text size and never
- * pass the space the layer is given. In the grid the blocks fit its height as well as its width.
+ * Cards set out in the space of a {@link ShCardLayer}: a stack beside the panel, a list, a grid or
+ * a full-height panel of their own, the first one leading when `featured`. The widths follow the
+ * interface's text size and never pass the space the layer is given. In the grid the blocks fit
+ * its height as well as its width.
  * @example
  * <ShCardArrangement layout="stack" featured={playing}>
  *   {games.map((game) => <ShLayerCard key={game.id} name={game.name} onActivate={open} />)}
@@ -83,6 +118,21 @@ const keyOf = (card: ReactNode, at: number) =>
 export function ShCardArrangement(p: ShCardArrangementProps) {
   const cards = Children.toArray(p.children);
   const count = cards.length;
+  const panel = p.layout === "panel";
+  const items = (
+    <ShFocusable
+      className="sh-card-arrangement__items"
+      flow={isGrid(p) ? "grid" : "vertical"}
+      aria-label={p.label}
+      onFocus={panel ? showWhole : undefined}
+    >
+      {cards.map((card, at) => (
+        <PlaceContext.Provider key={keyOf(card, at)} value={placeFor(p, at, count)}>
+          {card}
+        </PlaceContext.Provider>
+      ))}
+    </ShFocusable>
+  );
   return (
     <div
       className={cx("sh-card-arrangement", p.className)}
@@ -90,17 +140,7 @@ export function ShCardArrangement(p: ShCardArrangementProps) {
       {...marks(p, count)}
       style={gridStyle(p, count)}
     >
-      <ShFocusable
-        className="sh-card-arrangement__items"
-        flow={isGrid(p) ? "grid" : "vertical"}
-        aria-label={p.label}
-      >
-        {cards.map((card, at) => (
-          <PlaceContext.Provider key={keyOf(card, at)} value={placeFor(p, at, count)}>
-            {card}
-          </PlaceContext.Provider>
-        ))}
-      </ShFocusable>
+      {panel ? <Panel header={p.header}>{items}</Panel> : items}
     </div>
   );
 }

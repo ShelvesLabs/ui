@@ -1161,6 +1161,26 @@
 }
 :where([data-sh-plugin]) [data-sh-arrange="grid"] .sh-layer-card[data-sh-featured] { --sh-layer-media: var(--sh-layer-media-featured-grid); flex: 0 0 100%; width: 100%; }
 :where([data-sh-plugin]) [data-sh-text="below"] [data-sh-featured] .sh-layer-card__body { flex-direction: row; text-align: start; }
+/* The panel is a column over the space's height, against the side the cards keep to. Its cards keep
+ * their height and scroll under the header, and the padding of the scroll keeps the one with the
+ * focus clear of both ends. Their shadow stays inside that padding,
+ * where the scroll would cut it. Only a card that acts takes the pointer. */
+:where([data-sh-plugin]) [data-sh-arrange="panel"] { justify-content: flex-end; }
+:where([data-sh-plugin]) [data-sh-arrange="panel"][data-sh-edge="start"] { flex-direction: row-reverse; }
+:where([data-sh-plugin]) .sh-card-panel {
+  display: flex; flex-direction: column; flex: 0 0 auto; width: var(--sh-layer-panel-width); height: 100%;
+  background: var(--sh-layer-panel-bg); border-left: var(--sh-layer-panel-line);
+}
+:where([data-sh-plugin]) [data-sh-edge="start"] > .sh-card-panel { border-left: 0; border-right: var(--sh-layer-panel-line); }
+:where([data-sh-plugin]) .sh-card-panel__header { display: flex; align-items: baseline; justify-content: space-between; gap: var(--sh-gap-md); padding: var(--sh-layer-panel-inset) var(--sh-layer-panel-inset) 0; white-space: nowrap; text-shadow: var(--sh-layer-text-shadow); }
+:where([data-sh-plugin]) .sh-card-panel__header > * { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+:where([data-sh-plugin]) .sh-card-panel__text { font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-card-panel > .sh-card-arrangement__items { flex: 1 1 0; min-height: 0; overflow-y: auto; padding: var(--sh-layer-panel-inset); scroll-padding-block: var(--sh-layer-panel-inset); scrollbar-width: none; }
+:where([data-sh-plugin]) .sh-card-panel__header + .sh-card-arrangement__items { padding-top: 0.5em; scroll-padding-top: 0.5em; }
+:where([data-sh-plugin]) .sh-card-panel .sh-layer-card { --sh-layer-card-shadow: var(--sh-layer-panel-card-shadow); flex: 0 0 auto; }
+:where([data-sh-plugin]) .sh-card-panel .sh-layer-card.sh-focusable { pointer-events: auto; }
+:where([data-sh-plugin]) .sh-card-panel .sh-layer-card[data-sh-featured] { padding: 16px 18px; }
+:where([data-sh-plugin]) [data-sh-arrange="panel"][data-sh-dense] .sh-card-arrangement__items { gap: 6px; }
 
 /* Pickers and menus: the library's own list, popover and menu, for hosts that lend no menu, drawn
  * as the client's menus: a centered title, 48 px items in gray, the current one lighter with white

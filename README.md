@@ -40,7 +40,7 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
 | `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
 | `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
-| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
+| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list, a grid or a full-height panel with a leading card, and the way in and back for the focus |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers with the client's own props only (toggle row, slider row, button, text field, group, rich text), each drawing the client's component a host lends and the library's look without it, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-ui` | A port made from several sources of client members, for a plugin that runs without a host; it brings no React |
@@ -215,6 +215,10 @@ const space = elementSpace(root);
   <ShCardArrangement layout="stack">{list}</ShCardArrangement>
 </ShCardLayer>
 ```
+
+The `panel` layout is a column over the space's whole height, against the Quick Access panel: 62 %
+of the space, from 19em to 32.5em, or all of a narrower one. Its cards scroll when they do not fit,
+under an optional `header`.
 
 ## Over a whole screen
 
