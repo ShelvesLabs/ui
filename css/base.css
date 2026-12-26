@@ -1112,7 +1112,8 @@
 @container (min-width: 20em) {
   :where([data-sh-plugin]) .sh-layer-card__name { font-size: var(--sh-fs-lg); }
 }
-:where([data-sh-plugin]) [data-sh-arrange="stack"] { justify-content: flex-end; align-items: flex-start; }
+/* Where nothing around it gives a height, the stack is as tall as its cards. */
+:where([data-sh-plugin]) [data-sh-arrange="stack"] { justify-content: flex-end; align-items: flex-start; container-type: inline-size; }
 :where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] { justify-content: flex-start; }
 :where([data-sh-plugin]) [data-sh-arrange="stack"] .sh-card-arrangement__items { width: var(--sh-layer-stack-width); align-items: flex-end; }
 :where([data-sh-plugin]) [data-sh-arrange="stack"][data-sh-edge="start"] .sh-card-arrangement__items { align-items: flex-start; }
