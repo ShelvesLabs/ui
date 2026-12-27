@@ -76,6 +76,7 @@ const OPTIONAL: Record<string, string> = {
   "--sh-slider-fill": "--sh-accent",
   "--sh-new-badge-bg": "--sh-accent",
   "--sh-new-badge-corner": "--sh-corner, 0",
+  "--sh-tag-fill-text": "--sh-tone",
   "--sh-update": "--sh-info",
   "--sh-mark-halo": "--sh-qam-bg",
 };
@@ -879,6 +880,17 @@ describe("Theming", () => {
       "info",
       "neutral",
     ]);
+  });
+
+  it("gives a filled tag a fill and letters of its own, and no other tag", () => {
+    const filled = rule(":where([data-sh-plugin]) .sh-tag[data-sh-filled]");
+    expect(filled).toMatch(/color: var\(--sh-tag-fill-text, var\(--sh-tone\)\);/);
+    expect(filled).toMatch(
+      /background: var\(--sh-tag-fill, color-mix\(in srgb, var\(--sh-tone\) 16%, transparent\)\);/,
+    );
+    expect(base.split(filled).join("")).not.toContain("--sh-tag-fill");
+    expect(defined(tokens, "--sh-").has("--sh-tag-fill")).toBe(false);
+    expect(readCss("tokens.css")).toContain("--sh-tag-fill ");
   });
 
   it("inserts a text once per id; another text gets its own element", () => {

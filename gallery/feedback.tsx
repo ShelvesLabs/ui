@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ShErrorGuard, ShSkeleton, ShVerdict } from "@shelveslabs/ui";
 import {
   ShBadge,
@@ -690,6 +690,22 @@ export const feedback: GalleryFamily = {
                 </div>
               ),
             },
+            {
+              label: "Filled, with and without its colors",
+              render: () => (
+                <div className="gallery-line">
+                  <ShTag label="Event" />
+                  <ShTag label="Event" filled />
+                  <span
+                    style={
+                      { "--sh-tag-fill": "#3b6c9a", "--sh-tag-fill-text": "#fff" } as CSSProperties
+                    }
+                  >
+                    <ShTag label="Event" filled />
+                  </span>
+                </div>
+              ),
+            },
           ],
         },
       ],
@@ -699,6 +715,15 @@ export const feedback: GalleryFamily = {
           code: `import { ShTag } from "@shelveslabs/ui";
 
 <ShTag label="Experimental" tone="warning" />;`,
+        },
+        {
+          title: "Give one tag colors of its own",
+          code: `import { ShProvider, ShTag } from "@shelveslabs/ui";
+
+<ShProvider pluginId="my-plugin" style={{ "--sh-tag-fill": "#3b6c9a", "--sh-tag-fill-text": "#fff" }}>
+  <ShTag label="Event" filled />
+  <ShTag label="New" />
+</ShProvider>;`,
         },
       ],
     },

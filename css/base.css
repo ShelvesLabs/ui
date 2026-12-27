@@ -325,6 +325,10 @@
 :where([data-sh-plugin]) .sh-tag[data-sh-tone="ok"] { --sh-tone: var(--sh-ok); }
 :where([data-sh-plugin]) .sh-tag[data-sh-tone="warning"] { --sh-tone: var(--sh-warning); }
 :where([data-sh-plugin]) .sh-tag[data-sh-tone="danger"] { --sh-tone: var(--sh-danger); }
+:where([data-sh-plugin]) .sh-tag[data-sh-filled] {
+  color: var(--sh-tag-fill-text, var(--sh-tone));
+  background: var(--sh-tag-fill, color-mix(in srgb, var(--sh-tone) 16%, transparent));
+}
 :where([data-sh-plugin]) .sh-badge[data-sh-kind="native"] { --sh-tone: var(--sh-badge-native); }
 :where([data-sh-plugin]) .sh-badge[data-sh-kind="extension"] { --sh-tone: var(--sh-badge-extension); }
 :where([data-sh-plugin]) .sh-badge[data-sh-kind="system"] { --sh-tone: var(--sh-badge-system); }
