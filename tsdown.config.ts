@@ -25,6 +25,7 @@ export default defineConfig({
     overlays: "src/overlays/index.ts",
     "scrolling-text": "src/scrolling-text/index.ts",
     "card-layer": "src/card-layer/index.ts",
+    ornaments: "src/ornaments/index.ts",
     "file-picker": "src/file-picker/index.ts",
     "host-ui": "src/host-ui/index.ts",
     "host-react": "src/host-react/index.ts",

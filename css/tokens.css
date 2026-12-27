@@ -236,6 +236,12 @@
   --sh-layer-flyout-shift: 1.5em;
   --sh-layer-flyout-motion: var(--sh-motion-control);
 
+  /* Ornaments: their height, the width following the drawing. On a corner it is in the type size of
+   * the box; along a line, of the line, with the room between two. */
+  --sh-ornament-size: 2.25em;
+  --sh-ornament-line-size: min(100%, 1.5em);
+  --sh-ornament-line-gap: 0.5em;
+
   /* Elevation, the same in both densities */
   --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);
   --sh-knob-shadow: 0 0 5px rgba(0, 0, 0, 0.35);

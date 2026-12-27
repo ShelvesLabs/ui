@@ -41,6 +41,7 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
 | `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
 | `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list, a grid or a full-height panel with a leading card, the flyout a card opens beside the panel, and the way in and back for the focus |
+| `@shelveslabs/ui/ornaments` | Symbols of an SVG text the plugin has read, drawn on a card's corner and along a title |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers with the client's own props only (toggle row, slider row, button, text field, group, rich text), each drawing the client's component a host lends and the library's look without it, plus the release notes view, the notes box and their notes reader |
 | `@shelveslabs/ui/host-ui` | A port made from several sources of client members, for a plugin that runs without a host; it brings no React |
@@ -222,6 +223,30 @@ flyout fit beside it. Its cards scroll when they do not fit,
 under an optional `header`. A `ShLayerFlyout` after it is a narrow column that a card opens beside
 the panel, or over it where less than 12em is left: `card` names the card by its `cardId`, and B or
 the direction of the panel asks to close it.
+
+## Ornaments
+
+`@shelveslabs/ui/ornaments` draws the plugin's own symbols over its screens. `readShSymbols` takes
+an SVG text the plugin has read, a root that holds only `symbol` elements, and answers `null` when
+it holds anything else (a script, a style, an image, an address): the pieces then draw nothing, and
+the plugin can log it. Each document holds the symbols once, while a piece in it draws them.
+
+```tsx
+import { ShOrnament, ShOrnamentLine, readShSymbols } from "@shelveslabs/ui/ornaments";
+
+const symbols = readShSymbols(svgText);
+
+<div style={{ position: "relative" }}>
+  <ShMediaCard title="Tidewater" onActivate={open} />
+  <ShOrnament symbols={symbols} name="ribbon" corner="top-right" />
+</div>
+<ShQamHeader title={<ShOrnamentLine symbols={symbols} names={["lamp"]} repeat={3}>Weather</ShOrnamentLine>} />
+```
+
+`ShOrnament` is centered on the corner it is given, over what the box shows and under anything with
+a `z-index` above 1; the plugin picks a free corner. `ShOrnamentLine` takes the room a title leaves
+and draws each symbol whole or not at all. `--sh-ornament-size` is the height on a corner. None of
+them takes the focus or the pointer, or moves what is under it.
 
 ## Over a whole screen
 

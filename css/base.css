@@ -726,6 +726,21 @@
 :where([data-sh-plugin]) .sh-qam-header { display: flex; flex-direction: column; gap: 10px; padding: 18px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-qam-header__top { display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-qam-header__title { flex: 1 1 auto; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); min-width: 0; }
+/* Ornaments: a symbol centered on a corner of the positioned box around it, and symbols in the
+ * room a title leaves. A first item as tall as the line sends one that does not fit under the
+ * line's end, where it is cut whole. */
+:where([data-sh-plugin]) .sh-ornament { flex: none; height: var(--sh-ornament-line-size); pointer-events: none; user-select: none; }
+:where([data-sh-plugin]) .sh-ornament[data-sh-corner] { position: absolute; z-index: 1; top: 0; left: 0; height: var(--sh-ornament-size); translate: -50% -50%; }
+:where([data-sh-plugin]) .sh-ornament[data-sh-corner$="right"] { left: 100%; }
+:where([data-sh-plugin]) .sh-ornament[data-sh-corner^="bottom"] { top: 100%; }
+:where([data-sh-plugin]) .sh-ornament-line { display: flex; flex: 1 1 auto; align-self: stretch; min-width: 0; }
+:where([data-sh-plugin]) .sh-ornament-line__text { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
+:where([data-sh-plugin]) .sh-ornament-line__room { position: relative; flex: 1 1 0; min-width: 0; pointer-events: none; }
+:where([data-sh-plugin]) .sh-ornament-line__fit {
+  position: absolute; inset: 0; inset-inline-start: var(--sh-ornament-line-gap); display: flex; flex-wrap: wrap; align-content: flex-start;
+  align-items: center; justify-content: center; column-gap: var(--sh-ornament-line-gap); overflow: clip;
+}
+:where([data-sh-plugin]) .sh-ornament-line__fit::before { content: ""; height: 100%; margin-inline-end: calc(-1 * var(--sh-ornament-line-gap)); }
 :where([data-sh-plugin]) .sh-sidecar-tabs {
   display: flex; align-items: center; gap: 6px; min-height: var(--sh-sidecar-bar-h); padding: 12px var(--sh-sidecar-pad-x);
   border-bottom: 1px solid var(--sh-border-strong);

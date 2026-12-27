@@ -16,6 +16,7 @@ import { items } from "./items";
 import { game } from "./game";
 import { layout } from "./layout";
 import { media } from "./media";
+import { ornaments } from "./ornaments";
 import { page } from "./page";
 import { people } from "./people";
 import { pickers } from "./pickers";
@@ -34,6 +35,7 @@ export const FAMILIES: GalleryFamily[] = [
   controls,
   page,
   cardLayer,
+  ornaments,
   feedback,
   charts,
   layout,
