@@ -250,6 +250,10 @@
   --sh-ornament-size: 2.25em;
   --sh-ornament-line-size: min(100%, 1.5em);
   --sh-ornament-line-gap: 0.5em;
+  /* The shapes behind a box's content: how far down the box they start, up to 100 %, and
+   * the size of the largest. */
+  --sh-scatter-top: 0%;
+  --sh-scatter-size: 0.75em;
 
   /* Elevation, the same in both densities */
   --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);

@@ -754,6 +754,10 @@
 :where([data-sh-plugin]) .sh-ornament[data-sh-corner] { position: absolute; z-index: 1; top: 0; left: 0; height: var(--sh-ornament-size); translate: -50% -50%; }
 :where([data-sh-plugin]) .sh-ornament[data-sh-corner$="right"] { left: 100%; }
 :where([data-sh-plugin]) .sh-ornament[data-sh-corner^="bottom"] { top: 100%; }
+/* Still shapes behind what the box holds, cut at its edges. */
+:where([data-sh-plugin]) .sh-scatter {
+  position: absolute; top: var(--sh-scatter-top); left: 0; z-index: -1; width: 100%; height: calc(100% - var(--sh-scatter-top)); overflow: hidden; font-size: var(--sh-scatter-size); pointer-events: none;
+}
 :where([data-sh-plugin]) .sh-ornament-line { display: flex; flex: 1 1 auto; align-self: stretch; min-width: 0; }
 :where([data-sh-plugin]) .sh-ornament-line__text { min-width: 0; overflow-x: clip; text-overflow: ellipsis; }
 :where([data-sh-plugin]) .sh-ornament-line__room { position: relative; flex: 1 1 0; min-width: 0; pointer-events: none; }

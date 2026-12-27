@@ -1,5 +1,5 @@
-import { ShMediaCard, ShQamHeader, ShTag } from "@shelveslabs/ui";
-import { ShOrnament, ShOrnamentLine, readShSymbols } from "@shelveslabs/ui/ornaments";
+import { ShMediaCard, ShQamHeader, ShShelf, ShTag } from "@shelveslabs/ui";
+import { ShOrnament, ShOrnamentLine, ShScatter, readShSymbols } from "@shelveslabs/ui/ornaments";
 import type { ShOrnamentCorner } from "@shelveslabs/ui/ornaments";
 import type { GalleryFamily } from "./types";
 
@@ -46,11 +46,22 @@ const line = () => (
   </div>
 );
 
+const behind = (count: number) => () => (
+  <div style={{ position: "relative", isolation: "isolate", padding: 16 }}>
+    <ShScatter symbols={symbols} names={["ribbon", "lamp"]} count={count} />
+    <ShShelf label="Event picks">
+      {["Tidewater", "Low Orbit", "Ember Trail"].map((title) => (
+        <ShMediaCard key={title} title={title} />
+      ))}
+    </ShShelf>
+  </div>
+);
+
 export const ornaments: GalleryFamily = {
   id: "ornaments",
   title: "ornaments",
   summary:
-    "Drawings of the plugin's own over its screens, from `@shelveslabs/ui/ornaments`: on a corner of a card and along a title. They take no focus and no pointer, have no name for assistive technology and move nothing.",
+    "Drawings of the plugin's own over its screens, from `@shelveslabs/ui/ornaments`: on a corner of a card, along a title and behind the content. They take no focus and no pointer, have no name for assistive technology and move nothing.",
   entries: [
     {
       name: "ShOrnament",
@@ -103,6 +114,32 @@ import { ShOrnamentLine } from "@shelveslabs/ui/ornaments";
     </ShOrnamentLine>
   }
 />;`,
+        },
+      ],
+    },
+    {
+      name: "ShScatter",
+      entry: "./ornaments",
+      summary:
+        "Up to 60 small symbols behind the content of a box, always still and always in the same places: fixed ones, or those the plugin gives in `places`. `--sh-scatter-top` keeps them to the foot of the box.",
+      panels: [
+        {
+          surface: "page",
+          states: [
+            { label: "A few behind a shelf", render: behind(24) },
+            { label: "As many as it draws", render: behind(60) },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Put shapes behind a screen's content",
+          code: `import { ShScatter } from "@shelveslabs/ui/ornaments";
+
+<div style={{ position: "relative", isolation: "isolate" }}>
+  <ShScatter symbols={symbols} names={["leaf"]} count={30} />
+  <Shelves />
+</div>;`,
         },
       ],
     },

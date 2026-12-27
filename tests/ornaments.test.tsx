@@ -1,10 +1,10 @@
 import { act } from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import * as library from "../src";
 import { ShPageShell, ShQamHeader } from "../src";
 import * as entry from "../src/ornaments";
-import { ShOrnament, ShOrnamentLine, readShSymbols } from "../src/ornaments";
-import type { ShOrnamentCorner, ShSymbols } from "../src/ornaments";
+import { ShOrnament, ShOrnamentLine, ShScatter, readShSymbols } from "../src/ornaments";
+import type { ShOrnamentCorner, ShScatterProps, ShSymbols } from "../src/ornaments";
 import { click, otherDocument, readCss, render, withProvider } from "./helpers";
 
 const svg = (content: string, before = "") =>
@@ -31,7 +31,12 @@ const targetOf = (drawing: Element) => {
 
 describe("Ornaments", () => {
   it("offers its pieces on their own entry, apart from the package entry", () => {
-    expect(Object.keys(entry).sort()).toEqual(["ShOrnament", "ShOrnamentLine", "readShSymbols"]);
+    expect(Object.keys(entry).sort()).toEqual([
+      "ShOrnament",
+      "ShOrnamentLine",
+      "ShScatter",
+      "readShSymbols",
+    ]);
     for (const name of Object.keys(entry)) expect(name in library, name).toBe(false);
   });
 });
@@ -161,6 +166,85 @@ describe("Ornaments along a line", () => {
     rerender(line(null));
     expect(drawings(container)).toHaveLength(0);
     expect(container.querySelector("b")).toBe(text);
+  });
+});
+
+describe("Shapes behind a box's content", () => {
+  const scatter = (p: Partial<ShScatterProps> = {}) =>
+    withProvider(<ShScatter symbols={symbols} names={["star", "moon"]} {...p} />);
+  const uses = (container: Element) => Array.from(container.querySelectorAll(".sh-scatter use"));
+
+  it("draws 60 at most, from a count or from places", () => {
+    const places = Array.from({ length: 61 }, (_, at) => ({ x: at / 61, y: 0.5 }));
+    for (const [p, drawnCount] of [
+      [{ count: 0 }, 0],
+      [{}, 40],
+      [{ count: 60 }, 60],
+      [{ count: 61 }, 60],
+      [{ places }, 60],
+      [{ places: places.slice(0, 3) }, 3],
+    ] as const) {
+      const { container } = render(scatter(p));
+      expect(uses(container)).toHaveLength(drawnCount);
+    }
+  });
+
+  it("puts each shape in the same place in every draw", () => {
+    const first = render(scatter({ count: 60 }));
+    const drawn = first.container.innerHTML;
+    first.rerender(scatter({ count: 60 }));
+    expect(first.container.innerHTML).toBe(drawn);
+    const fewer = uses(render(scatter({ count: 12 })).container).map((use) => use.outerHTML);
+    expect(uses(first.container).map((use) => use.outerHTML)).toEqual(
+      expect.arrayContaining(fewer),
+    );
+    const spots = uses(first.container).map((use) => use.getAttribute("x"));
+    expect(new Set(spots).size).toBe(60);
+    for (const spot of spots) expect(Number.parseFloat(spot as string)).toBeLessThan(100);
+  });
+
+  it("takes the places and the sizes it is given, the names in turn", () => {
+    const places = [
+      { x: 0.25, y: 0.5, size: 0.5 },
+      { x: 1, y: 0 },
+    ];
+    const [a, b] = uses(render(scatter({ places })).container);
+    const box = (use: Element) => ["x", "y", "width", "height"].map((k) => use.getAttribute(k));
+    expect(box(a)).toEqual(["25%", "50%", "0.5em", "0.5em"]);
+    expect(box(b)).toEqual(["100%", "0%", "1em", "1em"]);
+    expect([a, b].map((use) => use.getAttribute("href")?.split("-").pop())).toEqual([
+      "star",
+      "moon",
+    ]);
+  });
+
+  it("draws nothing without a symbol it knows", () => {
+    for (const p of [{ symbols: null }, { names: ["sun"] }, { names: [] }]) {
+      expect(render(scatter(p)).container.querySelector("svg")).toBeNull();
+      expect(sheets()).toHaveLength(0);
+    }
+  });
+
+  it("schedules nothing and moves nothing", () => {
+    const timers = [
+      vi.spyOn(window, "setTimeout"),
+      vi.spyOn(window, "setInterval"),
+      vi.spyOn(window, "requestAnimationFrame"),
+    ];
+    const { container, unmount } = render(scatter({ count: 60 }));
+    const drawing = container.querySelector(".sh-scatter") as Element;
+    expect(drawing.getAttribute("aria-hidden")).toBe("true");
+    unmount();
+    for (const timer of timers) {
+      expect(timer).not.toHaveBeenCalled();
+      timer.mockRestore();
+    }
+    expect(readCss("base.css")).toMatch(
+      /\.sh-scatter \{[^}]*z-index: -1; width: 100%; height: calc\(100% - var\(--sh-scatter-top\)\); overflow: hidden;/,
+    );
+    const own = readCss("base.css").match(/\.sh-(scatter|ornament)[^{]*\{[^}]*\}/g) ?? [];
+    expect(own.length).toBeGreaterThan(5);
+    for (const rule of own) expect(rule).not.toMatch(/animation|transition|will-change/);
   });
 });
 
