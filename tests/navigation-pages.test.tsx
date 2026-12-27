@@ -289,7 +289,7 @@ describe("Page shell", () => {
 
   it("paints the client's page gradient", () => {
     expect(readCss("base.css")).toMatch(
-      /background-image: var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\);/,
+      /background-image: var\(--sh-ground-paint, var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\)\);/,
     );
   });
 });

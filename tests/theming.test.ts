@@ -67,6 +67,9 @@ const LOCAL = new Set([
   "--sh-layer-rows",
   "--sh-layer-tall",
   "--sh-layer-block",
+  "--sh-ground",
+  "--sh-ground-sides",
+  "--sh-ground-foot",
 ]);
 
 // Optional public tokens: read only with this fallback, documented in tokens.css, never declared
@@ -729,11 +732,13 @@ describe("Theming", () => {
     expect(tokens).toMatch(/--sh-text-strong: #fff;/);
     for (const title of [".sh-qam-header__title", ".sh-page__title", ".sh-modal__title"]) {
       expect(base, title).toMatch(
-        new RegExp(`\\${title} \\{[^}]*color: var\\(--sh-text-strong\\)`),
+        new RegExp(
+          `\\${title} \\{[^}]*color: var\\(--sh-title-color, var\\(--sh-text-strong\\)\\)`,
+        ),
       );
     }
     expect(base).toMatch(
-      /\.sh-section__title \{[^}]*text-transform: uppercase; color: var\(--sh-section-title-color, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\);/,
+      /\.sh-section__title \{[^}]*text-transform: uppercase; color: var\(--sh-title-color, var\(--sh-section-title-color, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\)\);/,
     );
   });
 
@@ -777,11 +782,13 @@ describe("Theming", () => {
 
   it("leaves a Quick Access panel transparent and paints pages in the client's color", () => {
     expect(tokens).toMatch(/--sh-panel-bg: transparent;/);
-    expect(base).toMatch(/\[data-sh-surface="qam"\]\) \{ background: var\(--sh-panel-bg\); \}/);
+    expect(base).toMatch(
+      /\[data-sh-surface="qam"\]\) \{[^}]*background: var\(--sh-ground-paint, var\(--sh-panel-bg\)\); \}/,
+    );
     expect(tokens).toMatch(/--sh-page-bg: #0e141b;/);
     expect(tokens).toMatch(/--sh-page-gradient: radial-gradient\(at 0 0, #060a0e, #0e141b\);/);
     expect(base).toMatch(
-      /\.sh-page \{[^}]*background-color: var\(--sh-look-page-bg, var\(--sh-page-bg\)\); background-image: var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\);/,
+      /\.sh-page \{[^}]*background-color: var\(--sh-look-page-bg, var\(--sh-page-bg\)\); background-image: var\(--sh-ground-paint, var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\)\);/,
     );
   });
 
@@ -997,7 +1004,7 @@ describe("Theming: the client's measures", () => {
     );
     expect(rule(":where([data-sh-plugin]) .sh-row__text")).toMatch(/gap: var\(--sh-gap-xs\);/);
     expect(rule(":where([data-sh-plugin]) .sh-section__note")).toMatch(
-      /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
+      /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-ground-text, var\(--sh-look-text-dim, var\(--sh-text-dim\)\)\);/,
     );
   });
 
@@ -1019,7 +1026,9 @@ describe("Theming: the client's measures", () => {
       rule(
         ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__title',
       ),
-    ).toMatch(/color: var\(--sh-section-title-color, var\(--sh-text-title\)\);/);
+    ).toMatch(
+      /color: var\(--sh-title-color, var\(--sh-section-title-color, var\(--sh-text-title\)\)\);/,
+    );
     expect(rule(":where([data-sh-plugin]) .sh-section__title")).toMatch(/--sh-text-faint/);
   });
 
@@ -1076,7 +1085,7 @@ describe("Theming: the client's measures", () => {
     expect(
       rule(':where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title'),
     ).toMatch(
-      /font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var\(--sh-look-text, var\(--sh-text\)\);/,
+      /font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var\(--sh-title-color, var\(--sh-look-text, var\(--sh-text\)\)\);/,
     );
   });
 
@@ -1329,17 +1338,17 @@ describe("Theming: the client's measures", () => {
 
   it("offers the text classes on the tokens", () => {
     expect(rule(":where([data-sh-plugin]) .sh-text-title")).toMatch(
-      /font-size: var\(--sh-fs-xl\); line-height: var\(--sh-lh-xl\); font-weight: 700; color: var\(--sh-text-strong\);/,
+      /font-size: var\(--sh-fs-xl\); line-height: var\(--sh-lh-xl\); font-weight: 700; color: var\(--sh-title-color, var\(--sh-text-strong\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-heading")).toMatch(/font-weight: 500;/);
     expect(rule(":where([data-sh-plugin]) .sh-text-body")).toMatch(
       /color: var\(--sh-look-text, var\(--sh-text\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-desc")).toMatch(
-      /color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
+      /color: var\(--sh-ground-text, var\(--sh-look-text-dim, var\(--sh-text-dim\)\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-note")).toMatch(
-      /color: var\(--sh-look-text-faint, var\(--sh-text-faint\)\);/,
+      /color: var\(--sh-ground-text, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-truncate")).toMatch(
       /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,

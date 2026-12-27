@@ -142,6 +142,30 @@ The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 an
 leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
 hides the bars sets both to `0px`, and the dialogs then use the whole window.
 
+## A ground and titles of its own
+
+A plugin can dress its screens for an event with a few tokens on its root, and take them off with
+them. `--sh-ground` is the color at the top of a panel, a column, a page and a dialog, which turns
+into their usual background further down. `--sh-ground-mid` and `--sh-ground-end` make it three
+colors from left to right, and `--sh-ground-glow`, with `--sh-ground-glow-top` above it, a light at
+the foot. `--sh-title-color` is the color of every title, `--sh-ground-text` that of the small text
+written straight on the ground, and `--sh-tag-fill` with `--sh-tag-fill-text` those of a tag drawn
+with `filled`. Focus, buttons, switches, tabs, progress and rows never read them.
+
+A dialog on the host's modal stack has a root of its own, so set the tokens in the stylesheet that
+every root of the plugin holds:
+
+```tsx
+const css = `${libraryCss}
+[data-sh-plugin="my-plugin"] { --sh-ground: #2c5f88; --sh-title-color: #f4f8fc; }`;
+
+<ShProvider pluginId="my-plugin" ui={host.ui} surface="qam" css={css}>…</ShProvider>
+```
+
+An area the plugin draws in a root with no surface takes the ground with the class `sh-ground`, on
+the root or on an element in it; `--sh-ground-foot` there is the color it turns into. A section
+drawn with the client's own group keeps the client's title: `own` draws the library's.
+
 ## Text that does not fit
 
 A name in a list stays on one line, cut with an ellipsis. Put it in `ShScrollingText`, from

@@ -5,14 +5,18 @@ import {
   ShCollapsible,
   ShDropdownRow,
   ShProvider,
+  ShQamHeader,
   ShRow,
   ShSection,
   ShSliderRow,
+  ShTag,
   ShTextField,
   ShToggleRow,
 } from "../src";
 import type { HostUiPort, ShClientLook } from "../src";
 import { libraryCss } from "../src/css-text";
+import { ShOrnamentLine, readShSymbols } from "../src/ornaments";
+import type { ShSymbols } from "../src/ornaments";
 import { readCss, render } from "./helpers";
 
 const noop = () => undefined;
@@ -82,6 +86,54 @@ describe("A theme that comes and goes", () => {
     expect(container.querySelector(".sh-row")).toBe(row);
     expect(document.activeElement).toBe(input);
     expect(input.value).toBe("draft");
+    expect(onMount).toHaveBeenCalledTimes(1);
+  });
+
+  it("dresses the plugin's screens for an event and back, with nothing drawn anew", () => {
+    const { ui, tell } = lookPort();
+    const onMount = vi.fn();
+    const symbols = readShSymbols(
+      '<svg xmlns="http://www.w3.org/2000/svg"><symbol id="lamp"><path d="M0 0h9v9z"/></symbol></svg>',
+    );
+    const screen = (from: ShSymbols | null) => (
+      <ShProvider pluginId="test-plugin" ui={ui} css={libraryCss} surface="qam">
+        <ShQamHeader
+          title={
+            <ShOrnamentLine symbols={from} names={["lamp"]}>
+              Weather
+            </ShOrnamentLine>
+          }
+        />
+        <Panel onMount={onMount} />
+        <ShTag label="Event" filled />
+      </ShProvider>
+    );
+    const { container, rerender } = render(screen(null));
+    const root = container.querySelector("[data-sh-plugin]") as HTMLElement;
+    const header = container.querySelector("h2") as HTMLElement;
+    const input = container.querySelector("input") as HTMLInputElement;
+    const drawn = () => container.innerHTML;
+    const color = () => getComputedStyle(root).getPropertyValue("--sh-title-color").trim();
+    act(() => input.focus());
+    const before = drawn();
+
+    for (let time = 0; time < 2; time++) {
+      const takeOff = themed('[data-sh-plugin="test-plugin"] { --sh-title-color: #f2d24a; }');
+      rerender(screen(symbols));
+      tell({ accent: "rgb(1, 2, 3)" });
+      expect(color()).toBe("#f2d24a");
+      expect(container.querySelectorAll("svg.sh-ornament")).toHaveLength(1);
+      expect(document.activeElement).toBe(input);
+
+      takeOff();
+      rerender(screen(null));
+      tell({});
+      expect(color()).toBe("");
+      expect(drawn().replace(' style=""', "")).toBe(before);
+      expect(container.querySelector("h2")).toBe(header);
+      expect(document.activeElement).toBe(input);
+      expect(input.value).toBe("draft");
+    }
     expect(onMount).toHaveBeenCalledTimes(1);
   });
 

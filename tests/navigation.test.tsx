@@ -438,7 +438,7 @@ describe("Navigation", () => {
     ]);
     const css = readCss("base.css");
     expect(css).toMatch(
-      /\.sh-page__top \{ position: sticky; top: 0;[^}]*background: var\(--sh-look-page-bg, var\(--sh-page-bg\)\)/,
+      /\.sh-page__top \{ position: sticky; top: 0;[^}]*background: var\(--sh-ground-sides, var\(--sh-look-page-bg, var\(--sh-page-bg\)\)\)/,
     );
     expect(css).toMatch(/\.sh-page__top > \.sh-page__strip \{ position: static; \}/);
     expect(css).toMatch(/\.sh-page__strip \{ position: sticky; top: 0;/);

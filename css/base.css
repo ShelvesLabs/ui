@@ -19,7 +19,28 @@
 /* A pseudo-element inside :where() or :is() drops out of the list, so these stand apart. */
 :where([data-sh-plugin]) *::before, :where([data-sh-plugin]) *::after { box-sizing: inherit; }
 :where([data-sh-plugin][data-sh-surface="page"]) { --sh-row-h: var(--sh-row-h-page); --sh-row-h-toggle: var(--sh-row-h-page); }
-:where([data-sh-plugin][data-sh-surface="qam"]) { background: var(--sh-panel-bg); }
+:where([data-sh-plugin][data-sh-surface="qam"]) { --sh-ground-foot: var(--sh-look-qam-bg, var(--sh-qam-bg)); background: var(--sh-ground-paint, var(--sh-panel-bg)); }
+/* The ground: --sh-ground, or three colors from left to right, held at the top and then turning into
+ * the surface's own color, with an optional light at the foot. A value read from a token that is
+ * not set is no value, so without --sh-ground each surface below keeps its own background. */
+:where([data-sh-plugin]) {
+  --sh-ground-sides: linear-gradient(to right, var(--sh-ground), var(--sh-ground-mid, var(--sh-ground)), var(--sh-ground-end, var(--sh-ground-mid, var(--sh-ground))));
+}
+:where([data-sh-plugin].sh-ground), :where([data-sh-plugin]) .sh-ground { background: var(--sh-ground-paint, none); }
+:where([data-sh-plugin][data-sh-surface="qam"]), :where([data-sh-plugin].sh-ground), :where([data-sh-plugin] :is(.sh-ground, .sh-page, .sh-page__main, .sh-sidecar, .sh-modal, .sh-confirm)) {
+  --sh-ground-paint:
+    linear-gradient(to top, var(--sh-ground-glow, transparent), var(--sh-ground-glow-top, transparent) min(10%, 10cqh), transparent min(25%, 25cqh)),
+    linear-gradient(to bottom, transparent min(30%, 30cqh), var(--sh-ground-foot, var(--sh-look-page-bg, var(--sh-page-bg))) min(100%, 100cqh)),
+    var(--sh-ground-sides);
+}
+/* What stays at the top while the rest scrolls keeps the ground's color and fades out under its
+ * edge, so no line shows where the ground below it has turned. */
+:where([data-sh-plugin]) :is(.sh-page__top, .sh-page__strip, .sh-modal-band > .sh-modal > .sh-modal__title)::after {
+  content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 12px; pointer-events: none;
+  background: var(--sh-ground-sides, none); mask-image: linear-gradient(#000, transparent);
+}
+:where([data-sh-plugin]) .sh-page__top > .sh-page__strip::after { content: none; }
+:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title::after { position: var(--sh-modal-title-position, absolute); inset-inline: calc(-1 * var(--sh-modal-full-pad, 26px)); }
 /* A tab's icon: the root follows the tab's own color and font, selected or not, and keeps the
  * icon's height where the tab stretches what it holds, so a mark sits on the icon's corner. */
 :where([data-sh-plugin][data-sh-surface="strip"]) {
@@ -35,11 +56,11 @@
 :where([data-sh-plugin]) .sh-mono { font-family: var(--sh-font-mono); font-size: var(--sh-fs-sm); }
 
 /* Text: the client's styles of text, on the tokens. */
-:where([data-sh-plugin]) .sh-text-title { font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-text-title { font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
 :where([data-sh-plugin]) .sh-text-heading { font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-text-body { font-size: var(--sh-fs-md); line-height: var(--sh-lh-md); color: var(--sh-look-text, var(--sh-text)); }
-:where([data-sh-plugin]) .sh-text-desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
-:where([data-sh-plugin]) .sh-text-note { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-text-desc { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
+:where([data-sh-plugin]) .sh-text-note { font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-ground-text, var(--sh-look-text-faint, var(--sh-text-faint))); }
 :where([data-sh-plugin]) .sh-truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* Focus. Controls and tabs fill white further down, under "Focus on controls". */
@@ -535,14 +556,14 @@
  * client does not have: small spaced capitals. */
 :where([data-sh-plugin]) .sh-section__title {
   font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
-  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
+  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-title-color, var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint))));
 }
 /* In a Quick Access panel it is the client's lighter gray. */
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__title {
-  color: var(--sh-section-title-color, var(--sh-text-title));
+  color: var(--sh-title-color, var(--sh-section-title-color, var(--sh-text-title)));
 }
 :where([data-sh-plugin]) .sh-collapsible__title {
-  font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: rgba(255, 255, 255, 0.8);
+  font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-title-color, rgba(255, 255, 255, 0.8));
 }
 :where([data-sh-plugin]) .sh-section { display: flex; flex-direction: column; padding-block: 4px; }
 /* A section's rows inside the client's group the host lends, set in as the section's own. */
@@ -552,13 +573,13 @@
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__header { padding-block: var(--sh-look-section-title-room, 0 var(--sh-section-under-title)); }
 :where([data-sh-plugin]) .sh-section__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-section__control { display: inline-flex; align-items: center; gap: var(--sh-gap-sm); margin-inline-start: auto; }
-:where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title { font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var(--sh-look-text, var(--sh-text)); }
+:where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title { font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var(--sh-title-color, var(--sh-look-text, var(--sh-text))); }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="list"] .sh-count {
   min-width: 0; height: auto; padding: 0; background: none; color: var(--sh-look-text-faint, var(--sh-text-faint)); font-size: inherit; font-weight: 400;
 }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="detail"] .sh-section__header { min-height: 32px; padding-top: 0; }
 :where([data-sh-plugin]) .sh-section[data-sh-variant="detail"] .sh-section__title {
-  font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--sh-text-strong);
+  font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; letter-spacing: 0; text-transform: none; color: var(--sh-title-color, var(--sh-text-strong));
 }
 /* The small title of a section inside a tab of the client's, a quiet text after it or, where that
  * does not fit, under it. The lines keep the height the place around the section gives them. */
@@ -590,7 +611,7 @@
 }
 :where([data-sh-plugin]) .sh-collapsible--box > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius) var(--sh-box-inner-radius) 0 0; }
 :where([data-sh-plugin]) .sh-collapsible--box[data-sh-open="false"] > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius); }
-:where([data-sh-plugin]) .sh-section__note { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-section__note { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 
 /* Reading text: each block a stop, focused on the row's band, as release notes are. */
 :where([data-sh-plugin]) .sh-text-block { padding: var(--sh-gap-xs) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }
@@ -630,7 +651,7 @@
 :where([data-sh-plugin]) .sh-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px var(--sh-pad-x); text-align: center; }
 :where([data-sh-plugin]) .sh-empty__icon { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-empty__title { font-weight: 700; }
-:where([data-sh-plugin]) .sh-empty__body { font-size: var(--sh-fs-sm); color: var(--sh-look-text-dim, var(--sh-text-dim)); max-width: 40ch; }
+:where([data-sh-plugin]) .sh-empty__body { font-size: var(--sh-fs-sm); color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); max-width: 40ch; }
 
 /* Loading and progress: motion from CSS alone; the arc and the segment stay visible when it stops.
  * The ring is the accent over the disabled gray at 60 %, in the client's four sizes. */
@@ -715,17 +736,17 @@
 /* Confirm: visual fallback when the host has no confirm prompt. */
 :where([data-sh-plugin]) .sh-confirm {
   display: flex; flex-direction: column; gap: 12px; max-width: 640px; margin: 0 auto; padding: 24px;
-  border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); --sh-ground-foot: #1f232b; background: var(--sh-ground-paint, #1f232b); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
-:where([data-sh-plugin]) .sh-confirm__title { margin: 0; font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-confirm__body { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-confirm__title { margin: 0; font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
+:where([data-sh-plugin]) .sh-confirm__body { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 :where([data-sh-plugin]) .sh-confirm__extra { display: flex; flex-direction: column; min-width: 0; }
 :where([data-sh-plugin]) .sh-confirm__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
 
 /* QAM header, sidecar tabs */
 :where([data-sh-plugin]) .sh-qam-header { display: flex; flex-direction: column; gap: 10px; padding: 18px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-qam-header__top { display: flex; align-items: center; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-qam-header__title { flex: 1 1 auto; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); min-width: 0; }
+:where([data-sh-plugin]) .sh-qam-header__title { flex: 1 1 auto; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); min-width: 0; }
 /* Ornaments: a symbol centered on a corner of the positioned box around it, and symbols in the
  * room a title leaves. A first item as tall as the line sends one that does not fit under the
  * line's end, where it is cut whole. */
@@ -834,7 +855,7 @@
 :where([data-sh-plugin]) .sh-side-nav__heading {
   padding: var(--sh-gap-lg) var(--sh-nav-pad-x) var(--sh-gap-xs);
   font-size: var(--sh-section-title-size, var(--sh-fs-md)); font-weight: var(--sh-section-title-weight, 600); line-height: var(--sh-lh-lg);
-  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint)));
+  letter-spacing: var(--sh-section-title-spacing, 0.5px); text-transform: uppercase; color: var(--sh-title-color, var(--sh-section-title-color, var(--sh-look-text-faint, var(--sh-text-faint))));
 }
 
 /* Page shell, pill tabs, columns. The page paints the client's gradient and leaves the room of the
@@ -842,23 +863,23 @@
  * scrolls an element clear of both. */
 :where([data-sh-plugin]) .sh-page {
   display: flex; flex-direction: column; min-height: 100%;
-  background-color: var(--sh-look-page-bg, var(--sh-page-bg)); background-image: var(--sh-look-page-gradient, var(--sh-page-gradient));
+  background-color: var(--sh-look-page-bg, var(--sh-page-bg)); background-image: var(--sh-ground-paint, var(--sh-look-page-gradient, var(--sh-page-gradient)));
 }
 :where([data-sh-plugin]) .sh-page[data-sh-nav="true"] { flex-direction: row; }
 :where([data-sh-plugin]) .sh-page__nav { flex: 0 0 var(--sh-nav-col-w); align-self: stretch; min-width: 0; background: var(--sh-nav-bg); }
-:where([data-sh-plugin]) .sh-page__main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-page__main { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; background: var(--sh-ground-paint, none); }
 :where([data-sh-plugin]) .sh-page__header { display: flex; align-items: center; gap: var(--sh-gap-lg); padding: var(--sh-bar-top) 24px 8px; }
 :where([data-sh-plugin]) .sh-page__header :where(*) { scroll-margin-block-start: calc(var(--sh-bar-top) + 8px); }
 :where([data-sh-plugin]) .sh-page__title {
-  flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong);
+  flex: 1 1 auto; min-width: 0; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong));
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 :where([data-sh-plugin]) .sh-page__extra { display: inline-flex; align-items: center; gap: var(--sh-gap-md); }
-:where([data-sh-plugin]) .sh-page__strip { position: sticky; top: 0; z-index: 3; padding: 8px 24px; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
+:where([data-sh-plugin]) .sh-page__strip { position: sticky; top: 0; z-index: 3; padding: 8px 24px; background: var(--sh-ground-sides, var(--sh-look-page-bg, var(--sh-page-bg))); }
 :where([data-sh-plugin]) .sh-page__tabs { display: flex; justify-content: center; padding: 10px 24px 14px; }
 /* With the fixed-top option the header, strip and tabs stick as one block; the strip inside it
  * no longer sticks on its own. */
-:where([data-sh-plugin]) .sh-page__top { position: sticky; top: 0; z-index: 3; background: var(--sh-look-page-bg, var(--sh-page-bg)); }
+:where([data-sh-plugin]) .sh-page__top { position: sticky; top: 0; z-index: 3; background: var(--sh-ground-sides, var(--sh-look-page-bg, var(--sh-page-bg))); }
 :where([data-sh-plugin]) .sh-page__top > .sh-page__strip { position: static; }
 /* The client's button hints cover the page's end: what sits under them counts as out of view, so
  * the focus scrolls a row there into the clear. */
@@ -942,7 +963,7 @@
   padding-block: 8px; background: var(--sh-look-page-bg, var(--sh-page-bg));
 }
 :where([data-sh-plugin]) .sh-modal .sh-tile-grid__header { position: static; background: none; }
-:where([data-sh-plugin]) .sh-tile-grid__title { flex: 0 0 auto; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-tile-grid__title { flex: 0 0 auto; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; color: var(--sh-title-color, var(--sh-text-strong)); }
 :where([data-sh-plugin]) .sh-tile-grid__header > .sh-hairline { flex: 1 1 auto; align-self: center; }
 :where([data-sh-plugin]) .sh-tile {
   position: relative; display: flex; flex-direction: column; gap: var(--sh-gap-md); min-width: 0; overflow: hidden;
@@ -1103,7 +1124,7 @@
 }
 :where([data-sh-plugin]) .sh-hero .sh-icon-tile { width: 72px; height: 72px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 :where([data-sh-plugin]) .sh-hero__text { display: flex; flex-direction: column; gap: 6px; flex: 1 1 auto; min-width: 0; }
-:where([data-sh-plugin]) .sh-hero__title { margin: 0; font-size: var(--sh-fs-xxl); font-weight: 700; color: var(--sh-text-strong); }
+:where([data-sh-plugin]) .sh-hero__title { margin: 0; font-size: var(--sh-fs-xxl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
 :where([data-sh-plugin]) .sh-hero__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
 :where([data-sh-plugin]) .sh-hero__aside {
   display: flex; align-items: center; gap: 14px; padding: 12px 16px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: rgba(0, 0, 0, 0.45);
@@ -1311,7 +1332,7 @@
 :where([data-sh-plugin]) .sh-modal {
   display: flex; flex-direction: column; gap: 12px; width: var(--sh-modal-regular); max-width: 100%;
   max-height: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
-  margin: 0 auto; padding: 24px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); background: #1f232b; box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  margin: 0 auto; padding: 24px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); --sh-ground-foot: #1f232b; background: var(--sh-ground-paint, #1f232b); box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="narrow"] { width: var(--sh-modal-narrow); }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="wide"] { width: var(--sh-modal-wide); }
@@ -1319,8 +1340,8 @@
   width: var(--sh-modal-full-w, var(--sh-modal-client)); height: var(--sh-modal-full-h, auto); max-height: var(--sh-modal-full-h, none);
   padding: var(--sh-modal-full-pad, 26px);
 }
-:where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
+:where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 :where([data-sh-plugin]) .sh-modal__tabs { display: flex; justify-content: center; }
 :where([data-sh-plugin]) .sh-modal__body {
   display: flex; flex-direction: column; gap: var(--sh-gap-md); flex: 1 1 auto; min-height: 0; overflow-y: auto;
@@ -1345,7 +1366,7 @@
  * scrolls, it stays in place. */
 :where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title {
   position: var(--sh-modal-title-position, sticky); top: -24px; z-index: 1; margin-block-start: -24px; padding-block-start: 24px;
-  background: inherit;
+  background: inherit; border-image: var(--sh-ground-sides, none) fill 0 / 0 / 0 var(--sh-modal-full-pad, 26px);
 }
 :where([data-sh-plugin]) .sh-modal[data-sh-size="full"] .sh-modal__actions { gap: var(--sh-modal-actions-gap, 28px); }
 /* The client's overlay draws what its stack holds from the top of the whole screen, so a root the
@@ -1366,13 +1387,13 @@
 /* Sidecar panel, identity */
 :where([data-sh-plugin]) .sh-sidecar {
   display: flex; flex-direction: column; height: 100%; min-height: 0;
-  background: var(--sh-look-qam-bg, var(--sh-qam-bg)); border-left: 1px solid var(--sh-border-strong);
+  --sh-ground-foot: var(--sh-look-qam-bg, var(--sh-qam-bg)); background: var(--sh-ground-paint, var(--sh-ground-foot)); border-left: 1px solid var(--sh-border-strong);
 }
 :where([data-sh-plugin]) .sh-sidecar .sh-sidecar-tabs { flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-sidecar__toolbar {
   display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: var(--sh-pad-y) var(--sh-sidecar-pad-x); border-bottom: 1px solid var(--sh-border-strong);
 }
-:where([data-sh-plugin]) .sh-sidecar__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; box-shadow: var(--sh-look-body-shadow, inset 0 8px 8px -8px var(--sh-qam-bg), inset 0 -16px 16px -16px rgba(0, 0, 0, 0.4)); }
+:where([data-sh-plugin]) .sh-sidecar__body { flex: 1 1 auto; min-height: 0; overflow-y: auto; --sh-ground-shade: inset 0 0 var(--sh-ground); box-shadow: var(--sh-ground-shade, var(--sh-look-body-shadow, inset 0 8px 8px -8px var(--sh-qam-bg), inset 0 -16px 16px -16px rgba(0, 0, 0, 0.4))); }
 :where([data-sh-plugin]) .sh-sidecar__body--inset { padding-inline: var(--sh-pad-x); }
 /* The column's own root fills its box, so the panel in it takes the box's height. */
 :where([data-sh-plugin].sh-sidecar-column__root) { height: 100%; }
@@ -1388,8 +1409,8 @@
 :where([data-sh-plugin]) .sh-identity__icon { width: 48px; height: 48px; border-radius: var(--sh-look-radius-md, var(--sh-radius-md)); }
 :where([data-sh-plugin]) .sh-identity__icon .sh-icon { width: 26px; height: 26px; }
 :where([data-sh-plugin]) .sh-identity__text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-:where([data-sh-plugin]) .sh-identity__title { font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-text-strong); }
-:where([data-sh-plugin]) .sh-identity__meta { color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-identity__title { font-size: var(--sh-fs-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
+:where([data-sh-plugin]) .sh-identity__meta { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 
 /* Logs */
 :where([data-sh-plugin]) .sh-log-view { display: flex; flex-direction: column; }

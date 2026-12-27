@@ -19,6 +19,15 @@
  *   --sh-new-badge-corner The new badge's corner radius. Falls back to --sh-corner, else square.
  *   --sh-tag-fill    The fill of a filled tag. Falls back to the tag's own tone.
  *   --sh-tag-fill-text The letters of a filled tag. Falls back to --sh-tone, the tag's own.
+ *   --sh-ground      The color at the top of a panel, a column, a page, a dialog and an element of
+ *                    the class sh-ground, turning into their own background further down. The next
+ *                    four do nothing without it.
+ *   --sh-ground-mid, --sh-ground-end The colors of the middle and of the right side. Fall back to
+ *                    the one before.
+ *   --sh-ground-glow, --sh-ground-glow-top A light at the foot, and its color higher up.
+ *   --sh-ground-text The small text written straight on the ground. Falls back to its own gray.
+ *   --sh-title-color Every title: page, panel, column, dialog and section. Falls back to
+ *                    --sh-text-strong, or to the section title's own color.
  *   --sh-button-bg   A button's background. Falls back to the control background.
  *   --sh-button-text A button's text. Falls back to --sh-text.
  *   --sh-focus-text  The label of a focused row, card or notice. Falls back to --sh-text-strong.
