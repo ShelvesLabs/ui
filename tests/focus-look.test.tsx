@@ -1,8 +1,17 @@
 import { act } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it } from "vitest";
-import { ShButton, ShCollapsible, ShProvider, ShRow, ShTextField } from "../src";
+import {
+  ShButton,
+  ShCollapsible,
+  ShProvider,
+  ShRow,
+  ShSearchField,
+  ShTextBox,
+  ShTextField,
+} from "../src";
 import type { HostUiPort } from "../src";
+import { ShSecretField } from "../src/inputs";
 import { createMockFocusable, readCss, render, withProvider } from "./helpers";
 
 const none = () => undefined;
@@ -31,7 +40,18 @@ const PIECES: Array<[name: string, piece: ReactNode, stop: string]> = [
     <ShCollapsible title="More" open onToggle={none} />,
     ".sh-collapsible__header [tabindex], .sh-collapsible__header[tabindex]",
   ],
-  ["a field", <ShTextField id="f" label="Name" value="" onChange={none} />, "input"],
+];
+
+const text = { value: "", onChange: none, label: "Name" };
+const TEXT_BOXES: typeof PIECES = [
+  ["a text field", <ShTextField id="f" {...text} />, ".sh-input"],
+  ["a search field", <ShSearchField {...text} />, ".sh-search"],
+  ["a text box", <ShTextBox {...text} />, ".sh-textbox"],
+  [
+    "a secret field",
+    <ShSecretField id="s" {...text} showLabel="Show" hideLabel="Hide" />,
+    ".sh-secret",
+  ],
 ];
 
 function drawn(piece: ReactNode, ui?: HostUiPort) {
@@ -61,6 +81,23 @@ describe("the focus by what drew the stop", () => {
     }
   });
 
+  it.each(TEXT_BOXES)("lights only %s while the caret is in it", (_name, piece, box) => {
+    const container = drawn(
+      <>
+        {piece}
+        <ShButton onActivate={none}>Go</ShButton>
+      </>,
+      host,
+    );
+    expect(lit(container)).toBe(0);
+    focus(container.querySelector("input, textarea"));
+    const now = SELECTORS.flatMap((selector) => Array.from(container.querySelectorAll(selector)));
+    expect(now.length).toBeGreaterThan(0);
+    for (const element of now) expect(element.closest(box)).not.toBeNull();
+    focus(container.querySelector(".sh-btn"));
+    expect(lit(container)).toBe(0);
+  });
+
   it("shows either focus-within class on the piece around the focused stop", () => {
     const container = drawn(PIECES[2][1], host);
     const row = container.querySelector(".sh-row") as HTMLElement;
@@ -72,13 +109,18 @@ describe("the focus by what drew the stop", () => {
     }
   });
 
-  it.each(PIECES)("lights %s by the element's focus in the fallback", (_name, piece, stop) => {
-    const container = drawn(piece);
-    expect(container.querySelector("[data-sh-target]")).toBeNull();
-    expect(lit(container)).toBe(0);
-    focus(container.querySelector(stop));
-    expect(lit(container)).toBeGreaterThan(0);
-  });
+  it.each([...PIECES, ...TEXT_BOXES])(
+    "lights %s by the element's focus in the fallback",
+    (_name, piece, stop) => {
+      const container = drawn(piece);
+      expect(container.querySelector("[data-sh-target]")).toBeNull();
+      expect(lit(container)).toBe(0);
+      focus(
+        container.querySelector(`${stop} :is(input, textarea)`) ?? container.querySelector(stop),
+      );
+      expect(lit(container)).toBeGreaterThan(0);
+    },
+  );
 
   it("lights a stop of a root without the target inside one that holds it", () => {
     const container = drawn(

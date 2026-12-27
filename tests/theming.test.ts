@@ -7,13 +7,16 @@ import { baseCss, libraryCss, tokensCss } from "../src/css-text";
 import type { ShBadgeKind, ShTagTone } from "../src";
 import { readCss } from "./helpers";
 
-// The element's own focus counts only on a stop without this mark. One test reads it on every
-// rule; the others read the rules without it.
+// The element's own focus counts only on a stop without this mark, and the caret lights a box of
+// text. One test reads each on its rules; the others read the rules without them.
 const UNMARKED = ":where(:not([data-sh-target]))";
+const CARET = ", :has(:where(input, textarea):focus)";
 const read = (name: string) =>
   readCss(name)
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .split(UNMARKED)
+    .join("")
+    .split(CARET)
     .join("");
 const readFile = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
 const tokens = read("tokens.css");
