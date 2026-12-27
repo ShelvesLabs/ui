@@ -17,7 +17,7 @@ export function flyoutArea(
   const width = over ? panel : Math.min(rest, most);
   const beside = start ? panel : rest - width;
   const inPanel = start ? 0 : rest;
-  return { ...space, left: space.left + (over ? inPanel : beside), width };
+  return { ...space, grows: false, left: space.left + (over ? inPanel : beside), width };
 }
 
 /** Whether the cards of the layer keep to the start of its space. */

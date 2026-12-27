@@ -149,6 +149,18 @@ describe("Layer flyout", () => {
     ]);
   });
 
+  it("keeps the flyout beside a panel drawn in the flow of its element", async () => {
+    const { move } = stage();
+    move({ ...box(505), grows: true });
+    await open("Tidewater");
+    const layer = document.querySelector<HTMLElement>(".sh-sidecar-column");
+    expect([layer?.style.position, layer?.style.height]).toEqual(["relative", "100%"]);
+    expect(place()).toEqual(["0px", "192px"]);
+    expect(flyout()?.querySelector<HTMLElement>(".sh-sidecar-column")?.style.position).toBe(
+      "fixed",
+    );
+  });
+
   it("closes by Escape and by the panel's direction, back to its card and not out of the layer", async () => {
     const onBack = vi.fn();
     stage({ layer: { onBack } });
