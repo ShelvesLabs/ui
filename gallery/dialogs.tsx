@@ -9,7 +9,9 @@ import {
   ShRow,
   ShSearchField,
   ShStatusLine,
+  ShTag,
   ShTextField,
+  ShToggleRow,
 } from "@shelveslabs/ui";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
@@ -69,6 +71,19 @@ const addRule = () => (
     <ShSearchField label="Search rules" placeholder="Search rules" value="" onChange={noop} />
     <ShRow label="Installed" description="Only games on this device" onActivate={noop} />
     <ShRow label="Playtime" description="More or less than a number of hours" onActivate={noop} />
+  </ShModal>
+);
+
+const nestedSwitches = () => (
+  <ShModal title="Event" description="Until Sunday" actions={pair("Done")} onCancel={noop}>
+    <ShToggleRow label="Event look" description="Colors and drawings" checked onChange={noop}>
+      <ShToggleRow label="Colors" description="On every screen" checked onChange={noop} />
+    </ShToggleRow>
+    <ShToggleRow label="Event shelf" description="9 games" checked onChange={noop} />
+    <div className="gallery-line" aria-hidden="true">
+      <strong>Event picks</strong>
+      <ShTag label="Event" filled />
+    </div>
   </ShModal>
 );
 
@@ -136,6 +151,7 @@ export const dialogs: GalleryFamily = {
             { label: "Text entry", render: () => <AddSource /> },
             { label: "Field focused", focus: ".sh-input", render: () => <AddSource /> },
             { label: "With progress", render: uninstalling },
+            { label: "Nested switches and a preview", render: nestedSwitches },
             { label: "Wide, with a list", render: addRule },
             { label: "Narrow", render: () => sizeModal("narrow") },
           ],

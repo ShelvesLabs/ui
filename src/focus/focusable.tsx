@@ -150,20 +150,25 @@ function handleDirectionKey(p: ShFocusableProps, e: KeyboardEvent<HTMLElement>):
   return true;
 }
 
+// Keys pressed inside a nested control belong to that control, but for the Escape that none of a
+// dialog's controls took, which cancels the dialog.
+const isOwnKey = (p: ShFocusableProps, e: KeyboardEvent<HTMLElement>) =>
+  e.target === e.currentTarget || (p.role === "dialog" && e.key === "Escape");
+
 function keyHandler(
   p: ShFocusableProps,
   activate: ((evt?: unknown) => void) | undefined,
   nativeButton: boolean,
 ) {
   return (e: KeyboardEvent<HTMLElement>) => {
-    // Keys pressed inside a nested control belong to that control.
-    if (e.target !== e.currentTarget) return;
+    if (!isOwnKey(p, e)) return;
     if (p.onPress) {
       keyPress(p.onPress, e);
       return;
     }
     if (handleDirectionKey(p, e)) return;
     if (e.key === "Escape" && p.onCancel) {
+      e.stopPropagation();
       p.onCancel();
       return;
     }
