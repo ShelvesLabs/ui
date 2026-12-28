@@ -576,6 +576,10 @@
   --sh-pick-radius: var(--sh-look-radius-sm);
   --sh-pick-bg: rgba(255, 255, 255, 0.08);
   --sh-pick-fs: var(--sh-fs-sm);
+  --sh-pick-arrow-fill: none;
+  --sh-pick-arrow-line: currentColor;
+  --sh-pick-arrow-scale: 1;
+  --sh-pick-past: 0px;
   --sh-seg-checked-weight: 600;
   --sh-tab-radius: var(--sh-look-radius-sm);
   --sh-tab-fs: var(--sh-fs-sm);
@@ -720,6 +724,10 @@
   --sh-pick-radius: initial;
   --sh-pick-bg: initial;
   --sh-pick-fs: initial;
+  --sh-pick-arrow-fill: initial;
+  --sh-pick-arrow-line: initial;
+  --sh-pick-arrow-scale: initial;
+  --sh-pick-past: initial;
   --sh-seg-checked-weight: initial;
   --sh-tab-radius: initial;
   --sh-tab-fs: initial;

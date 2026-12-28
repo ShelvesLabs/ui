@@ -297,8 +297,14 @@
 /* A disabled box is faded over the client's disabled ground, and black when focused. */
 :where([data-sh-plugin]) [aria-disabled="true"] .sh-pill { opacity: 0.4; background: var(--sh-disabled-bg); }
 :where([data-sh-plugin]) [aria-disabled="true"]:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-pill { background: #000; color: var(--sh-look-text, var(--sh-text)); box-shadow: none; }
-/* The box's arrow is the chevron icon turned to point down; a chip keeps its text caret. */
+/* The box's arrow is the chevron icon turned to point down; a chip keeps its text caret. A box that
+ * opens a list has the client's: the arrow filled and larger, and the box 2 px past the row's
+ * inset in a Quick Access panel. */
 :where([data-sh-plugin]) .sh-pill__caret { width: var(--sh-icon-sm); height: var(--sh-icon-sm); transform: rotate(90deg); }
+:where([data-sh-plugin]) [aria-haspopup="listbox"] .sh-pill__caret { fill: var(--sh-pick-arrow-fill, currentColor); stroke: var(--sh-pick-arrow-line, none); transform: rotate(90deg) scale(var(--sh-pick-arrow-scale, 1.69)); }
+:where([data-sh-plugin][data-sh-surface="qam"]) :where(.sh-row)[aria-haspopup="listbox"] > .sh-row__control:has(> .sh-pill) {
+  flex-basis: calc(100% + var(--sh-pick-past, 2px)); max-width: none; margin-inline-end: calc(-1 * var(--sh-pick-past, 2px));
+}
 :where([data-sh-plugin]) .sh-caret { font-size: 0.8em; opacity: 0.85; }
 /* The box alone, beside other controls in a row: white with dark text when focused, as in a row. */
 :where([data-sh-plugin]) .sh-dropdown-box { min-width: 0; border: 0; font: inherit; text-align: start; }

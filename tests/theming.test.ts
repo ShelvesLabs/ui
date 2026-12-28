@@ -1118,6 +1118,17 @@ describe("Theming: the client's measures", () => {
     );
   });
 
+  it("gives the box that opens a list the client's filled arrow and width, in the client's look", () => {
+    expect(rule(':where([data-sh-plugin]) [aria-haspopup="listbox"] .sh-pill__caret')).toMatch(
+      /fill: var\(--sh-pick-arrow-fill, currentColor\); stroke: var\(--sh-pick-arrow-line, none\);/,
+    );
+    expect(
+      rule(
+        ':where([data-sh-plugin][data-sh-surface="qam"]) :where(.sh-row)[aria-haspopup="listbox"] > .sh-row__control:has(> .sh-pill)',
+      ),
+    ).toMatch(/margin-inline-end: calc\(-1 \* var\(--sh-pick-past, 2px\)\);/);
+  });
+
   it("puts the dropdown box at 250 px on a page, 200 on a narrow one, faded when disabled", () => {
     expect(
       rule(':where([data-sh-plugin][data-sh-surface="page"]) .sh-row__control:has(> .sh-pill)'),
