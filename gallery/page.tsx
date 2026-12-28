@@ -28,6 +28,7 @@ import {
   ShSidecarPanel,
   ShSidecarTabs,
   ShStatusLine,
+  ShSteps,
   ShTag,
   ShTile,
   ShTileGrid,
@@ -83,6 +84,28 @@ const pageShell = () => (
       { id: "logs", icon: <ShIcon name="logs" />, label: "Logs", onActivate: noop },
     ]}
     tabs={settingsTabs()}
+  >
+    {behavior()}
+  </ShPageShell>
+);
+
+const flowPage = () => (
+  <ShPageShell
+    title="Import a file"
+    onBack={noop}
+    backLabel="Back"
+    centered
+    headerExtra={
+      <ShSteps
+        label="Progress"
+        current={1}
+        steps={[
+          { id: "choose", label: "Choose the file" },
+          { id: "review", label: "Review" },
+          { id: "done", label: "Done" },
+        ]}
+      />
+    }
   >
     {behavior()}
   </ShPageShell>
@@ -255,6 +278,13 @@ const sourceTiles = () => (
       disabled
       onActivate={noop}
     />
+  </ShTileGrid>
+);
+
+const filledTiles = () => (
+  <ShTileGrid minWidth={160} label="Kind" fill>
+    <ShTile title="Shelf" description="A row on the Home" onActivate={noop} />
+    <ShTile title="Side menu" description="Beside the Home" onActivate={noop} />
   </ShTileGrid>
 );
 
@@ -662,7 +692,15 @@ export const page: GalleryFamily = {
       entry: ".",
       summary:
         "The full page: back, the title, extra content (a chip, Save and Discard), round buttons, an optional fixed strip and the tabs over the body. The body is the `sh-page` size container with 40 px above and below, where the client's header and footer cover the screen, over a gradient background. `nav` puts a navigation column beside it.",
-      panels: [{ surface: "screen", states: [{ label: "Page with tabs", render: pageShell }] }],
+      panels: [
+        {
+          surface: "screen",
+          states: [
+            { label: "Page with tabs", render: pageShell },
+            { label: "A flow, its body centered", render: flowPage },
+          ],
+        },
+      ],
       examples: [
         {
           title: "A page with a back button and tabs",
@@ -1001,6 +1039,7 @@ const memory = createShSectionMemory({
             },
             { label: "With icon", inset: true, render: iconTiles },
             { label: "Row layout", inset: true, render: rowTiles },
+            { label: "Two tiles that fill the line", inset: true, render: filledTiles },
           ],
         },
       ],

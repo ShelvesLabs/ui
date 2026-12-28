@@ -154,6 +154,19 @@ describe("Navigation", () => {
     expect(Array.from(selected, (t) => t.textContent)).toEqual(["Profiles"]);
   });
 
+  it("marks a page's body as centered only when asked", () => {
+    const body = (centered?: boolean) =>
+      render(
+        withProvider(
+          <ShPageShell title="Import" centered={centered}>
+            <p>body</p>
+          </ShPageShell>,
+        ),
+      ).container.querySelector(".sh-page__body");
+    expect(body(true)?.getAttribute("data-sh-centered")).toBe("true");
+    expect(body()?.hasAttribute("data-sh-centered")).toBe(false);
+  });
+
   it("renders the page shell: back, heading, extra, actions, tabs, body", () => {
     const { container } = render(
       withProvider(
@@ -540,6 +553,9 @@ describe("Navigation", () => {
     expect(plain.hasAttribute("data-sh-selected")).toBe(false);
     expect(plain.querySelector(".sh-tile__check")).toBeNull();
     const bare = render(withProvider(<ShTileGrid>x</ShTileGrid>));
+    expect(bare.container.querySelector("[data-sh-fill]")).toBeNull();
+    const filled = render(withProvider(<ShTileGrid fill>x</ShTileGrid>)).container;
+    expect(filled.querySelector(".sh-tile-grid")?.getAttribute("data-sh-fill")).toBe("true");
     expect(bare.container.querySelector(".sh-tile-grid")?.hasAttribute("role")).toBe(false);
   });
 

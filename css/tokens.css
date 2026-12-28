@@ -189,6 +189,8 @@
   --sh-modal-regular: 640px;
   --sh-modal-wide: 960px;
   --sh-modal-client: 660px;
+  /* A centered page's body, in the size of its text. */
+  --sh-page-body-max: 80em;
 
   --sh-font: inherit;
   --sh-font-mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;

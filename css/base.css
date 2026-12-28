@@ -896,6 +896,7 @@
 :where([data-sh-plugin]) .sh-page__body {
   container: sh-page / inline-size; padding: 8px 36px var(--sh-bar-bottom); scroll-padding-block-end: calc(var(--sh-bar-bottom) + 8px);
 }
+:where([data-sh-plugin]) .sh-page__body[data-sh-centered="true"] { width: 100%; max-width: calc(var(--sh-page-body-max) + 72px); margin-inline: auto; }
 :where([data-sh-plugin]) .sh-page__body :where(*) { scroll-margin-block: calc(var(--sh-bar-top) + 8px) calc(var(--sh-bar-bottom) + 8px); }
 :where([data-sh-plugin]) .sh-pill-tabs { display: flex; flex-wrap: nowrap; align-items: flex-start; justify-content: center; gap: 6px; min-width: 0; }
 :where([data-sh-plugin]) .sh-pill-tabs > .sh-mark {
@@ -968,6 +969,7 @@
 /* Tiles and their grid (media cards sit in it too); a grid's group headers stick to the top of a
  * page, and in a dialog, whose surface is not the page's, scroll with the tiles. */
 :where([data-sh-plugin]) .sh-tile-grid { container: sh-grid / inline-size; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(var(--sh-tile-min, 180px), 100%), 1fr)); gap: var(--sh-gap-md); }
+:where([data-sh-plugin]) .sh-tile-grid[data-sh-fill] { grid-template-columns: repeat(auto-fit, minmax(min(var(--sh-tile-min, 180px), 100%), 1fr)); }
 :where([data-sh-plugin]) .sh-tile-grid__header {
   grid-column: 1 / -1; position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: var(--sh-gap-md);
   padding-block: 8px; background: var(--sh-look-page-bg, var(--sh-page-bg));
@@ -1606,6 +1608,11 @@
 :where([data-sh-plugin]) .sh-steps { display: flex; margin: 0; padding: 0; list-style: none; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-steps__step { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-steps__step:not(:last-child)::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
+/* In a page's header the steps take their labels' width, and the title gives way first. */
+:where([data-sh-plugin]) .sh-page__extra:has(> .sh-steps) { flex-shrink: 0; max-width: 70%; }
+:where([data-sh-plugin]) .sh-page__extra > .sh-steps { min-width: 0; }
+:where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step { flex: 0 1 auto; }
+:where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step::after { flex: 0 0 var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-steps__mark {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   width: var(--sh-label-h); height: var(--sh-label-h); border-radius: 50%; font-size: var(--sh-fs-xs); font-weight: 700;

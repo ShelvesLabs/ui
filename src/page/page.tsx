@@ -21,6 +21,9 @@ export type ShPageShellProps = ShBackProps & {
   fixedTop?: boolean;
   /** Usually a ShNavList: a column at the page's start, as the client's settings have. */
   nav?: ReactNode;
+  /** On a wide screen the body stops at 80 times the text's size, `--sh-page-body-max`, in the
+   *  middle of the page; without it the body takes the page's width. */
+  centered?: boolean;
   /** L1 (-1) / R1 (+1) anywhere on the page; return true when handled. Unhandled, they switch
    *  the page's tabs. */
   onBumper?: (dir: -1 | 1) => boolean;
@@ -54,7 +57,9 @@ export function ShPageShell(p: ShPageShellProps) {
   const content = (
     <>
       {p.fixedTop ? <div className="sh-page__top">{top}</div> : top}
-      <div className="sh-page__body">{p.children}</div>
+      <div className="sh-page__body" data-sh-centered={p.centered}>
+        {p.children}
+      </div>
     </>
   );
   return (

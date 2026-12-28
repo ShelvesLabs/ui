@@ -1118,6 +1118,16 @@ describe("Theming: the client's measures", () => {
     );
   });
 
+  it("caps a centered body in letters, and lets a page's steps keep their labels", () => {
+    expect(tokens).toMatch(/--sh-page-body-max: 80em;/);
+    expect(rule(':where([data-sh-plugin]) .sh-page__body[data-sh-centered="true"]')).toMatch(
+      /max-width: calc\(var\(--sh-page-body-max\) \+ 72px\); margin-inline: auto;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step")).toMatch(
+      /flex: 0 1 auto;/,
+    );
+  });
+
   it("gives the box that opens a list the client's filled arrow and width, in the client's look", () => {
     expect(rule(':where([data-sh-plugin]) [aria-haspopup="listbox"] .sh-pill__caret')).toMatch(
       /fill: var\(--sh-pick-arrow-fill, currentColor\); stroke: var\(--sh-pick-arrow-line, none\);/,
