@@ -1364,6 +1364,9 @@
  * would let it shrink under its text. A part that fills the body and scrolls itself sets its own
  * flex, which wins over this one. */
 :where([data-sh-plugin] .sh-modal__body) > * { flex-shrink: 0; }
+/* A banner among a dialog's rows ends where they do. */
+:where([data-sh-plugin]) .sh-modal__body .sh-banner { margin-inline: 0; }
+:where([data-sh-plugin]) .sh-modal__body > .sh-banner { margin-block: 0; }
 :where([data-sh-plugin]) .sh-modal__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
 /* In the client's look the full modal is the client's large modal: a card of the client's width,
  * its content 26 px inside, with no cap on its height, scrolled whole by the band around it, which

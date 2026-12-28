@@ -11,11 +11,13 @@ import {
   ShKeyValue,
   ShLogLine,
   ShLogView,
+  ShModal,
   ShNoticeList,
   ShNoticeRow,
   ShNotificationList,
   ShOverlayCard,
   ShProgress,
+  ShRow,
   ShSpinner,
   ShStatusLine,
   ShTag,
@@ -124,6 +126,14 @@ const banner = (state: ShState | "info", title: string, body: string, action?: s
   >
     {body}
   </ShBanner>
+);
+
+const refusal = () => (
+  <ShModal title="Edit session" onCancel={noop}>
+    <ShRow label="Starts at 21:10" onActivate={noop} />
+    <ShRow label="Ends at 20:40" onActivate={noop} />
+    {banner("danger", "It ends before it starts", "Change one of the two to save.")}
+  </ShModal>
 );
 
 const keyValues = () => (
@@ -345,6 +355,10 @@ export const feedback: GalleryFamily = {
               ),
             },
           ],
+        },
+        {
+          surface: "modal",
+          states: [{ label: "In a dialog, under its rows", render: refusal }],
         },
       ],
       examples: [

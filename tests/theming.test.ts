@@ -1128,6 +1128,15 @@ describe("Theming: the client's measures", () => {
     );
   });
 
+  it("lines a banner up with the rows of a dialog's body", () => {
+    expect(rule(":where([data-sh-plugin]) .sh-modal__body .sh-banner")).toMatch(
+      /margin-inline: 0;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-modal__body > .sh-banner")).toMatch(
+      /margin-block: 0;/,
+    );
+  });
+
   it("gives the box that opens a list the client's filled arrow and width, in the client's look", () => {
     expect(rule(':where([data-sh-plugin]) [aria-haspopup="listbox"] .sh-pill__caret')).toMatch(
       /fill: var\(--sh-pick-arrow-fill, currentColor\); stroke: var\(--sh-pick-arrow-line, none\);/,
