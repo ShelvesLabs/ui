@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useClientLook } from "./client-look";
 import { ShContextBridge } from "./context";
 import type { ShContextValue } from "./context";
+import { askHost } from "./host-answer";
 import { RootElement } from "./kept-focus";
 import { forcedLookOf } from "./look";
 import { PortRevision, usePortRevision } from "./port-notices";
@@ -22,37 +23,41 @@ export interface ShDialogHandle {
 /** What a dialog draws, or a function that draws it given its close. */
 export type ShDialogContent = ReactElement | ((close: () => void) => ReactElement);
 
-const DialogClose = /* @__PURE__ */ createContext<(() => void) | undefined>(undefined);
-
-/** The caller's close callback, or else the one the host's opener gave the dialog around it. */
-export function useDialogClose(own?: () => void): (() => void) | undefined {
-  const opened = useContext(DialogClose);
-  return own ?? opened;
-}
-
-// The host hands its close callback to the element it shows, at its first draw; a close asked
-// before then waits for it.
+// The host hands its close callback to the element it shows, at its first draw, or answers it to
+// the call that opened it; a close asked before then waits for it.
 function closeSlot() {
   let host: (() => void) | undefined;
   let asked = false;
   let closed = false;
   const close = () => {
-    if (closed) return;
-    if (!host) {
-      asked = true;
-      return;
-    }
+    asked = true;
+    if (closed || !host) return;
     closed = true;
     host();
   };
-  const take = (next: (() => void) | undefined) => {
-    host = next;
+  const take = (own?: () => void, answered?: () => void) => {
+    host = own ?? host ?? answered;
     if (asked) close();
   };
-  return { close, take };
+  return { close, take, asked: () => asked, refused: false };
 }
 
 type Slot = ReturnType<typeof closeSlot>;
+
+const DialogSlot = /* @__PURE__ */ createContext<Slot | undefined>(undefined);
+
+/** The caller's close callback, or else the one the host's opener gave the dialog around it. */
+export function useDialogClose(own?: () => void): (() => void) | undefined {
+  const opened = useContext(DialogSlot);
+  return own ?? opened?.close;
+}
+
+/** A dialog's callback, which does nothing once the dialog was asked to leave the host's modal
+ *  stack; outside the stack, the callback as it is. */
+export function useBeforeClose(): (run?: () => void) => (() => void) | undefined {
+  const opened = useContext(DialogSlot);
+  return (run) => (opened && run ? () => void (opened.asked() || run()) : run);
+}
 
 /** The plugin root of library markup on the host's modal stack, outside the plugin's tree: the
  *  context's attributes, and its stylesheet held in the document the host draws it in. `stacked`
@@ -101,17 +106,18 @@ function Opened(p: OpenedProps) {
   const content = p.native
     ? element
     : createElement(DialogRoot, { value: p.value, stacked: true }, element);
+  if (slot.refused) return null;
   return createElement(
     ShContextBridge,
     { value: p.value },
-    createElement(DialogClose.Provider, { value: slot.close }, content),
+    createElement(DialogSlot.Provider, { value: slot }, content),
   );
 }
 
 /**
  * Shows a dialog through the host's `dialogs.open`, with the place's context and the close the
  * host gives it; `native` marks the host's own dialog, drawn without a library root. Null when the
- * host has no modal stack.
+ * host has no modal stack or does not open it.
  */
 export function showInHostModal(
   place: ShDialogPlace,
@@ -128,13 +134,18 @@ export function showInHostModal(
     lookForced: forced !== null,
   };
   const slot = closeSlot();
-  open(createElement(Opened, { value, slot, native, content }));
+  const answer = askHost(() => open(createElement(Opened, { value, slot, native, content })));
+  if (!answer) {
+    slot.refused = true;
+    return null;
+  }
+  slot.take(undefined, answer.close);
   return { close: slot.close };
 }
 
 /**
  * Shows `element` through the host's `dialogs.open`, keeping the library context; library markup
- * (`native` false) gets a scoped root so its styles apply. False when the host has no modal stack.
+ * (`native` false) gets a scoped root so its styles apply. False when the host opens nothing.
  */
 export function openInHostModal(
   ctx: ShContextValue,

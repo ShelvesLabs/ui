@@ -14,6 +14,7 @@ import {
   callerContent,
   openInHostModal,
   showInHostModal,
+  useBeforeClose,
   useDialogClose,
   useMember,
   useSh,
@@ -65,8 +66,9 @@ export function ShModal(p: ShModalProps) {
   const tabs = useTabArea();
   const closeModal = useDialogClose(p.closeModal);
   const returnRef = useFocusReturn(!closeModal);
+  const beforeClose = useBeforeClose();
   const cancel = () => {
-    p.onCancel?.();
+    beforeClose(p.onCancel)?.();
     closeModal?.();
   };
   const card = (
@@ -125,13 +127,14 @@ export function useFramed(
 ) {
   const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
   const [framed] = useState(Boolean(Root));
+  const beforeClose = useBeforeClose();
   return useMember(
     ctx.ui,
     "dialogs.DialogFrame",
     Root &&
       createElement(
         Root,
-        { closeModal, onCancel },
+        { closeModal, onCancel: beforeClose(onCancel) },
         <DialogRoot value={ctx}>{callerContent(dialog)}</DialogRoot>,
       ),
     () => (framed ? <DialogRoot value={ctx}>{dialog}</DialogRoot> : dialog),
@@ -140,7 +143,7 @@ export function useFramed(
 
 /**
  * Returns `open(element)`, which shows a `ShModal` through the host's `dialogs.open`; it returns false
- * when the host has no modal stack, and the caller renders the element in place.
+ * when the host has no modal stack or does not open it, and the caller renders the element in place.
  */
 export function useShModal(): (element: ReactElement) => boolean {
   const ctx = useSh();
@@ -153,7 +156,7 @@ export function useShModal(): (element: ReactElement) => boolean {
 /**
  * Shows a modal through the host's `dialogs.open` from anywhere, a root's context or the host's
  * port with the plugin id giving the place. `dialog` may be a function of the dialog's close.
- * Null when the host has no modal stack.
+ * Null when the host has no modal stack or does not open it.
  */
 export function openShModal(place: ShDialogPlace, dialog: ShDialogContent): ShDialogHandle | null {
   return showInHostModal(place, dialog, Boolean(place.ui.dialogs?.DialogFrame));

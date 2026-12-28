@@ -128,6 +128,78 @@ describe("Pickers", () => {
   });
 });
 
+describe("The host's answer to a menu", () => {
+  const options = [
+    { value: "fast", label: "Fast" },
+    { value: "fine", label: "Fine" },
+  ];
+  const pick = (onChange = noop as (value: string) => void) => (
+    <ShDropdownRow
+      label="Mode"
+      menuTitle="Mode"
+      value="fast"
+      onChange={onChange}
+      options={options}
+    />
+  );
+  const answering = (answer: () => unknown) => {
+    const host = hostMenu();
+    const openMenu = vi.fn((m: unknown, target?: unknown) => {
+      host.ui.choice?.openMenu?.(m, target);
+      return answer();
+    });
+    return { ...host, openMenu, ui: { choice: { ...host.ui.choice, openMenu } } as HostUiPort };
+  };
+  const refusals: Array<[string, () => unknown]> = [
+    ["refuses", () => ({ ok: false, code: "not-confirmed" })],
+    [
+      "throws",
+      () => {
+        throw new Error("no menu");
+      },
+    ],
+  ];
+
+  it.each(refusals)("opens the library's own list and menu when it %s", (_name, answer) => {
+    const onChange = vi.fn();
+    const { ui, openMenu } = answering(answer);
+    const { container } = render(withProvider(pick(onChange), ui));
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    click(row);
+    const list = container.querySelectorAll<HTMLElement>("[role='option']");
+    expect(document.activeElement).toBe(list[0]);
+    click(list[1]);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("fine");
+    expect(document.activeElement).toBe(row);
+    click(row);
+    expect(openMenu).toHaveBeenCalledTimes(2);
+
+    const more = render(withProvider(menu([{ id: "edit", label: "Edit" }]), ui)).container;
+    click(trigger(more));
+    expect(document.activeElement).toBe(items(more)[0]);
+  });
+
+  it.each([undefined, null, true, { ok: true }])("takes %o as opened", (answer) => {
+    const { ui, opened } = answering(() => answer);
+    const { container } = render(withProvider(pick(), ui));
+    click(container.querySelector(".sh-row"));
+    expect(opened).toHaveLength(1);
+    expect(container.querySelector("[role='listbox']")).toBeNull();
+  });
+
+  it("anchors the menu to the focused stop when the activation names no element", () => {
+    const { ui, targets } = hostMenu();
+    const { container } = render(withProvider(pick(), ui));
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    row.focus();
+    key(row, "Enter");
+    expect(targets).toEqual([row]);
+    act(() => row.blur());
+    click(row);
+    expect(targets).toEqual([row, undefined]);
+  });
+});
+
 describe("Action menus", () => {
   const grouped = (run = vi.fn()): ShMenuAction[] => [
     { id: "edit", label: "Edit", onSelect: () => run("edit") },

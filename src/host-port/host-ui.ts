@@ -156,7 +156,9 @@ export interface HostUiPort {
   };
   /** Modal stack members. */
   readonly dialogs?: {
-    /** Opens a dialog element through the host's modal stack. */
+    /** Opens a dialog element through the host's modal stack. An answer whose `ok` is false, or a
+     *  throw, counts as not opened, and an answer's `close` takes the dialog off the stack where
+     *  the element is given no `closeModal`. */
     readonly open?: (dialog: unknown) => unknown;
     /** The client's modal frame for free-form dialogs (props: closeModal, onCancel). */
     readonly DialogFrame?: unknown;
@@ -166,7 +168,8 @@ export interface HostUiPort {
   /** Menu and picker members. */
   readonly choice?: {
     /** Opens an action menu element (an `ActionMenu` with `ActionMenuItem`s), optionally anchored
-     *  to a target. */
+     *  to a target. An answer whose `ok` is false, or a throw, counts as not opened, and the
+     *  library's own menu opens instead. */
     readonly openMenu?: (menu: unknown, target?: unknown) => unknown;
     /** The client's context menu (props: label, its items as children). */
     readonly ActionMenu?: unknown;

@@ -8,9 +8,9 @@ import {
   useFocusOnOpen,
 } from "../focus";
 import type { ShDirection } from "../focus";
-import type { HostUiPort } from "../host-port";
 import { ShIcon } from "../icons";
-import { anchorOf } from "./dropdown";
+import { anchorOf, opensMenu } from "./host-menu";
+import type { HostChoice } from "./host-menu";
 import { useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 
@@ -50,8 +50,6 @@ type AnyComponent = ComponentType<Record<string, unknown>>;
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
 
-type HostChoice = NonNullable<HostUiPort["choice"]>;
-
 const make = (member: unknown, props: Record<string, unknown>, ...children: ReactNode[]) =>
   createElement(member as AnyComponent, props, ...children);
 
@@ -78,14 +76,13 @@ const closing = (c: HostChoice, label?: string) =>
   label ? [...hostLine(c, "line:close"), hostItem(c, { id: "close", label })] : [];
 
 // Needs all three menu members, and the client's branch for a menu with a submenu; false when one
-// is missing.
+// is missing or the host does not open it.
 function openHostMenu(ctx: ShContextValue, p: ShActionMenuOptions, target: unknown): boolean {
   const c = ctx.ui.choice;
   if (!c?.openMenu || !c.ActionMenu || !c.ActionMenuItem) return false;
   if (!c.ActionMenuBranch && p.actions.some((a) => a.actions)) return false;
   const items = [...hostItems(c, p.actions), ...closing(c, p.closeLabel)];
-  c.openMenu(make(c.ActionMenu, { label: p.menuTitle }, ...items), target);
-  return true;
+  return opensMenu(c, make(c.ActionMenu, { label: p.menuTitle }, ...items), target);
 }
 
 function enabledItems(list: HTMLElement | null): HTMLElement[] {

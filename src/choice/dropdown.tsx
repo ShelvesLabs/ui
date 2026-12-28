@@ -1,4 +1,4 @@
-import { createElement, useId, useRef, useState } from "react";
+import { createElement, useContext, useId, useRef, useState } from "react";
 import type { ComponentType, ReactNode, Ref } from "react";
 import {
   ShFocusable,
@@ -7,13 +7,15 @@ import {
   useCloseOnCancel,
   useFocusOnOpen,
 } from "../focus";
-import { useLent, useSh } from "../provider";
+import { heldFocus } from "../navigation/stops";
+import { RootElement, useLent, useSh } from "../provider";
 import type { ShContextValue } from "../provider";
 import { ShIcon } from "../icons";
 import { cx } from "../kernel";
 import { ShSegmented, ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
 import { OwnRow, plainRow } from "../controls/row";
+import { anchorOf, opensMenu } from "./host-menu";
 import { sitsInline } from "./presentation";
 import type { ShChoicePresentation } from "./presentation";
 
@@ -51,17 +53,11 @@ type AnyComponent = ComponentType<Record<string, unknown>>;
 const markCurrent = <T,>(o: ShChoiceOption<T>, value: T) =>
   Object.is(o.value, value) ? `✓\u00a0${o.label}` : o.label;
 
-// The element an activation came from: the client's menu opens there, as its own dropdown's
-// list does.
-export function anchorOf(evt: unknown): unknown {
-  const target = (evt as { currentTarget?: unknown } | undefined)?.currentTarget;
-  return typeof target === "object" && target !== null ? target : undefined;
-}
-
-// Needs all three menu members; false when one is missing.
+// Needs all three menu members; false when one is missing or the host does not open the menu.
 function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>, target: unknown): boolean {
-  const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
-  if (!openMenu || !ActionMenu || !ActionMenuItem) return false;
+  const { choice } = ctx.ui;
+  const { ActionMenu, ActionMenuItem } = choice ?? {};
+  if (!choice?.openMenu || !ActionMenu || !ActionMenuItem) return false;
   const items = p.options.map((o, i) =>
     createElement(
       ActionMenuItem as AnyComponent,
@@ -69,9 +65,14 @@ function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>, target: unkno
       markCurrent(o, p.value),
     ),
   );
-  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items), target);
-  return true;
+  const menu = createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items);
+  return opensMenu(choice, menu, target);
 }
+
+// An activation that names no element, as a click on a stop of the library's own, came from the one
+// with the focus.
+const focused = (root?: HTMLElement | null) =>
+  root ? (heldFocus(root.ownerDocument) ?? undefined) : undefined;
 
 /** The current option's label, or the raw value as text when it is not in the list. */
 export function choiceLabel<T>(options: ReadonlyArray<ShChoiceOption<T>>, value: T): string {
@@ -98,6 +99,7 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   const { ui } = ctx;
   const [expanded, setExpanded] = useState(false);
   const listRef = useRef<HTMLElement>(null);
+  const root = useContext(RootElement);
   useFocusOnOpen(expanded, listRef, OPTION, '[aria-selected="true"]');
 
   // Focus goes back while the list is still there, so it never sits on a removed option.
@@ -107,7 +109,7 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   };
   const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, p, anchorOf(evt))) setExpanded(true);
+    else if (!openHostMenu(ctx, p, anchorOf(evt) ?? focused(root?.current))) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList

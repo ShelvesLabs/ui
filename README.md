@@ -413,7 +413,8 @@ still wins over them.
 `openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
 host's modal stack from code that runs outside a render, such as a menu action or a route: `place`
 is a root's context (`useSh()`) or `{ ui: host.ui, pluginId, css: libraryCss }`. Each returns a
-handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack.
+handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack or does not open the
+dialog: an opener that answers `ok: false` or throws counts as none.
 A modal or a confirm drawn in place gives focus back to what had it when it opened, if that is
 still there and the caller does not move focus as it closes.
 

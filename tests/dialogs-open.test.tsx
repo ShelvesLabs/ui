@@ -87,6 +87,89 @@ describe("Opening a dialog without a hook", () => {
     expect(openShConfirm({ ui: {}, pluginId: "p" }, CONFIRM)).toBeNull();
   });
 
+  const refusals: Array<[string, () => unknown]> = [
+    ["refuses", () => ({ ok: false })],
+    [
+      "throws",
+      () => {
+        throw new Error("no stack");
+      },
+    ],
+  ];
+
+  it.each(refusals)("counts an opener that %s as none, and draws nothing in it", (_n, answer) => {
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => {
+      shown.push(dialog as ReactElement);
+      return answer();
+    };
+    const ui = { dialogs: { open } };
+    expect(openShModal({ ui, pluginId: "p" }, <ShModal title="Rename" />)).toBeNull();
+    expect(openShConfirm({ ui, pluginId: "p" }, CONFIRM)).toBeNull();
+    expect(shown).toHaveLength(2);
+    for (const element of shown) expect(render(element).container.innerHTML).toBe("");
+
+    const results: boolean[] = [];
+    function Asks() {
+      const modal = useShModal();
+      const confirm = useShConfirm();
+      return (
+        <button onClick={() => results.push(modal(<ShModal title="x" />), confirm(CONFIRM))} />
+      );
+    }
+    click(render(withProvider(<Asks />, ui)).container.querySelector("button"));
+    expect(results).toEqual([false, false]);
+  });
+
+  it("closes through the opener's answer when the dialog is given no close", () => {
+    const close = vi.fn();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => {
+      shown.push(dialog as ReactElement);
+      return { ok: true, close };
+    };
+    const onCancel = vi.fn();
+    openShModal(
+      { ui: { dialogs: { open } }, pluginId: "p" },
+      <ShModal title="x" onCancel={onCancel} />,
+    );
+    key(render(shown[0]).container.querySelector(".sh-modal"), "Escape");
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("ends a dialog once, whatever asks for it after", () => {
+    const stack = modalStack();
+    const place = { ui: { dialogs: { open: stack.open } }, pluginId: "p" };
+    const run = vi.fn();
+    const closed = vi.fn();
+    const drawWith = () =>
+      render(
+        cloneElement(stack.shown[stack.shown.length - 1].element, {
+          closeModal: closed,
+        } as Record<string, unknown>),
+      ).container;
+    openShConfirm(place, {
+      ...CONFIRM,
+      onConfirm: () => run("confirm"),
+      onCancel: () => run("cancel"),
+    });
+    const confirm = drawWith();
+    const buttons = confirm.querySelectorAll(".sh-confirm__actions .sh-btn");
+    click(buttons[1]);
+    click(buttons[1]);
+    key(confirm.querySelector(".sh-confirm"), "Escape");
+    expect(run.mock.calls).toEqual([["confirm"]]);
+    expect(closed).toHaveBeenCalledOnce();
+
+    const handle = openShModal(place, <ShModal title="x" onCancel={() => run("late")} />);
+    const modal = drawWith();
+    act(() => handle?.close());
+    key(modal.querySelector(".sh-modal"), "Escape");
+    expect(run).toHaveBeenCalledOnce();
+    expect(closed).toHaveBeenCalledTimes(2);
+  });
+
   it("draws in a root with the place's plugin id, input mode and density", () => {
     const stack = modalStack();
     let place: ShContextValue | undefined;

@@ -6,6 +6,7 @@ import {
   DialogRoot,
   openInHostModal,
   showInHostModal,
+  useBeforeClose,
   useDialogClose,
   useMember,
   useSh,
@@ -83,10 +84,11 @@ export function ShConfirm(p: ShConfirmProps) {
     ? undefined
     : (ctx.ui.dialogs?.ConfirmPrompt as ComponentType<Record<string, unknown>> | undefined);
   const [prompted] = useState(Boolean(HostConfirm));
+  const beforeClose = useBeforeClose();
 
   const finish = (fn?: () => void) => () => {
     if (p.busy) return;
-    fn?.();
+    beforeClose(fn)?.();
     closeModal?.();
   };
   const confirm = p.confirmDisabled ? () => undefined : finish(p.onConfirm);
@@ -144,7 +146,8 @@ export function ShConfirm(p: ShConfirmProps) {
 
 /**
  * Returns `open(props)`, which shows a `ShConfirm` through the host's `dialogs.open`; it returns false
- * when the host has no modal stack, and the caller renders `<ShConfirm>` in place.
+ * when the host has no modal stack or does not open it, and the caller renders `<ShConfirm>` in
+ * place.
  */
 export function useShConfirm(): (props: ShConfirmProps) => boolean {
   const ctx = useSh();
@@ -160,7 +163,8 @@ const promptFits = (ui: ShDialogPlace["ui"], props: ShConfirmProps) =>
 
 /**
  * Shows a `ShConfirm` through the host's `dialogs.open` from anywhere, a root's context or the
- * host's port with the plugin id giving the place. Null when the host has no modal stack.
+ * host's port with the plugin id giving the place. Null when the host has no modal stack or does
+ * not open it.
  */
 export function openShConfirm(place: ShDialogPlace, props: ShConfirmProps): ShDialogHandle | null {
   return showInHostModal(place, createElement(ShConfirm, props), promptFits(place.ui, props));
