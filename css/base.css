@@ -2001,9 +2001,15 @@
 :where([data-sh-plugin]) .sh-column-chart__plot { position: relative; flex: 1 1 auto; width: 100%; }
 :where([data-sh-plugin]) .sh-column-chart__bar { position: absolute; inset: auto 0 0; height: var(--sh-share, 0%); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)) var(--sh-look-radius-xs, var(--sh-radius-xs)) 0 0; background: var(--sh-accent); }
 :where([data-sh-plugin]) .sh-column-chart__value { font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; opacity: 0; }
-:where([data-sh-plugin]) .sh-column-chart__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+/* A value wider than its column stays on its line and inside the chart: it leans in as its column
+ * nears an end. */
+:where([data-sh-plugin]) .sh-column-chart > .sh-column-chart__column { container-type: inline-size; }
+:where([data-sh-plugin]) .sh-column-chart > * > .sh-column-chart__value { white-space: nowrap; transform: translateX(calc(max(0px, 50% - 50cqi) * (1 - 2 * var(--sh-at, 0.5)))); }
+:where([data-sh-plugin]) .sh-column-chart__label { min-height: 1lh; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__value { opacity: 1; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__bar { background: var(--sh-focus); }
+/* A column or a line that acts keeps the look of one that only shows, with no ring. */
+:where([data-sh-plugin]) :is(.sh-column-chart__column, .sh-bar-list__item).sh-focusable:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { box-shadow: none; }
 :where([data-sh-plugin]) .sh-bar-list { display: flex; flex-direction: column; }
 :where([data-sh-plugin]) .sh-bar-list__item { display: grid; grid-template-columns: minmax(0, 1fr); gap: 6px var(--sh-gap-md); align-items: center; padding: var(--sh-pad-y) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); outline: none; }
 :where([data-sh-plugin]) .sh-bar-list__item[data-sh-lead] { grid-template-columns: auto minmax(0, 1fr); }
@@ -2032,6 +2038,7 @@
 :where([data-sh-plugin]) .sh-column-chart__bar:has(.sh-column-chart__part) { display: flex; flex-direction: column-reverse; background: none; }
 :where([data-sh-plugin]) .sh-column-chart__part { flex: 0 0 var(--sh-share, 0%); background: var(--sh-tone); }
 :where([data-sh-plugin]) .sh-column-chart__part:last-child { border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)) var(--sh-look-radius-xs, var(--sh-radius-xs)) 0 0; }
+:where([data-sh-plugin]) .sh-chart__line-mark { width: 12px; height: 2px; background: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-chart-line { position: absolute; inset: 0 0 var(--sh-lh-desc); width: 100%; height: calc(100% - var(--sh-lh-desc) - var(--sh-lh-desc)); margin-top: var(--sh-lh-desc); overflow: visible; pointer-events: none; }
 :where([data-sh-plugin]) .sh-chart-line polyline { fill: none; stroke: var(--sh-text-strong); stroke-width: 2; vector-effect: non-scaling-stroke; }
 :where([data-sh-plugin]) .sh-chart-line__area { fill: color-mix(in srgb, var(--sh-accent) 30%, transparent); }

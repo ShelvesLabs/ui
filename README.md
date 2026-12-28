@@ -26,7 +26,7 @@ React 18 or newer is an optional peer dependency, provided by the host.
 | `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
 | `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, the side column and its list and detail, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
-| `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
+| `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop that may open what it stands for |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
 | `@shelveslabs/ui/game` | An achievement bar, in the client's look or the library's, a mark of how many play now, from the plugin's own data, and the client's new badge |
 | `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |

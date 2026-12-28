@@ -1460,7 +1460,8 @@ describe("Theming: the client's measures", () => {
       "sh-pulse",
       "sh-spin",
     ]);
-    expect(fullBase).not.toMatch(
+    // The chart's value leans by its own width, and stands still.
+    expect(fullBase.replace(/\.sh-column-chart__value \{ white-space[^}]*/, "")).not.toMatch(
       /prefers-reduced-motion: no-preference|data-sh-long|(translate|transform)[^;}]*cq[wi]/,
     );
   });

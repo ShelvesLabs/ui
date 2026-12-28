@@ -57,6 +57,95 @@ describe("Charts", () => {
     expect(stop?.onActivate).toBeTypeOf("function");
   });
 
+  it("opens a column by its id, and shows no A on one that only shows", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const onActivate = vi.fn();
+    const ui = { focus: { FocusTarget: MockFocusable } };
+    const { container } = render(
+      withProvider(
+        <ShColumnChart label="Play time" columns={DAYS} onActivate={onActivate} okLabel="Open" />,
+        ui,
+      ),
+    );
+    expect(container.querySelector(".sh-column-chart")?.getAttribute("role")).toBe("group");
+    const columns = Array.from(container.querySelectorAll(".sh-column-chart__column"));
+    expect(columns.map((c) => c.getAttribute("role"))).toEqual(["button", "button", "button"]);
+    click(columns[1]);
+    expect(onActivate).toHaveBeenCalledExactlyOnceWith("tue");
+    expect(calls.some((c) => c.onOKActionDescription === "Open")).toBe(true);
+    const plain = render(
+      withProvider(<ShColumnChart label="Play time" columns={DAYS} />),
+    ).container;
+    expect(plain.querySelector(".sh-column-chart")?.getAttribute("role")).toBe("list");
+    expect(plain.querySelector(".sh-focusable")).toBeNull();
+  });
+
+  it("tells each column where it sits, for a value wider than its column", () => {
+    const at = (columns: typeof DAYS) =>
+      Array.from(
+        render(
+          withProvider(<ShColumnChart label="x" columns={columns} />),
+        ).container.querySelectorAll<HTMLElement>(".sh-column-chart__column"),
+        (c) => c.style.getPropertyValue("--sh-at"),
+      );
+    expect(at(DAYS)).toEqual(["0", "0.5", "1"]);
+    expect(at(DAYS.slice(0, 1))).toEqual(["0.5"]);
+  });
+
+  it("names the trend line in the legend only while there is one", () => {
+    const labels = (trend?: number) =>
+      Array.from(
+        render(
+          withProvider(
+            <ShColumnChart
+              label="x"
+              columns={DAYS.map((d) => ({ ...d, trend }))}
+              trendLabel="Last week"
+              legend={[{ tone: "accent", label: "This week" }]}
+            />,
+          ),
+        ).container.querySelectorAll(".sh-meter__label"),
+        (l) => l.textContent,
+      );
+    expect(labels(40)).toEqual(["This week", "Last week"]);
+    expect(labels()).toEqual(["This week"]);
+    const alone = render(
+      withProvider(
+        <ShColumnChart
+          label="x"
+          columns={DAYS.map((d) => ({ ...d, trend: 1 }))}
+          trendLabel="Before"
+        />,
+      ),
+    ).container;
+    expect(alone.querySelectorAll(".sh-chart .sh-chart__line-mark")).toHaveLength(1);
+  });
+
+  it("opens a line and its menu, and leaves text lines alone", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const open = vi.fn();
+    const more = vi.fn();
+    const items = [{ ...DAYS[0], onActivate: open, onOptions: more }, DAYS[1]];
+    const list = (lines?: "text") => (
+      <ShBarList label="x" items={items} lines={lines} okLabel="Open" optionsLabel="Options" />
+    );
+    const { container } = render(withProvider(list(), { focus: { FocusTarget: MockFocusable } }));
+    const lines = Array.from(container.querySelectorAll<HTMLElement>(".sh-bar-list__item"));
+    expect(lines.map((l) => l.getAttribute("role"))).toEqual(["button", "listitem"]);
+    expect(container.querySelector(".sh-bar-list")?.getAttribute("role")).toBe("group");
+    click(lines[0]);
+    expect(open).toHaveBeenCalledOnce();
+    const stops = calls.filter((c) => String(c.className).includes("sh-bar-list__item"));
+    (stops[0].onOptionsButton as () => void)();
+    expect(more).toHaveBeenCalledOnce();
+    expect(stops.map((s) => s.onOptionsActionDescription)).toEqual(["Options", undefined]);
+    expect(stops.map((s) => s.onOKActionDescription)).toEqual(["Open", undefined]);
+
+    const text = render(withProvider(list("text"))).container;
+    expect(text.querySelector(".sh-bar-list")?.getAttribute("role")).toBe("list");
+    expect(text.querySelector("[tabindex], [role='button']")).toBeNull();
+  });
+
   it("draws a column per value, each a stop naming its label and value", () => {
     const { container } = render(
       withProvider(<ShColumnChart label="Time played" columns={DAYS} />),
