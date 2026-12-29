@@ -47,8 +47,10 @@ export interface ShModalProps {
    *  the modal. */
   tabs?: ReactNode;
   /** `regular` by default; `full` is the client's large modal in the client's look and takes all
-   *  the space there is in the library's own. */
-  size?: "narrow" | "regular" | "wide" | "full";
+   *  the space there is in the library's own. `expanded` is a share of the space, the same box
+   *  whatever it holds, for an editor: only the body scrolls, or everything but the tabs and the
+   *  actions where the space is low. */
+  size?: "narrow" | "regular" | "wide" | "full" | "expanded";
   /** B, Escape or the host closing the modal. */
   onCancel?: () => void;
   /** The main action, which ≡ (`START`) runs from anywhere in the modal. */
@@ -88,7 +90,7 @@ export function ShModal(p: ShModalProps) {
   );
   // The band scrolls a full modal whole in the client's look and draws no box in the library's own.
   const dialog = p.size === "full" ? <div className="sh-modal-band">{card}</div> : card;
-  return useFramed(ctx, dialog, closeModal, p.onCancel);
+  return useFramed(ctx, dialog, closeModal, p.onCancel, p.size === "expanded");
 }
 
 // ≡ reaches a dialog only through the client's focus target; a keyboard has no such key.
@@ -117,6 +119,9 @@ function modalParts(p: ShModalProps, titleId: string) {
   );
 }
 
+// The client's frame has a width of its own, which this class lets go of.
+const FRAME = "sh-modal-frame";
+
 // The dialog inside the host's frame when it has one, else the dialog alone. A frame that throws,
 // or that the port holds no more, leaves the dialog where it was, in the root the frame held.
 export function useFramed(
@@ -124,6 +129,7 @@ export function useFramed(
   dialog: ReactElement,
   closeModal?: () => void,
   onCancel?: () => void,
+  expanded?: boolean,
 ) {
   const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
   const [framed] = useState(Boolean(Root));
@@ -134,7 +140,11 @@ export function useFramed(
     Root &&
       createElement(
         Root,
-        { closeModal, onCancel: beforeClose(onCancel) },
+        {
+          closeModal,
+          onCancel: beforeClose(onCancel),
+          ...(expanded && { className: FRAME }),
+        },
         <DialogRoot value={ctx}>{callerContent(dialog)}</DialogRoot>,
       ),
     () => (framed ? <DialogRoot value={ctx}>{dialog}</DialogRoot> : dialog),

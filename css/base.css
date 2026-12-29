@@ -1355,6 +1355,21 @@
   width: var(--sh-modal-full-w, var(--sh-modal-client)); height: var(--sh-modal-full-h, auto); max-height: var(--sh-modal-full-h, none);
   padding: var(--sh-modal-full-pad, 26px);
 }
+/* The expanded modal keeps one box whatever it holds, clear of the client's bars. In the client's
+ * look it is drawn as the client's dialogs are. */
+:where([data-sh-plugin]) .sh-modal[data-sh-size="expanded"] {
+  container: sh-expanded / size; max-height: none; padding: var(--sh-modal-expanded-pad); box-sizing: border-box; overflow-y: auto; scrollbar-width: none;
+  width: min(var(--sh-modal-expanded-w), var(--sh-modal-expanded-ratio) * var(--sh-modal-expanded-h), var(--sh-modal-expanded-max));
+  height: min(var(--sh-modal-expanded-h), 100cqh - var(--sh-modal-bars, calc(var(--sh-bar-top) + var(--sh-bar-bottom))) - 2 * var(--sh-modal-expanded-end));
+  border: var(--sh-modal-expanded-line, 2px solid #23262e); border-radius: var(--sh-modal-expanded-radius, 0); box-shadow: var(--sh-modal-expanded-shadow, none);
+  --sh-ground-foot: var(--sh-modal-expanded-bg, #0e141b); background: var(--sh-ground-paint, var(--sh-modal-expanded-bg, #0e141b));
+  scroll-padding-block: calc(var(--sh-tab-h) + 1.5em) calc(var(--sh-btn-h) + 2.5em);
+}
+/* The client's frame is 660 px wide and paints a card of its own. Around an expanded modal it takes
+ * the modal's width and leaves the card to it. The modal reaches into the 24 px the client keeps
+ * around its frame, so it stands clear of both bars and nothing there scrolls. */
+.sh-modal-frame:has([data-sh-plugin] > .sh-modal) { width: fit-content; padding: 0; border: 0; background: none; box-shadow: none; }
+:where([data-sh-plugin]:where(.sh-modal-frame *)) > .sh-modal[data-sh-size="expanded"] { margin-block: -24px; }
 :where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
 :where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 :where([data-sh-plugin]) .sh-modal__tabs { display: flex; justify-content: center; }
@@ -1370,6 +1385,18 @@
 :where([data-sh-plugin]) .sh-modal__body .sh-banner { margin-inline: 0; }
 :where([data-sh-plugin]) .sh-modal__body > .sh-banner { margin-block: 0; }
 :where([data-sh-plugin]) .sh-modal__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
+/* In a low expanded modal the title and what is over the tabs scroll away with the body. */
+@container sh-expanded (height < 23.35em) {
+  :where([data-sh-plugin]) .sh-modal__body { flex: 0 0 auto; overflow: visible; }
+  :where([data-sh-plugin]) .sh-modal__tabs {
+    position: sticky; top: calc(-1 * var(--sh-modal-expanded-pad)); z-index: 1; padding-block: var(--sh-modal-expanded-pad) 0.5em; margin-block: -12px -0.5em;
+    background: var(--sh-ground, var(--sh-modal-expanded-bg, #0e141b));
+  }
+  :where([data-sh-plugin]) .sh-modal[data-sh-size="expanded"] > .sh-modal__actions {
+    position: sticky; bottom: calc(-1 * var(--sh-modal-expanded-pad)); z-index: 1; margin: auto 0 calc(-1 * var(--sh-modal-expanded-pad)); padding-block: 0.5em var(--sh-modal-expanded-pad);
+    background: var(--sh-ground-foot);
+  }
+}
 /* In the client's look the full modal is the client's large modal: a card of the client's width,
  * its content 26 px inside, with no cap on its height, scrolled whole by the band around it, which
  * keeps the row focus moves down to 78 px above its end. In the library's own look the band draws
@@ -1400,6 +1427,7 @@
 @container (height >= 0px) {
   :where([data-sh-plugin][data-sh-stack="true"]) { --sh-place-top: 0px; --sh-place-bottom: 0px; }
   :where([data-sh-plugin][data-sh-stack="true"]):not(:has(> .sh-modal-band)) { min-height: 0; }
+  :where([data-sh-plugin]) .sh-modal { --sh-modal-bars: 0px; }
 }
 
 /* Sidecar panel, identity */

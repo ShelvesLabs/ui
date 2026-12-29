@@ -189,6 +189,15 @@
   --sh-modal-regular: 640px;
   --sh-modal-wide: 960px;
   --sh-modal-client: 660px;
+  /* The expanded modal: its shares of the space, the most it is wide for its height and for its
+   * text, the room it leaves at the bars and the inset of what it holds. A host whose box already
+   * leaves the bars out sets the height's share to the whole. */
+  --sh-modal-expanded-w: 87.5cqw;
+  --sh-modal-expanded-h: 84cqh;
+  --sh-modal-expanded-ratio: 1.9;
+  --sh-modal-expanded-max: 80em;
+  --sh-modal-expanded-end: 0.625em;
+  --sh-modal-expanded-pad: 1em;
   /* A centered page's body, in the size of its text. */
   --sh-page-body-max: 80em;
 
@@ -593,6 +602,10 @@
   --sh-tab-count-bg: var(--sh-accent);
   --sh-tab-count-text: #fff;
   --sh-modal-band-display: contents;
+  --sh-modal-expanded-line: 2px solid transparent;
+  --sh-modal-expanded-radius: var(--sh-look-radius-md);
+  --sh-modal-expanded-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --sh-modal-expanded-bg: #1f232b;
   --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
   --sh-modal-full-h: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
   --sh-modal-full-pad: 24px;
@@ -741,6 +754,10 @@
   --sh-tab-count-bg: initial;
   --sh-tab-count-text: initial;
   --sh-modal-band-display: initial;
+  --sh-modal-expanded-line: initial;
+  --sh-modal-expanded-radius: initial;
+  --sh-modal-expanded-shadow: initial;
+  --sh-modal-expanded-bg: initial;
   --sh-modal-full-w: initial;
   --sh-modal-full-h: initial;
   --sh-modal-full-pad: initial;

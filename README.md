@@ -413,10 +413,16 @@ still wins over them.
 `openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
 host's modal stack from code that runs outside a render, such as a menu action or a route: `place`
 is a root's context (`useSh()`) or `{ ui: host.ui, pluginId, css: libraryCss }`. Each returns a
-handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack or does not open the
-dialog: an opener that answers `ok: false` or throws counts as none.
+handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack or
+does not open the dialog: an opener that answers `ok: false` or throws counts as none.
 A modal or a confirm drawn in place gives focus back to what had it when it opened, if that is
 still there and the caller does not move focus as it closes.
+
+`size="expanded"` is for an editor: a share of the space, clear of the client's bars, and the same
+box whatever tab is open. The title, the strip, the tabs and the actions stay while the body
+scrolls; where the space is low, only the tabs and the actions do. Its shares and its inset are the
+`--sh-modal-expanded-*` tokens. The host's dialog frame gets the class `sh-modal-frame` for it, and
+one that takes a class lets the modal be wider than the frame's own dialogs.
 
 ## Using the components without bundling React
 

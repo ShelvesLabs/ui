@@ -192,6 +192,9 @@ describe("Theming", () => {
     const preludes = Array.from(base.matchAll(/([^{}]+)\{/g), (m) => m[1].trim()).filter(
       (p) => !p.startsWith("@"),
     );
+    // The host's dialog frame is around the root it holds; the rule asks for that root inside.
+    const frame = ".sh-modal-frame:has([data-sh-plugin] > .sh-modal)";
+    expect(preludes.splice(preludes.indexOf(frame), 1)).toEqual([frame]);
     expect(preludes.length).toBeGreaterThan(50);
     for (const prelude of preludes) {
       for (const selector of prelude.split(/,(?![^(]*\))/)) {
@@ -1560,7 +1563,10 @@ describe("Theming: the client's measures", () => {
     const scrolling = Array.from(base.matchAll(/([^{}]+)\{([^{}]*)\}/g))
       .filter(([, , body]) => /overflow(-[xy])?:\s*(auto|scroll)\b/.test(body))
       .filter(([, , body]) => /border-radius:\s*(?!0[;\s])/.test(body));
-    expect(scrolling.map(([, selector]) => selector.trim())).toEqual([]);
+    // Square in the client's look, and in the library's own it scrolls only in a low place.
+    expect(scrolling.map(([, selector]) => selector.trim())).toEqual([
+      ':where([data-sh-plugin]) .sh-modal[data-sh-size="expanded"]',
+    ]);
   });
 });
 

@@ -5,6 +5,7 @@ import {
   ShComboDialog,
   ShConfirm,
   ShModal,
+  ShPillTabs,
   ShProgress,
   ShRow,
   ShSearchField,
@@ -121,6 +122,32 @@ const sizeModal = (size: "narrow" | "regular" | "wide") => (
   </ShModal>
 );
 
+const editor = () => (
+  <ShModal
+    title="Edit shelf: Ready to go"
+    size="expanded"
+    strip={<ShSearchField label="Title" value="Ready to go" onChange={noop} />}
+    tabs={
+      <ShPillTabs
+        ariaLabel="Parts"
+        active="source"
+        onChange={noop}
+        tabs={[
+          { id: "source", label: "Source" },
+          { id: "visual", label: "Visual" },
+          { id: "display", label: "Display" },
+        ]}
+      />
+    }
+    actions={pair("Save")}
+    onCancel={noop}
+  >
+    <ShRow label="Source" description="Where the shelf takes its games from" onActivate={noop} />
+    <ShRow label="Library section" description="Installed" onActivate={noop} />
+    <ShRow label="Game limit" description="40" onActivate={noop} />
+  </ShModal>
+);
+
 const comboDialog = () => (
   <ShComboDialog
     title="Press the new combination"
@@ -155,6 +182,10 @@ export const dialogs: GalleryFamily = {
             { label: "Wide, with a list", render: addRule },
             { label: "Narrow", render: () => sizeModal("narrow") },
           ],
+        },
+        {
+          surface: "screen",
+          states: [{ label: "Expanded, for an editor", render: editor }],
         },
       ],
       examples: [

@@ -35,6 +35,7 @@ describe("The ground and the titles' color", () => {
     expect(painted.map((rule) => rule.selector).sort()).toEqual([
       ".sh-confirm",
       ".sh-modal",
+      '.sh-modal[data-sh-size="expanded"]',
       ".sh-page",
       ".sh-page__main",
       ".sh-sidecar",

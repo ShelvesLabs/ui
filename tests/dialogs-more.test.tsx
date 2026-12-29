@@ -44,12 +44,13 @@ describe("Modal", () => {
           <ShModal title="B" size="narrow" />
           <ShModal title="C" size="wide" />
           <ShModal title="D" size="full" />
+          <ShModal title="E" size="expanded" />
         </>,
       ),
     );
     expect(
       Array.from(container.querySelectorAll(".sh-modal"), (m) => m.getAttribute("data-sh-size")),
-    ).toEqual([null, "narrow", "wide", "full"]);
+    ).toEqual([null, "narrow", "wide", "full", "expanded"]);
     const base = readCss("base.css");
     expect(base).toMatch(/\.sh-modal \{[^}]*width: var\(--sh-modal-regular\); max-width: 100%;/);
     for (const size of ["narrow", "wide"]) {
@@ -59,6 +60,45 @@ describe("Modal", () => {
         ),
       );
     }
+  });
+
+  it("takes a share of its place when expanded, clear of the bars, in every place", () => {
+    const base = readCss("base.css");
+    const expanded = /\.sh-modal\[data-sh-size="expanded"\] \{([^}]*)\}/.exec(base)?.[1] ?? "";
+    expect(expanded).toMatch(
+      /width: min\(var\(--sh-modal-expanded-w\), var\(--sh-modal-expanded-ratio\) \* var\(--sh-modal-expanded-h\), var\(--sh-modal-expanded-max\)\);/,
+    );
+    expect(expanded).toMatch(
+      /height: min\(var\(--sh-modal-expanded-h\), 100cqh - var\(--sh-modal-bars, calc\(var\(--sh-bar-top\) \+ var\(--sh-bar-bottom\)\)\) - 2 \* var\(--sh-modal-expanded-end\)\);/,
+    );
+    expect(base).toMatch(/\{[^@]*\.sh-modal \{ --sh-modal-bars: 0px; \}/);
+    const tokens = readCss("tokens.css");
+    for (const [name, size] of [
+      ["w", "87.5cqw"],
+      ["h", "84cqh"],
+      ["ratio", "1.9"],
+      ["max", "80em"],
+      ["end", "0.625em"],
+      ["pad", "1em"],
+    ])
+      expect(tokens).toContain(`--sh-modal-expanded-${name}: ${size};`);
+  });
+
+  it("names the host's frame only around an expanded modal, which it lets be as wide", () => {
+    const frames: Array<Record<string, unknown>> = [];
+    const DialogFrame = (props: { children?: ReactNode; className?: string }) => {
+      frames.push(props);
+      return <div className={props.className}>{props.children}</div>;
+    };
+    const ui = { dialogs: { DialogFrame } };
+    const { container } = render(withProvider(<ShModal title="Edit" size="expanded" />, ui));
+    expect(container.querySelector(".sh-modal-frame > .sh-root > .sh-modal")).not.toBeNull();
+    render(withProvider(<ShModal title="Edit" size="wide" />, ui));
+    expect(frames.map((f) => "className" in f)).toEqual([true, false]);
+    const base = readCss("base.css");
+    expect(base).toMatch(
+      /\.sh-modal-frame:has\(\[data-sh-plugin\] > \.sh-modal\) \{ width: fit-content; padding: 0; border: 0;/,
+    );
   });
 
   it("measures its height, and its width when full, by its place and never by the window", () => {
