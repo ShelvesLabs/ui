@@ -34,11 +34,16 @@ import type { ShContextValue, ShDialogContent, ShDialogHandle, ShDialogPlace } f
 export interface ShModalProps {
   /** The dialog's heading. */
   title: ReactNode;
+  /** A control at the end of the heading's line, such as a toggle; the heading wraps beside it. */
+  titleControl?: ReactNode;
   /** A line under the heading. */
   description?: ReactNode;
   /** Free content (search, list of choices, fields); it scrolls while the rest stays, but for a
    *  full modal in the client's look, which scrolls whole. */
   children?: ReactNode;
+  /** Beside the body in an expanded modal at least 40em wide, and under it otherwise: the preview
+   *  of what the body picks. It stays while the body scrolls. */
+  aside?: ReactNode;
   /** Wide buttons side by side at the bottom (ShButton shape="wide", or a ShButtonSet). */
   actions?: ReactNode;
   /** A band under the title that stays while the body scrolls (an editor's preview). */
@@ -100,16 +105,44 @@ export const confirmOnStart = (ui: HostUiPort, onConfirm?: () => void) =>
 const part = (className: string, content: ReactNode) =>
   content ? <div className={className}>{content}</div> : null;
 
+function heading(p: ShModalProps, titleId: string) {
+  const title = (
+    <h2 className="sh-modal__title" id={titleId}>
+      {p.title}
+    </h2>
+  );
+  if (!p.titleControl) return title;
+  return (
+    <div className="sh-modal__head">
+      {title}
+      {p.titleControl}
+    </div>
+  );
+}
+
+// Each side is a group of its own, so left and right go from one to the other.
+function columns(p: ShModalProps) {
+  if (!p.aside) return part("sh-modal__body", p.children);
+  return (
+    <ShFocusable className="sh-modal__columns" flow="horizontal">
+      <ShFocusable className="sh-modal__body" flow="vertical">
+        {p.children}
+      </ShFocusable>
+      <ShFocusable className="sh-modal__aside" flow="vertical">
+        {p.aside}
+      </ShFocusable>
+    </ShFocusable>
+  );
+}
+
 function modalParts(p: ShModalProps, titleId: string) {
   return (
     <>
-      <h2 className="sh-modal__title" id={titleId}>
-        {p.title}
-      </h2>
+      {heading(p, titleId)}
       {part("sh-modal__desc", p.description)}
       {part("sh-modal__strip", p.strip)}
       {part("sh-modal__tabs", p.tabs)}
-      {part("sh-modal__body", p.children)}
+      {columns(p)}
       {p.actions ? (
         <ShFocusable className="sh-modal__actions" flow="horizontal">
           {p.actions}

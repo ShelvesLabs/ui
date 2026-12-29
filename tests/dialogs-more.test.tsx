@@ -242,6 +242,52 @@ describe("Modal", () => {
     ).not.toBeNull();
   });
 
+  it("puts a control at the end of the title's line, and none leaves the line as it was", () => {
+    const sizes = [undefined, "narrow", "full", "expanded"] as const;
+    for (const size of sizes) {
+      const { container } = render(
+        withProvider(
+          <ShModal
+            title="Edit shelf"
+            size={size}
+            titleControl={<ShToggleRow label="On Home" checked onChange={noop} />}
+            strip={<ShButton onActivate={noop}>Name</ShButton>}
+          />,
+        ),
+      );
+      const modal = container.querySelector(".sh-modal") as HTMLElement;
+      const head = modal.querySelector(":scope > .sh-modal__head > .sh-modal__title");
+      expect(modal.getAttribute("aria-labelledby")).toBe(head?.id);
+      const stops = Array.from(modal.querySelectorAll("[tabindex='0'], button"));
+      expect(stops.map((s) => s.textContent)).toEqual(["On Home", "Name"]);
+    }
+    const plain = render(withProvider(<ShModal title="Edit shelf" />)).container;
+    expect(plain.querySelector(".sh-modal")?.firstElementChild?.className).toBe("sh-modal__title");
+  });
+
+  it("holds the body and what stands beside it as two groups of one line", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const { container } = render(
+      withProvider(
+        <ShModal title="New shelf" size="expanded" aside={<p>preview</p>}>
+          <ShButton onActivate={noop}>Filter</ShButton>
+        </ShModal>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const columns = container.querySelector(".sh-modal > .sh-modal__columns") as HTMLElement;
+    expect(Array.from(columns.children, (c) => c.className)).toEqual([
+      "sh-modal__body",
+      "sh-modal__aside",
+    ]);
+    const flowOf = (name: string) => calls.find((c) => c.className === name)?.["flow-children"];
+    expect(flowOf("sh-modal__columns")).toBe("row");
+    expect(flowOf("sh-modal__body")).toBe("column");
+    expect(readCss("base.css")).toMatch(
+      /@container sh-expanded \(width >= 37\.75em\) \{\s*[^{]*\.sh-modal__columns \{ flex-direction: row;/,
+    );
+  });
+
   it("puts the strip after the title and the tabs before the body", () => {
     const { container } = render(
       withProvider(

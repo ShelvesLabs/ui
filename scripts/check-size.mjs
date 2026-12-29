@@ -23,7 +23,7 @@ const ENTRY_LIMITS = {
   people: 5.5 * KB,
   conversations: 9.5 * KB,
   "qr-code": 4 * KB,
-  pickers: 14 * KB,
+  pickers: 14.5 * KB,
   code: 6 * KB,
   slides: 3.5 * KB,
   inputs: 8.5 * KB,

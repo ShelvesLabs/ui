@@ -35,12 +35,12 @@
 }
 /* What stays at the top while the rest scrolls keeps the ground's color and fades out under its
  * edge, so no line shows where the ground below it has turned. */
-:where([data-sh-plugin]) :is(.sh-page__top, .sh-page__strip, .sh-modal-band > .sh-modal > .sh-modal__title)::after {
+:where([data-sh-plugin]) :is(.sh-page__top, .sh-page__strip, .sh-modal-band > .sh-modal > .sh-modal__head, .sh-modal-band > .sh-modal > .sh-modal__title)::after {
   content: ""; position: absolute; top: 100%; left: 0; right: 0; height: 12px; pointer-events: none;
   background: var(--sh-ground-sides, none); mask-image: linear-gradient(#000, transparent);
 }
 :where([data-sh-plugin]) .sh-page__top > .sh-page__strip::after { content: none; }
-:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title::after { position: var(--sh-modal-title-position, absolute); inset-inline: calc(-1 * var(--sh-modal-full-pad, 26px)); }
+:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__head::after, :where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title::after { position: var(--sh-modal-title-position, absolute); inset-inline: calc(-1 * var(--sh-modal-full-pad, 26px)); }
 /* A tab's icon: the root follows the tab's own color and font, selected or not, and keeps the
  * icon's height where the tab stretches what it holds, so a mark sits on the icon's corner. */
 :where([data-sh-plugin][data-sh-surface="strip"]) {
@@ -1371,11 +1371,24 @@
 .sh-modal-frame:has([data-sh-plugin] > .sh-modal) { width: fit-content; padding: 0; border: 0; background: none; box-shadow: none; }
 :where([data-sh-plugin]:where(.sh-modal-frame *)) > .sh-modal[data-sh-size="expanded"] { margin-block: -24px; }
 :where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
+:where([data-sh-plugin]) .sh-modal__head { display: flex; align-items: center; gap: var(--sh-gap-lg); }
+:where([data-sh-plugin]) .sh-modal__head > .sh-modal__title { flex: 1 1 auto; min-width: 0; }
+:where([data-sh-plugin]) .sh-modal__head > :is(.sh-row, .sh-member-row) { flex: 0 0 auto; width: auto; padding: 0; }
+:where([data-sh-plugin]) .sh-modal__head > .sh-row > .sh-row__text { container-type: normal; }
 :where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 :where([data-sh-plugin]) .sh-modal__tabs { display: flex; justify-content: center; }
 :where([data-sh-plugin]) .sh-modal__body {
   display: flex; flex-direction: column; gap: var(--sh-gap-md); flex: 1 1 auto; min-height: 0; overflow-y: auto;
   margin: -4px; padding: 4px;
+}
+/* The body and what stands beside it: one under the other and scrolled together, or in an expanded
+ * modal with the room each a column that scrolls by itself. */
+:where([data-sh-plugin]) .sh-modal__columns { display: flex; flex-direction: column; gap: var(--sh-gap-md); flex: 1 1 auto; min-height: 0; overflow-y: auto; margin: -4px; padding: 4px; }
+:where([data-sh-plugin]) .sh-modal__columns > * { flex: 0 0 auto; min-width: 0; overflow: visible; }
+@container sh-expanded (width >= 37.75em) {
+  :where([data-sh-plugin]) .sh-modal__columns { flex-direction: row; gap: var(--sh-gap-lg); overflow: visible; }
+  :where([data-sh-plugin]) .sh-modal__columns > * { flex: 1 1 0; overflow-y: auto; }
+  :where([data-sh-plugin]) .sh-modal__columns > .sh-modal__body { flex-grow: 1.4; }
 }
 /* What the body holds keeps its height and the body scrolls instead: a row's own minimum height
  * would let it shrink under its text. A part that fills the body and scrolls itself sets its own
@@ -1387,7 +1400,8 @@
 :where([data-sh-plugin]) .sh-modal__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
 /* In a low expanded modal the title and what is over the tabs scroll away with the body. */
 @container sh-expanded (height < 23.35em) {
-  :where([data-sh-plugin]) .sh-modal__body { flex: 0 0 auto; overflow: visible; }
+  :where([data-sh-plugin]) :is(.sh-modal__body, .sh-modal__columns) { flex: 0 0 auto; overflow: visible; }
+  :where([data-sh-plugin]) .sh-modal__columns > .sh-modal__aside { overflow: visible; }
   :where([data-sh-plugin]) .sh-modal__tabs {
     position: sticky; top: calc(-1 * var(--sh-modal-expanded-pad)); z-index: 1; padding-block: var(--sh-modal-expanded-pad) 0.5em; margin-block: -12px -0.5em;
     background: var(--sh-ground, var(--sh-modal-expanded-bg, #0e141b));
@@ -1409,6 +1423,7 @@
 /* The band's title stays at its top while the rest scrolls under it, so focus moving up never
  * leaves it cut; its painted room above takes the band's padding. In the own look, where the body
  * scrolls, it stays in place. */
+:where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__head,
 :where([data-sh-plugin]) .sh-modal-band > .sh-modal > .sh-modal__title {
   position: var(--sh-modal-title-position, sticky); top: -24px; z-index: 1; margin-block-start: -24px; padding-block-start: 24px;
   background: inherit; border-image: var(--sh-ground-sides, none) fill 0 / 0 / 0 var(--sh-modal-full-pad, 26px);

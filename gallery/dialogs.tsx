@@ -1,6 +1,7 @@
 import { ShSteps } from "@shelveslabs/ui";
 import { useId } from "react";
 import {
+  ShBlock,
   ShButton,
   ShComboDialog,
   ShConfirm,
@@ -126,6 +127,7 @@ const editor = () => (
   <ShModal
     title="Edit shelf: Ready to go"
     size="expanded"
+    titleControl={<ShToggleRow label="On Home" checked onChange={noop} />}
     strip={<ShSearchField label="Title" value="Ready to go" onChange={noop} />}
     tabs={
       <ShPillTabs
@@ -145,6 +147,25 @@ const editor = () => (
     <ShRow label="Source" description="Where the shelf takes its games from" onActivate={noop} />
     <ShRow label="Library section" description="Installed" onActivate={noop} />
     <ShRow label="Game limit" description="40" onActivate={noop} />
+  </ShModal>
+);
+
+const starting = () => (
+  <ShModal
+    title="New shelf"
+    size="expanded"
+    aside={
+      <ShBlock>
+        <strong>Library section</strong>
+        <span>One of the 13 sections of your library.</span>
+      </ShBlock>
+    }
+    actions={pair("Create")}
+    onCancel={noop}
+  >
+    <ShRow label="Library section" description="One of the 13 sections" onActivate={noop} />
+    <ShRow label="Filter" description="Your whole library, narrowed by rules" onActivate={noop} />
+    <ShRow label="Empty shelf" description="Add games one by one" onActivate={noop} />
   </ShModal>
 );
 
@@ -185,7 +206,10 @@ export const dialogs: GalleryFamily = {
         },
         {
           surface: "screen",
-          states: [{ label: "Expanded, for an editor", render: editor }],
+          states: [
+            { label: "Expanded, for an editor", render: editor },
+            { label: "Expanded, with a preview beside the body", render: starting },
+          ],
         },
       ],
       examples: [
