@@ -68,6 +68,10 @@ describe("Reading symbols", () => {
     ["a class", svg(symbol("<path d='M0 0' class='client'/>"))],
     ["an address in a link", svg(symbol("<use href='https://example.org/a.svg#a'/>"))],
     ["a file in a link", svg(symbol("<use xlink:href='a.svg#a'/>"))],
+    [
+      "a file in a link by another prefix",
+      svg(symbol("<use xmlns:k='http://www.w3.org/1999/xlink' k:href='a.svg#a'/>")),
+    ],
     ["an address in a fill", svg(symbol("<path d='M0 0' fill='url(//example.org/a)'/>"))],
     ["a file in a fill", svg(symbol("<path d='M0 0' fill='url(a.svg#a)'/>"))],
     ["a quoted address", svg(symbol("<path d='M0 0' fill='url(\"a.svg\")'/>"))],
@@ -304,6 +308,14 @@ describe("Symbols in a document", () => {
     expect(sheet.querySelector("circle")?.getAttribute("fill")).toBe("#fff");
     const ids = Array.from(sheet.querySelectorAll("[id]"), (el) => el.id);
     expect(ids.every((id) => id.startsWith(sheet.id))).toBe(true);
+  });
+
+  it("keep a link of another prefix inside the text", () => {
+    const inside = '<g id="dot"/><use xmlns:k="http://www.w3.org/1999/xlink" k:href="#dot"/>';
+    const from = read(svg(symbol(inside)));
+    render(withProvider(<ShOrnament symbols={from} name="star" corner="top-left" />));
+    const link = sheets()[0].querySelector("use")?.getAttribute("k:href") as string;
+    expect(document.getElementById(link.slice(1))?.localName).toBe("g");
   });
 
   it("change with the text a piece is given", () => {

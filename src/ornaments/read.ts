@@ -18,12 +18,14 @@ export interface ShSymbols {
   readonly source: Element;
 }
 
-export const LINKS = new Set(["href", "xlink:href"]);
+/** Whether an attribute is a link, under whatever prefix the text gives the namespace. */
+export const isLink = (attribute: Attr) => attribute.localName === "href";
 
 // A reference is only to another part of the same text. Quotes, escapes and colons have no use in a
 // shape's attributes and could hide an address.
-function safeValue({ name, value }: Attr): boolean {
-  if (LINKS.has(name)) return value.startsWith("#");
+function safeValue(attribute: Attr): boolean {
+  const { value } = attribute;
+  if (isLink(attribute)) return value.startsWith("#");
   return !/["'\\:]|\/\/|url\((?!#)/i.test(value);
 }
 

@@ -1,4 +1,4 @@
-import { LINKS } from "./read";
+import { isLink } from "./read";
 import type { ShSymbols } from "./read";
 
 const HOLDERS = "data-sh-symbols-holders";
@@ -7,9 +7,10 @@ const HOLDERS = "data-sh-symbols-holders";
 export const symbolId = (symbols: ShSymbols, name: string) => `${symbols.key}-${name}`;
 
 // An id, or a reference to one, under the text's key; a color keeps its `#`.
-function keyed({ name, value }: Attr, key: string): string {
+function keyed(attribute: Attr, key: string): string {
+  const { name, value } = attribute;
   if (name === "id") return `${key}-${value}`;
-  if (LINKS.has(name)) return `#${key}-${value.slice(1)}`;
+  if (isLink(attribute)) return `#${key}-${value.slice(1)}`;
   return value.replace(/url\(#/g, `url(#${key}-`);
 }
 
