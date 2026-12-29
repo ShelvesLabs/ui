@@ -2015,8 +2015,8 @@
 :where([data-sh-plugin]) .sh-column-chart__value { font-size: var(--sh-fs-xs); font-weight: 700; color: var(--sh-text-strong); font-variant-numeric: tabular-nums; opacity: 0; }
 /* A value wider than its column stays on its line and inside the chart: it leans in as its column
  * nears an end. */
-:where([data-sh-plugin]) .sh-column-chart > .sh-column-chart__column { container-type: inline-size; }
-:where([data-sh-plugin]) .sh-column-chart > * > .sh-column-chart__value { white-space: nowrap; transform: translateX(calc(max(0px, 50% - 50cqi) * (1 - 2 * var(--sh-at, 0.5)))); }
+:where([data-sh-plugin]) .sh-column-chart__column { container-type: inline-size; }
+:where([data-sh-plugin]) .sh-column-chart__column > .sh-column-chart__value { white-space: nowrap; transform: translateX(calc(max(0px, 50% - 50cqi) * (1 - 2 * var(--sh-at, 0.5)))); }
 :where([data-sh-plugin]) .sh-column-chart__label { min-height: 1lh; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__value { opacity: 1; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__bar { background: var(--sh-focus); }

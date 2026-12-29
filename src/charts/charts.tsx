@@ -248,10 +248,11 @@ export function ShTrendChart(p: ShTrendChartProps) {
         ) : null}
         <polyline points={line} />
       </svg>
-      {p.points.map((pt) => (
+      {p.points.map((pt, at) => (
         <ShFocusable
           key={pt.id}
           className="sh-column-chart__column"
+          style={placeOf(at, p.points.length)}
           role="listitem"
           aria-label={typeof pt.label === "string" ? `${pt.label}: ${pt.valueText}` : undefined}
           focusable

@@ -90,6 +90,12 @@ describe("Charts", () => {
       );
     expect(at(DAYS)).toEqual(["0", "0.5", "1"]);
     expect(at(DAYS.slice(0, 1))).toEqual(["0.5"]);
+    const points = render(withProvider(<ShTrendChart label="x" points={DAYS} />)).container;
+    expect(
+      Array.from(points.querySelectorAll<HTMLElement>(".sh-column-chart__column"), (c) =>
+        c.style.getPropertyValue("--sh-at"),
+      ),
+    ).toEqual(["0", "0.5", "1"]);
   });
 
   it("names the trend line in the legend only while there is one", () => {
