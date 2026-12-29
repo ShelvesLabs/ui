@@ -39,6 +39,9 @@ export interface ShConfirmProps {
   middle?: { label: string; onActivate: () => void };
   /** Draws the confirm button as a danger action. */
   destructive?: boolean;
+  /** The focus starts on the cancel button, for a confirm that loses something: one more press of
+   *  A or B then keeps it. */
+  cancelFirst?: boolean;
   /** While set, the confirm button shows a loading ring and this text, and neither a button nor
    *  B runs anything. The host's prompt has no such state: a confirm that may turn busy opens
    *  through `useShModal`, as the library's own. */
@@ -55,7 +58,9 @@ export interface ShConfirmProps {
 
 // The host's prompt takes none of these, so a confirm with any of them is the library's own.
 const ownParts = (p: ShConfirmProps) =>
-  p.children != null || Boolean(p.confirmDisabled || p.confirmHint) || p.cancelLabel === undefined;
+  p.children != null ||
+  p.cancelLabel === undefined ||
+  Boolean(p.confirmDisabled || p.confirmHint || p.cancelFirst);
 
 function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
   return {
@@ -110,7 +115,12 @@ export function ShConfirm(p: ShConfirmProps) {
       {p.children != null ? <div className="sh-confirm__extra">{p.children}</div> : null}
       <ShFocusable className="sh-confirm__actions" flow="horizontal">
         {p.cancelLabel !== undefined ? (
-          <ShButton shape="wide" disabled={Boolean(p.busy)} onActivate={finish(p.onCancel)}>
+          <ShButton
+            shape="wide"
+            autoFocus={p.cancelFirst}
+            disabled={Boolean(p.busy)}
+            onActivate={finish(p.onCancel)}
+          >
             {p.cancelLabel}
           </ShButton>
         ) : null}

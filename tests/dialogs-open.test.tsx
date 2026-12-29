@@ -466,6 +466,44 @@ describe("Focus after a dialog drawn in place", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  function Editor() {
+    const [asking, ask] = useState(false);
+    const keep = () => ask(false);
+    const sure = <ShConfirm {...CONFIRM} destructive cancelFirst onCancel={keep} />;
+    return (
+      <>
+        <ShModal title="Edit shelf" onCancel={() => ask(true)} size="expanded">
+          <ShRow label="Name" onActivate={() => undefined} />
+        </ShModal>
+        {asking ? sure : null}
+      </>
+    );
+  }
+
+  it.each([
+    ["B", (cancel: Element) => key(cancel, "Escape")],
+    ["A", (cancel: Element) => click(cancel)],
+  ])("starts a confirm over a modal on its cancel, %s giving focus back", (_name, leave) => {
+    const { container } = render(withProvider(<Editor />));
+    const row = container.querySelector<HTMLElement>(".sh-row");
+    act(() => row?.focus());
+    key(row, "Escape");
+    const cancel = document.activeElement as HTMLElement;
+    expect(cancel.textContent).toBe("Keep");
+    leave(cancel);
+    expect(container.querySelector(".sh-confirm")).toBeNull();
+    expect(document.activeElement).toBe(row);
+  });
+
+  it("draws its own confirm for one that starts on cancel, and not the host's prompt", () => {
+    const ConfirmPrompt = () => <div data-prompt="" />;
+    const ui = { dialogs: { ConfirmPrompt } };
+    const own = render(withProvider(<ShConfirm {...CONFIRM} cancelFirst />, ui)).container;
+    expect(own.querySelector("[data-prompt]")).toBeNull();
+    const lent = render(withProvider(<ShConfirm {...CONFIRM} destructive />, ui)).container;
+    expect(lent.querySelector("[data-prompt]")).not.toBeNull();
+  });
+
   it("gives focus back through the host's focus request", () => {
     const moveTo = vi.fn((el: Element) => {
       (el as HTMLElement).focus();
