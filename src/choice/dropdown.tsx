@@ -1,5 +1,5 @@
-import { createElement, useId, useRef, useState } from "react";
-import type { ComponentType, ReactNode, Ref } from "react";
+import { useContext, useId, useRef, useState } from "react";
+import type { ReactNode, Ref } from "react";
 import {
   ShFocusable,
   closeOnCancel,
@@ -7,12 +7,17 @@ import {
   useCloseOnCancel,
   useFocusOnOpen,
 } from "../focus";
-import { useLent, useSh } from "../provider";
+import { RootElement, showInHostModal, useDialogClose, useLent, useSh } from "../provider";
 import type { ShContextValue } from "../provider";
+import { ShModal } from "../dialogs";
 import { ShIcon } from "../icons";
-import { ValueBox } from "../controls";
+import { cx } from "../kernel";
+import { ShSegmented, ValueBox } from "../controls";
 import type { ShRowProps } from "../controls";
 import { OwnRow, plainRow } from "../controls/row";
+import { anchorOf, openHostMenu } from "./host-menu";
+import { sitsInline } from "./presentation";
+import type { ShChoicePresentation } from "./presentation";
 
 /** One option of a dropdown or an action list; `value` is what {@link ShChoiceProps} reports. */
 export interface ShChoiceOption<T = string> {
@@ -42,32 +47,26 @@ export interface ShChoiceProps<T = string> {
   showTitle?: boolean;
 }
 
-type AnyComponent = ComponentType<Record<string, unknown>>;
-
 // The client's menu item takes its text alone, so the current option's mark is part of it.
 const markCurrent = <T,>(o: ShChoiceOption<T>, value: T) =>
   Object.is(o.value, value) ? `✓\u00a0${o.label}` : o.label;
 
-// The element an activation came from: the client's menu opens there, as its own dropdown's
-// list does.
-export function anchorOf(evt: unknown): unknown {
-  const target = (evt as { currentTarget?: unknown } | undefined)?.currentTarget;
-  return typeof target === "object" && target !== null ? target : undefined;
-}
+// The options as the actions of the host's menu.
+const asActions = <T,>(p: ShChoiceProps<T>) => ({
+  menuTitle: p.menuTitle,
+  actions: p.options.map((o, i) => ({
+    id: String(i),
+    label: markCurrent(o, p.value),
+    disabled: o.disabled,
+    onSelect: () => p.onChange(o.value),
+  })),
+});
 
-// Needs all three menu members; false when one is missing.
-function openHostMenu<T>(ctx: ShContextValue, p: ShChoiceProps<T>, target: unknown): boolean {
-  const { openMenu, ActionMenu, ActionMenuItem } = ctx.ui.choice ?? {};
-  if (!openMenu || !ActionMenu || !ActionMenuItem) return false;
-  const items = p.options.map((o, i) =>
-    createElement(
-      ActionMenuItem as AnyComponent,
-      { key: i, disabled: o.disabled, onSelected: () => p.onChange(o.value) },
-      markCurrent(o, p.value),
-    ),
-  );
-  openMenu(createElement(ActionMenu as AnyComponent, { label: p.menuTitle }, ...items), target);
-  return true;
+// An activation that names no element, as a click on a stop of the library's own, came from the
+// root's stop with the focus.
+function focused(root?: HTMLElement | null) {
+  const held = root?.ownerDocument.activeElement;
+  return held && root.contains(held) ? held : undefined;
 }
 
 /** The current option's label, or the raw value as text when it is not in the list. */
@@ -86,16 +85,18 @@ function triggerBefore(list: HTMLElement | null): Element | null {
 
 /**
  * Picker behavior: `open()` shows the host's context menu at the element the activation came
- * from, else toggles the inline `list`, which
- * takes focus when it opens and gives it back to the element right before it when it closes.
- * `triggerProps` go on the trigger: B on it closes the open list.
+ * from; where the host has no menu, a dialog of the options on its modal stack, which gives focus
+ * back to that element when it goes. With neither it toggles the inline `list`, which takes focus
+ * when it opens and gives it back to the element right before it when it closes. `triggerProps`
+ * go on the trigger: B on it closes the open list.
  */
 export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   const ctx = useSh();
   const { ui } = ctx;
   const [expanded, setExpanded] = useState(false);
   const listRef = useRef<HTMLElement>(null);
-  useFocusOnOpen(expanded, listRef, OPTION);
+  const root = useContext(RootElement);
+  useFocusOnOpen(expanded, listRef, OPTION, '[aria-selected="true"]');
 
   // Focus goes back while the list is still there, so it never sits on a removed option.
   const close = () => {
@@ -104,7 +105,7 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   };
   const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, p, anchorOf(evt))) setExpanded(true);
+    else if (!openElsewhere(ctx, p, anchorOf(evt) ?? focused(root?.current))) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList
@@ -120,6 +121,47 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   ) : null;
   const triggerProps = useCloseOnCancel(expanded, close);
   return { open, expanded, list, triggerProps };
+}
+
+/** Props of {@link ShChoiceDialog}. */
+export interface ShChoiceDialogProps<T = string> extends ShChoiceProps<T> {
+  /** B, Escape or the host closing the dialog, without a pick. */
+  onCancel?: () => void;
+  /** Passed by the host's modal stack. */
+  closeModal?: () => void;
+}
+
+/** The options in a dialog under the menu title, the current one marked and focused first. A pick
+ *  reports its value and closes the dialog; B closes it with nothing picked. */
+export function ShChoiceDialog<T>(p: ShChoiceDialogProps<T>) {
+  const { closeModal, onCancel, onChange, ...choice } = p;
+  const close = useDialogClose(closeModal);
+  const listRef = useRef<HTMLElement>(null);
+  useFocusOnOpen(true, listRef, OPTION, '[aria-selected="true"]');
+  const pick = (v: T) => {
+    close?.();
+    onChange(v);
+  };
+  return (
+    <ShModal title={p.menuTitle} size="narrow" onCancel={onCancel} closeModal={closeModal}>
+      <ShChoiceList {...choice} showTitle={false} onChange={pick} listRef={listRef} />
+    </ShModal>
+  );
+}
+
+// The host's menu, or else a dialog on its modal stack, at the element the choice opened from.
+const openElsewhere = <T,>(ctx: ShContextValue, p: ShChoiceProps<T>, from: unknown) =>
+  openHostMenu(ctx, asActions(p), from) || openChoiceDialog(ctx, p, from);
+
+// The dialog's pick and B give focus back to the element the choice was opened from.
+function openChoiceDialog<T>(ctx: ShContextValue, p: ShChoiceProps<T>, from: unknown) {
+  const back = () => focusElement(ctx.ui, from as Element | undefined);
+  const onChange = (v: T) => {
+    back();
+    p.onChange(v);
+  };
+  const dialog = <ShChoiceDialog {...p} onChange={onChange} onCancel={back} />;
+  return showInHostModal(ctx, dialog, Boolean(ctx.ui.dialogs?.DialogFrame)) !== null;
 }
 
 /** Inline list of options (fallback for hosts without a context menu). */
@@ -191,11 +233,17 @@ function ChoiceOption<T>(p: {
 
 /** Props of {@link ShDropdownRow}: the choice and a row's props. */
 export type ShDropdownRowProps<T = string> = ShChoiceProps<T> &
-  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action">;
+  Omit<ShRowProps, "control" | "onActivate" | "role" | "ariaChecked" | "children" | "action"> & {
+    /** Where the options are offered; one option, or more than four, always stay in the menu.
+     *  @default "menu" */
+    presentation?: ShChoicePresentation;
+  };
+
+type ChoiceRowProps<T> = Omit<ShDropdownRowProps<T>, "presentation">;
 
 // The client's picker hands back the option it was given; anything that names no place in the list
 // is no choice.
-function pickAt<T>(p: ShDropdownRowProps<T>, data: unknown) {
+function pickAt<T>(p: ChoiceRowProps<T>, data: unknown) {
   const option = typeof data === "number" ? p.options[data] : undefined;
   if (option) p.onChange(option.value);
 }
@@ -203,7 +251,7 @@ function pickAt<T>(p: ShDropdownRowProps<T>, data: unknown) {
 // The client's picker row names an option by its `data`, a text or a number, so each option goes
 // by its place in the list. It takes no description, and draws every option it is given as one to
 // pick, so a row with either, or with a value outside its options, stays the library's.
-function pickerProps<T>(p: ShDropdownRowProps<T>) {
+function pickerProps<T>(p: ChoiceRowProps<T>) {
   const at = p.options.findIndex((o) => Object.is(o.value, p.value));
   const plain =
     at >= 0 &&
@@ -221,12 +269,46 @@ function pickerProps<T>(p: ShDropdownRowProps<T>) {
 }
 
 /** Row with the value in a box with an arrow that opens the host menu (or an inline list). The
- *  client's picker row when the host lends it. */
+ *  client's picker row when the host lends it. A short choice can sit on the row instead, by
+ *  `presentation`. */
 export function ShDropdownRow<T>(p: ShDropdownRowProps<T>) {
+  const { presentation, ...row } = p;
+  const labels = p.options.map((o) => o.label);
+  return sitsInline(labels, presentation) ? <InlineChoiceRow {...row} /> : <MenuRow {...row} />;
+}
+
+/** Row with the options as buttons at its end, or under a label that would get too little room. */
+export function InlineChoiceRow<T>(p: ChoiceRowProps<T>) {
+  const { options, value, onChange, menuTitle, showTitle: _, autoFocus, ...row } = p;
+  return (
+    <OwnRow
+      {...row}
+      className={cx("sh-choice-row", row.className)}
+      focusWithin
+      control={
+        <ShSegmented
+          // The options go by their place, as a value may be anything.
+          options={options.map((o, at) => ({
+            value: String(at),
+            label: o.label,
+            disabled: o.disabled,
+          }))}
+          value={String(options.findIndex((o) => Object.is(o.value, value)))}
+          onChange={(at) => onChange(options[Number(at)].value)}
+          ariaLabel={menuTitle}
+          disabled={p.disabled}
+          autoFocus={autoFocus}
+        />
+      }
+    />
+  );
+}
+
+function MenuRow<T>(p: ChoiceRowProps<T>) {
   return useLent("row", "choice.PickerRow", pickerProps(p), <OwnDropdownRow {...p} />, p.indent);
 }
 
-function OwnDropdownRow<T>(p: ShDropdownRowProps<T>) {
+function OwnDropdownRow<T>(p: ChoiceRowProps<T>) {
   const { options, value, onChange, menuTitle, showTitle, ...row } = p;
   const choice = useShChoice({ options, value, onChange, menuTitle, showTitle });
   return (

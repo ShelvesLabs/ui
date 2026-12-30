@@ -1,13 +1,12 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FocusEvent, ReactNode } from "react";
 import { focusElement } from "../focus";
 import type { ShDirection } from "../focus";
 import { cx } from "../kernel";
 import { ShSidecarColumn } from "../navigation/sidecar-column";
 import type { ShColumnSpace, ShSidecarColumnProps } from "../navigation/sidecar-column";
-import { firstStop } from "../navigation/stops";
 import { useSh } from "../provider";
-import { LayerContext } from "./place";
+import { LayerContext, firstCard } from "./place";
 
 /**
  * The way into a {@link ShCardLayer}, shared between the code that sends the focus in, as from a
@@ -61,16 +60,16 @@ export interface ShCardLayerProps {
    * `onBack` carry the focus. Without it the layer draws in place.
    */
   portal?: ShSidecarColumnProps["portal"];
-  /** What the layer shows, usually a ShCardArrangement. */
+  /** Darkens the layer's space behind the cards, as the client darkens a game behind its own
+   *  panels. */
+  dim?: boolean;
+  /** What the layer shows, usually a ShCardArrangement, and a ShLayerFlyout after a panel. */
   children?: ReactNode;
   /** Added to the layer's root. */
   className?: string;
 }
 
 const NO_EXIT: ReadonlyArray<ShDirection> = [];
-
-const firstCard = (root: HTMLElement | null) =>
-  root?.querySelector<HTMLElement>(".sh-layer-card.sh-focusable") ?? firstStop(root);
 
 interface CardsProps {
   entry?: ShLayerEntry;
@@ -116,6 +115,7 @@ function Cards(p: CardsProps) {
 export function ShCardLayer(p: ShCardLayerProps) {
   const { ui } = useSh();
   const from = useRef<Element | null>(null);
+  const [opened, open] = useState<string | null>(null);
   const leave = () => {
     if (p.onBack) p.onBack();
     else focusElement(ui, from.current);
@@ -129,9 +129,11 @@ export function ShCardLayer(p: ShCardLayerProps) {
       focusIn={false}
       passPointer
       portal={p.portal}
-      className={cx("sh-card-layer", p.className)}
+      className={cx("sh-card-layer", p.dim && "sh-card-layer--dim", p.className)}
     >
-      <LayerContext.Provider value={{ back: p.back ?? NO_EXIT, leave }}>
+      <LayerContext.Provider
+        value={{ space: p.space, back: p.back ?? NO_EXIT, leave, opened, open }}
+      >
         <Cards
           entry={p.entry}
           cameFrom={(before) => {

@@ -9,24 +9,24 @@ grants no privilege.
 The library has no texts of its own: every label comes from the plugin, which keeps its own i18n.
 It schedules nothing outside a gesture in progress (a row held or grabbed for reordering), and
 undoes that work when the gesture ends; it never imports `react-dom` and never mounts React
-roots. State is never shown by color alone, focus shows even when Steam adds no `.gpfocus`, and
-pointer mode enlarges targets to 44 px.
+roots. State is never shown by color alone, and pointer mode enlarges targets to 44 px. Inside Steam
+a stop shows the focus only while it has the gamepad focus, as the client's own do; drawn without
+the host's focus target, it shows the keyboard's.
 
 ## Install
 
 ```sh
-pnpm add @shelveslabs/ui@next   # or: npm install @shelveslabs/ui@next
+pnpm add @shelveslabs/ui   # or: npm install @shelveslabs/ui
 ```
 
-This is a pre-release, so it installs from the `next` tag. React 18 or newer is an optional peer
-dependency, provided by the host.
+React 18 or newer is an optional peer dependency, provided by the host.
 
 | Entry | What it is |
 |---|---|
 | `@shelveslabs/ui/tokens.css`, `@shelveslabs/ui/base.css` | `--sh-*` tokens and `sh-*` classes scoped under `[data-sh-plugin]`; they work without JavaScript |
 | `@shelveslabs/ui` | `ShProvider` and the React components: rows, buttons, fields, dropdowns, menus, dialogs, tabs, the side column and its list and detail, pages, tiles, shelves, media cards, feedback with toasts, the notification centre and notice rows, button marks, keys and art |
 | `@shelveslabs/ui/pickers` | What one row cannot choose: a color picker, a date picker, each with its row, a range row, a tag picker and a rating, and the help tip of a setting |
-| `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop |
+| `@shelveslabs/ui/charts` | A metric, a column chart, a bar list and a meter, each value a focus stop that may open what it stands for |
 | `@shelveslabs/ui/items` | An item page's status bar, progress rows, feed items, prices and date marks |
 | `@shelveslabs/ui/game` | An achievement bar, in the client's look or the library's, a mark of how many play now, from the plugin's own data, and the client's new badge |
 | `@shelveslabs/ui/people` | Avatars, person rows, lists and headers, from the plugin's own data |
@@ -40,9 +40,11 @@ dependency, provided by the host.
 | `@shelveslabs/ui/disclosure` | A tree whose branches open with right and close with left, and a text cut to a few lines with a button for the rest |
 | `@shelveslabs/ui/overlays` | A side navigation and a search drawn as a layer over a screen, which move the focus themselves where the client's navigation does not reach |
 | `@shelveslabs/ui/scrolling-text` | A line cut with an ellipsis that shows the rest while its row or card has the focus |
-| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list or a grid with a leading card, and the way in and back for the focus |
+| `@shelveslabs/ui/card-layer` | Cards in a layer beside the Quick Access panel, in the space the plugin gives: a stack, a list, a grid or a full-height panel with a leading card, the flyout a card opens beside the panel, and the way in and back for the focus |
+| `@shelveslabs/ui/ornaments` | Symbols of an SVG text the plugin has read, drawn on a card's corner, along a title and behind a screen's content |
 | `@shelveslabs/ui/file-picker` | A file picker drawn from the folders the plugin reads: places, the folder's entries, a name to save under, and the reading state it is given |
 | `@shelveslabs/ui/client` | Typed wrappers with the client's own props only (toggle row, slider row, button, text field, group, rich text), each drawing the client's component a host lends and the library's look without it, plus the release notes view, the notes box and their notes reader |
+| `@shelveslabs/ui/host-ui` | A port made from several sources of client members, for a plugin that runs without a host; it brings no React |
 | `@shelveslabs/ui/host-react`, `@shelveslabs/ui/host-react/jsx-runtime` | Stand-ins for `react` and its JSX runtime in a plugin's bundle, which hand every call to the host's React |
 | `@shelveslabs/ui/vanilla` | `h()` and `shKit()`: the components' markup without JSX |
 | `@shelveslabs/ui/css-text` | The stylesheets as strings, for code that cannot import `.css` |
@@ -66,6 +68,10 @@ export function Panel({ host, manifest, settings, set }) {
   );
 }
 ```
+
+A section drawn inside one of the client's own tabs, not in a panel of the plugin's, takes
+`<ShSection title="Playing now" variant="tab" meta="3 of 12">`: a small title with a quiet text
+beside it. Give its `ShProvider` `style={{ lineHeight: "inherit" }}` for the tab's line height.
 
 With the host's `FocusTarget` in `host.ui.focus`, every row, button, chip, tab and card joins Steam's
 gamepad navigation; without it, they fall back to plain elements reached by Tab. A component of
@@ -104,6 +110,12 @@ A caller that draws the settings itself uses `useShShownSections(declaration, po
 sections with their visible fields, or `useShHiddenSettings(declaration, port)` for the ids of the
 fields to leave out; both redraw when a stored value changes.
 
+A plugin can hold a field disabled for a while through the host's `settings.setFieldState`. Pass
+the fields it holds as `disabledFields`, each id with the line that says why
+(`disabledFields={{ unit: "No temperature here" }}`), or `disabledReason` to one
+`ShDeclaredSetting`: the field keeps its value, takes no change from the user and shows the reason
+beside it.
+
 ## Looks and corners
 
 `look="own"` on `ShProvider`, or `data-sh-look="own"` on any element, draws the pieces as the
@@ -136,6 +148,30 @@ The client's top bar and footer take `--sh-bar-top` and `--sh-bar-bottom` (40 an
 leave that room, and dialogs and full lists stay between the two bars. A host that knows a theme
 hides the bars sets both to `0px`, and the dialogs then use the whole window.
 
+## A ground and titles of its own
+
+A plugin can dress its screens for an event with a few tokens on its root, and take them off with
+them. `--sh-ground` is the color at the top of a panel, a column, a page and a dialog, which turns
+into their usual background further down. `--sh-ground-mid` and `--sh-ground-end` make it three
+colors from left to right, and `--sh-ground-glow`, with `--sh-ground-glow-top` above it, a light at
+the foot. `--sh-title-color` is the color of every title, `--sh-ground-text` that of the small text
+written straight on the ground, and `--sh-tag-fill` with `--sh-tag-fill-text` those of a tag drawn
+with `filled`. Focus, buttons, switches, tabs, progress and rows never read them.
+
+A dialog on the host's modal stack has a root of its own, so set the tokens in the stylesheet that
+every root of the plugin holds:
+
+```tsx
+const css = `${libraryCss}
+[data-sh-plugin="my-plugin"] { --sh-ground: #2c5f88; --sh-title-color: #f4f8fc; }`;
+
+<ShProvider pluginId="my-plugin" ui={host.ui} surface="qam" css={css}>…</ShProvider>
+```
+
+An area the plugin draws in a root with no surface takes the ground with the class `sh-ground`, on
+the root or on an element in it; `--sh-ground-foot` there is the color it turns into. A section
+drawn with the client's own group keeps the client's title: `own` draws the library's.
+
 ## Text that does not fit
 
 A name in a list stays on one line, cut with an ellipsis. Put it in `ShScrollingText`, from
@@ -153,6 +189,18 @@ import { ShScrollingText } from "@shelveslabs/ui/scrolling-text";
 ```
 
 A media card names itself from a plain-text title, so with this one it takes `label`.
+
+## Fields that left and right change
+
+`ShNumberField`, `ShTimeField` and `ShDurationField` change their value with left and right only
+while they are edited. A starts the editing, which the box shows with a ring and an arrow at each
+side, and A or B ends it, as does the focus leaving the box. Until then left and right move to the
+next piece, so fields side by side are reached as any other row. X, a click or a tap in the box
+lets the user type the value, and `typeLabel` names X in the footer.
+
+```tsx
+<ShTimeField id="start" label="Start" value={minutes} onChange={setMinutes} typeLabel="Type" />
+```
 
 ## Sections that stay as the user left them
 
@@ -196,7 +244,9 @@ such as rows made for a Quick Access section, a row's inset from the edges.
 
 A plugin that fills an element of its own gives `elementSpace(element)`: the element's size,
 followed as it changes. The element holds the column's fixed box, as one with `contain: layout`
-does.
+does. One with no height of its own takes the height of what it shows, as a stack of cards has; a
+list, a grid or a panel of cards needs a height. Padding above or below, or a least height, counts
+as a height of its own.
 
 The card layer of `@shelveslabs/ui/card-layer` is such a column for cards that only show until
 the focus is sent to them. Their widths follow the interface's text size and never pass the space.
@@ -210,6 +260,44 @@ const space = elementSpace(root);
   <ShCardArrangement layout="stack">{list}</ShCardArrangement>
 </ShCardLayer>
 ```
+
+The `panel` layout is a column over the space's whole height, against the Quick Access panel: 62 %
+of the space, from 19em to 32.5em, or all of a narrower one, and a little less where that lets a
+flyout fit beside it. Its cards scroll when they do not fit,
+under an optional `header`. A `ShLayerFlyout` after it is a narrow column that a card opens beside
+the panel, or over it where less than 12em is left: `card` names the card by its `cardId`, and B or
+the direction of the panel asks to close it.
+
+The panel and its flyout work as layers. The direction away from the Quick Access panel on a card
+opens its flyout as A does. While the flyout is open the panel folds to its cards' media, and the
+flyout moves along with it, in `--sh-layer-fold-motion`; closing the flyout opens the panel again.
+`dim` on the layer darkens its space behind the cards, by `--sh-layer-dim`.
+
+## Ornaments
+
+`@shelveslabs/ui/ornaments` draws the plugin's own symbols over its screens. `readShSymbols` takes
+an SVG text the plugin has read, a root that holds only `symbol` elements, and answers `null` when
+it holds anything else (a script, a style, an image, an address): the pieces then draw nothing, and
+the plugin can log it. Each document holds the symbols once, while a piece in it draws them.
+
+```tsx
+import { ShOrnament, ShOrnamentLine, readShSymbols } from "@shelveslabs/ui/ornaments";
+
+const symbols = readShSymbols(svgText);
+
+<div style={{ position: "relative" }}>
+  <ShMediaCard title="Tidewater" onActivate={open} />
+  <ShOrnament symbols={symbols} name="ribbon" corner="top-right" />
+</div>
+<ShQamHeader title={<ShOrnamentLine symbols={symbols} names={["lamp"]} repeat={3}>Weather</ShOrnamentLine>} />
+```
+
+`ShOrnament` is centered on the corner it is given, over what the box shows and under anything with
+a `z-index` above 1; the plugin picks a free corner. `ShOrnamentLine` takes the room a title leaves
+and draws each symbol whole or not at all. `--sh-ornament-size` is the height on a corner.
+`ShScatter` draws up to 60 small symbols behind the content of a positioned box with
+`isolation: isolate`, in places the plugin gives or in fixed ones, always still. None of them takes
+the focus or the pointer, or moves what is around it.
 
 ## Over a whole screen
 
@@ -287,6 +375,30 @@ clientUi.read();
 The map fills as reads find members. With an empty map, or one missing members, each piece draws
 its own form, so the panel works either way.
 
+When the client's components come from more than one place, `composeHostUi` makes one port of them.
+The sources go in order, and each member is the one of the first source that has it:
+
+```tsx
+import { composeHostUi } from "@shelveslabs/ui/host-ui";
+
+const { port, stop } = composeHostUi([client, spare], {
+  members: ["focus.FocusTarget", "controls.ToggleRow", "controls.ActionButton"],
+  onFailure: (path, detail) => log.warn(`${path}: ${detail}`),
+});
+
+<ShProvider pluginId="my-plugin" ui={port}>…</ShProvider>
+```
+
+A source has `current()`, the port it holds now, and `subscribe(listener)` when that can change. A
+member is read when a piece first asks for it, and the answer stands until a source tells of a
+change. A member that throws while it is drawn is put aside in every source. A source answers the
+same component for as long as the piece is the same; one wrapped anew at each call is
+mounted again and loses what it held. A composed port can be a source of another one.
+
+`stop()` ends what the port follows, for when the plugin is taken down. `clientLook` goes on the
+port as it is; `holdClientLook(look)`, from the same entry, gives a look source whose subscriptions
+all end with its own `stop()`, those of a root left on screen too.
+
 ## The client's own pieces first
 
 A toggle row, a slider row, a plain text button, a row that only shows a value, the box of a text
@@ -296,8 +408,11 @@ field, a dropdown row and a panel's section draw the client's component the host
 A piece asks for its own form when it is given something the client's component cannot draw (an
 icon, a footer hint, buttons after the row, a value's text on a slider, a colored button, a page
 section), and takes it whenever the host lacks the member, holds it at another revision or the
-member throws, which the host hears of through `host.ui.reportFailure`. A toggle row's children,
-the nesting level and a button set work the same around the client's component.
+member throws, which the host hears of through `host.ui.reportFailure`. In the client's group the
+rows reach over the group's inset as the client's own fields do, so their text lines up with the
+fields' and the group's title, in a collapsible section or outside one. A client field put straight
+in a section, the client's group or the library's own, takes the rows' inset. A toggle row's
+children, the nesting level and a button set work the same around the client's component.
 
 `own` asks for the library's piece in one place, and `look="own"` on a root for all of it:
 
@@ -306,24 +421,37 @@ the nesting level and a button set work the same around the client's component.
 ```
 
 A member the host adds after the panel is drawn is used at the piece's next draw, or right away
-when the port has `subscribe(listener)` and the host calls the listener after each change; the
-focus stays where it was.
+when the port has `subscribe(listener)` and the host calls the listener after each change. A piece
+that has the focus, an open list or a press in progress keeps its form until that ends, and a
+section or a row that holds the plugin's own content keeps it until it is mounted again.
 
 The host can also give the client's look once, as `clientLook` on the port (`read()` and
 `subscribe(listener)`). Each root then sets the tokens it fills on its own element, the text, font,
 corner, buttons, switches, slider fill, new badge and focused rows among them, and follows each
 change, so the library's own pieces take the client's theme too. A theme's highlight reaches only
 the switch, the slider and the new badge, as in the client; every other piece keeps the client's
-own accent. The root's `style` still wins over them.
+own accent. The new badge's corner is its own, `newBadge.radius` in the look and
+`--sh-new-badge-corner` as a token: `newBadge` with no radius is a square badge, and a look without
+`newBadge` keeps the last corner read, or the root's `--sh-corner` when none was. The root's `style`
+still wins over them.
 
 ## Dialogs from anywhere
 
 `openShModal(place, (close) => <ShModal … />)` and `openShConfirm(place, props)` open a dialog on the
 host's modal stack from code that runs outside a render, such as a menu action or a route: `place`
 is a root's context (`useSh()`) or `{ ui: host.ui, pluginId, css: libraryCss }`. Each returns a
-handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack.
+handle whose `close()` takes the dialog off the stack, or `null` when the host has no modal stack or
+does not open the dialog: an opener that answers `ok: false` or throws counts as none.
 A modal or a confirm drawn in place gives focus back to what had it when it opened, if that is
 still there and the caller does not move focus as it closes.
+
+`size="expanded"` is for an editor: a share of the space, clear of the client's bars, and the same
+box whatever tab is open. The title, the strip, the tabs and the actions stay while the body
+scrolls; where the space is low, only the tabs and the actions do. `titleControl` goes at the end of
+the title's line, and `aside` beside the body, such as the preview of what it picks. Its shares and
+its inset are the `--sh-modal-expanded-*` tokens. The host's dialog frame gets the class
+`sh-modal-frame` for it, and one that takes a class lets the modal be wider than the frame's own
+dialogs.
 
 ## Using the components without bundling React
 
@@ -374,6 +502,20 @@ export function mount(client, place) {
   root.render(<Panel />);
   return null;
 }
+```
+
+`createHostPlace` does both for a section in an element that comes and goes, such as one inside a
+tab of the client's. It answers `drawn`, or `waiting` with the reason: no ReactDOM bound, its
+`Carrier` not mounted where the ReactDOM makes no roots, or no element in the document yet:
+
+```tsx
+const place = createHostPlace({
+  children: <ShProvider pluginId="weather" ui={port} css={libraryCss}><Forecast /></ShProvider>,
+  element: () => tab.element(),
+  onAnswer: (answer) => log.info(answer.state, answer.reason),
+});
+place.look(); // the element may have changed
+place.close(); // the plugin stops
 ```
 
 ## Theming

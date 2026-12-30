@@ -93,6 +93,7 @@ describe("Card layer entry", () => {
       "ShCardArrangement",
       "ShCardLayer",
       "ShLayerCard",
+      "ShLayerFlyout",
       "createShLayerEntry",
     ]);
     for (const name of Object.keys(entry)) expect(name in main).toBe(false);
@@ -338,6 +339,8 @@ describe("Card layer styles", () => {
     }
     expect(tokens).toMatch(/--sh-layer-gap: 16px;/);
     expect(base).toMatch(/\.sh-card-arrangement \{[^}]*container-type: size;/);
+    // The stack takes its cards' height where the layer has none to give.
+    expect(base).toMatch(/\[data-sh-arrange="stack"\] \{[^}]*container-type: inline-size;/);
     expect(base).toMatch(/--sh-layer-block: min\(var\(--sh-layer-block-max\), calc\(\(100cqi/);
     expect(base).toMatch(/calc\(\(100cqb - [^;]*\/ var\(--sh-layer-tall\)\)\)/);
   });

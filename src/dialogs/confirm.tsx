@@ -6,7 +6,7 @@ import {
   DialogRoot,
   openInHostModal,
   showInHostModal,
-  useDialogClose,
+  useDialogEnd,
   useMember,
   useSh,
 } from "../provider";
@@ -38,6 +38,9 @@ export interface ShConfirmProps {
   middle?: { label: string; onActivate: () => void };
   /** Draws the confirm button as a danger action. */
   destructive?: boolean;
+  /** The focus starts on the cancel button, for a confirm that loses something: one more press of
+   *  A or B then keeps it. */
+  cancelFirst?: boolean;
   /** While set, the confirm button shows a loading ring and this text, and neither a button nor
    *  B runs anything. The host's prompt has no such state: a confirm that may turn busy opens
    *  through `useShModal`, as the library's own. */
@@ -54,20 +57,25 @@ export interface ShConfirmProps {
 
 // The host's prompt takes none of these, so a confirm with any of them is the library's own.
 const ownParts = (p: ShConfirmProps) =>
-  p.children != null || Boolean(p.confirmDisabled || p.confirmHint) || p.cancelLabel === undefined;
+  p.children != null ||
+  p.cancelLabel === undefined ||
+  Boolean(p.confirmDisabled || p.confirmHint || p.cancelFirst);
 
-function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
+function hostConfirmProps(
+  p: ShConfirmProps,
+  { leave, end }: ReturnType<typeof useDialogEnd>,
+): Record<string, unknown> {
   return {
     strTitle: p.title,
     strDescription: p.description,
     strOKButtonText: p.confirmLabel,
     strCancelButtonText: p.cancelLabel,
     strMiddleButtonText: p.middle?.label,
-    onMiddleButton: p.middle?.onActivate,
-    onOK: p.onConfirm,
-    onCancel: p.onCancel,
+    onMiddleButton: end(p.middle?.onActivate),
+    onOK: end(p.onConfirm),
+    onCancel: end(p.onCancel),
     bDestructiveWarning: p.destructive,
-    closeModal: p.closeModal,
+    closeModal: leave,
   };
 }
 
@@ -76,8 +84,8 @@ function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
 export function ShConfirm(p: ShConfirmProps) {
   const ctx = useSh();
   const titleId = useId();
-  const closeModal = useDialogClose(p.closeModal);
-  const returnRef = useFocusReturn(!closeModal);
+  const dialog = useDialogEnd(p.closeModal);
+  const returnRef = useFocusReturn(!dialog.close);
   const own = ownParts(p);
   const HostConfirm = own
     ? undefined
@@ -86,8 +94,8 @@ export function ShConfirm(p: ShConfirmProps) {
 
   const finish = (fn?: () => void) => () => {
     if (p.busy) return;
-    fn?.();
-    closeModal?.();
+    dialog.end(fn)?.();
+    dialog.close?.();
   };
   const confirm = p.confirmDisabled ? () => undefined : finish(p.onConfirm);
   const onPress = confirmOnStart(ctx.ui, p.confirmHint ? confirm : undefined);
@@ -108,7 +116,12 @@ export function ShConfirm(p: ShConfirmProps) {
       {p.children != null ? <div className="sh-confirm__extra">{p.children}</div> : null}
       <ShFocusable className="sh-confirm__actions" flow="horizontal">
         {p.cancelLabel !== undefined ? (
-          <ShButton shape="wide" disabled={Boolean(p.busy)} onActivate={finish(p.onCancel)}>
+          <ShButton
+            shape="wide"
+            autoFocus={p.cancelFirst}
+            disabled={Boolean(p.busy)}
+            onActivate={finish(p.onCancel)}
+          >
             {p.cancelLabel}
           </ShButton>
         ) : null}
@@ -136,7 +149,7 @@ export function ShConfirm(p: ShConfirmProps) {
   return useMember(
     ctx.ui,
     "dialogs.ConfirmPrompt",
-    HostConfirm && createElement(HostConfirm, hostConfirmProps({ ...p, closeModal })),
+    HostConfirm && createElement(HostConfirm, hostConfirmProps(p, dialog)),
     // The prompt opens on the host's modal stack, outside the plugin's root.
     () => (prompted ? <DialogRoot value={ctx}>{layout()}</DialogRoot> : layout()),
   );
@@ -144,7 +157,8 @@ export function ShConfirm(p: ShConfirmProps) {
 
 /**
  * Returns `open(props)`, which shows a `ShConfirm` through the host's `dialogs.open`; it returns false
- * when the host has no modal stack, and the caller renders `<ShConfirm>` in place.
+ * when the host has no modal stack or does not open it, and the caller renders `<ShConfirm>` in
+ * place.
  */
 export function useShConfirm(): (props: ShConfirmProps) => boolean {
   const ctx = useSh();
@@ -160,7 +174,8 @@ const promptFits = (ui: ShDialogPlace["ui"], props: ShConfirmProps) =>
 
 /**
  * Shows a `ShConfirm` through the host's `dialogs.open` from anywhere, a root's context or the
- * host's port with the plugin id giving the place. Null when the host has no modal stack.
+ * host's port with the plugin id giving the place. Null when the host has no modal stack or does
+ * not open it.
  */
 export function openShConfirm(place: ShDialogPlace, props: ShConfirmProps): ShDialogHandle | null {
   return showInHostModal(place, createElement(ShConfirm, props), promptFits(place.ui, props));

@@ -21,6 +21,9 @@ export type ShPageShellProps = ShBackProps & {
   fixedTop?: boolean;
   /** Usually a ShNavList: a column at the page's start, as the client's settings have. */
   nav?: ReactNode;
+  /** On a wide screen the body stops at 80 times the text's size, `--sh-page-body-max`, in the
+   *  middle of the page; without it the body takes the page's width. */
+  centered?: boolean;
   /** L1 (-1) / R1 (+1) anywhere on the page; return true when handled. Unhandled, they switch
    *  the page's tabs. */
   onBumper?: (dir: -1 | 1) => boolean;
@@ -54,7 +57,9 @@ export function ShPageShell(p: ShPageShellProps) {
   const content = (
     <>
       {p.fixedTop ? <div className="sh-page__top">{top}</div> : top}
-      <div className="sh-page__body">{p.children}</div>
+      <div className="sh-page__body" data-sh-centered={p.centered}>
+        {p.children}
+      </div>
     </>
   );
   return (
@@ -77,7 +82,8 @@ export function ShPageShell(p: ShPageShellProps) {
   );
 }
 
-/** Two columns when the page body is at least 960 px wide; below, `left` then `right`. */
+/** Two columns when the page body is at least 960 px wide; below, `left` then `right`. The D-pad
+ *  goes through a column top to bottom, and to the other one as it sits, beside or below. */
 export function ShColumns(p: {
   /** The first column, and the top one on a narrow page. */
   left: ReactNode;
@@ -85,9 +91,15 @@ export function ShColumns(p: {
   right?: ReactNode;
 }) {
   return (
-    <div className="sh-columns">
-      <div className="sh-column">{p.left}</div>
-      {p.right ? <div className="sh-column">{p.right}</div> : null}
-    </div>
+    <ShFocusable className="sh-columns" flow="grid">
+      <ShFocusable className="sh-column" flow="vertical">
+        {p.left}
+      </ShFocusable>
+      {p.right ? (
+        <ShFocusable className="sh-column" flow="vertical">
+          {p.right}
+        </ShFocusable>
+      ) : null}
+    </ShFocusable>
   );
 }

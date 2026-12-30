@@ -3,6 +3,7 @@ import {
   ShArtBox,
   ShButtonMark,
   ShIcon,
+  ShIconFrame,
   ShIconTile,
   ShKeyCombo,
   ShMarkedIcon,
@@ -185,6 +186,40 @@ export const media: GalleryFamily = {
           code: `import { ShIcon } from "@shelveslabs/ui";
 
 <ShIcon name="download" />;`,
+        },
+      ],
+    },
+    {
+      name: "ShIconFrame",
+      entry: ".",
+      summary:
+        "The built-in icons' frame for a drawing of the plugin's own: a 24 × 24 box stroked in the text's color, at the same size and hidden from assistive technology.",
+      panels: [
+        {
+          surface: "qam",
+          states: [
+            {
+              label: "A drawing of the plugin's",
+              inset: true,
+              render: () => (
+                <ShIconFrame>
+                  <rect x="3" y="5" width="18" height="14" rx="2" />
+                  <path d="M3 10h18" />
+                </ShIconFrame>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Draw an icon of the plugin's",
+          code: `import { ShIconFrame } from "@shelveslabs/ui";
+
+<ShIconFrame>
+  <rect x="3" y="5" width="18" height="14" rx="2" />
+  <path d="M3 10h18" />
+</ShIconFrame>;`,
         },
       ],
     },

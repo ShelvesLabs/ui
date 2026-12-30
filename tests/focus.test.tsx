@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { act, useEffect } from "react";
 import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 import {
@@ -35,6 +35,22 @@ import type { Recorded } from "./helpers";
 
 type DirectionHandler = (e: ReturnType<typeof press>["event"]) => boolean;
 type ButtonHandler = (e: ReturnType<typeof press>["event"]) => void;
+
+type Codes = Pick<NonNullable<HostUiPort["focus"]>, "buttonCodes" | "unconfirmedCodes">;
+
+// The buttons a stop reads from the presses of 1 to 14, in order, then its D-pad directions.
+function read(codes: Codes) {
+  const { MockFocusable, calls } = createMockFocusable();
+  const seen: string[] = [];
+  const onPress = ({ button }: ShPress) => Boolean(seen.push(button));
+  const onDirection = (dir: string) => Boolean(seen.push(dir));
+  const stop = <ShFocusable focusable onPress={onPress} onDirection={onDirection} />;
+  render(withProvider(stop, { focus: { FocusTarget: MockFocusable, ...codes } }));
+  const { onButtonDown, onGamepadDirection } = calls[0] as Record<string, ButtonHandler>;
+  Array.from({ length: 14 }, (_, i) => onButtonDown(press(i + 1).event));
+  [9, 10, 11, 12].forEach((code) => onGamepadDirection(press(code).event));
+  return seen;
+}
 
 describe("Focus", () => {
   it("renders a native button that activates on click in the fallback", () => {
@@ -149,6 +165,64 @@ describe("Focus", () => {
     const other = press(BUTTON_CODES.BUMPER_LEFT);
     expect(handler(other.event)).toBe(false);
     expect(onDirection).toHaveBeenCalledTimes(2);
+  });
+
+  it("takes B and the D-pad from the unconfirmed codes where the confirmed ones have none", () => {
+    const all = read({ buttonCodes: BUTTON_CODES });
+    expect(all).not.toContain("OTHER");
+    expect(all.slice(-4)).toEqual(["up", "down", "left", "right"]);
+
+    const essential = read({ unconfirmedCodes: BUTTON_CODES });
+    const moves = ["DIR_UP", "DIR_DOWN", "DIR_LEFT", "DIR_RIGHT"];
+    expect(essential.filter((b) => b !== "OTHER")).toEqual(["CANCEL", ...moves, ...all.slice(-4)]);
+    expect(essential[1]).toBe("CANCEL");
+
+    expect(read({})).toEqual(Array(14).fill("OTHER"));
+
+    // With both, a confirmed number stays with its button, and an unconfirmed one that it took goes.
+    const both = read({
+      buttonCodes: { OK: 1, SECONDARY: 2, DIR_UP: 10 },
+      unconfirmedCodes: { ...BUTTON_CODES, DIR_UP: 9 },
+    });
+    expect(both.slice(0, 3)).toEqual(["OK", "SECONDARY", "OTHER"]);
+    expect(both.slice(8, 12)).toEqual(["OTHER", "DIR_UP", "DIR_LEFT", "DIR_RIGHT"]);
+  });
+
+  it("drops an unconfirmed code the host takes back, with the stop still on screen", async () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    let tell = () => undefined as void;
+    const port = {
+      focus: { FocusTarget: MockFocusable, unconfirmedCodes: BUTTON_CODES } as HostUiPort["focus"],
+      subscribe: (listener: () => void) => {
+        tell = listener;
+        return () => undefined;
+      },
+    };
+    const onPress = vi.fn((_: ShPress) => true);
+    const onRelease = vi.fn();
+    const onDirection = vi.fn(() => true);
+    const stop = (
+      <ShFocusable focusable upLabel="Up" {...{ onPress, onRelease, onDirection }}>
+        x
+      </ShFocusable>
+    );
+    render(withProvider(stop, port));
+    const drawn = calls[0] as Record<string, DirectionHandler>;
+    // No footer text goes by a number that is not confirmed.
+    expect(drawn).not.toHaveProperty("actionDescriptionMap");
+    const cancel = press(BUTTON_CODES.CANCEL).event;
+    drawn.onButtonDown(cancel);
+    expect(onPress.mock.lastCall?.[0].button).toBe("CANCEL");
+    expect(drawn.onGamepadDirection(press(BUTTON_CODES.DIR_UP).event)).toBe(true);
+
+    port.focus = { FocusTarget: MockFocusable };
+    await act(async () => tell());
+    drawn.onButtonDown(cancel);
+    expect(onPress.mock.lastCall?.[0].button).toBe("OTHER");
+    drawn.onButtonUp(cancel);
+    expect(onRelease.mock.lastCall?.[0].button).toBe("OTHER");
+    expect(drawn.onGamepadDirection(press(BUTTON_CODES.DIR_UP).event)).toBe(false);
+    expect(onDirection).toHaveBeenCalledTimes(1);
   });
 
   it("holds the asked vertical edges through the client and gives the fallback nothing", () => {

@@ -4,7 +4,9 @@ import type { HostUiPort } from "../host-port";
 import { useSh, useShIndent } from "./context";
 import type { ShContextValue } from "./context";
 import { useKeptFocus } from "./kept-focus";
-import { lendable, memberOf, useMember } from "./member";
+import { HeldPiece, useLateMember } from "./late-member";
+import { lendable, useMember } from "./member";
+import { memberOf } from "./member-of";
 import { PortRevision } from "./port-notices";
 
 // The client's rows, buttons and fields take their side inset from what holds them, so a lent one
@@ -76,8 +78,8 @@ function useSized(ctx: ShContextValue, path: string, props: object | undefined) 
 // Draws the client's member at `path` in its frame with `props`, its revision's, or `own` when
 // there are none: the caller asked for something only the library's piece draws. `own` also takes
 // the member's place in the own look, when the port lacks it, holds it at another revision, or it
-// throws. A member the port gets later is drawn at the piece's next draw, or as soon as the port
-// tells of it, with the focus kept.
+// throws. A member the port gets later is drawn once the user lets the piece go; one that holds the
+// caller's content, once the piece is mounted anew.
 export function useLent(
   kind: LentFrame,
   path: string,
@@ -88,9 +90,9 @@ export function useLent(
   const ctx = useSh();
   useContext(PortRevision);
   const inherited = useShIndent();
-  const member = useSized(ctx, path, props);
+  const { member, held } = useLateMember(path, useSized(ctx, path, props));
   return useKeptFocus(
-    member !== undefined,
+    member,
     ctx.ui,
     useMember(
       ctx.ui,
@@ -100,7 +102,7 @@ export function useLent(
           {createElement(member, props)}
         </Frame>
       ),
-      () => own,
+      () => <HeldPiece.Provider value={held}>{own}</HeldPiece.Provider>,
     ),
   );
 }

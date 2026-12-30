@@ -16,6 +16,18 @@
  *   --sh-switch-knob-on The knob of a switch that is on. Falls back to --sh-switch-knob.
  *   --sh-slider-fill The filled part of a slider, a gradient included. Falls back to --sh-accent.
  *   --sh-new-badge-bg The fill of the new badge, a gradient included. Falls back to --sh-accent.
+ *   --sh-new-badge-corner The new badge's corner radius. Falls back to --sh-corner, else square.
+ *   --sh-tag-fill    The fill of a filled tag. Falls back to the tag's own tone.
+ *   --sh-tag-fill-text The letters of a filled tag. Falls back to --sh-tone, the tag's own.
+ *   --sh-ground      The color at the top of a panel, a column, a page, a dialog and an element of
+ *                    the class sh-ground, turning into their own background further down. The next
+ *                    four do nothing without it.
+ *   --sh-ground-mid, --sh-ground-end The colors of the middle and of the right side. Fall back to
+ *                    the one before.
+ *   --sh-ground-glow, --sh-ground-glow-top A light at the foot, and its color higher up.
+ *   --sh-ground-text The small text written straight on the ground. Falls back to its own gray.
+ *   --sh-title-color Every title: page, panel, column, dialog and section. Falls back to
+ *                    --sh-text-strong, or to the section title's own color.
  *   --sh-button-bg   A button's background. Falls back to the control background.
  *   --sh-button-text A button's text. Falls back to --sh-text.
  *   --sh-focus-text  The label of a focused row, card or notice. Falls back to --sh-text-strong.
@@ -58,6 +70,9 @@
   --sh-text-strong: #fff;
   --sh-text-dim: #b8bcbf;
   --sh-text-faint: #8b929a;
+  --sh-text-title: rgba(255, 255, 255, 0.7);
+  --sh-tab-title-text: rgba(255, 255, 255, 0.8);
+  --sh-tab-title-meta: rgba(255, 255, 255, 0.5);
   --sh-text-disabled: #67707b;
   --sh-text-on-accent: #fff;
   --sh-text-on-focus: #23262e;
@@ -150,6 +165,11 @@
   --sh-radius-pill: 999px;
   --sh-radius-round: var(--sh-corner, 999px);
   --sh-gap-xs: 4px;
+  /* What the client leaves between a toggle row's texts and its switch, over the row's gap. */
+  --sh-switch-room: 2px;
+  --sh-tab-title-pad: 12px 16px 6px;
+  --sh-tab-title-size: 13px;
+  --sh-tab-title-gap: 2px 8px;
   /* The client's room between two Quick Access groups. */
   --sh-group-gap: 24px;
 
@@ -169,6 +189,17 @@
   --sh-modal-regular: 640px;
   --sh-modal-wide: 960px;
   --sh-modal-client: 660px;
+  /* The expanded modal: its shares of the space, the most it is wide for its height and for its
+   * text, the room it leaves at the bars and the inset of what it holds. A host whose box already
+   * leaves the bars out sets the height's share to the whole. */
+  --sh-modal-expanded-w: 87.5cqw;
+  --sh-modal-expanded-h: 84cqh;
+  --sh-modal-expanded-ratio: 1.9;
+  --sh-modal-expanded-max: 80em;
+  --sh-modal-expanded-end: 0.625em;
+  --sh-modal-expanded-pad: 1em;
+  /* A centered page's body, in the size of its text. */
+  --sh-page-body-max: 80em;
 
   --sh-font: inherit;
   --sh-font-mono: ui-monospace, "DejaVu Sans Mono", Menlo, Consolas, monospace;
@@ -179,6 +210,7 @@
   --sh-toast-radius: var(--sh-corner, 6px);
   --sh-toast-shadow: 0 10px 28px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.07);
   --sh-toast-icon: 44px;
+  --sh-toast-frame-lines: 2;
 
   /* The card layer. Its widths are in the cards' type size, so they follow the interface's scale
    * and not the screen's pixels, and never pass the layer's space (cqi); its media sizes follow
@@ -211,6 +243,36 @@
   --sh-layer-list-pad: 4px 16px;
   --sh-layer-list-divider: 1px solid rgba(255, 255, 255, 0.18);
   --sh-layer-text-shadow: none;
+  /* The panel of cards: the background and the line at its edge are apart from the cards'. It gives
+   * up a little of its width where that leaves the flyout its least beside it. */
+  --sh-layer-panel-width: clamp(min(100cqi, 19em), min(62cqi, 100cqi - var(--sh-layer-flyout-min)), 32.5em);
+  --sh-layer-panel-inset: 0.75em;
+  --sh-layer-panel-bg: transparent;
+  --sh-layer-panel-line: 0 solid transparent;
+  --sh-layer-panel-card-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  /* Folded while a flyout holds the focus, the panel keeps its cards' media, and moves as fast as
+   * the flyout beside it. */
+  --sh-layer-panel-rail: calc(var(--sh-layer-media) + 28px + 2 * var(--sh-layer-panel-inset));
+  --sh-layer-fold-motion: 320ms ease-in-out;
+  /* A layer that darkens its space, as the client darkens a game behind its panels. */
+  --sh-layer-dim: rgba(0, 0, 0, 0.4);
+  --sh-layer-dim-motion: 300ms ease-out;
+  /* The flyout beside the panel: its limits, and how far and how fast it comes from the panel. */
+  --sh-layer-flyout-min: 12em;
+  --sh-layer-flyout-max: 22.5em;
+  --sh-layer-flyout-bg: var(--sh-qam-bg);
+  --sh-layer-flyout-shift: 1.5em;
+  --sh-layer-flyout-motion: 320ms ease-in-out;
+
+  /* Ornaments: their height, the width following the drawing. On a corner it is in the type size of
+   * the box; along a line, of the line, with the room between two. */
+  --sh-ornament-size: 2.25em;
+  --sh-ornament-line-size: min(100%, 1.5em);
+  --sh-ornament-line-gap: 0.5em;
+  /* The shapes behind a box's content: how far down the box they start, up to 100 %, and
+   * the size of the largest. */
+  --sh-scatter-top: 0%;
+  --sh-scatter-size: 0.75em;
 
   /* Elevation, the same in both densities */
   --sh-focus-lift: 0 4px 4px rgba(0, 0, 0, 0.25);
@@ -292,6 +354,7 @@
 
   /* Rows, controls and parts */
   --sh-row-h: 44px;
+  --sh-row-h-toggle: 42px;
   --sh-row-h-page: 64px;
   --sh-btn-h: 40px;
   --sh-segment-h: 32px;
@@ -315,6 +378,8 @@
   --sh-circle-sm: 36px;
   --sh-circle-lg: 56px;
   --sh-section-h: 48px;
+  --sh-section-under-title: 8px;
+  --sh-section-end: 24px;
   --sh-kv-h: 36px;
   --sh-log-h: 38px;
   --sh-card-h: 64px;
@@ -383,6 +448,7 @@
   --sh-card-pad-end: 44px;
 
   --sh-row-h: 36px;
+  --sh-row-h-toggle: 36px;
   --sh-row-h-page: 48px;
   --sh-btn-h: 36px;
   --sh-segment-h: 24px;
@@ -406,6 +472,8 @@
   --sh-circle-sm: 30px;
   --sh-circle-lg: 44px;
   --sh-section-h: 36px;
+  --sh-section-under-title: 6px;
+  --sh-section-end: 18px;
   --sh-kv-h: 28px;
   --sh-log-h: 28px;
   --sh-card-h: 48px;
@@ -486,6 +554,8 @@
   --sh-section-title-weight: 700;
   --sh-section-title-spacing: 0.08em;
   --sh-section-title-color: rgba(255, 255, 255, 0.8);
+  --sh-look-section-room: 4px;
+  --sh-look-section-title-room: var(--sh-pad-y) 6px;
   --sh-list-radius: var(--sh-look-radius-md);
   --sh-look-text: #fff;
   --sh-look-text-dim: rgba(255, 255, 255, 0.65);
@@ -525,6 +595,15 @@
   --sh-pick-radius: var(--sh-look-radius-sm);
   --sh-pick-bg: rgba(255, 255, 255, 0.08);
   --sh-pick-fs: var(--sh-fs-sm);
+  --sh-pick-arrow-fill: none;
+  --sh-pick-arrow-line: currentColor;
+  --sh-pick-arrow-scale: 1;
+  --sh-pick-past: 0px;
+  --sh-toggle-h: var(--sh-row-h);
+  --sh-toggle-wrap: nowrap;
+  --sh-switch-align: center;
+  --sh-switch-gap: 0px;
+  --sh-pick-row-gap: 4px;
   --sh-seg-checked-weight: 600;
   --sh-tab-radius: var(--sh-look-radius-sm);
   --sh-tab-fs: var(--sh-fs-sm);
@@ -536,6 +615,10 @@
   --sh-tab-count-bg: var(--sh-accent);
   --sh-tab-count-text: #fff;
   --sh-modal-band-display: contents;
+  --sh-modal-expanded-line: 2px solid transparent;
+  --sh-modal-expanded-radius: var(--sh-look-radius-md);
+  --sh-modal-expanded-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+  --sh-modal-expanded-bg: #1f232b;
   --sh-modal-full-w: calc(100cqw - 2 * var(--sh-gap-lg));
   --sh-modal-full-h: calc(100cqh - var(--sh-place-top, 0px) - var(--sh-place-bottom, 0px) - 2 * var(--sh-gap-lg));
   --sh-modal-full-pad: 24px;
@@ -628,6 +711,8 @@
   --sh-section-title-weight: initial;
   --sh-section-title-spacing: initial;
   --sh-section-title-color: initial;
+  --sh-look-section-room: initial;
+  --sh-look-section-title-room: initial;
   --sh-list-radius: initial;
   --sh-look-text: initial;
   --sh-look-text-dim: initial;
@@ -667,6 +752,15 @@
   --sh-pick-radius: initial;
   --sh-pick-bg: initial;
   --sh-pick-fs: initial;
+  --sh-pick-arrow-fill: initial;
+  --sh-pick-arrow-line: initial;
+  --sh-pick-arrow-scale: initial;
+  --sh-pick-past: initial;
+  --sh-toggle-h: initial;
+  --sh-toggle-wrap: initial;
+  --sh-switch-align: initial;
+  --sh-switch-gap: initial;
+  --sh-pick-row-gap: initial;
   --sh-seg-checked-weight: initial;
   --sh-tab-radius: initial;
   --sh-tab-fs: initial;
@@ -678,6 +772,10 @@
   --sh-tab-count-bg: initial;
   --sh-tab-count-text: initial;
   --sh-modal-band-display: initial;
+  --sh-modal-expanded-line: initial;
+  --sh-modal-expanded-radius: initial;
+  --sh-modal-expanded-shadow: initial;
+  --sh-modal-expanded-bg: initial;
   --sh-modal-full-w: initial;
   --sh-modal-full-h: initial;
   --sh-modal-full-pad: initial;

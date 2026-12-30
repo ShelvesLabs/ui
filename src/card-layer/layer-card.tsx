@@ -25,6 +25,8 @@ export interface ShLayerCardProps {
   label?: string;
   /** A on the card; without it the card only shows and is never a focus stop. */
   onActivate?: () => void;
+  /** Names the card for a {@link ShLayerFlyout} opened from it, which marks it while open. */
+  cardId?: string;
   /** What the options button offers for the card. */
   menu?: ReadonlyArray<ShMenuAction>;
   /** The menu's title; the label or the name by default. */
@@ -65,9 +67,20 @@ function takesBack(way: LayerWay | null, place: CardPlace, dir: ShDirection): bo
   return true;
 }
 
+// In a panel, the direction away from the Quick Access panel opens the card's column as A does.
+function opensBeside(p: ShLayerCardProps, place: CardPlace, dir: ShDirection, opened?: boolean) {
+  if (dir !== place.opens || p.cardId === undefined || opened) return false;
+  p.onActivate?.();
+  return true;
+}
+
 // Under a host B is taken on the card; without one, Escape reaches the layer, which goes back.
 const cancelBack = (ui: HostUiPort, way: LayerWay | null) =>
   way && hasFocusTarget(ui) ? closeOnCancel(ui, way.leave) : {};
+
+// Told only while something is open from the card.
+const isOpened = (way: LayerWay | null, card?: string) =>
+  card !== undefined && way?.opened === card ? true : undefined;
 
 function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
   const { p, place } = props;
@@ -80,12 +93,15 @@ function StopCard(props: { p: ShLayerCardProps; place: CardPlace }) {
         className={cx("sh-layer-card", p.className)}
         data-sh-featured={place.featured || undefined}
         aria-label={p.label}
+        aria-expanded={isOpened(way, p.cardId)}
         focusable
         elementRef={menu.triggerRef}
         onActivate={p.onActivate}
         onOptions={p.menu ? () => menu.open() : undefined}
         optionsLabel={p.optionsLabel}
-        onDirection={(dir) => takesBack(way, place, dir)}
+        onDirection={(dir) =>
+          takesBack(way, place, dir) || opensBeside(p, place, dir, isOpened(way, p.cardId))
+        }
         {...cancelBack(ui, way)}
         {...menu.triggerProps}
       >

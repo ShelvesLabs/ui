@@ -93,6 +93,12 @@ export interface ShClientFocusLook {
   readonly thumbBorder?: string;
 }
 
+/** The client's badge for a game new in the library. */
+export interface ShClientNewBadgeLook {
+  /** Its corner radius, one to four corners; left out, the client draws it square. */
+  readonly radius?: string;
+}
+
 /**
  * The client's look as CSS values, a theme's included, which a root turns into the library's
  * tokens. A value left out keeps its token as it is.
@@ -120,6 +126,8 @@ export interface ShClientLook {
   readonly toggle?: ShClientToggleLook;
   /** A settings row with the focus. */
   readonly focus?: ShClientFocusLook;
+  /** The new badge; left out, the last corner given stays. */
+  readonly newBadge?: ShClientNewBadgeLook;
 }
 
 /** Where a host reads the client's look, and hears when it changes. */
@@ -145,10 +153,15 @@ export interface HostUiPort {
     readonly moveTo?: (element: Element) => boolean;
     /** The client's button codes, used to read D-pad and bumper presses. */
     readonly buttonCodes?: unknown;
+    /** The codes the client's build has not confirmed, in the same names. The library takes B and
+     *  the D-pad from them where `buttonCodes` has none, and no other button. */
+    readonly unconfirmedCodes?: unknown;
   };
   /** Modal stack members. */
   readonly dialogs?: {
-    /** Opens a dialog element through the host's modal stack. */
+    /** Opens a dialog element through the host's modal stack. An answer whose `ok` is false, or a
+     *  throw, counts as not opened, and an answer's `close` takes the dialog off the stack where
+     *  the element is given no `closeModal`. */
     readonly open?: (dialog: unknown) => unknown;
     /** The client's modal frame for free-form dialogs (props: closeModal, onCancel). */
     readonly DialogFrame?: unknown;
@@ -158,7 +171,8 @@ export interface HostUiPort {
   /** Menu and picker members. */
   readonly choice?: {
     /** Opens an action menu element (an `ActionMenu` with `ActionMenuItem`s), optionally anchored
-     *  to a target. */
+     *  to a target. An answer whose `ok` is false, or a throw, counts as not opened, and the
+     *  library's own menu opens instead. */
     readonly openMenu?: (menu: unknown, target?: unknown) => unknown;
     /** The client's context menu (props: label, its items as children). */
     readonly ActionMenu?: unknown;
@@ -166,11 +180,15 @@ export interface HostUiPort {
      *  children). */
     readonly ActionMenuItem?: unknown;
     /** The client's menu item that opens a nested list beside it (props: label, disabled, its
-     *  `ActionMenuItem`s and `ActionMenuLine`s as children). Without it a menu with a submenu is
-     *  the library's own. */
+     *  `ActionMenuItem`s, `ActionMenuLine`s and further `ActionMenuBranch`es as children). Without
+     *  it a menu with a submenu is the library's own. */
     readonly ActionMenuBranch?: unknown;
     /** The client's line between groups of menu items and before the closing item (no props). */
     readonly ActionMenuLine?: unknown;
+    /** The props, in the client's own names, that make an `ActionMenuItem` or `ActionMenuBranch`
+     *  the one the focus starts on when its list opens. Without them the client's menu starts
+     *  where it always does. */
+    readonly initialItem?: Readonly<Record<string, unknown>>;
     readonly Picker?: unknown;
     readonly PickerRow?: unknown;
   };

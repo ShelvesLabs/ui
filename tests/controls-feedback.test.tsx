@@ -4,11 +4,15 @@ import {
   ShButton,
   ShEmptyState,
   ShKeyValue,
+  ShLoading,
+  ShNote,
   ShOverlayCard,
   ShProgress,
+  ShRow,
   ShSection,
   ShSpinner,
   ShStatusLine,
+  ShToggleRow,
 } from "../src";
 import { click, readCss, render, withProvider } from "./helpers";
 
@@ -86,6 +90,26 @@ describe("Controls", () => {
     expect(section.querySelector(".sh-section__note")?.textContent).toBe(
       "Values are read from the hub.",
     );
+  });
+
+  it("puts a quiet text after the title of a section inside a client's tab", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShSection title="Playing now" variant="tab" meta="3 of 12" />
+          <ShSection title="Alone" variant="tab" />
+          <ShSection title="A panel's" meta="3 of 12" />
+        </>,
+      ),
+    );
+    const [both, alone, panel] = Array.from(container.querySelectorAll(".sh-section__header"));
+    expect(Array.from(both.children, (el) => el.className)).toEqual([
+      "sh-section__title",
+      "sh-section__meta",
+    ]);
+    expect(both.parentElement?.getAttribute("data-sh-variant")).toBe("tab");
+    expect(alone.children).toHaveLength(1);
+    expect(panel.textContent).toBe("A panel's");
   });
 
   it("puts a section's header control at the end of the line, even without a title", () => {
@@ -223,6 +247,81 @@ describe("Controls", () => {
     expect(bare.hasAttribute("role")).toBe(false);
     expect(bare.hasAttribute("data-sh-size")).toBe(false);
     expect(bare.textContent).toBe("");
+  });
+
+  it("starts a toggle row's status line where its child rows' text does", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShStatusLine state="off" label="Off" />
+          <ShToggleRow label="Overlay" checked onChange={() => undefined}>
+            <ShStatusLine state="off" label="Not shown yet" />
+          </ShToggleRow>
+        </>,
+      ),
+    );
+    const [top, nested] = Array.from(container.querySelectorAll<HTMLElement>(".sh-status"));
+    expect(top.dataset.shIndent).toBeUndefined();
+    expect(nested.dataset.shIndent).toBe("1");
+    const base = readCss("base.css");
+    expect(base).toMatch(/\.sh-row-children > \.sh-status \{[^}]*var\(--sh-indent, 0\)/);
+    expect(base).toMatch(
+      /\.sh-status \.sh-dot\[data-sh-state="off"\] \{[^}]*background: var\(--sh-off\)/,
+    );
+  });
+
+  it("tells what is loading beside a ring, as a status", () => {
+    const { container } = render(withProvider(<ShLoading label="Loading shelves" />));
+    const loading = container.querySelector(".sh-loading");
+    expect(loading?.getAttribute("role")).toBe("status");
+    expect(loading?.querySelector(".sh-spinner[aria-hidden='true']")).not.toBeNull();
+    expect(loading?.textContent).toBe("Loading shelves");
+  });
+
+  it("draws a note, a hint and an empty line, cut to the lines asked", () => {
+    const { container } = render(
+      withProvider(
+        <>
+          <ShNote icon={<b>i</b>}>Kept here</ShNote>
+          <ShNote kind="hint" center>
+            Newest first
+          </ShNote>
+          <ShNote kind="empty" lines={2}>
+            Nothing yet
+          </ShNote>
+        </>,
+      ),
+    );
+    const [note, hint, empty] = Array.from(container.querySelectorAll<HTMLElement>(".sh-note"));
+    expect(note.dataset.shNote).toBeUndefined();
+    expect(note.querySelector(".sh-note__icon")?.textContent).toBe("i");
+    expect(hint.dataset).toMatchObject({ shNote: "hint", shCenter: "true" });
+    expect(empty.dataset).toMatchObject({ shNote: "empty", shLines: "true" });
+    expect(empty.style.getPropertyValue("--sh-note-lines")).toBe("2");
+    expect(note.style.getPropertyValue("--sh-note-lines")).toBe("");
+  });
+
+  it("draws a note inside a row's description as a span with no inset", () => {
+    const { container } = render(
+      withProvider(
+        <ShRow
+          label="Cards"
+          description={
+            <>
+              Shown on the Home. <ShNote inline>Kept here</ShNote>
+            </>
+          }
+        />,
+      ),
+    );
+    const note = container.querySelector<HTMLElement>(".sh-row__desc > .sh-note");
+    expect(note?.tagName).toBe("SPAN");
+    expect(note?.dataset.shInline).toBe("true");
+    expect(container.querySelector(".sh-row__desc p")).toBeNull();
+    const base = readCss("base.css");
+    expect(base).toMatch(
+      /\.sh-note\[data-sh-inline="true"\] \{[^}]*padding: 0;[^}]*font-size: inherit/,
+    );
   });
 
   it("moves the ring and the segment by keyframes only, scheduling nothing", () => {

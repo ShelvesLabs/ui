@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { describe, expect, it, vi } from "vitest";
 import { ShProvider } from "../src";
 import type { HostUiPort, ShClientLook, ShClientLookSource } from "../src";
+import { ShNewBadge } from "../src/game";
 import { DialogRoot } from "../src/provider";
 import { render } from "./helpers";
 
@@ -200,6 +201,79 @@ describe("The client's look on a root", () => {
     first.unmount();
     drawn(ui);
     expect(read).toHaveBeenCalledTimes(2);
+  });
+
+  // The new badge's corner on a root drawn over `look`.
+  const cornerOver = (look: ShClientLookSource) =>
+    tokensOf(rootIn(drawn({ clientLook: look }).container))["--sh-new-badge-corner"];
+
+  it.each([
+    ["no badge read", {}, undefined],
+    ["a square badge", { newBadge: {} }, "0px"],
+    ["one radius", { newBadge: { radius: "15px" } }, "15px"],
+    ["four corners", { newBadge: { radius: "15px 15px 0px 0px" } }, "15px 15px 0px 0px"],
+    ["an empty radius", { newBadge: { radius: "" } }, undefined],
+    ["a radius that is no text", { newBadge: { radius: 15 } }, undefined],
+  ])("sets the new badge's corner from %s", (_, look, corner) => {
+    expect(cornerOver(source(look as ShClientLook).look)).toBe(corner);
+  });
+
+  it("keeps the new badge's last corner while no badge is read", () => {
+    const { look, tell } = source({ radius: "2px", newBadge: { radius: "15px" } });
+    const { container } = drawn({ clientLook: look });
+    tell({ radius: "8px" });
+    expect(tokensOf(rootIn(container))).toEqual({
+      "--sh-corner": "8px",
+      "--sh-new-badge-corner": "15px",
+    });
+    tell({ newBadge: {} });
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-new-badge-corner": "0px" });
+  });
+
+  it("gives the last corner to a root drawn after the last one left, for that source only", () => {
+    const { look, tell, read } = source({ newBadge: { radius: "15px" } });
+    const first = drawn({ clientLook: look });
+    tell({});
+    first.unmount();
+    expect(cornerOver(look)).toBe("15px");
+    expect(read).toHaveBeenCalledTimes(2);
+    expect(cornerOver(source({}).look)).toBeUndefined();
+  });
+
+  it("takes the corner a notice brings after a first look without one, with no other read", () => {
+    const { look, tell, read } = source({});
+    const { container } = render(
+      <ShProvider pluginId="test-plugin" ui={{ clientLook: look }}>
+        <ShNewBadge label="New" />
+        <ShNewBadge label="New" />
+      </ShProvider>,
+    );
+    expect(tokensOf(rootIn(container))).toEqual({});
+    tell({ newBadge: { radius: "15px" } });
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-new-badge-corner": "15px" });
+    expect(read).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the root's own corner for the new badge over the look's", () => {
+    const { look } = source({ newBadge: {} });
+    const style = { "--sh-new-badge-corner": "4px" } as CSSProperties;
+    const { container } = render(
+      <ShProvider pluginId="test-plugin" ui={{ clientLook: look }} style={style} />,
+    );
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-new-badge-corner": "4px" });
+  });
+
+  it("sets the new badge's corner on a dialog's root, and follows it there", () => {
+    const { look, tell } = source({ newBadge: { radius: "15px" } });
+    const value = { pluginId: "test-plugin", ui: { clientLook: look }, input: "gamepad" as const };
+    const { container } = render(
+      <DialogRoot value={value}>
+        <ShNewBadge label="New" />
+      </DialogRoot>,
+    );
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-new-badge-corner": "15px" });
+    tell({ newBadge: {} });
+    expect(tokensOf(rootIn(container))).toEqual({ "--sh-new-badge-corner": "0px" });
   });
 
   it("sets the tokens on a dialog's root", () => {

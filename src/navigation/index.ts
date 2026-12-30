@@ -8,6 +8,8 @@ export { ShSidecarTabs } from "./sidecar-tabs";
 export type { ShSidecarTab, ShSidecarTabsProps } from "./sidecar-tabs";
 export { ShQamHeader } from "./qam-header";
 export type { ShQamHeaderProps } from "./qam-header";
+export { ShPanelTitle } from "./panel-title";
+export type { ShPanelTitleProps } from "./panel-title";
 export { nextTabId } from "../focus";
 export { ShListDetail } from "./list-detail";
 export type { ShListDetailProps } from "./list-detail";

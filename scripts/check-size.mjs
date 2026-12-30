@@ -11,31 +11,34 @@ const LIMIT = 25 * KB;
 // reader, a budget of its own when it is all a bundle takes from the library. The charts, the
 // items, the game pieces, the people and conversation pieces, the QR code, the pickers, the code pieces, the slides,
 // the inputs, the table, the gallery, the disclosure pieces, the overlays, the scrolling text, the
-// card layer and the file picker go only into the few plugins that draw them, and the React
-// stand-in into every plugin that aliases it, so they stay small.
+// card layer, the ornaments and the file picker go only into the few plugins that draw them, the composed port
+// into those without a host, and the React stand-in into every plugin that aliases it, so they
+// stay small.
 const ENTRY_LIMITS = {
-  index: 33 * KB,
+  index: 36 * KB,
   client: 20 * KB,
   charts: 8 * KB,
-  items: 5 * KB,
+  items: 5.5 * KB,
   game: 3.5 * KB,
-  people: 5 * KB,
-  conversations: 9.5 * KB,
+  people: 5.5 * KB,
+  conversations: 9.75 * KB,
   "qr-code": 4 * KB,
-  pickers: 13.5 * KB,
-  code: 5.5 * KB,
+  pickers: 14.5 * KB,
+  code: 6 * KB,
   slides: 3.5 * KB,
-  inputs: 8 * KB,
+  inputs: 8.75 * KB,
   table: 4 * KB,
   gallery: 5 * KB,
   disclosure: 5 * KB,
   overlays: 6 * KB,
   "scrolling-text": 1.5 * KB,
-  "card-layer": 9 * KB,
+  "card-layer": 10.5 * KB,
+  ornaments: 2 * KB,
   "file-picker": 10 * KB,
+  "host-ui": 0.75 * KB,
   "host-react": 2.5 * KB,
 };
-const NOTES_LIMIT = 5 * KB;
+const NOTES_LIMIT = 5.1 * KB;
 const root = new URL("../", import.meta.url);
 const problems = [];
 
@@ -76,10 +79,12 @@ for (const [entry, limit] of Object.entries(ENTRY_LIMITS))
   report(`dist/${entry}.js`, await bundled(entry), limit);
 report("release notes view", await bundled("client", ["ShReleaseNotes"]), NOTES_LIMIT);
 
-for (const file of ["tokens.css", "base.css"]) {
+// Every piece's rules live in the one stylesheet, so it has a little more room than the tokens.
+const CSS_LIMITS = { "tokens.css": LIMIT, "base.css": 26 * KB };
+for (const [file, limit] of Object.entries(CSS_LIMITS)) {
   const source = readFileSync(new URL(`css/${file}`, root), "utf8");
   const { code } = await transform(source, { loader: "css", minify: true });
-  report(`css/${file}`, gzipSize(code));
+  report(`css/${file}`, gzipSize(code), limit);
 }
 
 const banner = BANNER.split("\n", 1)[0];

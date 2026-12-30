@@ -83,6 +83,37 @@ const stacked = () => (
   />
 );
 
+const noop = () => {};
+
+// A month, whose columns are narrower than their values.
+const month = () => (
+  <ShColumnChart
+    label="Play time per day"
+    legend={[{ tone: "accent", label: "December" }]}
+    trendLabel="November"
+    okLabel="Open the day"
+    onActivate={noop}
+    columns={Array.from({ length: 31 }, (_, at) => {
+      const day = week[at % 7];
+      const label = at % 5 === 0 ? String(at + 1) : "";
+      const name = `December ${at + 1}`;
+      return { ...day, id: String(at + 1), label, name, trend: week[(at + 3) % 7].value };
+    })}
+  />
+);
+
+const opens = () => (
+  <ShBarList
+    label="Time per game"
+    okLabel="Open"
+    optionsLabel="Options"
+    items={[
+      { id: "a", label: "Starfall Voyage", value: 1320, valueText: "22 h", meta: "62 %" },
+      { id: "b", label: "Mossy Depths", value: 780, valueText: "13 h", meta: "38 %" },
+    ].map((item) => ({ ...item, onActivate: noop, onOptions: noop }))}
+  />
+);
+
 const changes = () => (
   <>
     <ShMetric
@@ -211,6 +242,7 @@ const days = [
               render: bars,
             },
             { label: "Tone by limit", render: toned },
+            { label: "Lines that open", focus: ".sh-bar-list__item", render: opens },
           ],
         },
       ],
@@ -285,6 +317,11 @@ const days = [
               render: () => <ShTrendChart label="Frame time" points={week} area />,
             },
             { label: "Stacked columns with a trend", render: stacked },
+            {
+              label: "A month that opens its days",
+              focus: ".sh-column-chart__column:nth-child(2)",
+              render: month,
+            },
             { label: "Change", render: changes },
           ],
         },

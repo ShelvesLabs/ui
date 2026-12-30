@@ -16,8 +16,8 @@ export interface ShScrollingTextProps {
 const FOCUS_PROPERTY = "--sh-scrolling-focus";
 // The same selectors as the stylesheet's, for a text whose row has the focus when it mounts.
 export const FOCUSED_TEXT = [
-  ":where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible) .sh-scrolling-text",
-  ":where([data-sh-plugin]) .sh-row:is(.sh-focus-within, :focus-within) .sh-scrolling-text",
+  ":where([data-sh-plugin]) :is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-scrolling-text",
+  ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-scrolling-text",
 ].join(", ");
 
 const PX_PER_S = 40;

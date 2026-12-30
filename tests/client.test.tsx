@@ -43,8 +43,8 @@ type Families = Exclude<
   | "keyboard"
 >;
 
-// The menu members a host may lend beyond the contract's table.
-type Beyond = "ActionMenuBranch" | "ActionMenuLine";
+// The members a host may lend beyond the contract's table.
+type Beyond = "unconfirmedCodes" | "ActionMenuBranch" | "ActionMenuLine";
 
 // Every member of the port with its kind; the type keeps the list in step with the port.
 const PORT: {
@@ -56,6 +56,7 @@ const PORT: {
     openMenu: "helper",
     ActionMenu: "component",
     ActionMenuItem: "component",
+    initialItem: "data",
     Picker: "component",
     PickerRow: "component",
   },

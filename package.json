@@ -187,6 +187,16 @@
         "default": "./dist/card-layer.cjs"
       }
     },
+    "./ornaments": {
+      "import": {
+        "types": "./dist/ornaments.d.ts",
+        "default": "./dist/ornaments.js"
+      },
+      "require": {
+        "types": "./dist/ornaments.d.cts",
+        "default": "./dist/ornaments.cjs"
+      }
+    },
     "./file-picker": {
       "import": {
         "types": "./dist/file-picker.d.ts",
@@ -195,6 +205,16 @@
       "require": {
         "types": "./dist/file-picker.d.cts",
         "default": "./dist/file-picker.cjs"
+      }
+    },
+    "./host-ui": {
+      "import": {
+        "types": "./dist/host-ui.d.ts",
+        "default": "./dist/host-ui.js"
+      },
+      "require": {
+        "types": "./dist/host-ui.d.cts",
+        "default": "./dist/host-ui.cjs"
       }
     },
     "./host-react": {
@@ -265,7 +285,7 @@
     "test": "vitest run",
     "test:live": "vitest",
     "check:size": "node scripts/check-size.mjs",
-    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./game ./people ./conversations ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./card-layer ./file-picker ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
+    "check:pack": "publint && attw --pack . --profile node16 --entrypoints . ./client ./charts ./items ./game ./people ./conversations ./qr-code ./pickers ./code ./slides ./inputs ./table ./gallery ./disclosure ./overlays ./scrolling-text ./card-layer ./ornaments ./file-picker ./host-ui ./host-react ./host-react/jsx-runtime ./vanilla ./css-text",
     "check": "npm run format:check && npm run typecheck && npm run lint && npm run test && npm run build && npm run check:size",
     "prepublishOnly": "npm run check && npm run build"
   },

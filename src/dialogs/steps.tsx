@@ -16,12 +16,14 @@ export interface ShStepsProps {
   current: number;
   /** Accessible name of the list ("Steps"). */
   label: string;
+  /** In a page's header: the names keep their width, and the page's title shortens first. */
+  whole?: boolean;
 }
 
 /** A flow's steps in order, the done ones checked and the current one marked; never a stop. */
 export function ShSteps(p: ShStepsProps) {
   return (
-    <ol className="sh-steps" aria-label={p.label}>
+    <ol className="sh-steps" aria-label={p.label} data-sh-whole={p.whole}>
       {p.steps.map((step, at) => {
         const state = at < p.current ? "done" : at === p.current ? "current" : undefined;
         return (

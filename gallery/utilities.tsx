@@ -1,10 +1,15 @@
 import { useId, useState } from "react";
+import type { CSSProperties } from "react";
 import {
   ShButton,
   ShKeptSection,
+  ShPageShell,
+  ShProvider,
   ShRow,
   ShSection,
+  ShTag,
   ShTextField,
+  ShToggleRow,
   createShSectionMemory,
 } from "@shelveslabs/ui";
 import { noop } from "./types";
@@ -33,6 +38,32 @@ const keptSection = () => (
   </ShKeptSection>
 );
 
+const BLUE = {
+  "--sh-ground": "#2c5f88",
+  "--sh-ground-text": "#f4f8fc",
+  "--sh-title-color": "#f4f8fc",
+  "--sh-tag-fill": "#3b6c9a",
+  "--sh-tag-fill-text": "#fff",
+};
+const THREE = {
+  "--sh-ground": "#7e1822",
+  "--sh-ground-mid": "#4c4f62",
+  "--sh-ground-end": "#14234a",
+  "--sh-ground-glow": "#5c2a14",
+  "--sh-title-color": "#f4f1ea",
+};
+
+const grounded = (tokens: Record<string, string>) => () => (
+  <ShProvider pluginId="gallery" surface="page" style={tokens as CSSProperties}>
+    <ShPageShell title="Event" fixedTop>
+      <ShSection title="Rows" variant="page" note="Until Sunday">
+        <ShToggleRow label="Event look" checked onChange={noop} />
+        <ShRow label="Event picks" control={<ShTag label="Event" filled />} onActivate={noop} />
+      </ShSection>
+    </ShPageShell>
+  </ShProvider>
+);
+
 export const utilities: GalleryFamily = {
   id: "utilities",
   title: "utilities",
@@ -43,12 +74,29 @@ export const utilities: GalleryFamily = {
       name: "ShProvider",
       entry: ".",
       summary:
-        "The plugin's root: the library's rules apply under it, and the pieces inside read from it the host's port, the plugin id, the surface, the density and the look.",
-      panels: [],
+        "The plugin's root: the library's rules apply under it, and the pieces inside read from it the host's port, the plugin id, the surface, the density and the look. Tokens on it dress every piece inside: `--sh-ground` colors the background of a panel, a column, a page and a dialog, `--sh-title-color` the titles, and neither touches focus, buttons, switches, tabs or rows.",
+      panels: [
+        {
+          surface: "page",
+          states: [
+            { label: "A ground and titles of its own", render: grounded(BLUE) },
+            { label: "Three colors, and a light at the foot", render: grounded(THREE) },
+          ],
+        },
+      ],
       examples: [
         {
           title: "A plugin's root",
           code: `<ShProvider pluginId="weather" ui={host.ui} surface="qam">
+  <Panel />
+</ShProvider>`,
+        },
+        {
+          title: "A ground and titles of its own",
+          code: `const css = \`\${libraryCss}
+[data-sh-plugin="weather"] { --sh-ground: #2c5f88; --sh-title-color: #f4f8fc; }\`;
+
+<ShProvider pluginId="weather" ui={host.ui} surface="qam" css={css}>
   <Panel />
 </ShProvider>`,
         },
@@ -363,6 +411,41 @@ sections.map((section) => <MySection key={section.id} section={section} />);`,
       ],
     },
     {
+      name: "composeHostUi",
+      entry: "./host-ui",
+      summary:
+        "Makes a port from sources in order, for a plugin that runs without a host: each member is the one of the first source that has it, read only when a piece asks for it.",
+      panels: [],
+      examples: [
+        {
+          title: "Two sources for one port",
+          code: `const { port, stop } = composeHostUi([client, spare], {
+  members: ["focus.FocusTarget", "controls.ToggleRow"],
+  onFailure: (path, detail) => log.warn(\`\${path}: \${detail}\`),
+});
+<ShProvider pluginId="weather" ui={port}><Panel /></ShProvider>`,
+        },
+      ],
+    },
+    {
+      name: "holdClientLook",
+      entry: "./host-ui",
+      summary:
+        "A client look source over another whose subscriptions all end with one call, those of a root left on screen too, for a plugin that is taken down while its roots may still be up.",
+      panels: [],
+      examples: [
+        {
+          title: "Follow the look until the plugin stops",
+          code: `const look = holdClientLook(clientLook);
+const { port, stop } = composeHostUi(sources, { members, clientLook: look.source });
+onUnload(() => {
+  stop();
+  look.stop();
+});`,
+        },
+      ],
+    },
+    {
       name: "bindHostReact",
       entry: "./host-react",
       summary:
@@ -412,6 +495,20 @@ else bindClientReact(clientReact);`,
           title: "A root of its own",
           code: `const root = createHostRoot(container);
 root?.render(<Panel />);`,
+        },
+      ],
+    },
+    {
+      name: "createHostPlace",
+      entry: "./host-react",
+      summary:
+        "Draws a section in an element that comes and goes, in a root of its own or by portal from its `Carrier`, and says whether it is drawn or what it waits for.",
+      panels: [],
+      examples: [
+        {
+          title: "A section inside a tab of the client's",
+          code: `const place = createHostPlace({ children: <Section />, element: () => tab.element() });
+place.look();`,
         },
       ],
     },

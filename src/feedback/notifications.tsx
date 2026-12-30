@@ -99,8 +99,8 @@ function Actions(p: Pick<ShNotificationEntryProps, "actions" | "onAction">) {
 }
 
 /** A center entry: the sender's icon, heading, body, sender and time, the not-shown note, and a
- *  dismiss button; the main part is a focus stop of its own, so the D-pad reads each entry. An
- *  unread entry carries a mark, and its actions sit under it as buttons. */
+ *  dismiss button beside them; the main part is a focus stop of its own, so the D-pad reads each
+ *  entry. An unread entry carries a mark, and its actions sit on a line of their own under it. */
 export function ShNotificationEntry(p: ShNotificationEntryProps) {
   const titled = hasText(p.title);
   return (
@@ -125,12 +125,12 @@ export function ShNotificationEntry(p: ShNotificationEntryProps) {
           {p.notShown ? <span className="sh-notification__note">{p.notShown}</span> : null}
         </span>
       </ShFocusable>
-      <Actions actions={p.actions} onAction={p.onAction} />
       <ShCircleButton
         icon={<ShIcon name="close" />}
         label={p.dismissLabel}
         onActivate={p.onDismiss}
       />
+      <Actions actions={p.actions} onAction={p.onAction} />
     </ShFocusable>
   );
 }

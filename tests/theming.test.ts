@@ -7,7 +7,17 @@ import { baseCss, libraryCss, tokensCss } from "../src/css-text";
 import type { ShBadgeKind, ShTagTone } from "../src";
 import { readCss } from "./helpers";
 
-const read = (name: string) => readCss(name).replace(/\/\*[\s\S]*?\*\//g, "");
+// The element's own focus counts only on a stop without this mark, and the caret lights a box of
+// text. One test reads each on its rules; the others read the rules without them.
+const UNMARKED = ":where(:not([data-sh-target]))";
+const CARET = ", :has(:where(input, textarea):focus)";
+const read = (name: string) =>
+  readCss(name)
+    .replace(/\/\*[\s\S]*?\*\//g, "")
+    .split(UNMARKED)
+    .join("")
+    .split(CARET)
+    .join("");
 const readFile = (file: string) => readFileSync(resolve(process.cwd(), file), "utf8");
 const tokens = read("tokens.css");
 // Keyframe blocks hold steps, not rules; a test of their own checks their names.
@@ -29,6 +39,7 @@ const LOCAL = new Set([
   "--sh-presence",
   "--sh-name",
   "--sh-composer-lines",
+  "--sh-note-lines",
   "--sh-box-inner-radius",
   "--sh-place-top",
   "--sh-place-bottom",
@@ -60,6 +71,9 @@ const LOCAL = new Set([
   "--sh-layer-rows",
   "--sh-layer-tall",
   "--sh-layer-block",
+  "--sh-ground",
+  "--sh-ground-sides",
+  "--sh-ground-foot",
 ]);
 
 // Optional public tokens: read only with this fallback, documented in tokens.css, never declared
@@ -68,6 +82,8 @@ const OPTIONAL: Record<string, string> = {
   "--sh-switch-on": "--sh-accent",
   "--sh-slider-fill": "--sh-accent",
   "--sh-new-badge-bg": "--sh-accent",
+  "--sh-new-badge-corner": "--sh-corner, 0",
+  "--sh-tag-fill-text": "--sh-tone",
   "--sh-update": "--sh-info",
   "--sh-mark-halo": "--sh-qam-bg",
 };
@@ -133,6 +149,7 @@ const DENSITY_TABLE: Record<string, [native: string, compact: string]> = {
   "--sh-btn-h": ["40px", "36px"],
   "--sh-row-h": ["44px", "36px"],
   "--sh-row-h-page": ["64px", "48px"],
+  "--sh-row-h-toggle": ["42px", "36px"],
   "--sh-segment-h": ["32px", "24px"],
   "--sh-tab-h": ["34px", "24px"],
   "--sh-action-min-w": ["160px", "120px"],
@@ -145,6 +162,8 @@ const DENSITY_TABLE: Record<string, [native: string, compact: string]> = {
   "--sh-chip-h": ["30px", "24px"],
   "--sh-label-h": ["20px", "16px"],
   "--sh-section-h": ["48px", "36px"],
+  "--sh-section-under-title": ["8px", "6px"],
+  "--sh-section-end": ["24px", "18px"],
   "--sh-kv-h": ["36px", "28px"],
   "--sh-log-h": ["38px", "28px"],
   "--sh-card-h": ["64px", "48px"],
@@ -174,6 +193,9 @@ describe("Theming", () => {
     const preludes = Array.from(base.matchAll(/([^{}]+)\{/g), (m) => m[1].trim()).filter(
       (p) => !p.startsWith("@"),
     );
+    // The host's dialog frame is around the root it holds; the rule asks for that root inside.
+    const frame = ".sh-modal-frame:has([data-sh-plugin] > .sh-modal)";
+    expect(preludes.splice(preludes.indexOf(frame), 1)).toEqual([frame]);
     expect(preludes.length).toBeGreaterThan(50);
     for (const prelude of preludes) {
       for (const selector of prelude.split(/,(?![^(]*\))/)) {
@@ -216,7 +238,7 @@ describe("Theming", () => {
     }
     expect(tokens).toMatch(/--sh-row-h: 44px/);
     expect(tokens).toMatch(/--sh-row-h-page: 64px/);
-    expect(base).toMatch(/\[data-sh-surface="page"\]\) \{ --sh-row-h: var\(--sh-row-h-page\); \}/);
+    expect(base).toMatch(/\[data-sh-surface="page"\]\) \{ --sh-row-h: var\(--sh-row-h-page\);/);
   });
 
   it("declares the look tokens only for the own look, read with the client's value as fallback", () => {
@@ -328,12 +350,15 @@ describe("Theming", () => {
     expect(tokens).not.toMatch(/--gp/);
   });
 
-  it("reads no variable but its own tokens and the client's accent and blue colors", () => {
+  it("reads no variable but its own tokens, the client's colors and its group's reach", () => {
     const read = (css: string) => Array.from(css.matchAll(/var\((--[a-z0-9-]+)/g), (m) => m[1]);
     const outside = [...read(tokens), ...read(fullBase)].filter(
       (name) => !name.startsWith("--sh-"),
     );
-    expect(new Set(outside)).toEqual(new Set(["--color-accent-8", "--color-blue-8"]));
+    // The reach is what the client's group gives its fields over its inset; the rows take it too.
+    expect(new Set(outside)).toEqual(
+      new Set(["--color-accent-8", "--color-blue-8", "--field-negative-horizontal-margin"]),
+    );
   });
 
   it("tints the soft accent from the accent, so a host's or a theme's accent reaches it", () => {
@@ -379,7 +404,7 @@ describe("Theming", () => {
 
   it("draws buttons and focused rows from optional tokens a client look fills", () => {
     const focusedRow =
-      ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, :focus-visible, .sh-focus-within, :focus-within)";
+      ":where([data-sh-plugin]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)";
     expect(rule(":where([data-sh-plugin]) .sh-btn")).toContain(
       "background: var(--sh-look-control-bg, var(--sh-button-bg, var(--sh-control-bg))); color: var(--sh-look-text, var(--sh-button-text, var(--sh-text)))",
     );
@@ -454,15 +479,23 @@ describe("Theming", () => {
       expect(css).not.toMatch(/data-sh-plugin\s*[~|^$*]?=/);
       const names = Array.from(css.matchAll(/(?<![\w-])(--[a-zA-Z0-9-]+)\s*:/g), (m) => m[1]);
       expect(names.filter((name) => !name.startsWith("--sh-"))).toEqual(
-        css === base ? ["--field-negative-horizontal-margin"] : [],
+        css === base
+          ? ["--field-negative-horizontal-margin", "--field-negative-horizontal-margin"]
+          : [],
       );
     }
   });
 
-  it("sets the client's own property only where its toggle row is lent in a panel", () => {
+  it("sets the client's own property only on a lent toggle row and a raw client field", () => {
     const setting = base.match(/[^{}]+\{[^{}]*--field-negative-horizontal-margin:[^{}]*\}/g) ?? [];
-    expect(setting.map((text) => text.split("{")[0].trim())).toEqual([
+    const selectors = setting.map((text) => text.split("{")[0].trim().replace(/\s+/g, " "));
+    expect(selectors).toEqual([
       ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-member-row--switch',
+      ':where([data-sh-plugin]) .sh-section-rows > :not([class^="sh-"], [class*=" sh-"]),' +
+        " :where([data-sh-plugin]) .sh-section-rows" +
+        ' > [class]:not([class^="sh-"], [class*=" sh-"]),' +
+        " :where([data-sh-plugin]) .sh-section:not([data-sh-variant])" +
+        ' > :not([class^="sh-"], [class*=" sh-"])',
     ]);
   });
 
@@ -507,6 +540,24 @@ describe("Theming", () => {
   it("shows focus via the library class, Steam's class and focus-visible", () => {
     expect(base).toMatch(/\.sh-focusable[^{]*\):is\(\.sh-focus, \.gpfocus, :focus-visible\)/);
     expect(base).toMatch(/\.sh-focusable \{ outline: none;/);
+  });
+
+  it("counts the element's own focus only on a stop no focus target drew", () => {
+    const rules = readCss("base.css")
+      .replace(/\/\*[\s\S]*?\*\//g, "")
+      .split("}")
+      .map((one) => one.split("{")[0])
+      .filter((selector) => /:focus-(visible|within)/.test(selector));
+    expect(rules.length).toBeGreaterThan(80);
+    // The rule that drops a clicked stop's ring, and a button the D-pad does not reach.
+    const apart = [".sh-focusable, .sh-tile):focus:not(", ".sh-composer__send"];
+    for (const selector of rules.filter((one) => !apart.some((known) => one.includes(known))))
+      expect(selector.split(UNMARKED).join("*"), selector).not.toMatch(
+        /:focus-(visible|within)(?!\*)/,
+      );
+    expect(readCss("base.css")).toContain(
+      ":where([data-sh-plugin]) :where([data-sh-target]) { outline: none; }",
+    );
   });
 
   it("marks states by shape", () => {
@@ -567,7 +618,7 @@ describe("Theming", () => {
     for (const part of [
       "box-sizing: border-box",
       "padding: var(--sh-new-badge-pad)",
-      "border-radius: var(--sh-corner, 0)",
+      "border-radius: var(--sh-new-badge-corner, var(--sh-corner, 0))",
       "background: var(--sh-new-badge-bg, var(--sh-accent))",
       "color: var(--sh-text-on-accent)",
       "font-size: var(--sh-fs-xxs)",
@@ -595,7 +646,7 @@ describe("Theming", () => {
 
   it("shows focus as a band, a white fill or a gray ring, never a glow", () => {
     expect(base).toMatch(
-      /\.sh-notification, \.sh-notice\):is\(\.sh-focus, \.gpfocus, :focus-visible, \.sh-focus-within, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
+      /\.sh-notification, \.sh-notice\):is\(\.sh-focus, \.gpfocus, \.sh-focus-within, \.gpfocuswithin, :focus-within\) \{[^}]*background-color: var\(--sh-look-focus-bg, var\(--sh-focus-bg\)\)/,
     );
     expect(base).toMatch(
       /\.sh-choice:is\(\.sh-focus, \.gpfocus, :focus-visible\) \{[^}]*background: var\(--sh-focus\); color: var\(--sh-menu-text-on-focus\);/,
@@ -650,6 +701,28 @@ describe("Theming", () => {
     );
   });
 
+  it("draws a toggle row as the client's only in a panel, in the client's look", () => {
+    const panel = ':where([data-sh-plugin][data-sh-surface="qam"])';
+    expect(rule(`${panel} [role="switch"] > .sh-row__control`)).toMatch(
+      /align-self: var\(--sh-switch-align, flex-start\); margin-inline-start: var\(--sh-switch-gap, var\(--sh-switch-room\)\);/,
+    );
+    expect(rule(`${panel} :is(.sh-row, .sh-row__main)[role="switch"]`)).toMatch(
+      /flex-wrap: var\(--sh-toggle-wrap, wrap\); align-content: center;/,
+    );
+    expect(rule(`${panel} .sh-row:where(:has(> [role="switch"]))`)).toMatch(
+      /min-height: var\(--sh-toggle-h, var\(--sh-row-h-toggle\)\);/,
+    );
+    // The library's own look keeps the switch in the row's middle and the row's own height.
+    const own = block(OWN_LOOK);
+    expect(value(own, "--sh-toggle-h")).toBe("var(--sh-row-h)");
+    expect(value(own, "--sh-switch-align")).toBe("center");
+    expect(value(own, "--sh-switch-gap")).toBe("0px");
+    expect(value(own, "--sh-pick-row-gap")).toBe("4px");
+    // No rule moves a switch outside a panel.
+    const switches = base.match(/^.*\[role="switch"\].*\{/gm) ?? [];
+    for (const selector of switches) expect(selector).toContain('data-sh-surface="qam"');
+  });
+
   it("focuses an item card by the lighter panel, and a tile and the pickers' areas by a white ring", () => {
     expect(base).toMatch(
       /\.sh-item-card:is\([^)]*\) \{\s*background-color: var\(--sh-card-focus-bg, var\(--sh-card-focus\)\);/,
@@ -684,11 +757,13 @@ describe("Theming", () => {
     expect(tokens).toMatch(/--sh-text-strong: #fff;/);
     for (const title of [".sh-qam-header__title", ".sh-page__title", ".sh-modal__title"]) {
       expect(base, title).toMatch(
-        new RegExp(`\\${title} \\{[^}]*color: var\\(--sh-text-strong\\)`),
+        new RegExp(
+          `\\${title} \\{[^}]*color: var\\(--sh-title-color, var\\(--sh-text-strong\\)\\)`,
+        ),
       );
     }
     expect(base).toMatch(
-      /\.sh-section__title \{[^}]*text-transform: uppercase; color: var\(--sh-section-title-color, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\);/,
+      /\.sh-section__title \{[^}]*text-transform: uppercase; color: var\(--sh-title-color, var\(--sh-section-title-color, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\)\);/,
     );
   });
 
@@ -732,11 +807,13 @@ describe("Theming", () => {
 
   it("leaves a Quick Access panel transparent and paints pages in the client's color", () => {
     expect(tokens).toMatch(/--sh-panel-bg: transparent;/);
-    expect(base).toMatch(/\[data-sh-surface="qam"\]\) \{ background: var\(--sh-panel-bg\); \}/);
+    expect(base).toMatch(
+      /\[data-sh-surface="qam"\]\) \{[^}]*background: var\(--sh-ground-paint, var\(--sh-panel-bg\)\); \}/,
+    );
     expect(tokens).toMatch(/--sh-page-bg: #0e141b;/);
     expect(tokens).toMatch(/--sh-page-gradient: radial-gradient\(at 0 0, #060a0e, #0e141b\);/);
     expect(base).toMatch(
-      /\.sh-page \{[^}]*background-color: var\(--sh-look-page-bg, var\(--sh-page-bg\)\); background-image: var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\);/,
+      /\.sh-page \{[^}]*background-color: var\(--sh-look-page-bg, var\(--sh-page-bg\)\); background-image: var\(--sh-ground-paint, var\(--sh-look-page-gradient, var\(--sh-page-gradient\)\)\);/,
     );
   });
 
@@ -767,7 +844,7 @@ describe("Theming", () => {
     expect(rule(`${scope} .sh-member-row--switch`)).toMatch(/--sh-member-room: 4px;/);
     for (const level of ["1", "2", "3"]) {
       expect(base).toContain(
-        `:is(.sh-row, .sh-member-row)[data-sh-indent="${level}"] { --sh-indent: ${level}; }`,
+        `:is(.sh-row, .sh-member-row, .sh-status)[data-sh-indent="${level}"] { --sh-indent: ${level}; }`,
       );
     }
     for (const holder of [":is(.sh-section, .sh-section-rows)", ".sh-collapsible__content"]) {
@@ -835,6 +912,17 @@ describe("Theming", () => {
       "info",
       "neutral",
     ]);
+  });
+
+  it("gives a filled tag a fill and letters of its own, and no other tag", () => {
+    const filled = rule(":where([data-sh-plugin]) .sh-tag[data-sh-filled]");
+    expect(filled).toMatch(/color: var\(--sh-tag-fill-text, var\(--sh-tone\)\);/);
+    expect(filled).toMatch(
+      /background: var\(--sh-tag-fill, color-mix\(in srgb, var\(--sh-tone\) 16%, transparent\)\);/,
+    );
+    expect(base.split(filled).join("")).not.toContain("--sh-tag-fill");
+    expect(defined(tokens, "--sh-").has("--sh-tag-fill")).toBe(false);
+    expect(readCss("tokens.css")).toContain("--sh-tag-fill ");
   });
 
   it("inserts a text once per id; another text gets its own element", () => {
@@ -940,8 +1028,8 @@ describe("Theming: the client's measures", () => {
       /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-row__text")).toMatch(/gap: var\(--sh-gap-xs\);/);
-    expect(rule(":where([data-sh-plugin]) .sh-section__note")).toMatch(
-      /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
+    expect(rule(":where([data-sh-plugin]) :is(.sh-section__note, .sh-collapsible__note)")).toMatch(
+      /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-ground-text, var\(--sh-look-text-dim, var\(--sh-text-dim\)\)\);/,
     );
   });
 
@@ -956,11 +1044,73 @@ describe("Theming: the client's measures", () => {
     );
   });
 
+  it("draws a panel section's title at 70 % white, the other kinds in their own gray", () => {
+    expect(tokens).toMatch(/--sh-text-title: rgba\(255, 255, 255, 0\.7\);/);
+    expect(tokens).toMatch(/--sh-text-faint: #8b929a;/);
+    expect(
+      rule(
+        ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__title',
+      ),
+    ).toMatch(
+      /color: var\(--sh-title-color, var\(--sh-section-title-color, var\(--sh-text-title\)\)\);/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-section__title")).toMatch(/--sh-text-faint/);
+  });
+
+  it("gives a panel section the client's room, the own look its own", () => {
+    const panel =
+      ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant]))';
+    expect(rule(panel)).toMatch(
+      /padding-block: var\(--sh-look-section-room, 0 var\(--sh-section-end\)\);/,
+    );
+    expect(rule(`${panel} .sh-section__header`)).toMatch(
+      /padding-block: var\(--sh-look-section-title-room, 0 var\(--sh-section-under-title\)\);/,
+    );
+    expect(value(block(OWN_LOOK), "--sh-look-section-room")).toBe("4px");
+    expect(value(block(OWN_LOOK), "--sh-look-section-title-room")).toBe("var(--sh-pad-y) 6px");
+    expect(rule(":where([data-sh-plugin]) .sh-section")).toMatch(/padding-block: 4px;/);
+    expect(rule(":where([data-sh-plugin]) .sh-section__header")).toMatch(
+      /padding: var\(--sh-pad-y\) var\(--sh-pad-x\) 6px;/,
+    );
+  });
+
+  it("turns a focused row's description from the dimmer gray to the light one", () => {
+    const row = ":where([data-sh-plugin]) .sh-row";
+    expect(tokens).toMatch(/--sh-text: #dcdedf;/);
+    expect(rule(`${row}__desc`)).toMatch(/color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/);
+    expect(
+      rule(
+        `${row}:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within) .sh-row__desc`,
+      ),
+    ).toMatch(/color: var\(--sh-look-text, var\(--sh-focus-text-dim, var\(--sh-text\)\)\);/);
+  });
+
+  it("draws the small title of a section in a client's tab, its lines as the tab's", () => {
+    const tab = ':where([data-sh-plugin]) .sh-section[data-sh-variant="tab"]';
+    expect(rule(`${tab} .sh-section__header`)).toMatch(
+      /flex-wrap: wrap; gap: var\(--sh-tab-title-gap\); padding: var\(--sh-tab-title-pad\); font-size: var\(--sh-tab-title-size\);/,
+    );
+    expect(rule(`${tab} .sh-section__title`)).toMatch(
+      /font-weight: 700; line-height: inherit; letter-spacing: 0\.08em; color: var\(--sh-tab-title-text\);/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-section__meta")).toMatch(
+      /font-weight: 400; white-space: nowrap; color: var\(--sh-tab-title-meta\);/,
+    );
+    const values: Record<string, string> = {
+      "--sh-tab-title-pad": "12px 16px 6px",
+      "--sh-tab-title-size": "13px",
+      "--sh-tab-title-gap": "2px 8px",
+      "--sh-tab-title-text": "rgba(255, 255, 255, 0.8)",
+      "--sh-tab-title-meta": "rgba(255, 255, 255, 0.5)",
+    };
+    for (const name in values) expect(value(tokens, name), name).toBe(values[name]);
+  });
+
   it("draws a page section's subtitle at 16/36, weight 500, in the light gray", () => {
     expect(
       rule(':where([data-sh-plugin]) .sh-section[data-sh-variant="page"] .sh-section__title'),
     ).toMatch(
-      /font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var\(--sh-look-text, var\(--sh-text\)\);/,
+      /font-weight: 500; line-height: 36px; letter-spacing: 0; text-transform: none; color: var\(--sh-title-color, var\(--sh-look-text, var\(--sh-text\)\)\);/,
     );
   });
 
@@ -975,13 +1125,54 @@ describe("Theming: the client's measures", () => {
     expect(rule(":where([data-sh-plugin]) .sh-input__field::placeholder")).toMatch(
       /font-style: italic; color: var\(--sh-text-disabled\);/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-input:is(.sh-focus-within, :focus-within)")).toMatch(
-      /background: var\(--sh-focus\);/,
+    expect(
+      rule(
+        ":where([data-sh-plugin]) .sh-input:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)",
+      ),
+    ).toMatch(/background: var\(--sh-focus\);/);
+    expect(
+      rule(
+        ":where([data-sh-plugin]) .sh-search:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within)",
+      ),
+    ).toMatch(/background: var\(--sh-focus\);/);
+    expect(base).not.toMatch(
+      /:is\(\.sh-focus, \.gpfocus, \.sh-focus-within, \.gpfocuswithin, :focus-within\) \{ box-shadow: 0 0 0 2px/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-search:is(.sh-focus-within, :focus-within)")).toMatch(
-      /background: var\(--sh-focus\);/,
+  });
+
+  it("caps a centered body in letters, and lets a page's steps keep their labels", () => {
+    expect(tokens).toMatch(/--sh-page-body-max: 80em;/);
+    expect(rule(':where([data-sh-plugin]) .sh-page__body[data-sh-centered="true"]')).toMatch(
+      /max-width: calc\(var\(--sh-page-body-max\) \+ 72px\); margin-inline: auto;/,
     );
-    expect(base).not.toMatch(/:is\(\.sh-focus-within, :focus-within\) \{ box-shadow: 0 0 0 2px/);
+    expect(
+      rule(':where([data-sh-plugin]) .sh-page__extra > [data-sh-whole="true"] > .sh-steps__step'),
+    ).toMatch(/flex: 0 1 auto;/);
+  });
+
+  it("keeps the focus band clear of the text of a control in a dialog's title", () => {
+    const control = ":where([data-sh-plugin]) .sh-modal__head > :is(.sh-row, .sh-member-row)";
+    expect(rule(control)).toMatch(/padding: 0 8px; margin-inline-end: -8px;/);
+  });
+
+  it("lines a banner up with the rows of a dialog's body", () => {
+    expect(rule(":where([data-sh-plugin]) .sh-modal__body .sh-banner")).toMatch(
+      /margin-inline: 0;/,
+    );
+    expect(rule(":where([data-sh-plugin]) .sh-modal__body > .sh-banner")).toMatch(
+      /margin-block: 0;/,
+    );
+  });
+
+  it("gives a value box the client's filled arrow and width, in the client's look", () => {
+    expect(rule(":where([data-sh-plugin]) .sh-pill__caret")).toMatch(
+      /fill: var\(--sh-pick-arrow-fill, currentColor\); stroke: var\(--sh-pick-arrow-line, none\);/,
+    );
+    expect(
+      rule(
+        ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-row > .sh-row__control:has(> .sh-pill)',
+      ),
+    ).toMatch(/margin-inline-end: calc\(-1 \* var\(--sh-pick-past, 2px\)\);/);
   });
 
   it("puts the dropdown box at 250 px on a page, 200 on a narrow one, faded when disabled", () => {
@@ -1207,17 +1398,17 @@ describe("Theming: the client's measures", () => {
 
   it("offers the text classes on the tokens", () => {
     expect(rule(":where([data-sh-plugin]) .sh-text-title")).toMatch(
-      /font-size: var\(--sh-fs-xl\); line-height: var\(--sh-lh-xl\); font-weight: 700; color: var\(--sh-text-strong\);/,
+      /font-size: var\(--sh-fs-xl\); line-height: var\(--sh-lh-xl\); font-weight: 700; color: var\(--sh-title-color, var\(--sh-text-strong\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-heading")).toMatch(/font-weight: 500;/);
     expect(rule(":where([data-sh-plugin]) .sh-text-body")).toMatch(
       /color: var\(--sh-look-text, var\(--sh-text\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-desc")).toMatch(
-      /color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
+      /color: var\(--sh-ground-text, var\(--sh-look-text-dim, var\(--sh-text-dim\)\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-text-note")).toMatch(
-      /color: var\(--sh-look-text-faint, var\(--sh-text-faint\)\);/,
+      /color: var\(--sh-ground-text, var\(--sh-look-text-faint, var\(--sh-text-faint\)\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-truncate")).toMatch(
       /overflow: hidden; text-overflow: ellipsis; white-space: nowrap;/,
@@ -1301,19 +1492,23 @@ describe("Theming: the client's measures", () => {
     expect(rule(":where([data-sh-plugin]) .sh-btn")).toMatch(oneLine);
   });
 
-  it("moves no label with focus: no animation under a focus class, and only four motions", () => {
+  it("moves no label with focus: no animation under a focus class, and only these motions", () => {
     const focused = Array.from(fullBase.matchAll(/([^{}]+)\{([^{}]*)\}/g)).filter(([, prelude]) =>
       /\.sh-focus|\.gpfocus|:focus/.test(prelude),
     );
     expect(focused.length).toBeGreaterThan(20);
     for (const [, prelude, body] of focused) expect(body, prelude.trim()).not.toMatch(/animation/);
     expect(Array.from(fullBase.matchAll(KEYFRAMES), (m) => m[1]).sort()).toEqual([
+      "sh-dim-in",
       "sh-enter",
+      "sh-flyout-in",
+      "sh-flyout-out",
       "sh-progress-slide",
       "sh-pulse",
       "sh-spin",
     ]);
-    expect(fullBase).not.toMatch(
+    // The chart's value leans by its own width, and stands still.
+    expect(fullBase.replace(/\.sh-column-chart__value \{ white-space[^}]*/, "")).not.toMatch(
       /prefers-reduced-motion: no-preference|data-sh-long|(translate|transform)[^;}]*cq[wi]/,
     );
   });
@@ -1393,7 +1588,10 @@ describe("Theming: the client's measures", () => {
     const scrolling = Array.from(base.matchAll(/([^{}]+)\{([^{}]*)\}/g))
       .filter(([, , body]) => /overflow(-[xy])?:\s*(auto|scroll)\b/.test(body))
       .filter(([, , body]) => /border-radius:\s*(?!0[;\s])/.test(body));
-    expect(scrolling.map(([, selector]) => selector.trim())).toEqual([]);
+    // Square in the client's look, and in the library's own it scrolls only in a low place.
+    expect(scrolling.map(([, selector]) => selector.trim())).toEqual([
+      ':where([data-sh-plugin]) .sh-modal[data-sh-size="expanded"]',
+    ]);
   });
 });
 

@@ -1,4 +1,4 @@
-import { createElement } from "react";
+import { createElement, useContext } from "react";
 import type {
   ComponentType,
   FocusEvent,
@@ -7,8 +7,8 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import type { ButtonCodesPort, HostUiPort } from "../host-port";
-import { callerContent, useMember, useSh } from "../provider";
+import type { HostUiPort } from "../host-port";
+import { HeldPiece, callerContent, useMember, useSh } from "../provider";
 import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
 import type { GamepadEventLike, ShHints, ShPressButton, ShPressProps } from "./press";
@@ -89,12 +89,11 @@ const DIRECTIONS: Partial<Record<ShPressButton, ShDirection>> = {
 const BUMPERS: Partial<Record<ShPressButton, -1 | 1>> = { BUMPER_LEFT: -1, BUMPER_RIGHT: 1 };
 
 function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, unknown> {
-  const gb = (ui.focus?.buttonCodes ?? {}) as ButtonCodesPort;
   const out: Record<string, unknown> = {};
   const { onDirection, onBumper, onPress } = p;
   if (onDirection) {
     out.onGamepadDirection = (evt: GamepadEventLike) => {
-      const dir = DIRECTIONS[pressOf(evt, gb).button];
+      const dir = DIRECTIONS[pressOf(evt, ui).button];
       const handled = dir !== undefined && !p.disabled && onDirection(dir);
       // Whether Steam reads the return value or the stopped event is unconfirmed: do both.
       if (handled) absorb(evt);
@@ -103,14 +102,14 @@ function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, un
   }
   if (onBumper || onPress) {
     out.onButtonDown = (evt: GamepadEventLike) => {
-      const press = pressOf(evt, gb);
+      const press = pressOf(evt, ui);
       const dir = onBumper ? BUMPERS[press.button] : undefined;
       const handled = (dir !== undefined && onBumper?.(dir)) || (onPress?.(press) ?? false);
       if (handled) absorb(evt);
       return handled;
     };
   }
-  return { ...out, ...hostPressProps(p, gb, p.hints) };
+  return { ...out, ...hostPressProps(p, ui, p.hints) };
 }
 
 // The client asks a group for these when a move would leave it; true keeps the focus inside.
@@ -150,20 +149,25 @@ function handleDirectionKey(p: ShFocusableProps, e: KeyboardEvent<HTMLElement>):
   return true;
 }
 
+// Keys pressed inside a nested control belong to that control, but for the Escape that none of a
+// dialog's controls took, which cancels the dialog.
+const isOwnKey = (p: ShFocusableProps, e: KeyboardEvent<HTMLElement>) =>
+  e.target === e.currentTarget || (p.role === "dialog" && e.key === "Escape");
+
 function keyHandler(
   p: ShFocusableProps,
   activate: ((evt?: unknown) => void) | undefined,
   nativeButton: boolean,
 ) {
   return (e: KeyboardEvent<HTMLElement>) => {
-    // Keys pressed inside a nested control belong to that control.
-    if (e.target !== e.currentTarget) return;
+    if (!isOwnKey(p, e)) return;
     if (p.onPress) {
       keyPress(p.onPress, e);
       return;
     }
     if (handleDirectionKey(p, e)) return;
     if (e.key === "Escape" && p.onCancel) {
+      e.stopPropagation();
       p.onCancel();
       return;
     }
@@ -225,13 +229,15 @@ function fallbackRole(
  */
 export function ShFocusable(p: ShFocusableProps) {
   const { ui } = useSh();
+  const held = useContext(HeldPiece);
+  const stop = held ? { ...p, "data-sh-held": held } : p;
   const activate = activationOf(p);
   const FocusTarget = ui.focus?.FocusTarget as ComponentType<Record<string, unknown>> | undefined;
   return useMember(
     ui,
     "focus.FocusTarget",
-    FocusTarget && renderHost(p, ui, FocusTarget, activate),
-    () => renderFallback(p, activate),
+    FocusTarget && renderHost(stop, ui, FocusTarget, activate),
+    () => renderFallback(stop, activate),
   );
 }
 
@@ -254,6 +260,8 @@ function renderHost(
 ) {
   const props: Record<string, unknown> = {
     ...baseProps(p),
+    // The stylesheet shows the focus of a stop with this mark by the gamepad focus alone.
+    "data-sh-target": "",
     ...hostOnlyProps(p),
     ...gamepadHandlers(p, ui),
   };

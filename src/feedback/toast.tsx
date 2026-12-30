@@ -16,13 +16,19 @@ export interface ShToastProps {
   body: ReactNode;
   /** Hidden text read first by assistive technology ("Notification from Game Notes"). */
   announce?: string;
+  /** The box of the client's own toast, as the host gives it: the toast takes its size exactly,
+   *  with no shadow past it, and the body on as many lines as fit. */
+  frame?: { readonly width: number; readonly height: number };
 }
+
+const frameStyle = (frame: ShToastProps["frame"]): CSSProperties | undefined =>
+  frame && { width: `${frame.width}px`, height: `${frame.height}px` };
 
 /** A toast: the sender's icon, the heading on one line, the body on up to three, styled by the
  *  `--sh-toast-*` tokens. Inert: no focus, no action, and the pointer passes through. */
 export function ShToast(p: ShToastProps) {
   return (
-    <div className="sh-toast">
+    <div className="sh-toast" data-sh-frame={p.frame ? "" : undefined} style={frameStyle(p.frame)}>
       <IconTile className="sh-toast__icon" bg={p.iconBg}>
         {p.icon}
       </IconTile>

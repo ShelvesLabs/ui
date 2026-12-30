@@ -124,6 +124,26 @@ describe("Choice", () => {
     expect(document.activeElement).toBe(row);
   });
 
+  it.each([
+    ["the current option", "5", 2],
+    ["the first enabled one when none is current", "gone", 0],
+    ["the first enabled one when the current one is disabled", OPTIONS[3].value, 0],
+  ])("opens its own list with the focus on %s", (_what, value, at) => {
+    const { container } = render(
+      withProvider(
+        <ShDropdownRow
+          label="Notes per game"
+          options={OPTIONS}
+          value={value}
+          menuTitle="Notes per game"
+          onChange={() => undefined}
+        />,
+      ),
+    );
+    click(container.querySelector(".sh-row"));
+    expect(document.activeElement).toBe(container.querySelectorAll("[role='option']")[at]);
+  });
+
   it("gives focus back to a row's own target when buttons follow it", () => {
     const { container } = render(
       withProvider(

@@ -3,6 +3,7 @@ import type { ReactElement, ReactNode } from "react";
 import { useClientLook } from "./client-look";
 import { ShContextBridge } from "./context";
 import type { ShContextValue } from "./context";
+import { askHost } from "./host-answer";
 import { RootElement } from "./kept-focus";
 import { forcedLookOf } from "./look";
 import { PortRevision, usePortRevision } from "./port-notices";
@@ -22,37 +23,65 @@ export interface ShDialogHandle {
 /** What a dialog draws, or a function that draws it given its close. */
 export type ShDialogContent = ReactElement | ((close: () => void) => ReactElement);
 
-const DialogClose = /* @__PURE__ */ createContext<(() => void) | undefined>(undefined);
-
-/** The caller's close callback, or else the one the host's opener gave the dialog around it. */
-export function useDialogClose(own?: () => void): (() => void) | undefined {
-  const opened = useContext(DialogClose);
-  return own ?? opened;
-}
-
-// The host hands its close callback to the element it shows, at its first draw; a close asked
-// before then waits for it.
+// The host hands its close callback to the element it shows, at its first draw, or answers it to
+// the call that opened it; a close asked before then waits for it. A dialog has one end: the first
+// callback of its caller that runs, or the close the caller or the library asked for.
 function closeSlot() {
   let host: (() => void) | undefined;
   let asked = false;
   let closed = false;
-  const close = () => {
-    if (closed) return;
-    if (!host) {
-      asked = true;
-      return;
-    }
+  let ended = false;
+  const leave = () => {
+    asked = true;
+    if (closed || !host) return;
     closed = true;
     host();
   };
-  const take = (next: (() => void) | undefined) => {
-    host = next;
-    if (asked) close();
+  return {
+    refused: false,
+    /** The host's own pieces close the dialog before or after they run its callback. */
+    leave,
+    close() {
+      ended = true;
+      leave();
+    },
+    take(own?: () => void, answered?: () => void) {
+      host = own ?? host ?? answered;
+      if (asked) leave();
+    },
+    /** Runs `run` unless the dialog has ended, and ends it when it is the `last`. */
+    end(run: () => void, last: boolean) {
+      if (ended) return;
+      ended = last;
+      run();
+    },
   };
-  return { close, take };
 }
 
 type Slot = ReturnType<typeof closeSlot>;
+
+const DialogSlot = /* @__PURE__ */ createContext<Slot | undefined>(undefined);
+
+/** The caller's close callback, or else the one the host's opener gave the dialog around it. */
+export function useDialogClose(own?: () => void): (() => void) | undefined {
+  const opened = useContext(DialogSlot);
+  return own ?? opened?.close;
+}
+
+/**
+ * How a dialog ends. `close` is {@link useDialogClose}'s and `leave` the same for the host's frame
+ * or prompt; `end` makes a callback of the caller's one that does nothing after the dialog ended.
+ * A caller that closes the dialog itself may keep it open, so its callbacks end nothing. Outside
+ * the host's stack the callbacks are as they are.
+ */
+export function useDialogEnd(own?: () => void) {
+  const opened = useContext(DialogSlot);
+  return {
+    close: own ?? opened?.close,
+    leave: own ?? opened?.leave,
+    end: (run?: () => void) => (opened && run ? () => opened.end(run, !own) : run),
+  };
+}
 
 /** The plugin root of library markup on the host's modal stack, outside the plugin's tree: the
  *  context's attributes, and its stylesheet held in the document the host draws it in. `stacked`
@@ -97,6 +126,7 @@ interface OpenedProps {
 function Opened(p: OpenedProps) {
   const { slot } = p;
   useLayoutEffect(() => slot.take(p.closeModal));
+  if (slot.refused) return null;
   const element = typeof p.content === "function" ? p.content(slot.close) : p.content;
   const content = p.native
     ? element
@@ -104,14 +134,14 @@ function Opened(p: OpenedProps) {
   return createElement(
     ShContextBridge,
     { value: p.value },
-    createElement(DialogClose.Provider, { value: slot.close }, content),
+    createElement(DialogSlot.Provider, { value: slot }, content),
   );
 }
 
 /**
  * Shows a dialog through the host's `dialogs.open`, with the place's context and the close the
  * host gives it; `native` marks the host's own dialog, drawn without a library root. Null when the
- * host has no modal stack.
+ * host has no modal stack or does not open it.
  */
 export function showInHostModal(
   place: ShDialogPlace,
@@ -128,13 +158,20 @@ export function showInHostModal(
     lookForced: forced !== null,
   };
   const slot = closeSlot();
-  open(createElement(Opened, { value, slot, native, content }));
+  const answer = askHost(() => open(createElement(Opened, { value, slot, native, content })));
+  // A host may have taken the dialog all the same: it is asked to let it go, now or once it draws it.
+  if (!answer) {
+    slot.refused = true;
+    slot.close();
+    return null;
+  }
+  slot.take(undefined, answer.close);
   return { close: slot.close };
 }
 
 /**
  * Shows `element` through the host's `dialogs.open`, keeping the library context; library markup
- * (`native` false) gets a scoped root so its styles apply. False when the host has no modal stack.
+ * (`native` false) gets a scoped root so its styles apply. False when the host opens nothing.
  */
 export function openInHostModal(
   ctx: ShContextValue,

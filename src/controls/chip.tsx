@@ -64,11 +64,18 @@ export function ShTag(props: {
   label: ReactNode;
   /** The color it reinforces the text with; neutral by default. */
   tone?: ShTagTone;
+  /** Takes its fill and letters from `--sh-tag-fill` and `--sh-tag-fill-text`, where they are set. */
+  filled?: boolean;
   /** A longer text shown on hover. */
   title?: string;
 }) {
   return (
-    <span className="sh-tag" data-sh-tone={props.tone ?? "neutral"} title={props.title}>
+    <span
+      className="sh-tag"
+      data-sh-tone={props.tone ?? "neutral"}
+      data-sh-filled={props.filled || undefined}
+      title={props.title}
+    >
       {props.label}
     </span>
   );

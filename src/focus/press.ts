@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from "react";
-import type { ButtonCodesPort } from "../host-port";
+import type { ButtonCodesPort, HostUiPort } from "../host-port";
 
 /** A button by the button codes' name for it; `OTHER` is any button the press does not name. */
 export type ShPressButton =
@@ -89,6 +89,17 @@ const NAMED_BUTTONS = [
   "START",
 ] as const satisfies readonly (keyof ButtonCodesPort & ShPressButton)[];
 
+// The button a number stands for. Without B and the D-pad the user is stuck, so an unconfirmed
+// number does for them where the host has none; any other button could act on the wrong press.
+function buttonOf(code: number, { focus }: HostUiPort): ShPressButton | undefined {
+  const known = focus?.buttonCodes as ButtonCodesPort | undefined;
+  const others = focus?.unconfirmedCodes as ButtonCodesPort | undefined;
+  return (
+    NAMED_BUTTONS.find((k) => known?.[k] === code) ??
+    NAMED_BUTTONS.find((k) => /^(CANCEL|DIR)/.test(k) && (known?.[k] ?? others?.[k]) === code)
+  );
+}
+
 export const KEY_BUTTONS: Record<string, ShPressButton> = {
   Enter: "OK",
   " ": "OK",
@@ -117,26 +128,28 @@ export function absorb(evt: GamepadEventLike | undefined): void {
   }
 }
 
+// Reads the port at each press: a host may take a number back while the stop stays drawn.
 export function pressOf(
   evt: GamepadEventLike | undefined,
-  gb: ButtonCodesPort,
+  ui: HostUiPort,
   named?: ShPressButton,
 ): ShPress {
   const code = evt?.detail?.button;
-  const button =
-    named ?? (code === undefined ? undefined : NAMED_BUTTONS.find((k) => gb[k] === code));
+  const button = named ?? (code === undefined ? undefined : buttonOf(code, ui));
   return { button: button ?? "OTHER", repeat: Boolean(evt?.detail?.is_repeat), event: evt };
 }
 
 export function hostPressProps(
   p: ShPressProps,
-  gb: ButtonCodesPort,
+  ui: HostUiPort,
   hints: ShHints = {},
 ): Record<string, unknown> {
   const out: Record<string, unknown> = {};
   const { onOk, onRelease } = p;
-  if (onOk) out.onOKButton = (evt: GamepadEventLike) => onOk(pressOf(evt, gb, "OK"));
-  if (onRelease) out.onButtonUp = (evt: GamepadEventLike) => onRelease(pressOf(evt, gb));
+  // A footer text needs a confirmed number: on the wrong button it would mislead.
+  const known = ui.focus?.buttonCodes as ButtonCodesPort | undefined;
+  if (onOk) out.onOKButton = (evt: GamepadEventLike) => onOk(pressOf(evt, ui, "OK"));
+  if (onRelease) out.onButtonUp = (evt: GamepadEventLike) => onRelease(pressOf(evt, ui));
   if (p.okLabel) out.onOKActionDescription = p.okLabel;
   if (p.cancelLabel) out.onCancelActionDescription = p.cancelLabel;
   const texts: Record<string, string | undefined> = {
@@ -147,7 +160,7 @@ export function hostPressProps(
   let map: Record<number, string> | undefined;
   for (const button in texts) {
     const text = texts[button];
-    const code = gb[button as keyof ButtonCodesPort];
+    const code = known?.[button as keyof ButtonCodesPort];
     if (text && code !== undefined) (map ??= {})[code] = text;
   }
   if (map) out.actionDescriptionMap = map;

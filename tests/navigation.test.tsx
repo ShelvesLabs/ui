@@ -2,11 +2,14 @@ import { describe, expect, it, vi } from "vitest";
 import { act } from "react";
 import {
   ShSidecarPanel,
+  ShButton,
   ShCollapsible,
   ShColumns,
+  ShInfoCard,
   ShItemCard,
   ShNavList,
   ShPageShell,
+  ShPanelTitle,
   ShPillTabs,
   ShQamHeader,
   ShRow,
@@ -91,6 +94,21 @@ describe("Navigation", () => {
     expect(mark(plain)).toBeNull();
   });
 
+  it("draws its note after the rows, and none while closed", () => {
+    const { container } = render(
+      withProvider(
+        <ShCollapsible title="History" note="Kept on this device.">
+          <ShRow label="Storage" />
+        </ShCollapsible>,
+      ),
+    );
+    const note = () => container.querySelector(".sh-collapsible__content > .sh-collapsible__note");
+    expect(note()?.textContent).toBe("Kept on this device.");
+    expect(note()?.previousElementSibling?.classList.contains("sh-row")).toBe(true);
+    click(container.querySelector(".sh-collapsible__header"));
+    expect(note()).toBeNull();
+  });
+
   it("follows the open prop when controlled and reports toggles", () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(
@@ -152,6 +170,19 @@ describe("Navigation", () => {
     rerender(withProvider(<ShPillTabs tabs={TABS} active="profiles" onChange={onChange} />));
     const selected = container.querySelectorAll("[role='tab'][aria-selected='true']");
     expect(Array.from(selected, (t) => t.textContent)).toEqual(["Profiles"]);
+  });
+
+  it("marks a page's body as centered only when asked", () => {
+    const body = (centered?: boolean) =>
+      render(
+        withProvider(
+          <ShPageShell title="Import" centered={centered}>
+            <p>body</p>
+          </ShPageShell>,
+        ),
+      ).container.querySelector(".sh-page__body");
+    expect(body(true)?.getAttribute("data-sh-centered")).toBe("true");
+    expect(body()?.hasAttribute("data-sh-centered")).toBe(false);
   });
 
   it("renders the page shell: back, heading, extra, actions, tabs, body", () => {
@@ -438,7 +469,7 @@ describe("Navigation", () => {
     ]);
     const css = readCss("base.css");
     expect(css).toMatch(
-      /\.sh-page__top \{ position: sticky; top: 0;[^}]*background: var\(--sh-look-page-bg, var\(--sh-page-bg\)\)/,
+      /\.sh-page__top \{ position: sticky; top: 0;[^}]*background: var\(--sh-ground-sides, var\(--sh-look-page-bg, var\(--sh-page-bg\)\)\)/,
     );
     expect(css).toMatch(/\.sh-page__top > \.sh-page__strip \{ position: static; \}/);
     expect(css).toMatch(/\.sh-page__strip \{ position: sticky; top: 0;/);
@@ -456,6 +487,19 @@ describe("Navigation", () => {
     const [both, single] = Array.from(container.querySelectorAll(".sh-columns"));
     expect(Array.from(both.children, (c) => c.textContent)).toEqual(["L", "R"]);
     expect(single.querySelectorAll(".sh-column")).toHaveLength(1);
+  });
+
+  it("moves through a column top to bottom and to the other one where it sits", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    render(
+      withProvider(<ShColumns left={<ShRow label="A" />} right={<ShRow label="B" />} />, {
+        focus: { FocusTarget: MockFocusable, buttonCodes: BUTTON_CODES },
+      }),
+    );
+    const flowOf = (name: string) =>
+      calls.filter((c) => c.className === name).map((c) => c["flow-children"]);
+    expect(flowOf("sh-columns")).toEqual(["grid"]);
+    expect(flowOf("sh-column")).toEqual(["column", "column"]);
   });
 
   it("draws an item card as a group with a stop of its own, meta and actions", () => {
@@ -540,6 +584,9 @@ describe("Navigation", () => {
     expect(plain.hasAttribute("data-sh-selected")).toBe(false);
     expect(plain.querySelector(".sh-tile__check")).toBeNull();
     const bare = render(withProvider(<ShTileGrid>x</ShTileGrid>));
+    expect(bare.container.querySelector("[data-sh-fill]")).toBeNull();
+    const filled = render(withProvider(<ShTileGrid fill>x</ShTileGrid>)).container;
+    expect(filled.querySelector(".sh-tile-grid")?.getAttribute("data-sh-fill")).toBe("true");
     expect(bare.container.querySelector(".sh-tile-grid")?.hasAttribute("role")).toBe(false);
   });
 
@@ -671,5 +718,39 @@ describe("Navigation", () => {
       ),
     );
     expect(calls.find((c) => c.className === "sh-nav-list")?.["flow-children"]).toBe("column");
+  });
+});
+
+describe("Panel title", () => {
+  it("draws the name on one line and the controls after it", () => {
+    const { container } = render(
+      withProvider(
+        <ShPanelTitle title="Weather Station">
+          <ShButton shape="square" ariaLabel="Settings" onActivate={() => undefined} />
+        </ShPanelTitle>,
+      ),
+    );
+    const title = container.querySelector(".sh-panel-title");
+    expect(title?.firstElementChild?.className).toBe("sh-panel-title__name");
+    expect(title?.firstElementChild?.textContent).toBe("Weather Station");
+    expect(title?.lastElementChild?.getAttribute("aria-label")).toBe("Settings");
+  });
+});
+
+describe("Info card", () => {
+  it("draws its title with the icon, then what it holds", () => {
+    const { container } = render(
+      withProvider(
+        <ShInfoCard icon={<i />} title="Software">
+          <ShRow label="System" />
+        </ShInfoCard>,
+      ),
+    );
+    const card = container.querySelector("section.sh-info-card");
+    const [title, row] = Array.from(card?.children ?? []);
+    expect(title.tagName).toBe("H3");
+    expect(title.textContent).toBe("Software");
+    expect(title.querySelector("i")).not.toBeNull();
+    expect(row.classList.contains("sh-row")).toBe(true);
   });
 });

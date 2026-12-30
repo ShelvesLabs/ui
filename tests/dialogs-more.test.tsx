@@ -44,12 +44,13 @@ describe("Modal", () => {
           <ShModal title="B" size="narrow" />
           <ShModal title="C" size="wide" />
           <ShModal title="D" size="full" />
+          <ShModal title="E" size="expanded" />
         </>,
       ),
     );
     expect(
       Array.from(container.querySelectorAll(".sh-modal"), (m) => m.getAttribute("data-sh-size")),
-    ).toEqual([null, "narrow", "wide", "full"]);
+    ).toEqual([null, "narrow", "wide", "full", "expanded"]);
     const base = readCss("base.css");
     expect(base).toMatch(/\.sh-modal \{[^}]*width: var\(--sh-modal-regular\); max-width: 100%;/);
     for (const size of ["narrow", "wide"]) {
@@ -59,6 +60,45 @@ describe("Modal", () => {
         ),
       );
     }
+  });
+
+  it("takes a share of its place when expanded, clear of the bars, in every place", () => {
+    const base = readCss("base.css");
+    const expanded = /\.sh-modal\[data-sh-size="expanded"\] \{([^}]*)\}/.exec(base)?.[1] ?? "";
+    expect(expanded).toMatch(
+      /width: min\(var\(--sh-modal-expanded-w\), var\(--sh-modal-expanded-ratio\) \* var\(--sh-modal-expanded-h\), var\(--sh-modal-expanded-max\)\);/,
+    );
+    expect(expanded).toMatch(
+      /height: min\(var\(--sh-modal-expanded-h\), 100cqh - var\(--sh-modal-bars, calc\(var\(--sh-bar-top\) \+ var\(--sh-bar-bottom\)\)\) - 2 \* var\(--sh-modal-expanded-end\)\);/,
+    );
+    expect(base).toMatch(/\{[^@]*\.sh-modal \{ --sh-modal-bars: 0px; \}/);
+    const tokens = readCss("tokens.css");
+    for (const [name, size] of [
+      ["w", "87.5cqw"],
+      ["h", "84cqh"],
+      ["ratio", "1.9"],
+      ["max", "80em"],
+      ["end", "0.625em"],
+      ["pad", "1em"],
+    ])
+      expect(tokens).toContain(`--sh-modal-expanded-${name}: ${size};`);
+  });
+
+  it("names the host's frame only around an expanded modal, which it lets be as wide", () => {
+    const frames: Array<Record<string, unknown>> = [];
+    const DialogFrame = (props: { children?: ReactNode; className?: string }) => {
+      frames.push(props);
+      return <div className={props.className}>{props.children}</div>;
+    };
+    const ui = { dialogs: { DialogFrame } };
+    const { container } = render(withProvider(<ShModal title="Edit" size="expanded" />, ui));
+    expect(container.querySelector(".sh-modal-frame > .sh-root > .sh-modal")).not.toBeNull();
+    render(withProvider(<ShModal title="Edit" size="wide" />, ui));
+    expect(frames.map((f) => "className" in f)).toEqual([true, false]);
+    const base = readCss("base.css");
+    expect(base).toMatch(
+      /\.sh-modal-frame:has\(\[data-sh-plugin\] > \.sh-modal\) \{ width: fit-content; padding: 0; border: 0;/,
+    );
   });
 
   it("measures its height, and its width when full, by its place and never by the window", () => {
@@ -200,6 +240,52 @@ describe("Modal", () => {
     expect(
       container.querySelector("[data-frame] > .sh-root > .sh-modal-band > .sh-modal"),
     ).not.toBeNull();
+  });
+
+  it("puts a control at the end of the title's line, and none leaves the line as it was", () => {
+    const sizes = [undefined, "narrow", "full", "expanded"] as const;
+    for (const size of sizes) {
+      const { container } = render(
+        withProvider(
+          <ShModal
+            title="Edit shelf"
+            size={size}
+            titleControl={<ShToggleRow label="On Home" checked onChange={noop} />}
+            strip={<ShButton onActivate={noop}>Name</ShButton>}
+          />,
+        ),
+      );
+      const modal = container.querySelector(".sh-modal") as HTMLElement;
+      const head = modal.querySelector(":scope > .sh-modal__head > .sh-modal__title");
+      expect(modal.getAttribute("aria-labelledby")).toBe(head?.id);
+      const stops = Array.from(modal.querySelectorAll("[tabindex='0'], button"));
+      expect(stops.map((s) => s.textContent)).toEqual(["On Home", "Name"]);
+    }
+    const plain = render(withProvider(<ShModal title="Edit shelf" />)).container;
+    expect(plain.querySelector(".sh-modal")?.firstElementChild?.className).toBe("sh-modal__title");
+  });
+
+  it("holds the body and what stands beside it as two groups of one line", () => {
+    const { MockFocusable, calls } = createMockFocusable();
+    const { container } = render(
+      withProvider(
+        <ShModal title="New shelf" size="expanded" aside={<p>preview</p>}>
+          <ShButton onActivate={noop}>Filter</ShButton>
+        </ShModal>,
+        { focus: { FocusTarget: MockFocusable } },
+      ),
+    );
+    const columns = container.querySelector(".sh-modal > .sh-modal__columns") as HTMLElement;
+    expect(Array.from(columns.children, (c) => c.className)).toEqual([
+      "sh-modal__body",
+      "sh-modal__aside",
+    ]);
+    const flowOf = (name: string) => calls.find((c) => c.className === name)?.["flow-children"];
+    expect(flowOf("sh-modal__columns")).toBe("row");
+    expect(flowOf("sh-modal__body")).toBe("column");
+    expect(readCss("base.css")).toMatch(
+      /@container sh-expanded \(width >= 37\.75em\) \{\s*[^{]*\.sh-modal__columns \{ flex-direction: row;/,
+    );
   });
 
   it("puts the strip after the title and the tabs before the body", () => {

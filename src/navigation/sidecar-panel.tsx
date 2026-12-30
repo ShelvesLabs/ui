@@ -33,6 +33,7 @@ export function ShSidecarPanel(p: ShSidecarPanelProps) {
       role="region"
       aria-label={p.ariaLabel}
       onBumper={tabs.step}
+      focusWithin
     >
       <TabArea slot={tabs.slot}>
         {p.header}

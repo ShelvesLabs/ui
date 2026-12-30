@@ -28,6 +28,11 @@ export interface ShColumnArea {
   readonly width: number;
   /** The box's height. */
   readonly height: number;
+  /**
+   * The column is in the flow of the element it draws in, as tall as what it shows, for an element
+   * with no height of its own; the other sizes are not used.
+   */
+  readonly grows?: boolean;
 }
 
 /**
@@ -85,12 +90,20 @@ function useArea(space: ShColumnSpace): ShColumnArea | null {
   return useSyncExternalStore(subscribe, read, read);
 }
 
+// In the flow it still fills the element once that has a height.
+const boxOf = (area: ShColumnArea): CSSProperties =>
+  area.grows
+    ? { position: "relative", width: "100%", height: "100%" }
+    : {
+        position: "fixed",
+        left: area.left,
+        top: area.top ?? 0,
+        width: area.width,
+        height: area.height,
+      };
+
 const placement = (area: ShColumnArea, passPointer?: boolean): CSSProperties => ({
-  position: "fixed",
-  left: area.left,
-  top: area.top ?? 0,
-  width: area.width,
-  height: area.height,
+  ...boxOf(area),
   boxSizing: "border-box",
   pointerEvents: passPointer ? "none" : undefined,
 });

@@ -19,6 +19,7 @@ export type {
   ShClientFocusLook,
   ShClientLook,
   ShClientLookSource,
+  ShClientNewBadgeLook,
   ShClientToggleLook,
   ShSettingValue,
   ShSettingWriteResult,
@@ -46,8 +47,8 @@ export type {
 export { ShFocusable, focusElement, useShFocusAtMount } from "./focus";
 export type { ShDirection, ShFocusableProps, ShHints, ShPress, ShPressButton } from "./focus";
 
-export { ShIcon } from "./icons";
-export type { ShIconName } from "./icons";
+export { ShIcon, ShIconFrame } from "./icons";
+export type { ShIconFrameProps, ShIconName } from "./icons";
 
 export {
   ShArtBox,
@@ -139,6 +140,7 @@ export type {
 export {
   ShActionMenu,
   ShChoiceCards,
+  ShChoiceDialog,
   ShChoiceList,
   ShColorChoice,
   ShDropdownBox,
@@ -153,7 +155,9 @@ export type {
   ShActionMenuProps,
   ShChoiceCard,
   ShChoiceCardsProps,
+  ShChoiceDialogProps,
   ShChoiceOption,
+  ShChoicePresentation,
   ShChoiceProps,
   ShColor,
   ShColorChoiceProps,
@@ -166,16 +170,23 @@ export type {
 export {
   ShComboDialog,
   ShConfirm,
+  ShDialogButtons,
+  ShFolderRow,
   ShModal,
   ShSteps,
   openShConfirm,
   openShModal,
   useShConfirm,
+  useShDialogs,
   useShModal,
 } from "./dialogs";
 export type {
   ShComboDialogProps,
   ShConfirmProps,
+  ShDialogButtonsProps,
+  ShDialogs,
+  ShDialogsOptions,
+  ShFolderRowProps,
   ShModalProps,
   ShStep,
   ShStepsProps,
@@ -186,6 +197,7 @@ export {
   ShKeptSection,
   ShListDetail,
   ShNavList,
+  ShPanelTitle,
   ShPillTabs,
   ShQamHeader,
   ShSidecarColumn,
@@ -204,6 +216,7 @@ export type {
   ShMemoryPlace,
   ShNavItem,
   ShNavListProps,
+  ShPanelTitleProps,
   ShPillTab,
   ShPillTabsProps,
   ShQamHeaderProps,
@@ -233,6 +246,7 @@ export {
   ShGroupTile,
   ShHero,
   ShIdentity,
+  ShInfoCard,
   ShItemCard,
   ShLetterRail,
   ShListWindow,
@@ -246,6 +260,7 @@ export type {
   ShGroupTileProps,
   ShHeroProps,
   ShIdentityProps,
+  ShInfoCardProps,
   ShItemCardProps,
   ShLetterRailProps,
   ShListWindowProps,
@@ -263,6 +278,8 @@ export {
   ShEmptyState,
   ShErrorGuard,
   ShKeyValue,
+  ShLoading,
+  ShNote,
   ShNoticeList,
   ShNoticeRow,
   ShNotificationEntry,
@@ -288,6 +305,8 @@ export type {
   ShErrorGuardProps,
   ShKeyValueItem,
   ShKeyValueProps,
+  ShLoadingProps,
+  ShNoteProps,
   ShNoticeAction,
   ShNoticeListProps,
   ShNoticeRowProps,

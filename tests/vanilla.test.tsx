@@ -181,6 +181,7 @@ describe("Vanilla", () => {
       () => <ShRow label="Plugin" description="1.0" after={<span>t</span>} />,
     ],
     ["a tag", () => kit.tag("Beta", "info"), () => <ShTag label="Beta" tone="info" />],
+    ["a filled tag", () => kit.tag("Event", "neutral", true), () => <ShTag label="Event" filled />],
     ["a count", () => kit.count(3, "accent"), () => <ShCount value={3} tone="accent" />],
     [
       "a badge",

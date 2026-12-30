@@ -57,13 +57,17 @@ const PATHS = {
 /** The names {@link ShIcon} draws. */
 export type ShIconName = keyof typeof PATHS;
 
-/** A built-in outline icon, hidden from assistive tech; any other icon is passed as a node. */
-export function ShIcon(props: {
-  /** Which icon to draw. */
-  name: ShIconName;
+/** Props of {@link ShIconFrame}. */
+export interface ShIconFrameProps {
+  /** The drawing, in a 24 × 24 box, stroked in the text's color. */
+  children?: ReactNode;
   /** A class added to the icon's own, for size or color. */
   className?: string;
-}) {
+}
+
+/** The frame of the built-in icons for a drawing of the plugin's own: the same size, stroke and
+ *  hiding from assistive tech. */
+export function ShIconFrame(props: ShIconFrameProps) {
   return (
     <svg
       className={props.className ? `sh-icon ${props.className}` : "sh-icon"}
@@ -76,7 +80,17 @@ export function ShIcon(props: {
       aria-hidden="true"
       focusable="false"
     >
-      {PATHS[props.name]}
+      {props.children}
     </svg>
   );
+}
+
+/** A built-in outline icon, hidden from assistive tech; any other icon is passed as a node. */
+export function ShIcon(props: {
+  /** Which icon to draw. */
+  name: ShIconName;
+  /** A class added to the icon's own, for size or color. */
+  className?: string;
+}) {
+  return <ShIconFrame className={props.className}>{PATHS[props.name]}</ShIconFrame>;
 }

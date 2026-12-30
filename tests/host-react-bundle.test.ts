@@ -1,10 +1,13 @@
 // @vitest-environment node
+import { mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { build } from "esbuild";
 import * as React from "react";
 import type { ReactElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { expect, it } from "vitest";
+import { expect, it, onTestFinished } from "vitest";
 
 const source = (path: string) => fileURLToPath(new URL(`../src/${path}`, import.meta.url));
 
@@ -109,4 +112,25 @@ it("draws an ES module outside a host from the React it finds, with no React of 
   expect(panel).toContain('data-sh-plugin="org.example.beta"');
   expect(panel).toContain("Quick Access");
   expect(home).toContain("Home");
+});
+
+it("leaves React out of a bundle that takes only a function without it", async () => {
+  // The entry in one file first, as the package ships it.
+  const folder = mkdtempSync(join(tmpdir(), "sh-ui-"));
+  onTestFinished(() => rmSync(folder, { recursive: true }));
+  const shared = { bundle: true, format: "esm" as const, external: ["react", "react/*"] };
+  await build({
+    ...shared,
+    entryPoints: [source("card-layer/index.ts")],
+    outfile: join(folder, "entry.js"),
+  });
+  const { outputFiles } = await build({
+    ...shared,
+    stdin: { contents: 'export { createShLayerEntry } from "./entry.js";', resolveDir: folder },
+    write: false,
+  });
+  // An import left with no use goes with the bundler's own rules for React.
+  const code = outputFiles[0].text.replace(/^import .*$/gm, "");
+  expect(code).toContain("createShLayerEntry");
+  expect(code).not.toMatch(/createContext|jsx/);
 });

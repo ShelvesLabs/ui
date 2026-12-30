@@ -1,31 +1,41 @@
 // Where each card sits in its arrangement, and the layer's way back, shared with the cards.
 import { createContext } from "react";
 import type { ShDirection } from "../focus";
+import type { ShColumnSpace } from "../navigation/sidecar-column";
+import { firstStop } from "../navigation/stops";
 
-/** A card's place: the arrangement's edges it touches, whether it leads, and whether the cards are
- * dense. */
+/** A card's place: the arrangement's edges it touches, whether it leads, whether the cards are
+ * dense, and in a panel the direction away from the Quick Access panel, which opens its column. */
 export interface CardPlace {
   readonly edges: ReadonlySet<ShDirection>;
   readonly featured: boolean;
   readonly dense: boolean;
+  readonly opens?: ShDirection;
 }
 
-/** The layer around the cards: the directions that lead back from an edge, and the way back. */
+/** The layer around the cards: its space, the directions that lead back from an edge and the way
+ *  back, and the card a flyout is open from. */
 export interface LayerWay {
+  readonly space: ShColumnSpace;
   readonly back: ReadonlyArray<ShDirection>;
   leave(): void;
+  readonly opened: string | null;
+  open(card: string | null): void;
 }
+
+export const firstCard = (root: HTMLElement | null) =>
+  root?.querySelector<HTMLElement>(".sh-layer-card.sh-focusable") ?? firstStop(root);
 
 const EVERY_EDGE: ReadonlySet<ShDirection> = new Set(["up", "down", "left", "right"]);
 
 // A card outside an arrangement is alone, so it touches every edge.
-export const PlaceContext = createContext<CardPlace>({
+export const PlaceContext = /* @__PURE__ */ createContext<CardPlace>({
   edges: EVERY_EDGE,
   featured: false,
   dense: false,
 });
 
-export const LayerContext = createContext<LayerWay | null>(null);
+export const LayerContext = /* @__PURE__ */ createContext<LayerWay | null>(null);
 
 /** The rows and columns of the cards, a featured card left out. */
 export interface Grid {

@@ -1,6 +1,6 @@
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import type { ReactNode } from "react";
-import { ShFocusable, hasFocusTarget } from "../focus";
+import { ShFocusable, focusElement, hasFocusTarget } from "../focus";
 import type { ShDirection } from "../focus";
 import { useSh } from "../provider";
 
@@ -30,6 +30,8 @@ export interface ShSegmentedProps<T extends string> {
   ariaLabel: string;
   /** Disables the whole group. */
   disabled?: boolean;
+  /** The chosen option, or the first one, takes the focus once when the group mounts. */
+  autoFocus?: boolean;
 }
 
 function neighbor<T extends string>(
@@ -54,6 +56,10 @@ export function ShSegmented<T extends string>(props: ShSegmentedProps<T>) {
   const refs = useRef<Array<HTMLElement | null>>([]);
   const fallback = !hasFocusTarget(ui);
   const selectedIndex = props.options.findIndex((o) => o.value === props.value);
+
+  useEffect(() => {
+    if (props.autoFocus) focusElement(ui, refs.current[Math.max(selectedIndex, 0)]);
+  }, []);
 
   const select = (index: number, moveFocus: boolean) => {
     const option = props.options[index];

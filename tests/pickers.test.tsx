@@ -197,6 +197,16 @@ describe("Color picker", () => {
     expect(container.querySelector(".sh-swatch")?.getAttribute("aria-label")).toBe("Red");
   });
 
+  it("types the hex value by A, as a box whose value left and right do not move", () => {
+    const { container } = render(
+      withProvider(<ShColorPicker value="#3366cc" onChange={() => {}} texts={COLOR_TEXTS} />),
+    );
+    const hex = container.querySelector(".sh-color-line .sh-stepped") as HTMLElement;
+    key(hex, "Enter");
+    expect(hex.dataset.shEditing).toBeUndefined();
+    expect(document.activeElement).toBe(hex.querySelector("input"));
+  });
+
   it("steps saturation and brightness on the area, snapped, and passes a press on at an edge", () => {
     const onChange = vi.fn();
     const start = hsvOf(color(210, 52.3, 50));

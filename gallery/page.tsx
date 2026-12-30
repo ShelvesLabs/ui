@@ -18,6 +18,7 @@ import {
   ShNavList,
   ShNavRow,
   ShPageShell,
+  ShPanelTitle,
   ShPillTabs,
   ShEntryRow,
   ShQamHeader,
@@ -28,6 +29,7 @@ import {
   ShSidecarPanel,
   ShSidecarTabs,
   ShStatusLine,
+  ShSteps,
   ShTag,
   ShTile,
   ShTileGrid,
@@ -83,6 +85,29 @@ const pageShell = () => (
       { id: "logs", icon: <ShIcon name="logs" />, label: "Logs", onActivate: noop },
     ]}
     tabs={settingsTabs()}
+  >
+    {behavior()}
+  </ShPageShell>
+);
+
+const flowPage = () => (
+  <ShPageShell
+    title="Import a file"
+    onBack={noop}
+    backLabel="Back"
+    centered
+    headerExtra={
+      <ShSteps
+        label="Progress"
+        whole
+        current={1}
+        steps={[
+          { id: "choose", label: "Choose the file" },
+          { id: "review", label: "Review" },
+          { id: "done", label: "Done" },
+        ]}
+      />
+    }
   >
     {behavior()}
   </ShPageShell>
@@ -255,6 +280,13 @@ const sourceTiles = () => (
       disabled
       onActivate={noop}
     />
+  </ShTileGrid>
+);
+
+const filledTiles = () => (
+  <ShTileGrid minWidth={160} label="Kind" fill>
+    <ShTile title="Shelf" description="A row on the Home" onActivate={noop} />
+    <ShTile title="Side menu" description="Beside the Home" onActivate={noop} />
   </ShTileGrid>
 );
 
@@ -511,7 +543,7 @@ export const page: GalleryFamily = {
       entry: ".",
       parts: [{ name: "ControlGroup", entry: "./client" }],
       summary:
-        "A titled group in the style of the client's panel group title (small, bold, uppercase, grey), with an optional count, a control at the end of the header and a note under the rows. `variant` is `panel`, `page`, `list` or `detail`, and `loading` shows a spinner. `ControlGroup` is the same group for a plugin that should take the client's own when the host lends it.",
+        "A titled group in the style of the client's panel group title (small, bold, uppercase, grey), with an optional count, a control at the end of the header and a note under the rows. `variant` is `panel`, `page`, `list`, `detail` or `tab`, the small title of a section inside one of the client's own tabs, which takes a quiet `meta` text beside it; `loading` shows a spinner. `ControlGroup` is the same group for a plugin that should take the client's own when the host lends it.",
       panels: [
         {
           surface: "qam",
@@ -526,6 +558,14 @@ export const page: GalleryFamily = {
                   countLabel="3 shelves"
                   note="Button combos are changed in Controls."
                 >
+                  <ShRow label="Recently played" onActivate={noop} />
+                </ShSection>
+              ),
+            },
+            {
+              label: "Inside a tab of the client's",
+              render: () => (
+                <ShSection title="Playing now" variant="tab" meta="3 of 12">
                   <ShRow label="Recently played" onActivate={noop} />
                 </ShSection>
               ),
@@ -654,7 +694,15 @@ export const page: GalleryFamily = {
       entry: ".",
       summary:
         "The full page: back, the title, extra content (a chip, Save and Discard), round buttons, an optional fixed strip and the tabs over the body. The body is the `sh-page` size container with 40 px above and below, where the client's header and footer cover the screen, over a gradient background. `nav` puts a navigation column beside it.",
-      panels: [{ surface: "screen", states: [{ label: "Page with tabs", render: pageShell }] }],
+      panels: [
+        {
+          surface: "screen",
+          states: [
+            { label: "Page with tabs", render: pageShell },
+            { label: "A flow, its body centered", render: flowPage },
+          ],
+        },
+      ],
       examples: [
         {
           title: "A page with a back button and tabs",
@@ -809,6 +857,48 @@ const memory = createShSectionMemory({
     { id: "logs", icon: <ShIcon name="logs" />, label: "Logs", onActivate: openLogs },
   ]}
 />;`,
+        },
+      ],
+    },
+    {
+      name: "ShPanelTitle",
+      entry: ".",
+      summary:
+        "The name over a panel in a tab of the plugin's own, on one line in the size of the client's tab titles. Controls after it end where the panel's rows end; a long name gives way to them.",
+      panels: [
+        {
+          surface: "qam",
+          states: [
+            { label: "Name", render: () => <ShPanelTitle title="Weather Station" /> },
+            {
+              label: "With a button",
+              render: () => (
+                <ShPanelTitle title="Weather Station">
+                  <ShButton
+                    shape="square"
+                    icon={<ShIcon name="sliders" />}
+                    ariaLabel="Settings"
+                    onActivate={noop}
+                  />
+                </ShPanelTitle>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Name the panel above its rows",
+          code: `import { ShButton, ShIcon, ShPanelTitle } from "@shelveslabs/ui";
+
+<ShPanelTitle title="Weather Station">
+  <ShButton
+    shape="square"
+    icon={<ShIcon name="sliders" />}
+    ariaLabel="Settings"
+    onActivate={openSettings}
+  />
+</ShPanelTitle>;`,
         },
       ],
     },
@@ -993,6 +1083,7 @@ const memory = createShSectionMemory({
             },
             { label: "With icon", inset: true, render: iconTiles },
             { label: "Row layout", inset: true, render: rowTiles },
+            { label: "Two tiles that fill the line", inset: true, render: filledTiles },
           ],
         },
       ],

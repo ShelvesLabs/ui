@@ -1,15 +1,21 @@
 import { ShSteps } from "@shelveslabs/ui";
 import { useId } from "react";
 import {
+  ShBlock,
   ShButton,
   ShComboDialog,
   ShConfirm,
+  ShDialogButtons,
+  ShFolderRow,
   ShModal,
+  ShPillTabs,
   ShProgress,
   ShRow,
   ShSearchField,
   ShStatusLine,
+  ShTag,
   ShTextField,
+  ShToggleRow,
 } from "@shelveslabs/ui";
 import { noop } from "./types";
 import type { GalleryFamily } from "./types";
@@ -72,6 +78,19 @@ const addRule = () => (
   </ShModal>
 );
 
+const nestedSwitches = () => (
+  <ShModal title="Event" description="Until Sunday" actions={pair("Done")} onCancel={noop}>
+    <ShToggleRow label="Event look" description="Colors and drawings" checked onChange={noop}>
+      <ShToggleRow label="Colors" description="On every screen" checked onChange={noop} />
+    </ShToggleRow>
+    <ShToggleRow label="Event shelf" description="9 games" checked onChange={noop} />
+    <div className="gallery-line" aria-hidden="true">
+      <strong>Event picks</strong>
+      <ShTag label="Event" filled />
+    </div>
+  </ShModal>
+);
+
 const install = () => (
   <ShConfirm
     title="Install Clock Overlay?"
@@ -106,6 +125,52 @@ const sizeModal = (size: "narrow" | "regular" | "wide") => (
   </ShModal>
 );
 
+const editor = () => (
+  <ShModal
+    title="Edit shelf: Ready to go"
+    size="expanded"
+    titleControl={<ShToggleRow label="On Home" checked onChange={noop} />}
+    strip={<ShSearchField label="Title" value="Ready to go" onChange={noop} />}
+    tabs={
+      <ShPillTabs
+        ariaLabel="Parts"
+        active="source"
+        onChange={noop}
+        tabs={[
+          { id: "source", label: "Source" },
+          { id: "visual", label: "Visual" },
+          { id: "display", label: "Display" },
+        ]}
+      />
+    }
+    actions={pair("Save")}
+    onCancel={noop}
+  >
+    <ShRow label="Source" description="Where the shelf takes its games from" onActivate={noop} />
+    <ShRow label="Library section" description="Installed" onActivate={noop} />
+    <ShRow label="Game limit" description="40" onActivate={noop} />
+  </ShModal>
+);
+
+const starting = () => (
+  <ShModal
+    title="New shelf"
+    size="expanded"
+    aside={
+      <ShBlock>
+        <strong>Library section</strong>
+        <span>One of the 13 sections of your library.</span>
+      </ShBlock>
+    }
+    actions={pair("Create")}
+    onCancel={noop}
+  >
+    <ShRow label="Library section" description="One of the 13 sections" onActivate={noop} />
+    <ShRow label="Filter" description="Your whole library, narrowed by rules" onActivate={noop} />
+    <ShRow label="Empty shelf" description="Add games one by one" onActivate={noop} />
+  </ShModal>
+);
+
 const comboDialog = () => (
   <ShComboDialog
     title="Press the new combination"
@@ -124,7 +189,7 @@ export const dialogs: GalleryFamily = {
   entries: [
     {
       name: "ShModal",
-      with: ["useShModal"],
+      with: ["useShModal", "useShDialogs"],
       client: "the client's modal layer, dialog frame, and progress and text dialogs",
       entry: ".",
       summary:
@@ -136,8 +201,16 @@ export const dialogs: GalleryFamily = {
             { label: "Text entry", render: () => <AddSource /> },
             { label: "Field focused", focus: ".sh-input", render: () => <AddSource /> },
             { label: "With progress", render: uninstalling },
+            { label: "Nested switches and a preview", render: nestedSwitches },
             { label: "Wide, with a list", render: addRule },
             { label: "Narrow", render: () => sizeModal("narrow") },
+          ],
+        },
+        {
+          surface: "screen",
+          states: [
+            { label: "Expanded, for an editor", render: editor },
+            { label: "Expanded, with a preview beside the body", render: starting },
           ],
         },
       ],
@@ -171,6 +244,16 @@ const dialog = <ShModal title="Rename shelf" onCancel={close}>{fields}</ShModal>
 const show = () => {
   if (!open(dialog)) setInline(true);
 };`,
+        },
+        {
+          title: "Or hold it in place of the page",
+          code: `import { ShModal, useShDialogs } from "@shelveslabs/ui";
+
+const dialogs = useShDialogs();
+const rename = () =>
+  dialogs.open((close) => <ShModal title="Rename shelf" onCancel={close}>{fields}</ShModal>);
+
+return dialogs.held ?? <ShelfPage onRename={rename} />;`,
         },
       ],
     },
@@ -310,6 +393,117 @@ const stages = [
 ];
 
 <ShSteps label="Progress" current={1} steps={stages} />;`,
+        },
+      ],
+    },
+    {
+      name: "ShDialogButtons",
+      entry: ".",
+      summary:
+        "The foot of a dialog: cancel and the main action, wide and side by side. `busy` puts a loading ring and its text in the main button, and neither button does anything then; `destructive` draws the main one in the danger color; `confirmDisabled` keeps it on show and doing nothing.",
+      panels: [
+        {
+          surface: "modal",
+          states: [
+            {
+              label: "Cancel and confirm",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Cancel"
+                  confirmLabel="Export"
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Busy",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Cancel"
+                  confirmLabel="Export"
+                  busy="Exporting"
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Nothing chosen yet",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Back"
+                  confirmLabel="Import"
+                  confirmDisabled
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Destructive",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Keep"
+                  confirmLabel="Delete"
+                  destructive
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "End a dialog with its two buttons",
+          code: `import { ShDialogButtons, ShModal } from "@shelveslabs/ui";
+
+<ShModal
+  title="Export"
+  onCancel={close}
+  actions={
+    <ShDialogButtons
+      cancelLabel="Cancel"
+      confirmLabel="Export"
+      busy={saving ? "Exporting" : undefined}
+      onCancel={close}
+      onConfirm={save}
+    />
+  }
+/>;`,
+        },
+      ],
+    },
+    {
+      name: "ShFolderRow",
+      entry: ".",
+      summary:
+        "A folder's path in small dim text, broken anywhere to fit, beside the button that changes it.",
+      panels: [
+        {
+          surface: "modal",
+          states: [
+            {
+              label: "Path and browse",
+              render: () => (
+                <ShFolderRow path="/home/deck/Documents/Backups">
+                  <ShButton onActivate={noop}>Browse</ShButton>
+                </ShFolderRow>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Show where a file goes",
+          code: `import { ShButton, ShFolderRow } from "@shelveslabs/ui";
+
+<ShFolderRow path={folder}>
+  <ShButton onActivate={browse}>Browse</ShButton>
+</ShFolderRow>;`,
         },
       ],
     },

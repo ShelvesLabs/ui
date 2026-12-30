@@ -337,7 +337,7 @@ describe("Element space", () => {
     expect(space.area()).toBeNull();
     document.body.appendChild(root);
     const area = space.area();
-    expect(area).toEqual({ document, left: 0, top: 0, width: 490, height: 452 });
+    expect(area).toEqual({ document, left: 0, top: 0, width: 490, height: 452, grows: false });
     expect(space.area()).toBe(area);
     root.remove();
     expect(space.area()).toBeNull();
@@ -376,6 +376,51 @@ describe("Element space", () => {
     expect([placed()?.style.width, placed()?.style.height]).toEqual(["490px", "452px"]);
     unmount();
     expect(placed()).toBeNull();
+    root.remove();
+  });
+
+  it("lets the column give its height to an element that has none", () => {
+    const { size, observers } = sized();
+    size.height = 0;
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    const { container, unmount } = render(
+      withProvider(
+        <ShSidecarColumn space={elementSpace(root)} label="Cards" onClose={() => {}}>
+          <button type="button">a</button>
+        </ShSidecarColumn>,
+      ),
+    );
+    root.appendChild(container);
+    const box = () => [placed()?.style.position, placed()?.style.width, placed()?.style.height];
+    expect(box()).toEqual(["relative", "100%", "100%"]);
+    size.height = 82;
+    act(() => observers[0]?.changed());
+    expect(box()).toEqual(["relative", "100%", "100%"]);
+    // Its own height comes later: more than what the column shows.
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockImplementation(function (
+      this: HTMLElement,
+    ) {
+      return this === root ? 300 : 82;
+    });
+    act(() => observers[0]?.changed());
+    expect(box()).toEqual(["fixed", "490px", "300px"]);
+    unmount();
+    root.remove();
+  });
+
+  it("asks an element again for its height after it left the page", () => {
+    const { size } = sized();
+    size.height = 0;
+    const root = document.createElement("div");
+    document.body.appendChild(root);
+    const space = elementSpace(root);
+    expect(space.area()?.grows).toBe(true);
+    root.remove();
+    expect(space.area()).toBeNull();
+    size.height = 452;
+    document.body.appendChild(root);
+    expect(space.area()?.grows).toBe(false);
     root.remove();
   });
 });

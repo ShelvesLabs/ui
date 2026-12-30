@@ -22,6 +22,22 @@ export function ShSpinner(p: ShSpinnerProps) {
   );
 }
 
+/** Props of {@link ShLoading}. */
+export interface ShLoadingProps {
+  /** What is on its way, in words ("Loading"). */
+  label: ReactNode;
+}
+
+/** What a panel or page shows while its content is on its way: a loading ring and its text. */
+export function ShLoading(p: ShLoadingProps) {
+  return (
+    <div className="sh-loading" role="status">
+      <ShSpinner size="sm" />
+      <span>{p.label}</span>
+    </div>
+  );
+}
+
 /** Props of {@link ShProgress}. */
 export interface ShProgressProps {
   /** Accessible name of the bar. */

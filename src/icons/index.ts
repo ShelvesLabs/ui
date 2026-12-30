@@ -1,2 +1,2 @@
-export { ShIcon } from "./icons";
-export type { ShIconName } from "./icons";
+export { ShIcon, ShIconFrame } from "./icons";
+export type { ShIconFrameProps, ShIconName } from "./icons";

@@ -220,7 +220,13 @@ export function ShMessageList(p: ShMessageListProps) {
         onEndChange={onEndChange}
         elementRef={list}
       >
-        <ShFocusable className="sh-messages__log" role="log" aria-label={p.label} flow="vertical">
+        <ShFocusable
+          className="sh-messages__log"
+          role="log"
+          aria-label={p.label}
+          flow="vertical"
+          focusWithin
+        >
           <Older older={p.older} />
           {p.messages.flatMap((m, at) => drawMessage(p, m, at))}
         </ShFocusable>

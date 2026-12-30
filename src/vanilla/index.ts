@@ -238,8 +238,16 @@ export function shKit<N>(createElement: CreateElement<N>) {
         "aria-label": label,
       });
     },
-    tag(label: unknown, tone = "neutral"): N {
-      return ce("span", { className: "sh-tag", "data-sh-tone": tone }, label);
+    tag(label: unknown, tone = "neutral", filled?: boolean): N {
+      return ce(
+        "span",
+        {
+          className: "sh-tag",
+          "data-sh-tone": tone,
+          "data-sh-filled": filled ? "true" : undefined,
+        },
+        label,
+      );
     },
     badge(label: unknown, ...[kind, title]: KitBadgeArgs): N {
       return ce("span", { className: "sh-badge", "data-sh-kind": kind, title }, label);

@@ -3,7 +3,9 @@ import type { ComponentType, ReactNode, RefObject } from "react";
 import type { HostUiPort } from "../host-port";
 
 /** The element of the closest root, whose document holds the focus its pieces take. */
-export const RootElement = createContext<RefObject<HTMLElement | null> | null>(null);
+export const RootElement = /* @__PURE__ */ createContext<RefObject<HTMLElement | null> | null>(
+  null,
+);
 
 const FOCUSABLE = "button, input, select, textarea, [tabindex]";
 
@@ -64,8 +66,8 @@ function regain(path: Place[], ui: HostUiPort) {
 }
 
 interface KeptProps {
-  // Whether the client's member is drawn, not the library's own piece.
-  lent: boolean;
+  // The client's member drawn; undefined for the library's own piece.
+  member: unknown;
   ui: HostUiPort;
   root: RefObject<HTMLElement | null> | null;
   children?: ReactNode;
@@ -78,7 +80,7 @@ let Kept: ComponentType<KeptProps> | undefined;
 function kept(): ComponentType<KeptProps> {
   Kept ??= class extends Component<KeptProps> {
     getSnapshotBeforeUpdate(before: KeptProps) {
-      return before.lent === this.props.lent ? null : focusPath(this.props.root?.current);
+      return before.member === this.props.member ? null : focusPath(this.props.root?.current);
     }
 
     componentDidUpdate(_props: KeptProps, _state: unknown, path: Place[] | null) {
@@ -93,8 +95,8 @@ function kept(): ComponentType<KeptProps> {
 }
 
 /** Draws `content`, and keeps the focus in its place when it swaps between the client's member
- *  and the library's own piece. */
-export function useKeptFocus(lent: boolean, ui: HostUiPort, content: ReactNode): ReactNode {
+ *  and the library's own piece, or from one member to another. */
+export function useKeptFocus(member: unknown, ui: HostUiPort, content: ReactNode): ReactNode {
   const root = useContext(RootElement);
-  return createElement(kept(), { lent, ui, root }, content);
+  return createElement(kept(), { member, ui, root }, content);
 }

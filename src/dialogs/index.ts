@@ -6,3 +6,7 @@ export { ShComboDialog } from "./combo-dialog";
 export type { ShComboDialogProps } from "./combo-dialog";
 export { ShSteps } from "./steps";
 export type { ShStep, ShStepsProps } from "./steps";
+export { useShDialogs } from "./in-place";
+export type { ShDialogs, ShDialogsOptions } from "./in-place";
+export { ShDialogButtons, ShFolderRow } from "./footer";
+export type { ShDialogButtonsProps, ShFolderRowProps } from "./footer";

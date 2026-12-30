@@ -4,8 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ShButton,
   ShButtonSet,
+  ShCollapsible,
   ShContextBridge,
   ShDropdownRow,
+  ShKeptSection,
+  createShSectionMemory,
   ShProvider,
   ShRow,
   ShSection,
@@ -25,7 +28,7 @@ import type {
   ShValueRowProps,
 } from "../src";
 import { DialogRoot } from "../src/provider";
-import { click, render, silenced, withProvider } from "./helpers";
+import { click, readCss, render, silenced, withProvider } from "./helpers";
 import type { Recorded } from "./helpers";
 
 // A member double at `path`, recording the props of each render, which throws while `broken.now`
@@ -188,6 +191,7 @@ const OWN_ONLY: ReadonlyArray<[string, string, ReactElement]> = [
   ["a dropdown with a description", "choice.PickerRow", dropdown({ description: "How" })],
   ["a dropdown off its options", "choice.PickerRow", dropdown({ value: "z" })],
   ["a page section", "page.ControlGroup", <ShSection title="Network" variant="page" />],
+  ["a section inside a client's tab", "page.ControlGroup", section({ variant: "tab" })],
   ["a section with a header control", "page.ControlGroup", section({ headerControl: <span /> })],
   ["a section with a count", "page.ControlGroup", section({ count: 3 })],
   ["a toggle row asked to be its own", "controls.ToggleRow", toggle({ own: true })],
@@ -388,6 +392,177 @@ describe("Native first, the library's own extras", () => {
     expect(note.className).toBe("sh-section__note");
   });
 
+  it("lends the client's group inside a collapsible section too, open or kept", () => {
+    const { seen, ui } = double("page.ControlGroup");
+    const container = drawn(
+      <>
+        <ShCollapsible title="Behavior">
+          <ShSection title="Network">
+            <span>rows</span>
+          </ShSection>
+        </ShCollapsible>
+        <ShKeptSection id="tools" memory={createShSectionMemory()} title="Tools">
+          <ShSection title="Storage" />
+        </ShKeptSection>
+        <ShSection title="Display" />
+      </>,
+      ui,
+    );
+    expect(seen.map((props) => props.title)).toEqual(["Network", "Storage", "Display"]);
+    const folded = container.querySelectorAll(
+      ".sh-collapsible__content [data-member] > .sh-section-rows",
+    );
+    expect(folded).toHaveLength(2);
+  });
+
+  it("frames every lent piece it sets in a folded group's rows", () => {
+    const ui: Record<string, Record<string, unknown>> = {};
+    for (const { path } of PAIRS) {
+      const [family, name] = path.split(".");
+      const one = double(path).ui as unknown as Record<string, Record<string, unknown>>;
+      ui[family] = { ...ui[family], [name]: one[family][name] };
+    }
+    const pieces = PAIRS.filter((pair) => pair.path !== "page.ControlGroup");
+    const container = drawn(
+      <ShCollapsible title="Behavior">
+        <ShSection title="Network">
+          {pieces.map((pair) => cloneElement(pair.element, { key: pair.path }))}
+        </ShSection>
+      </ShCollapsible>,
+      ui as unknown as HostUiPort,
+    );
+    const rows = container.querySelector(
+      ".sh-collapsible__content [data-member] > .sh-section-rows",
+    );
+    const kids = Array.from(rows?.children ?? []);
+    expect(kids).toHaveLength(pieces.length);
+    for (const kid of kids) expect(kid.className).toMatch(/^sh-/);
+    expect(rows?.querySelectorAll("[data-member]")).toHaveLength(pieces.length);
+  });
+
+  it.each(["client", "own"] as const)(
+    "sets its own section in a fold on the fold's own column, %s look",
+    (look) => {
+      const { seen, ui } = double("controls.LabeledRow");
+      const { container } = render(
+        <ShProvider pluginId="test-plugin" ui={ui} look={look}>
+          <ShCollapsible title="Behavior">
+            <ShSection title="Network">
+              <ShRow label="Address" />
+            </ShSection>
+          </ShCollapsible>
+        </ShProvider>,
+      );
+      const own = container.querySelector(".sh-collapsible__content > section.sh-section");
+      expect(own?.querySelector(":scope > .sh-section__header")).not.toBeNull();
+      expect(seen).toHaveLength(look === "client" ? 1 : 0);
+    },
+  );
+
+  it("gives its own section no side inset, so only its header and rows carry one", () => {
+    const sheets = readCss("tokens.css") + readCss("base.css");
+    const rules = Array.from(sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g));
+    const onSection = rules.filter(([, selector]) =>
+      /\.sh-section(\[[^\]]*\]|:where\([^)]*\))*\s*$/.test(selector),
+    );
+    expect(onSection.length).toBeGreaterThan(0);
+    for (const [, selector, body] of onSection) {
+      expect(body, selector).not.toMatch(
+        /\b(padding|margin)(-(inline(-start|-end)?|left|right))?\s*:/,
+      );
+    }
+    expect(sheets).toMatch(
+      /\.sh-section__header \{[^}]*padding: var\(--sh-pad-y\) var\(--sh-pad-x\)/,
+    );
+  });
+
+  // The stylesheet's rules that read or set the client's reach, in their order: a lent toggle
+  // row, a section's rows, a raw client field.
+  const rowRules = () =>
+    Array.from(readCss("base.css").matchAll(/([^{}]+)\{([^{}]*)\}/g), ([, selector, body]) => ({
+      selector: selector
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+      body: body.replace(/\s+/g, " ").trim(),
+    })).filter(({ body }) => body.includes("--field-negative-horizontal-margin"));
+
+  // The client's group as it is built: its title, then a box that holds the caller's content.
+  const clientGroup = (seen: Recorded[]) => ({
+    page: {
+      ControlGroup: (props: Recorded) => {
+        seen.push(props);
+        return (
+          <div data-member="page.ControlGroup">
+            <div>{props.title as ReactNode}</div>
+            <div>{props.children as ReactNode}</div>
+          </div>
+        );
+      },
+    },
+  });
+
+  const matching = (root: Element, selector: string) =>
+    Array.from(root.querySelectorAll("*")).filter((element) => element.matches(selector));
+
+  it("gives a raw client field the row's inset in the client's group and the panel section", () => {
+    const raw = rowRules()[2];
+    expect(raw.body).toBe(
+      "--field-negative-horizontal-margin: 0px; padding-inline: var(--sh-pad-x);",
+    );
+    const sections = (ui: HostUiPort) =>
+      drawn(
+        <>
+          <ShCollapsible title="Behavior">
+            <ShSection title="Network">
+              <div className="field">In a fold</div>
+            </ShSection>
+          </ShCollapsible>
+          <ShSection title="Display">
+            <div className="field">Outside</div>
+          </ShSection>
+          <ShSection title="Backups" variant="page">
+            <div className="hint">A page's own line</div>
+          </ShSection>
+        </>,
+        ui,
+      );
+    const text = (root: Element) => matching(root, raw.selector).map((el) => el.textContent);
+    expect(text(sections(clientGroup([]) as unknown as HostUiPort))).toEqual([
+      "In a fold",
+      "Outside",
+    ]);
+    expect(text(sections({} as HostUiPort))).toEqual(["In a fold", "Outside"]);
+  });
+
+  it("pulls the rows over the group's inset by the client's own reach, in a fold or not", () => {
+    const [, rows] = rowRules();
+    expect(rows.selector).toBe(":where([data-sh-plugin]) .sh-section-rows");
+    expect(rows.body).toContain(
+      "margin-inline: calc(-1 * var(--field-negative-horizontal-margin, 0px));",
+    );
+    expect(readCss("base.css")).not.toMatch(/:has\(> \* > \.sh-section-rows\)/);
+    const seen: Recorded[] = [];
+    const container = drawn(
+      <ShCollapsible title="Behavior">
+        <ShSection title="Outer" variant="list">
+          <ShSection title="Inner" variant="list">
+            <ShRow label="Address" />
+          </ShSection>
+          <ShSection title="Network">
+            <ShRow label="Wi-Fi" />
+          </ShSection>
+        </ShSection>
+      </ShCollapsible>,
+      clientGroup(seen) as unknown as HostUiPort,
+    );
+    expect(seen.map((props) => props.title)).toEqual(["Network"]);
+    const pulled = matching(container, rows.selector);
+    expect(pulled.map((element) => element.parentElement?.parentElement?.dataset.member)).toEqual([
+      "page.ControlGroup",
+    ]);
+  });
+
   it("keeps the label line of a field whose box the client draws", () => {
     const { seen, ui } = double("controls.TextInput");
     const onChange = vi.fn();
@@ -481,18 +656,25 @@ function focusableDouble(path: string) {
   return { seen, members: { [family]: { [name]: Member } } };
 }
 
-describe("Native first, a member the port gets later", () => {
-  it.each(PAIRS)("draws $path at the next draw once the port holds it", (pair) => {
-    const ui: HostUiPort = {};
-    const { container, rerender } = render(withProvider(pair.element, ui));
-    expect(container.querySelector(pair.own)).not.toBeNull();
+// The members that draw the caller's content wait for the piece to be mounted anew.
+const joinsLate = ({ path }: { path: string }) =>
+  path !== "controls.LabeledRow" && path !== "page.ControlGroup";
 
-    const later = double(pair.path);
-    Object.assign(ui, later.ui);
-    rerender(withProvider(cloneElement(pair.element), ui));
-    expect(container.querySelector(pair.own)).toBeNull();
-    expect(later.seen[later.seen.length - 1]).toEqual(pair.props);
-  });
+describe("Native first, a member the port gets later", () => {
+  it.each(PAIRS.filter(joinsLate))(
+    "draws $path at the next draw once the port holds it",
+    (pair) => {
+      const ui: HostUiPort = {};
+      const { container, rerender } = render(withProvider(pair.element, ui));
+      expect(container.querySelector(pair.own)).not.toBeNull();
+
+      const later = double(pair.path);
+      Object.assign(ui, later.ui);
+      rerender(withProvider(cloneElement(pair.element), ui));
+      expect(container.querySelector(pair.own)).toBeNull();
+      expect(later.seen[later.seen.length - 1]).toEqual(pair.props);
+    },
+  );
 
   it("draws the member of a port given in place of the first", () => {
     const element = <ShToggleRow label="Wi-Fi" checked onChange={noop} />;
@@ -520,35 +702,6 @@ describe("Native first, a member the port gets later", () => {
     expect(later.seen[later.seen.length - 1].checked).toBe(true);
   });
 
-  it("moves the focus the own piece held to the member in its place", () => {
-    const ui: HostUiPort = {};
-    const panel = () => (
-      <>
-        <ShButton onActivate={noop}>Before</ShButton>
-        <ShToggleRow label="Wi-Fi" checked onChange={noop} />
-      </>
-    );
-    const { container, rerender } = render(withProvider(panel(), ui));
-    container.querySelector<HTMLElement>(".sh-row[role='switch']")?.focus();
-    expect(document.activeElement?.closest(".sh-row")).not.toBeNull();
-
-    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
-    rerender(withProvider(panel(), ui));
-    expect(document.activeElement?.getAttribute("data-member")).toBe("controls.ToggleRow");
-  });
-
-  it("asks the host's focus request first", () => {
-    const moveTo = vi.fn(() => true);
-    const ui: HostUiPort = { focus: { moveTo } };
-    const element = <ShButton onActivate={noop}>Check now</ShButton>;
-    const { container, rerender } = render(withProvider(element, ui));
-    container.querySelector<HTMLElement>("button.sh-btn")?.focus();
-
-    Object.assign(ui, focusableDouble("controls.ActionButton").members);
-    rerender(withProvider(cloneElement(element), ui));
-    expect(moveTo).toHaveBeenCalledWith(container.querySelector("[data-member]"));
-  });
-
   it("leaves the focus where it is when it was not in the piece", () => {
     const ui: HostUiPort = {};
     const panel = () => (
@@ -565,23 +718,6 @@ describe("Native first, a member the port gets later", () => {
     rerender(withProvider(panel(), ui));
     expect(container.querySelector("[data-member]")).not.toBeNull();
     expect(document.activeElement).toBe(elsewhere);
-  });
-
-  it("moves the focus of a row inside a group to the same row in the lent group", () => {
-    const ui: HostUiPort = {};
-    const element = (
-      <ShSection title="Network">
-        <ShButton onActivate={noop}>First</ShButton>
-        <ShButton onActivate={noop}>Second</ShButton>
-      </ShSection>
-    );
-    const { container, rerender } = render(withProvider(element, ui));
-    container.querySelectorAll<HTMLElement>("button.sh-btn")[1].focus();
-
-    Object.assign(ui, double("page.ControlGroup").ui);
-    rerender(withProvider(cloneElement(element), ui));
-    expect(container.querySelector("[data-member]")).not.toBeNull();
-    expect(document.activeElement?.textContent).toBe("Second");
   });
 });
 
@@ -601,22 +737,29 @@ function noticedPort() {
 }
 
 describe("Native first, a port that tells of its changes", () => {
-  it("draws the member as soon as the port tells, with the focus in the same place", async () => {
+  it("draws the member as soon as the port tells", async () => {
     const { ui, tell } = noticedPort();
     const { container } = render(
-      withProvider(
-        <>
-          <ShButton onActivate={noop}>Before</ShButton>
-          <ShToggleRow label="Wi-Fi" checked onChange={noop} />
-        </>,
-        ui,
-      ),
+      withProvider(<ShToggleRow label="Wi-Fi" checked onChange={noop} />, ui),
     );
-    container.querySelector<HTMLElement>(".sh-row[role='switch']")?.focus();
+    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
+    await act(async () => tell());
+    expect(container.querySelector("[data-member]")).not.toBeNull();
+  });
+
+  it("keeps the focus in place when the port swaps a member for another", async () => {
+    const { ui, tell } = noticedPort();
+    Object.assign(ui, focusableDouble("controls.ToggleRow").members);
+    const row = <ShToggleRow label="Wi-Fi" checked onChange={noop} />;
+    const { container } = render(withProvider(row, ui));
+    const before = container.querySelector<HTMLElement>("[data-member]");
+    before?.focus();
 
     Object.assign(ui, focusableDouble("controls.ToggleRow").members);
     await act(async () => tell());
-    expect(document.activeElement?.getAttribute("data-member")).toBe("controls.ToggleRow");
+    const after = container.querySelector("[data-member]");
+    expect(after).not.toBe(before);
+    expect(document.activeElement).toBe(after);
   });
 
   it("draws once for the notices of one task", async () => {

@@ -128,6 +128,84 @@ describe("Pickers", () => {
   });
 });
 
+describe("The host's answer to a menu", () => {
+  const options = [
+    { value: "fast", label: "Fast" },
+    { value: "fine", label: "Fine" },
+  ];
+  const pick = (onChange = noop as (value: string) => void) => (
+    <ShDropdownRow
+      label="Mode"
+      menuTitle="Mode"
+      value="fast"
+      onChange={onChange}
+      options={options}
+    />
+  );
+  const answering = (answer: () => unknown) => {
+    const host = hostMenu();
+    const openMenu = vi.fn((m: unknown, target?: unknown) => {
+      host.ui.choice?.openMenu?.(m, target);
+      return answer();
+    });
+    return { ...host, openMenu, ui: { choice: { ...host.ui.choice, openMenu } } as HostUiPort };
+  };
+  const refusals: Array<[string, () => unknown]> = [
+    ["refuses", () => ({ ok: false, code: "not-confirmed" })],
+    [
+      "throws",
+      () => {
+        throw new Error("no menu");
+      },
+    ],
+  ];
+
+  it.each(refusals)("opens the library's own list and menu when it %s", (_name, answer) => {
+    const onChange = vi.fn();
+    const { ui, openMenu } = answering(answer);
+    const { container } = render(withProvider(pick(onChange), ui));
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    click(row);
+    const list = container.querySelectorAll<HTMLElement>("[role='option']");
+    expect(document.activeElement).toBe(list[0]);
+    click(list[1]);
+    expect(onChange).toHaveBeenCalledExactlyOnceWith("fine");
+    expect(document.activeElement).toBe(row);
+    click(row);
+    expect(openMenu).toHaveBeenCalledTimes(2);
+
+    const more = render(withProvider(menu([{ id: "edit", label: "Edit" }]), ui)).container;
+    click(trigger(more));
+    expect(document.activeElement).toBe(items(more)[0]);
+  });
+
+  it.each([undefined, null, false, true, { ok: true }])("takes %o as opened", (answer) => {
+    const { ui, opened } = answering(() => answer);
+    const { container } = render(withProvider(pick(), ui));
+    click(container.querySelector(".sh-row"));
+    expect(opened).toHaveLength(1);
+    expect(container.querySelector("[role='listbox']")).toBeNull();
+  });
+
+  it("anchors the menu to the focused stop when the activation names no element", () => {
+    const { ui, targets } = hostMenu();
+    const { container } = render(withProvider(pick(), ui));
+    const row = container.querySelector(".sh-row") as HTMLElement;
+    row.focus();
+    key(row, "Enter");
+    expect(targets).toEqual([row]);
+    act(() => row.blur());
+    click(row);
+    expect(targets).toEqual([row, undefined]);
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    click(row);
+    expect(targets).toEqual([row, undefined, undefined]);
+    outside.remove();
+  });
+});
+
 describe("Action menus", () => {
   const grouped = (run = vi.fn()): ShMenuAction[] => [
     { id: "edit", label: "Edit", onSelect: () => run("edit") },
@@ -346,6 +424,87 @@ describe("Action menus", () => {
     expect(picked).toHaveBeenCalledExactlyOnceWith("top");
   });
 
+  const nested = (chosen = vi.fn()): ShMenuAction[] => [
+    {
+      id: "shelf",
+      label: "Shelf",
+      actions: [
+        { id: "rename", label: "Rename", onSelect: () => chosen("rename") },
+        {
+          id: "display",
+          label: "Display",
+          actions: [
+            { id: "wide", label: "Wide", onSelect: () => chosen("wide") },
+            { id: "tall", label: "Tall", onSelect: () => chosen("tall") },
+          ],
+        },
+      ],
+    },
+  ];
+
+  it("opens a submenu inside a submenu, each closed on its own back to its item", () => {
+    const chosen = vi.fn();
+    const { container } = render(withProvider(menu(nested(chosen))));
+    click(trigger(container));
+    const lists = () => Array.from(container.querySelectorAll<HTMLElement>("[role='menu']"));
+    key(items(lists()[0])[0], "ArrowRight");
+    const display = items(lists()[1])[1];
+    key(display, "ArrowRight");
+    expect(lists().map((l) => l.getAttribute("aria-label"))).toEqual(["Shelf", "Shelf", "Display"]);
+    expect(lists()[2].style.getPropertyValue("--sh-menu-depth")).toBe("2");
+    expect(document.activeElement).toBe(items(lists()[2])[0]);
+    key(items(lists()[2])[0], "ArrowDown");
+    expect(document.activeElement).toBe(items(lists()[2])[1]);
+    key(document.activeElement, "ArrowLeft");
+    expect(lists()).toHaveLength(2);
+    expect(document.activeElement).toBe(display);
+    key(display, "ArrowRight");
+    key(document.activeElement, "Escape");
+    expect(lists()).toHaveLength(2);
+    expect(document.activeElement).toBe(display);
+    click(display);
+    click(items(lists()[2])[1]);
+    expect(chosen.mock.calls).toEqual([["tall"]]);
+    expect(lists()).toHaveLength(0);
+    expect(document.activeElement).toBe(trigger(container));
+  });
+
+  it("closes the deeper submenus when another branch of the same list opens", () => {
+    const list = nested();
+    const shelf = list[0].actions ?? [];
+    const twoBranches: ShMenuAction[] = [
+      {
+        ...list[0],
+        actions: [...shelf, { id: "more", label: "More", actions: [{ id: "x", label: "X" }] }],
+      },
+    ];
+    const { container } = render(withProvider(menu(twoBranches)));
+    click(trigger(container));
+    const lists = () => Array.from(container.querySelectorAll<HTMLElement>("[role='menu']"));
+    key(items(lists()[0])[0], "ArrowRight");
+    key(items(lists()[1])[1], "ArrowRight");
+    click(items(lists()[1])[2]);
+    expect(lists().map((l) => l.getAttribute("aria-label"))).toEqual(["Shelf", "Shelf", "More"]);
+  });
+
+  it("nests the client's branch inside its branch for a submenu inside a submenu", () => {
+    const { ui, opened } = hostMenu();
+    const picked = vi.fn();
+    const { container } = render(
+      withProvider(menu(nested(picked)), { ...ui, choice: { ...ui.choice, ...lent } }),
+    );
+    click(trigger(container));
+    const shown = render(opened[0]).container;
+    const inner = shown.querySelector("[role='group'] [role='group']") as HTMLElement;
+    expect(inner.getAttribute("aria-label")).toBe("Display");
+    expect(Array.from(inner.querySelectorAll("button"), (b) => b.textContent)).toEqual([
+      "Wide",
+      "Tall",
+    ]);
+    click(inner.querySelectorAll("button")[1]);
+    expect(picked).toHaveBeenCalledExactlyOnceWith("tall");
+  });
+
   it("opens its own menu for a submenu without the client's branch member", () => {
     const { ui, opened } = hostMenu();
     const { calls, MockFocusable } = createMockFocusable();
@@ -365,6 +524,94 @@ describe("Action menus", () => {
       expect(right(press(BUTTON_CODES.DIR_RIGHT).event)).toBe(true);
     });
     expect(container.querySelectorAll("[role='menu']")).toHaveLength(2);
+  });
+});
+
+describe("The action the focus starts on", () => {
+  const snooze = (initial?: string, off?: string): ShMenuAction[] =>
+    ["day", "week", "month", "never"].map((id) => ({
+      id,
+      label: id,
+      initial: id === initial || undefined,
+      disabled: id === off || undefined,
+    }));
+  const later = (actions: ShMenuAction[]): ShMenuAction[] => [
+    { id: "play", label: "Play" },
+    { id: "later", label: "Not now", actions },
+  ];
+
+  it("starts on the initial action of the library's own menu, else on the first", () => {
+    const marked = render(withProvider(menu(snooze("week")))).container;
+    click(trigger(marked));
+    expect(document.activeElement?.textContent).toBe("week");
+    expect(items(marked)[1].getAttribute("data-sh-initial")).toBe("true");
+    expect(items(marked)[0].hasAttribute("data-sh-initial")).toBe(false);
+
+    const plain = render(withProvider(menu(snooze()))).container;
+    click(trigger(plain));
+    expect(document.activeElement?.textContent).toBe("day");
+  });
+
+  it("starts a submenu on its initial action, every time it opens", () => {
+    const { container } = render(withProvider(menu(later(snooze("week")))));
+    click(trigger(container));
+    const branch = items(container)[1];
+    key(branch, "ArrowRight");
+    expect(document.activeElement?.textContent).toBe("week");
+    key(document.activeElement, "ArrowLeft");
+    expect(document.activeElement).toBe(branch);
+    key(branch, "ArrowRight");
+    expect(document.activeElement?.textContent).toBe("week");
+  });
+
+  it("starts on the first action when the initial one is disabled", () => {
+    const { container } = render(withProvider(menu(later(snooze("week", "week")))));
+    click(trigger(container));
+    key(items(container)[1], "ArrowRight");
+    expect(document.activeElement?.textContent).toBe("day");
+  });
+
+  it("hands the host's initial props to the initial item of the client's menu alone", () => {
+    const { ui, opened } = hostMenu();
+    const seen: Array<Record<string, unknown>> = [];
+    const ActionMenuItem = (p: Record<string, unknown>) => {
+      seen.push(p);
+      return null;
+    };
+    const ActionMenuBranch = (p: Record<string, unknown> & { children?: ReactNode }) => {
+      seen.push(p);
+      return <>{p.children}</>;
+    };
+    const choice = { ...ui.choice, ActionMenuItem, ActionMenuBranch, initialItem: { start: 1 } };
+    const nestedInitial = later(snooze("week"));
+    nestedInitial[1] = { ...nestedInitial[1], initial: true };
+    const { container } = render(withProvider(menu(nestedInitial), { choice }));
+    click(trigger(container));
+    render(opened[0]);
+    const started = seen.filter((p) => p.start === 1).map((p) => p.label ?? p.children);
+    expect(started).toEqual(["Not now", "week"]);
+    expect(seen).toHaveLength(6);
+  });
+
+  it("keeps the item's own key and disabled over the host's initial props", () => {
+    const { ui, opened } = hostMenu();
+    const choice = { ...ui.choice, initialItem: { key: "lent", disabled: false, start: 1 } };
+    const { container } = render(withProvider(menu(snooze("week", "week")), { choice }));
+    click(trigger(container));
+    const week = (opened[0].props as { children: ReactElement[] }).children[1];
+    expect(week.key).toBe("week");
+    expect((week.props as Record<string, unknown>).disabled).toBe(true);
+    expect((week.props as Record<string, unknown>).start).toBe(1);
+  });
+
+  it("opens the client's menu as before when the host gives no initial props", () => {
+    const { ui, opened } = hostMenu();
+    const { container } = render(withProvider(menu(snooze("week")), ui));
+    click(trigger(container));
+    const shown = render(opened[0]).container;
+    expect(Array.from(shown.querySelectorAll("button"), (b) => b.attributes.length)).toEqual([
+      0, 0, 0, 0,
+    ]);
   });
 });
 
@@ -442,6 +689,9 @@ describe("Dropdown row width", () => {
   it("drops the box under the label on every surface where the label beside it would get less than its basis", () => {
     expect(base).toMatch(
       /:where\(\[data-sh-plugin\]\) :is\(\.sh-row, \.sh-row__main\):has\(> \.sh-row__control > \.sh-pill\) \{ flex-wrap: wrap; row-gap: 4px; \}/,
+    );
+    expect(base).toContain(
+      ':where([data-sh-plugin][data-sh-surface="qam"]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { row-gap: var(--sh-pick-row-gap, 0); }',
     );
     expect(base).toMatch(
       /:where\(\[data-sh-plugin\]\) \.sh-row__control:has\(> \.sh-pill\) \{ min-width: 0; max-width: 100%; \}/,

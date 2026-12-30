@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ShButton,
   ShConfirm,
+  ShDialogButtons,
+  ShFolderRow,
   ShModal,
   ShProvider,
   ShRow,
@@ -12,6 +14,7 @@ import {
   openShModal,
   useSh,
   useShConfirm,
+  useShDialogs,
   useShModal,
 } from "../src";
 import type { HostUiPort, ShContextValue } from "../src";
@@ -85,6 +88,177 @@ describe("Opening a dialog without a hook", () => {
   it("opens nothing and returns nothing without an opener", () => {
     expect(openShModal({ ui: {}, pluginId: "p" }, <ShModal title="x" />)).toBeNull();
     expect(openShConfirm({ ui: {}, pluginId: "p" }, CONFIRM)).toBeNull();
+  });
+
+  const refusals: Array<[string, () => unknown]> = [
+    ["refuses", () => ({ ok: false })],
+    [
+      "throws",
+      () => {
+        throw new Error("no stack");
+      },
+    ],
+  ];
+
+  it.each(refusals)("counts an opener that %s as none, and draws nothing in it", (_n, answer) => {
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => {
+      shown.push(dialog as ReactElement);
+      return answer();
+    };
+    const ui = { dialogs: { open } };
+    expect(openShModal({ ui, pluginId: "p" }, <ShModal title="Rename" />)).toBeNull();
+    expect(openShConfirm({ ui, pluginId: "p" }, CONFIRM)).toBeNull();
+    expect(shown).toHaveLength(2);
+    for (const element of shown) expect(render(element).container.innerHTML).toBe("");
+
+    const results: boolean[] = [];
+    function Asks() {
+      const modal = useShModal();
+      const confirm = useShConfirm();
+      return (
+        <button onClick={() => results.push(modal(<ShModal title="x" />), confirm(CONFIRM))} />
+      );
+    }
+    click(render(withProvider(<Asks />, ui)).container.querySelector("button"));
+    expect(results).toEqual([false, false]);
+  });
+
+  it("asks a stack that took a dialog and threw to let it go, once it draws it", () => {
+    const stack = modalStack();
+    const open = (dialog: unknown) => {
+      stack.open(dialog);
+      throw new Error("late");
+    };
+    const onCancel = vi.fn();
+    const place = { ui: { dialogs: { open } }, pluginId: "p" };
+    const content = vi.fn(() => <ShModal title="Rename" onCancel={onCancel} />);
+    expect(openShModal(place, content)).toBeNull();
+    expect(stack.isOpen()).toBe(true);
+    expect(stack.draw().innerHTML).toBe("");
+    expect(content).not.toHaveBeenCalled();
+    expect(stack.isOpen()).toBe(false);
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("takes back at once a dialog the host drew and then refused, leaving the one in place", () => {
+    const run = vi.fn();
+    const closed = vi.fn();
+    const drawn: Array<() => void> = [];
+    const open = (dialog: unknown) => {
+      const closeModal = () => {
+        closed();
+        drawn[0]();
+      };
+      const element = cloneElement(dialog as ReactElement, { closeModal } as object);
+      drawn.push(render(element).unmount);
+      return { ok: false };
+    };
+    const props = { ...CONFIRM, onConfirm: run, onCancel: run };
+    const ui = { dialogs: { open } };
+    expect(openShConfirm({ ui, pluginId: "p" }, props)).toBeNull();
+    render(withProvider(<ShConfirm {...props} />, ui));
+    expect(closed).toHaveBeenCalledOnce();
+    expect(document.querySelectorAll(".sh-confirm")).toHaveLength(1);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("runs one callback of the host's prompt, whichever it calls first, and none after an end", () => {
+    const prompts: Array<Record<string, () => void>> = [];
+    const ConfirmPrompt = (props: Record<string, () => void>) => {
+      prompts.push(props);
+      return null;
+    };
+    const run = vi.fn();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => void shown.push(dialog as ReactElement);
+    const ask = () => {
+      const handle = openShConfirm(
+        { ui: { dialogs: { open, ConfirmPrompt } }, pluginId: "p" },
+        { ...CONFIRM, onConfirm: () => run("confirm"), onCancel: () => run("cancel") },
+      );
+      render(cloneElement(shown[shown.length - 1], { closeModal: () => {} } as object));
+      return { handle, prompt: prompts[prompts.length - 1] };
+    };
+    const { prompt } = ask();
+    prompt.closeModal();
+    prompt.onOK();
+    prompt.onOK();
+    prompt.onCancel();
+    expect(run.mock.calls).toEqual([["confirm"]]);
+    const late = ask();
+    late.handle?.close();
+    late.prompt.onOK();
+    late.prompt.onCancel();
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a modal whose caller takes the close, and asks its cancel each time", () => {
+    const stack = modalStack();
+    const onCancel = vi.fn();
+    const place = { ui: { dialogs: { open: stack.open } }, pluginId: "p" };
+    const handle = openShModal(
+      place,
+      <ShModal title="Edit" onCancel={onCancel} closeModal={() => {}} />,
+    );
+    const modal = stack.draw().querySelector(".sh-modal");
+    key(modal, "Escape");
+    key(modal, "Escape");
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(stack.isOpen()).toBe(true);
+    act(() => handle?.close());
+    key(modal, "Escape");
+    expect(stack.isOpen()).toBe(false);
+    expect(onCancel).toHaveBeenCalledTimes(2);
+  });
+
+  it("closes through the opener's answer when the dialog is given no close", () => {
+    const close = vi.fn();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => {
+      shown.push(dialog as ReactElement);
+      return { ok: true, close };
+    };
+    const onCancel = vi.fn();
+    openShModal(
+      { ui: { dialogs: { open } }, pluginId: "p" },
+      <ShModal title="x" onCancel={onCancel} />,
+    );
+    key(render(shown[0]).container.querySelector(".sh-modal"), "Escape");
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it("ends a dialog once, whatever asks for it after", () => {
+    const stack = modalStack();
+    const place = { ui: { dialogs: { open: stack.open } }, pluginId: "p" };
+    const run = vi.fn();
+    const closed = vi.fn();
+    const drawWith = () =>
+      render(
+        cloneElement(stack.shown[stack.shown.length - 1].element, {
+          closeModal: closed,
+        } as Record<string, unknown>),
+      ).container;
+    openShConfirm(place, {
+      ...CONFIRM,
+      onConfirm: () => run("confirm"),
+      onCancel: () => run("cancel"),
+    });
+    const confirm = drawWith();
+    const buttons = confirm.querySelectorAll(".sh-confirm__actions .sh-btn");
+    click(buttons[1]);
+    click(buttons[1]);
+    key(confirm.querySelector(".sh-confirm"), "Escape");
+    expect(run.mock.calls).toEqual([["confirm"]]);
+    expect(closed).toHaveBeenCalledOnce();
+
+    const handle = openShModal(place, <ShModal title="x" onCancel={() => run("late")} />);
+    const modal = drawWith();
+    act(() => handle?.close());
+    key(modal.querySelector(".sh-modal"), "Escape");
+    expect(run).toHaveBeenCalledOnce();
+    expect(closed).toHaveBeenCalledTimes(2);
   });
 
   it("draws in a root with the place's plugin id, input mode and density", () => {
@@ -383,6 +557,44 @@ describe("Focus after a dialog drawn in place", () => {
     expect(document.activeElement).toBe(opener);
   });
 
+  function Editor() {
+    const [asking, ask] = useState(false);
+    const keep = () => ask(false);
+    const sure = <ShConfirm {...CONFIRM} destructive cancelFirst onCancel={keep} />;
+    return (
+      <>
+        <ShModal title="Edit shelf" onCancel={() => ask(true)} size="expanded">
+          <ShRow label="Name" onActivate={() => undefined} />
+        </ShModal>
+        {asking ? sure : null}
+      </>
+    );
+  }
+
+  it.each([
+    ["B", (cancel: Element) => key(cancel, "Escape")],
+    ["A", (cancel: Element) => click(cancel)],
+  ])("starts a confirm over a modal on its cancel, %s giving focus back", (_name, leave) => {
+    const { container } = render(withProvider(<Editor />));
+    const row = container.querySelector<HTMLElement>(".sh-row");
+    act(() => row?.focus());
+    key(row, "Escape");
+    const cancel = document.activeElement as HTMLElement;
+    expect(cancel.textContent).toBe("Keep");
+    leave(cancel);
+    expect(container.querySelector(".sh-confirm")).toBeNull();
+    expect(document.activeElement).toBe(row);
+  });
+
+  it("draws its own confirm for one that starts on cancel, and not the host's prompt", () => {
+    const ConfirmPrompt = () => <div data-prompt="" />;
+    const ui = { dialogs: { ConfirmPrompt } };
+    const own = render(withProvider(<ShConfirm {...CONFIRM} cancelFirst />, ui)).container;
+    expect(own.querySelector("[data-prompt]")).toBeNull();
+    const lent = render(withProvider(<ShConfirm {...CONFIRM} destructive />, ui)).container;
+    expect(lent.querySelector("[data-prompt]")).not.toBeNull();
+  });
+
   it("gives focus back through the host's focus request", () => {
     const moveTo = vi.fn((el: Element) => {
       (el as HTMLElement).focus();
@@ -429,5 +641,115 @@ describe("Focus after a dialog drawn in place", () => {
     view.unmount();
     expect(document.activeElement).not.toBe(opener);
     opener.remove();
+  });
+});
+
+describe("One dialog over the page", () => {
+  function Page(p: { onCover: () => void; onUncover: () => void }) {
+    const dialogs = useShDialogs({ onCover: p.onCover, onUncover: p.onUncover });
+    const rename = () =>
+      dialogs.open((close) => (
+        <ShModal title="Rename" actions={<button type="button" onClick={close} />} />
+      ));
+    return dialogs.held ?? <ShButton onActivate={rename}>Rename</ShButton>;
+  }
+
+  const page = (ui: HostUiPort, onCover = vi.fn(), onUncover = vi.fn()) => (
+    <ShProvider pluginId="shelves" ui={ui}>
+      <Page onCover={onCover} onUncover={onUncover} />
+    </ShProvider>
+  );
+
+  it("holds the dialog in place of the page without a modal stack, and gives the page back", () => {
+    const onCover = vi.fn();
+    const onUncover = vi.fn();
+    const { container } = render(page({}, onCover, onUncover));
+    click(container.querySelector(".sh-btn"));
+    expect(container.querySelector(".sh-modal")).not.toBeNull();
+    expect(container.querySelector(".sh-btn")).toBeNull();
+    expect(onCover).toHaveBeenCalledOnce();
+    click(container.querySelector(".sh-modal__actions button"));
+    expect(container.querySelector(".sh-modal")).toBeNull();
+    expect(container.querySelector(".sh-btn")).not.toBeNull();
+    expect(onUncover).toHaveBeenCalledOnce();
+  });
+
+  it("opens on the host's stack where there is one, and holds nothing", () => {
+    const stack = modalStack();
+    const onCover = vi.fn();
+    const { container } = render(page({ dialogs: { open: stack.open } }, onCover));
+    click(container.querySelector(".sh-btn"));
+    expect(stack.shown).toHaveLength(1);
+    expect(container.querySelector(".sh-modal")).toBeNull();
+    expect(onCover).not.toHaveBeenCalled();
+  });
+});
+
+describe("Dialog parts", () => {
+  it("ends a dialog with cancel and the main action, neither of which does anything while busy", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    const parts = (busy?: string) =>
+      withProvider(
+        <ShDialogButtons
+          cancelLabel="Keep"
+          confirmLabel="Delete"
+          destructive
+          busy={busy}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />,
+      );
+    const { container, rerender } = render(parts());
+    const [cancel, confirm] = Array.from(container.querySelectorAll(".sh-btn"));
+    expect(confirm.getAttribute("data-sh-variant")).toBe("danger");
+    click(cancel);
+    click(confirm);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    rerender(parts("Deleting"));
+    const [held, busy] = Array.from(container.querySelectorAll(".sh-btn"));
+    click(held);
+    click(busy);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(held.getAttribute("aria-disabled")).toBe("true");
+    expect(container.textContent).toContain("Deleting");
+  });
+
+  it("keeps the main button from acting while it is turned off, and cancel working", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShDialogButtons
+          cancelLabel="Back"
+          confirmLabel="Import"
+          confirmDisabled
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />,
+      ),
+    );
+    const [cancel, confirm] = Array.from(container.querySelectorAll(".sh-btn"));
+    click(confirm);
+    click(cancel);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(confirm.getAttribute("aria-disabled")).toBe("true");
+    expect(cancel.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("puts a folder's path beside the button that changes it", () => {
+    const { container } = render(
+      withProvider(
+        <ShFolderRow path="/home/deck/Backups">
+          <ShButton onActivate={() => undefined}>Browse</ShButton>
+        </ShFolderRow>,
+      ),
+    );
+    const row = container.querySelector(".sh-folder-row");
+    expect(row?.firstElementChild?.textContent).toBe("/home/deck/Backups");
+    expect(row?.lastElementChild?.textContent).toBe("Browse");
   });
 });

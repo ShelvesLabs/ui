@@ -397,6 +397,62 @@ describe("Declared settings", () => {
     expect(rec.writes).toEqual([]);
   });
 
+  it("draws a field held disabled with its reason beside it, keeping the value", () => {
+    const rec = recordingPort({ "notes.enabled": true });
+    const { container } = draw(
+      <>
+        <ShDeclaredSetting field={toggle} port={rec.port} disabledReason="Set by the profile" />
+        <ShDeclaredSetting field={select} port={rec.port} disabledReason="No sizes here" />
+      </>,
+    );
+    const row = container.querySelector("[role='switch']");
+    expect(row?.getAttribute("aria-checked")).toBe("true");
+    expect(row?.getAttribute("aria-disabled")).toBe("true");
+    expect(row?.querySelector(".sh-row__desc")?.textContent).toBe(
+      "On the game page Set by the profile",
+    );
+    const notes = container.querySelectorAll(".sh-note[data-sh-inline='true']");
+    expect(Array.from(notes, (n) => n.textContent)).toEqual([
+      "Set by the profile",
+      "No sizes here",
+    ]);
+    click(row);
+    expect(rec.writes).toEqual([]);
+  });
+
+  it("disables the fields the caller names, each with its reason, and no other", () => {
+    const declaration: ShSettingsDeclaration = {
+      sections: [{ id: "general", label: "General", fields: [toggle, select] }],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(
+      <ShDeclaredSettings
+        declaration={declaration}
+        port={rec.port}
+        disabledFields={{ "notes.enabled": "Set by the profile" }}
+      />,
+    );
+    const marked = container.querySelectorAll("[data-sh-setting]");
+    expect(marked[0]?.querySelector(".sh-note")?.textContent).toBe("Set by the profile");
+    expect(marked[1]?.querySelector(".sh-note")).toBeNull();
+    click(container.querySelector("[role='switch']"));
+    expect(rec.writes).toEqual([]);
+  });
+
+  it("takes no reason from what every object inherits", () => {
+    const field = { ...toggle, id: "constructor" };
+    const declaration: ShSettingsDeclaration = {
+      sections: [{ id: "general", label: "General", fields: [field] }],
+    };
+    const rec = recordingPort({});
+    const { container } = draw(
+      <ShDeclaredSettings declaration={declaration} port={rec.port} disabledFields={{}} />,
+    );
+    expect(container.querySelector(".sh-note")).toBeNull();
+    click(container.querySelector("[role='switch']"));
+    expect(rec.writes).toEqual([["constructor", true]]);
+  });
+
   it.each([
     ["exact tag", { "en-US": "Color", "pt-BR": "Cor", "pt-PT": "Cor PT" }, "pt-BR", "Cor"],
     ["same language", { "en-US": "Color", "pt-PT": "Cor PT" }, "pt-BR", "Cor PT"],

@@ -7,10 +7,19 @@ import { pickLocalizedText } from "./text";
 import type { ShDeclaredCondition, ShDeclaredField, ShSettingsDeclaration } from "./types";
 
 /** Props of {@link ShDeclaredSettings}. */
-export interface ShDeclaredSettingsProps extends Omit<ShDeclaredSettingProps, "field"> {
+export interface ShDeclaredSettingsProps
+  extends Omit<ShDeclaredSettingProps, "field" | "disabledReason"> {
   /** The manifest's `settings`. */
   declaration: ShSettingsDeclaration;
+  /** The fields the plugin holds disabled, by id, each with the line that says why. */
+  disabledFields?: Readonly<Record<string, string>>;
 }
+
+// A key the record does not hold, such as `constructor`, gives no reason.
+const reasonOf = (fields: ShDeclaredSettingsProps["disabledFields"], id: string) => {
+  const reason = fields?.[id];
+  return typeof reason === "string" ? reason : undefined;
+};
 
 const fieldsOf = (declaration: ShSettingsDeclaration) =>
   declaration.sections.flatMap((section) => section.fields);
@@ -56,16 +65,22 @@ export function useShShownSections(
 
 /** Every declared setting: the sections in the manifest's order, titled by their labels, with
  *  their fields in order, a field whose condition does not hold left out, and a section with
- *  none left out whole. The host and a plugin that draws its own settings use it alike. */
+ *  none left out whole, and each field in `disabledFields` drawn disabled with its reason. The
+ *  host and a plugin that draws its own settings use it alike. */
 export function ShDeclaredSettings(p: ShDeclaredSettingsProps) {
-  const { declaration, ...shared } = p;
+  const { declaration, disabledFields, ...shared } = p;
   const shown = useShShownSections(declaration, p.port);
   return (
     <>
       {shown.map((section) => (
         <ShSection key={section.id} title={pickLocalizedText(section.label, p.locale)}>
           {section.fields.map((field) => (
-            <ShDeclaredSetting key={field.id} field={field} {...shared} />
+            <ShDeclaredSetting
+              key={field.id}
+              field={field}
+              disabledReason={reasonOf(disabledFields, field.id)}
+              {...shared}
+            />
           ))}
         </ShSection>
       ))}

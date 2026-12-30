@@ -1,10 +1,21 @@
 import type { ShColumnArea, ShColumnSpace } from "./sidecar-column";
 
+// An element taller than the column in its flow has a height of its own.
+const taller = (element: HTMLElement) =>
+  (element.querySelector(".sh-sidecar-column")?.clientHeight ?? 0) < element.clientHeight;
+
+function areaOf(element: HTMLElement, before: ShColumnArea | null): ShColumnArea {
+  const { ownerDocument: document, clientWidth: width, clientHeight: height } = element;
+  const grows = before?.grows ? !taller(element) : height === 0;
+  return { document, left: 0, top: 0, width, height, grows };
+}
+
 /**
  * The space of an element of the caller's, for a column or card layer that fills it: the
  * element's own size, followed while anything listens. The element holds the column's fixed box,
- * as one with `contain: layout` or a transform does; while it is out of its document there is no
- * space.
+ * as one with `contain: layout` or a transform does. One with no height of its own takes the
+ * height of what the column shows, as a stack of cards has. While it is out of its document there
+ * is no space.
  * @example
  * const space = elementSpace(root);
  * <ShCardLayer space={space} label="Suggestions">{cards}</ShCardLayer>
@@ -14,11 +25,10 @@ export function elementSpace(element: HTMLElement): ShColumnSpace {
   let sizes: ResizeObserver | undefined;
   const listeners = new Set<() => void>();
   const read = () => {
-    const width = element.clientWidth;
-    const height = element.clientHeight;
+    const { clientWidth, clientHeight } = element;
     if (!element.isConnected) area = null;
-    else if (area?.width !== width || area.height !== height)
-      area = { document: element.ownerDocument, left: 0, top: 0, width, height };
+    else if (area?.width !== clientWidth || area.height !== clientHeight)
+      area = areaOf(element, area);
     return area;
   };
   const changed = () => {

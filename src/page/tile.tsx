@@ -91,6 +91,8 @@ export interface ShTileGridProps {
    *  allows.
    *  @default 180 */
   minWidth?: number;
+  /** Tiles that do not fill a line share its width instead of leaving columns empty. */
+  fill?: boolean;
   /** Accessible name; the grid is then a named group. */
   label?: string;
   /** Extra class on the grid. */
@@ -109,6 +111,7 @@ export function ShTileGrid(p: ShTileGridProps) {
       className={cx("sh-tile-grid", p.className)}
       style={style}
       data-sh-tile-min={p.minWidth ? "custom" : undefined}
+      data-sh-fill={p.fill || undefined}
       role={p.label ? "group" : undefined}
       aria-label={p.label}
     >

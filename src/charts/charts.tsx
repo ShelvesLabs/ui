@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, ReactElement, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { progressShare } from "../kernel";
 
@@ -73,6 +73,9 @@ export interface ShColumn extends ShChartValue {
   parts?: ReadonlyArray<{ tone: ShTone; value: number }>;
   /** This column's point of the trend line. */
   trend?: number;
+  /** What the column stands for in words, for assistive technology, where its label is short or
+   *  empty ("December 2"). */
+  name?: string;
 }
 
 /** The tones a series part, a segment or a dot may take. */
@@ -86,16 +89,21 @@ export interface ShLegendItem {
   label: ReactNode;
 }
 
-function Legend(p: { items?: ReadonlyArray<ShLegendItem> }) {
-  if (!p.items?.length) return null;
+function Legend(p: { items?: ReadonlyArray<ShLegendItem>; line?: ReactNode }) {
   return (
     <ul className="sh-meter__legend">
-      {p.items.map((item, at) => (
+      {p.items?.map((item, at) => (
         <li key={at} className="sh-meter__item">
           <span className="sh-meter__dot" data-sh-tone={item.tone} aria-hidden="true" />
           <span className="sh-meter__label">{item.label}</span>
         </li>
       ))}
+      {p.line ? (
+        <li className="sh-meter__item">
+          <span className="sh-chart__line-mark" aria-hidden="true" />
+          <span className="sh-meter__label">{p.line}</span>
+        </li>
+      ) : null}
     </ul>
   );
 }
@@ -117,70 +125,121 @@ export interface ShColumnChartProps {
   columns: ReadonlyArray<ShColumn>;
   /** Names the parts' tones, under the chart. */
   legend?: ReadonlyArray<ShLegendItem>;
+  /** Names the trend line, at the legend's end, while the chart draws one. */
+  trendLabel?: ReactNode;
+  /** A on a column, with its id; the columns are then buttons. */
+  onActivate?: (id: string) => void;
+  /** Footer text of the A button when `onActivate` is set. */
+  okLabel?: string;
   /** The value a full column stands for; the tallest value by default. */
   max?: number;
   /** Accessible name of the chart. */
   label: string;
 }
 
-/** One series as columns in the accent, each a focus stop that shows its value while focused. */
-export function ShColumnChart(p: ShColumnChartProps) {
-  const trend = p.columns.every((c) => typeof c.trend === "number")
-    ? p.columns.map((c) => c.trend as number)
-    : undefined;
-  const max = p.max ?? most([...p.columns.map((c) => c.value), ...(trend ?? [])]);
-  const chart = (
-    <ShFocusable className="sh-column-chart" role="list" aria-label={p.label} flow="horizontal">
-      {p.columns.map((c) => (
-        <ShFocusable key={c.id} className="sh-column-chart__column" role="listitem" focusable>
-          <span className="sh-column-chart__value">{c.valueText}</span>
-          <span className="sh-column-chart__plot">
-            <span className="sh-column-chart__bar" style={share(c.value, max)}>
-              {c.parts?.map((part, at) => (
-                <span
-                  key={at}
-                  className="sh-column-chart__part"
-                  data-sh-tone={part.tone}
-                  style={share(part.value, c.value)}
-                />
-              ))}
-            </span>
-          </span>
-          <span className="sh-column-chart__label">{c.label}</span>
-        </ShFocusable>
-      ))}
-      {trend ? (
-        <svg
-          className="sh-chart-line"
-          viewBox="0 0 100 100"
-          preserveAspectRatio="none"
-          aria-hidden="true"
-        >
-          <polyline points={linePoints(trend, max)} />
-        </svg>
-      ) : null}
+// Where a column sits in its chart, from 0 to 1: a value wider than its column stays in the chart.
+const placeOf = (at: number, count: number) =>
+  ({ "--sh-at": count > 1 ? at / (count - 1) : 0.5 }) as CSSProperties;
+
+// A column that acts is named by what it stands for, then its value; one that only shows is read by
+// its texts.
+function nameOf(c: ShColumn, acts: boolean): string | undefined {
+  const name = c.name ?? (acts ? c.label : "");
+  return name && typeof name === "string" ? `${name}: ${c.valueText}` : undefined;
+}
+
+function Column(p: { column: ShColumn; max: number; chart: ShColumnChartProps; place: number }) {
+  const { column: c, chart } = p;
+  const { onActivate } = chart;
+  const act = onActivate && { onActivate: () => onActivate(c.id), okLabel: chart.okLabel };
+  return (
+    <ShFocusable
+      className="sh-column-chart__column"
+      style={placeOf(p.place, chart.columns.length)}
+      role={act ? "button" : "listitem"}
+      aria-label={nameOf(c, Boolean(act))}
+      focusable
+      {...act}
+    >
+      <span className="sh-column-chart__value">{c.valueText}</span>
+      <span className="sh-column-chart__plot">
+        <span className="sh-column-chart__bar" style={share(c.value, p.max)}>
+          {c.parts?.map((part, at) => (
+            <span
+              key={at}
+              className="sh-column-chart__part"
+              data-sh-tone={part.tone}
+              style={share(part.value, c.value)}
+            />
+          ))}
+        </span>
+      </span>
+      <span className="sh-column-chart__label">{c.label}</span>
     </ShFocusable>
   );
-  return p.legend?.length ? (
+}
+
+const TrendLine = (p: { values: ReadonlyArray<number>; max: number }) => (
+  <svg
+    className="sh-chart-line"
+    viewBox="0 0 100 100"
+    preserveAspectRatio="none"
+    aria-hidden="true"
+  >
+    <polyline points={linePoints(p.values, p.max)} />
+  </svg>
+);
+
+const trendOf = (columns: ReadonlyArray<ShColumn>) =>
+  columns.every((c) => typeof c.trend === "number")
+    ? columns.map((c) => c.trend as number)
+    : undefined;
+
+function withLegend(chart: ReactElement, items?: ReadonlyArray<ShLegendItem>, line?: ReactNode) {
+  if (!items?.length && !line) return chart;
+  return (
     <div className="sh-chart">
       {chart}
-      <Legend items={p.legend} />
+      <Legend items={items} line={line} />
     </div>
-  ) : (
-    chart
   );
+}
+
+/** One series as columns in the accent, each a focus stop that shows its value while focused. */
+export function ShColumnChart(p: ShColumnChartProps) {
+  const trend = trendOf(p.columns);
+  const max = p.max ?? most([...p.columns.map((c) => c.value), ...(trend ?? [])]);
+  const chart = (
+    <ShFocusable
+      className="sh-column-chart"
+      role={p.onActivate ? "group" : "list"}
+      aria-label={p.label}
+      flow="horizontal"
+    >
+      {p.columns.map((c, at) => (
+        <Column key={c.id} column={c} max={max} chart={p} place={at} />
+      ))}
+      {trend ? <TrendLine values={trend} max={max} /> : null}
+    </ShFocusable>
+  );
+  return withLegend(chart, p.legend, trend && p.trendLabel);
 }
 
 /** Props of {@link ShTrendChart}. */
 export interface ShTrendChartProps {
-  /** The points, left to right, evenly spaced. */
-  points: ReadonlyArray<ShChartValue>;
+  /** The points, left to right, evenly spaced; `name` as in a column. */
+  points: ReadonlyArray<ShChartValue & Pick<ShColumn, "name">>;
   /** The value at the top of the chart; the largest point by default. */
   max?: number;
   /** Fills under the line. */
   area?: boolean;
   /** Accessible name of the chart. */
   label: string;
+}
+
+function pointName(pt: ShTrendChartProps["points"][number]): string | undefined {
+  const name = pt.name ?? pt.label;
+  return typeof name === "string" ? `${name}: ${pt.valueText}` : undefined;
 }
 
 /** One series as a line over the axis, each point a focus stop that shows its value. */
@@ -205,12 +264,13 @@ export function ShTrendChart(p: ShTrendChartProps) {
         ) : null}
         <polyline points={line} />
       </svg>
-      {p.points.map((pt) => (
+      {p.points.map((pt, at) => (
         <ShFocusable
           key={pt.id}
           className="sh-column-chart__column"
+          style={placeOf(at, p.points.length)}
           role="listitem"
-          aria-label={typeof pt.label === "string" ? `${pt.label}: ${pt.valueText}` : undefined}
+          aria-label={pointName(pt)}
           focusable
         >
           <span className="sh-column-chart__value">{pt.valueText}</span>
@@ -232,6 +292,10 @@ export interface ShBarListItem extends ShChartValue {
   tone?: ShTone;
   /** An art box or an icon at the line's start. */
   art?: ReactNode;
+  /** A on the line, which is then a button; not on text lines. */
+  onActivate?: () => void;
+  /** Y on the line, usually its menu; not on text lines. */
+  onOptions?: () => void;
 }
 
 /** Props of {@link ShBarList}. */
@@ -248,8 +312,10 @@ export interface ShBarListProps {
   lines?: "stops" | "text";
   /** With text lines: the list is one stop that runs it, and no stop without it. */
   onActivate?: () => void;
-  /** Footer text of the A button when `onActivate` is set. */
+  /** Footer text of the A button when `onActivate` is set, on the list or on a line. */
   okLabel?: string;
+  /** Footer text of the Y button on the lines with `onOptions`. */
+  optionsLabel?: string;
 }
 
 function BarLine(p: { item: ShBarListItem; max: number; place?: number }) {
@@ -283,24 +349,43 @@ function BarLine(p: { item: ShBarListItem; max: number; place?: number }) {
   );
 }
 
-function Line(p: { text: boolean; lead: boolean; children: ReactNode }) {
+// What A and Y do on a line, each with its footer text only where it does something.
+const lineActions = (item: ShBarListItem, list: ShBarListProps) => ({
+  onActivate: item.onActivate,
+  okLabel: item.onActivate && list.okLabel,
+  onOptions: item.onOptions,
+  optionsLabel: item.onOptions && list.optionsLabel,
+});
+
+// In a list with lines that act, a line that only shows is a group beside those buttons.
+const roleOf = (item: ShBarListItem, acts: boolean) => {
+  if (item.onActivate) return "button";
+  return acts ? "group" : "listitem";
+};
+
+function Line(p: {
+  item: ShBarListItem;
+  list: ShBarListProps;
+  acts: boolean;
+  children: ReactNode;
+}) {
+  const { item, list } = p;
   const line = {
     className: "sh-bar-list__item",
     role: "listitem",
-    "data-sh-lead": p.lead ? "true" : undefined,
+    "data-sh-lead": list.ranked || item.art ? "true" : undefined,
   };
-  if (p.text) return <div {...line}>{p.children}</div>;
+  if (list.lines === "text") return <div {...line}>{p.children}</div>;
   return (
-    <ShFocusable {...line} focusable>
+    <ShFocusable {...line} role={roleOf(item, p.acts)} focusable {...lineActions(item, list)}>
       {p.children}
     </ShFocusable>
   );
 }
 
-function BarLines(p: ShBarListProps & { max: number }) {
-  const text = p.lines === "text";
+function BarLines(p: ShBarListProps & { max: number; acts: boolean }) {
   const lines = p.items.map((item, at) => (
-    <Line key={item.id} text={text} lead={Boolean(p.ranked || item.art)}>
+    <Line key={item.id} item={item} list={p} acts={p.acts}>
       <BarLine item={item} max={p.max} place={p.ranked ? at + 1 : undefined} />
     </Line>
   ));
@@ -308,20 +393,21 @@ function BarLines(p: ShBarListProps & { max: number }) {
 }
 
 /** One line per item, its share as a bar on the slider's track: each line a focus stop, or with
- *  text lines the list one stop at most, so the D-pad moves past it. */
+ *  text lines the list one stop at most, so the D-pad moves past it. A line may act on A and Y. */
 export function ShBarList(p: ShBarListProps) {
   const max = p.max ?? most(p.items.map((i) => i.value));
   const text = p.lines === "text";
+  const acts = !text && p.items.some((item) => item.onActivate);
   const action = text ? { onActivate: p.onActivate, okLabel: p.okLabel } : {};
   return (
     <ShFocusable
       className="sh-bar-list"
-      role="list"
+      role={acts ? "group" : "list"}
       aria-label={p.label}
       flow={text ? undefined : "vertical"}
       {...action}
     >
-      <BarLines {...p} max={max} />
+      <BarLines {...p} max={max} acts={acts} />
     </ShFocusable>
   );
 }

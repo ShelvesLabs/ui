@@ -165,7 +165,7 @@ export function ShRow(p: ShRowProps) {
 }
 
 // The library's own row.
-export function OwnRow(p: ShRowProps) {
+export function OwnRow(p: ShRowProps & { focusWithin?: boolean }) {
   const inherited = useShIndent();
   const level = p.indent ?? inherited;
   const className = cx("sh-row", p.className);
@@ -198,6 +198,7 @@ export function OwnRow(p: ShRowProps) {
     return (
       <ShFocusable
         className={className}
+        focusWithin={p.focusWithin}
         {...rowAttributes(p, level)}
         {...activationProps(p, focusRef)}
       >
