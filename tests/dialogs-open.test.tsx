@@ -129,9 +129,11 @@ describe("Opening a dialog without a hook", () => {
     };
     const onCancel = vi.fn();
     const place = { ui: { dialogs: { open } }, pluginId: "p" };
-    expect(openShModal(place, <ShModal title="Rename" onCancel={onCancel} />)).toBeNull();
+    const content = vi.fn(() => <ShModal title="Rename" onCancel={onCancel} />);
+    expect(openShModal(place, content)).toBeNull();
     expect(stack.isOpen()).toBe(true);
     expect(stack.draw().innerHTML).toBe("");
+    expect(content).not.toHaveBeenCalled();
     expect(stack.isOpen()).toBe(false);
     expect(onCancel).not.toHaveBeenCalled();
   });

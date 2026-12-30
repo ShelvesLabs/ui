@@ -591,6 +591,11 @@
   --sh-pick-arrow-line: currentColor;
   --sh-pick-arrow-scale: 1;
   --sh-pick-past: 0px;
+  --sh-toggle-h: var(--sh-row-h);
+  --sh-toggle-wrap: nowrap;
+  --sh-switch-align: center;
+  --sh-switch-gap: 0px;
+  --sh-pick-row-gap: 4px;
   --sh-seg-checked-weight: 600;
   --sh-tab-radius: var(--sh-look-radius-sm);
   --sh-tab-fs: var(--sh-fs-sm);
@@ -743,6 +748,11 @@
   --sh-pick-arrow-line: initial;
   --sh-pick-arrow-scale: initial;
   --sh-pick-past: initial;
+  --sh-toggle-h: initial;
+  --sh-toggle-wrap: initial;
+  --sh-switch-align: initial;
+  --sh-switch-gap: initial;
+  --sh-pick-row-gap: initial;
   --sh-seg-checked-weight: initial;
   --sh-tab-radius: initial;
   --sh-tab-fs: initial;

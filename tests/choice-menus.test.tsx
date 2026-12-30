@@ -522,7 +522,7 @@ describe("Dropdown row width", () => {
       /:where\(\[data-sh-plugin\]\) :is\(\.sh-row, \.sh-row__main\):has\(> \.sh-row__control > \.sh-pill\) \{ flex-wrap: wrap; row-gap: 4px; \}/,
     );
     expect(base).toContain(
-      ':where([data-sh-plugin][data-sh-surface="qam"]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { row-gap: 0; }',
+      ':where([data-sh-plugin][data-sh-surface="qam"]) :is(.sh-row, .sh-row__main):has(> .sh-row__control > .sh-pill) { row-gap: var(--sh-pick-row-gap, 0); }',
     );
     expect(base).toMatch(
       /:where\(\[data-sh-plugin\]\) \.sh-row__control:has\(> \.sh-pill\) \{ min-width: 0; max-width: 100%; \}/,

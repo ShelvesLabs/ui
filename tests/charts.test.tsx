@@ -81,6 +81,15 @@ describe("Charts", () => {
     expect(plain.querySelector(".sh-focusable, .sh-column-chart__column[aria-label]")).toBeNull();
   });
 
+  it("names a point by its own name where it has one", () => {
+    const points = [{ ...DAYS[0], label: "", name: "December 1" }, DAYS[1]];
+    const { container } = render(withProvider(<ShTrendChart label="x" points={points} />));
+    const names = Array.from(container.querySelectorAll("[role='listitem']"), (p) =>
+      p.getAttribute("aria-label"),
+    );
+    expect(names).toEqual(["December 1: 30 min", "Tue: 2 h"]);
+  });
+
   it("names a column by its own name where its label is empty", () => {
     const columns = [{ ...DAYS[1], label: "", name: "December 2" }];
     const { container } = render(

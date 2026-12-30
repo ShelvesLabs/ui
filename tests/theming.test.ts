@@ -689,19 +689,26 @@ describe("Theming", () => {
     );
   });
 
-  it("keeps a toggle row's switch level with the label's first line", () => {
-    expect(rule(':where([data-sh-plugin]) [role="switch"] > .sh-row__control')).toMatch(
-      /align-self: flex-start; margin-inline-start: var\(--sh-switch-room\);/,
+  it("draws a toggle row as the client's only in a panel, in the client's look", () => {
+    const panel = ':where([data-sh-plugin][data-sh-surface="qam"])';
+    expect(rule(`${panel} [role="switch"] > .sh-row__control`)).toMatch(
+      /align-self: var\(--sh-switch-align, flex-start\); margin-inline-start: var\(--sh-switch-gap, var\(--sh-switch-room\)\);/,
     );
-    // In a row taller than its texts the two stay level in its middle.
-    expect(rule(':where([data-sh-plugin]) :is(.sh-row, .sh-row__main)[role="switch"]')).toMatch(
-      /flex-wrap: wrap; align-content: center;/,
+    expect(rule(`${panel} :is(.sh-row, .sh-row__main)[role="switch"]`)).toMatch(
+      /flex-wrap: var\(--sh-toggle-wrap, wrap\); align-content: center;/,
     );
-    expect(base).toContain(
-      '.sh-row:where(:has(> [role="switch"])) { min-height: var(--sh-row-h-toggle); }',
+    expect(rule(`${panel} .sh-row:where(:has(> [role="switch"]))`)).toMatch(
+      /min-height: var\(--sh-toggle-h, var\(--sh-row-h-toggle\)\);/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-row__control")).not.toMatch(/align-self/);
-    expect(rule(":where([data-sh-plugin]) .sh-row")).toMatch(/align-items: center;/);
+    // The library's own look keeps the switch in the row's middle and the row's own height.
+    const own = block(OWN_LOOK);
+    expect(value(own, "--sh-toggle-h")).toBe("var(--sh-row-h)");
+    expect(value(own, "--sh-switch-align")).toBe("center");
+    expect(value(own, "--sh-switch-gap")).toBe("0px");
+    expect(value(own, "--sh-pick-row-gap")).toBe("4px");
+    // No rule moves a switch outside a panel.
+    const switches = base.match(/^.*\[role="switch"\].*\{/gm) ?? [];
+    for (const selector of switches) expect(selector).toContain('data-sh-surface="qam"');
   });
 
   it("focuses an item card by the lighter panel, and a tile and the pickers' areas by a white ring", () => {

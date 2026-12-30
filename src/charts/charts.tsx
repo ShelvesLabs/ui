@@ -227,14 +227,19 @@ export function ShColumnChart(p: ShColumnChartProps) {
 
 /** Props of {@link ShTrendChart}. */
 export interface ShTrendChartProps {
-  /** The points, left to right, evenly spaced. */
-  points: ReadonlyArray<ShChartValue>;
+  /** The points, left to right, evenly spaced; `name` as in a column. */
+  points: ReadonlyArray<ShChartValue & Pick<ShColumn, "name">>;
   /** The value at the top of the chart; the largest point by default. */
   max?: number;
   /** Fills under the line. */
   area?: boolean;
   /** Accessible name of the chart. */
   label: string;
+}
+
+function pointName(pt: ShTrendChartProps["points"][number]): string | undefined {
+  const name = pt.name ?? pt.label;
+  return typeof name === "string" ? `${name}: ${pt.valueText}` : undefined;
 }
 
 /** One series as a line over the axis, each point a focus stop that shows its value. */
@@ -265,7 +270,7 @@ export function ShTrendChart(p: ShTrendChartProps) {
           className="sh-column-chart__column"
           style={placeOf(at, p.points.length)}
           role="listitem"
-          aria-label={typeof pt.label === "string" ? `${pt.label}: ${pt.valueText}` : undefined}
+          aria-label={pointName(pt)}
           focusable
         >
           <span className="sh-column-chart__value">{pt.valueText}</span>
