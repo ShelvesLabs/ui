@@ -1373,7 +1373,7 @@
 :where([data-sh-plugin]) .sh-modal__title { margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); }
 :where([data-sh-plugin]) .sh-modal__head { display: flex; align-items: center; gap: var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-modal__head > .sh-modal__title { flex: 1 1 auto; min-width: 0; }
-:where([data-sh-plugin]) .sh-modal__head > :is(.sh-row, .sh-member-row) { flex: 0 0 auto; width: auto; padding: 0; }
+:where([data-sh-plugin]) .sh-modal__head > :is(.sh-row, .sh-member-row) { flex: 0 0 auto; width: auto; padding: 0 8px; margin-inline-end: -8px; }
 :where([data-sh-plugin]) .sh-modal__head > .sh-row > .sh-row__text { container-type: normal; }
 :where([data-sh-plugin]) .sh-modal__desc { color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 :where([data-sh-plugin]) .sh-modal__tabs { display: flex; justify-content: center; }

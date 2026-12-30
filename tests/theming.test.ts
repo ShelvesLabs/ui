@@ -1131,6 +1131,11 @@ describe("Theming: the client's measures", () => {
     ).toMatch(/flex: 0 1 auto;/);
   });
 
+  it("keeps the focus band clear of the text of a control in a dialog's title", () => {
+    const control = ":where([data-sh-plugin]) .sh-modal__head > :is(.sh-row, .sh-member-row)";
+    expect(rule(control)).toMatch(/padding: 0 8px; margin-inline-end: -8px;/);
+  });
+
   it("lines a banner up with the rows of a dialog's body", () => {
     expect(rule(":where([data-sh-plugin]) .sh-modal__body .sh-banner")).toMatch(
       /margin-inline: 0;/,
