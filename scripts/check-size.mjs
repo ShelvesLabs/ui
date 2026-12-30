@@ -21,7 +21,7 @@ const ENTRY_LIMITS = {
   items: 5.5 * KB,
   game: 3.5 * KB,
   people: 5.5 * KB,
-  conversations: 9.5 * KB,
+  conversations: 9.6 * KB,
   "qr-code": 4 * KB,
   pickers: 14.5 * KB,
   code: 6 * KB,
@@ -38,7 +38,7 @@ const ENTRY_LIMITS = {
   "host-ui": 0.75 * KB,
   "host-react": 2.5 * KB,
 };
-const NOTES_LIMIT = 5 * KB;
+const NOTES_LIMIT = 5.1 * KB;
 const root = new URL("../", import.meta.url);
 const problems = [];
 

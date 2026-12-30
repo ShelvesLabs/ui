@@ -7,7 +7,7 @@ import type {
   ReactNode,
   Ref,
 } from "react";
-import type { ButtonCodesPort, HostUiPort } from "../host-port";
+import type { HostUiPort } from "../host-port";
 import { HeldPiece, callerContent, useMember, useSh } from "../provider";
 import { cx } from "../kernel";
 import { KEY_BUTTONS, absorb, hostPressProps, keyPress, pressOf } from "./press";
@@ -89,12 +89,11 @@ const DIRECTIONS: Partial<Record<ShPressButton, ShDirection>> = {
 const BUMPERS: Partial<Record<ShPressButton, -1 | 1>> = { BUMPER_LEFT: -1, BUMPER_RIGHT: 1 };
 
 function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, unknown> {
-  const gb = (ui.focus?.buttonCodes ?? {}) as ButtonCodesPort;
   const out: Record<string, unknown> = {};
   const { onDirection, onBumper, onPress } = p;
   if (onDirection) {
     out.onGamepadDirection = (evt: GamepadEventLike) => {
-      const dir = DIRECTIONS[pressOf(evt, gb).button];
+      const dir = DIRECTIONS[pressOf(evt, ui).button];
       const handled = dir !== undefined && !p.disabled && onDirection(dir);
       // Whether Steam reads the return value or the stopped event is unconfirmed: do both.
       if (handled) absorb(evt);
@@ -103,14 +102,14 @@ function gamepadHandlers(p: ShFocusableProps, ui: HostUiPort): Record<string, un
   }
   if (onBumper || onPress) {
     out.onButtonDown = (evt: GamepadEventLike) => {
-      const press = pressOf(evt, gb);
+      const press = pressOf(evt, ui);
       const dir = onBumper ? BUMPERS[press.button] : undefined;
       const handled = (dir !== undefined && onBumper?.(dir)) || (onPress?.(press) ?? false);
       if (handled) absorb(evt);
       return handled;
     };
   }
-  return { ...out, ...hostPressProps(p, gb, p.hints) };
+  return { ...out, ...hostPressProps(p, ui, p.hints) };
 }
 
 // The client asks a group for these when a move would leave it; true keeps the focus inside.

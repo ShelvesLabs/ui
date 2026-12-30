@@ -126,11 +126,11 @@ interface OpenedProps {
 function Opened(p: OpenedProps) {
   const { slot } = p;
   useLayoutEffect(() => slot.take(p.closeModal));
+  if (slot.refused) return null;
   const element = typeof p.content === "function" ? p.content(slot.close) : p.content;
   const content = p.native
     ? element
     : createElement(DialogRoot, { value: p.value, stacked: true }, element);
-  if (slot.refused) return null;
   return createElement(
     ShContextBridge,
     { value: p.value },

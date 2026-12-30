@@ -153,6 +153,9 @@ export interface HostUiPort {
     readonly moveTo?: (element: Element) => boolean;
     /** The client's button codes, used to read D-pad and bumper presses. */
     readonly buttonCodes?: unknown;
+    /** The codes the client's build has not confirmed, in the same names. The library takes B and
+     *  the D-pad from them where `buttonCodes` has none, and no other button. */
+    readonly unconfirmedCodes?: unknown;
   };
   /** Modal stack members. */
   readonly dialogs?: {
