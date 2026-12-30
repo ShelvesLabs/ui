@@ -35,6 +35,8 @@ export interface ShCollapsibleProps {
   statusLabel?: string;
   /** The content, drawn only while the section is open. */
   children?: ReactNode;
+  /** Small text after the content, as a section's note. */
+  note?: ReactNode;
   /** Extra class on the section. */
   className?: string;
 }
@@ -81,13 +83,22 @@ function ToggleParts(p: ShCollapsibleProps & { isOpen: boolean }) {
   );
 }
 
+function Content(p: { id: string; note?: ReactNode; children?: ReactNode }) {
+  return (
+    <div className="sh-collapsible__content" id={p.id}>
+      {p.children}
+      {p.note ? <p className="sh-collapsible__note">{p.note}</p> : null}
+    </div>
+  );
+}
+
 /**
  * A section with a focusable header (icon, count, status, ▲/▼); the content unmounts while
  * closed.
  *
  * @example
  * ```tsx
- * <ShCollapsible title="Behavior" count={2} defaultOpen={false}>
+ * <ShCollapsible title="Behavior" count={2} defaultOpen={false} note="Kept on this device.">
  *   <ShToggleRow label="Enable" checked={on} onChange={setOn} />
  * </ShCollapsible>
  * ```
@@ -115,9 +126,9 @@ export function ShCollapsible(p: ShCollapsibleProps) {
         </ShFocusable>
       )}
       {open ? (
-        <div className="sh-collapsible__content" id={contentId}>
+        <Content id={contentId} note={p.note}>
           {p.children}
-        </div>
+        </Content>
       ) : null}
     </section>
   );

@@ -1016,7 +1016,7 @@ describe("Theming: the client's measures", () => {
       /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-look-text-dim, var\(--sh-text-dim\)\);/,
     );
     expect(rule(":where([data-sh-plugin]) .sh-row__text")).toMatch(/gap: var\(--sh-gap-xs\);/);
-    expect(rule(":where([data-sh-plugin]) .sh-section__note")).toMatch(
+    expect(rule(":where([data-sh-plugin]) :is(.sh-section__note, .sh-collapsible__note)")).toMatch(
       /font-size: var\(--sh-fs-desc\); line-height: var\(--sh-lh-desc\); color: var\(--sh-ground-text, var\(--sh-look-text-dim, var\(--sh-text-dim\)\)\);/,
     );
   });

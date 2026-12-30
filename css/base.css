@@ -391,6 +391,7 @@
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-input { margin: 0; }
 :where([data-sh-plugin]) :is(.sh-section, .sh-section-rows, .sh-collapsible__content) > .sh-segmented { margin: 6px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__content > .sh-segmented { margin: 0; }
+:where([data-sh-plugin]) .sh-collapsible--box .sh-collapsible__note { padding: 0; }
 /* The icon buttons of the panel's header and of the side panel's tab bar are the hub's own,
  * smaller than the client's buttons, with the counter beside the icon. */
 :where([data-sh-plugin]) :is(.sh-qam-header__top, .sh-sidecar-tabs) .sh-btn {
@@ -621,7 +622,7 @@
 }
 :where([data-sh-plugin]) .sh-collapsible--box > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius) var(--sh-box-inner-radius) 0 0; }
 :where([data-sh-plugin]) .sh-collapsible--box[data-sh-open="false"] > .sh-collapsible__header { border-radius: var(--sh-box-inner-radius); }
-:where([data-sh-plugin]) .sh-section__note { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
+:where([data-sh-plugin]) :is(.sh-section__note, .sh-collapsible__note) { padding: var(--sh-gap-xs) var(--sh-pad-x) 10px; font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-ground-text, var(--sh-look-text-dim, var(--sh-text-dim))); }
 
 /* Reading text: each block a stop, focused on the row's band, as release notes are. */
 :where([data-sh-plugin]) .sh-text-block { padding: var(--sh-gap-xs) var(--sh-pad-x); border-radius: var(--sh-look-radius-xs, var(--sh-radius-xs)); }

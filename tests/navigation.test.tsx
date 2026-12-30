@@ -91,6 +91,21 @@ describe("Navigation", () => {
     expect(mark(plain)).toBeNull();
   });
 
+  it("draws its note after the rows, and none while closed", () => {
+    const { container } = render(
+      withProvider(
+        <ShCollapsible title="History" note="Kept on this device.">
+          <ShRow label="Storage" />
+        </ShCollapsible>,
+      ),
+    );
+    const note = () => container.querySelector(".sh-collapsible__content > .sh-collapsible__note");
+    expect(note()?.textContent).toBe("Kept on this device.");
+    expect(note()?.previousElementSibling?.classList.contains("sh-row")).toBe(true);
+    click(container.querySelector(".sh-collapsible__header"));
+    expect(note()).toBeNull();
+  });
+
   it("follows the open prop when controlled and reports toggles", () => {
     const onToggle = vi.fn();
     const { container, rerender } = render(
