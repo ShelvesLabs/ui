@@ -340,6 +340,7 @@ describe("Layer flyout styles", () => {
       /\.sh-layer-flyout \{ min-width: var\(--sh-layer-flyout-min\); max-width: var\(--sh-layer-flyout-max\); \}/,
     );
     expect(base).toMatch(/animation: sh-flyout-in var\(--sh-layer-flyout-motion\);/);
+    expect(readCss("tokens.css")).toContain("--sh-layer-flyout-motion: 320ms ease-in-out;");
   });
 
   it("moves by its transform and its opacity alone", () => {

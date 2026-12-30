@@ -254,7 +254,7 @@
   --sh-layer-flyout-max: 22.5em;
   --sh-layer-flyout-bg: var(--sh-qam-bg);
   --sh-layer-flyout-shift: 1.5em;
-  --sh-layer-flyout-motion: var(--sh-motion-control);
+  --sh-layer-flyout-motion: 320ms ease-in-out;
 
   /* Ornaments: their height, the width following the drawing. On a corner it is in the type size of
    * the box; along a line, of the line, with the room between two. */
