@@ -39,6 +39,7 @@ const LOCAL = new Set([
   "--sh-presence",
   "--sh-name",
   "--sh-composer-lines",
+  "--sh-note-lines",
   "--sh-box-inner-radius",
   "--sh-place-top",
   "--sh-place-bottom",
@@ -349,12 +350,15 @@ describe("Theming", () => {
     expect(tokens).not.toMatch(/--gp/);
   });
 
-  it("reads no variable but its own tokens and the client's accent and blue colors", () => {
+  it("reads no variable but its own tokens, the client's colors and its group's reach", () => {
     const read = (css: string) => Array.from(css.matchAll(/var\((--[a-z0-9-]+)/g), (m) => m[1]);
     const outside = [...read(tokens), ...read(fullBase)].filter(
       (name) => !name.startsWith("--sh-"),
     );
-    expect(new Set(outside)).toEqual(new Set(["--color-accent-8", "--color-blue-8"]));
+    // The reach is what the client's group gives its fields over its inset; the rows take it too.
+    expect(new Set(outside)).toEqual(
+      new Set(["--color-accent-8", "--color-blue-8", "--field-negative-horizontal-margin"]),
+    );
   });
 
   it("tints the soft accent from the accent, so a host's or a theme's accent reaches it", () => {
@@ -475,15 +479,23 @@ describe("Theming", () => {
       expect(css).not.toMatch(/data-sh-plugin\s*[~|^$*]?=/);
       const names = Array.from(css.matchAll(/(?<![\w-])(--[a-zA-Z0-9-]+)\s*:/g), (m) => m[1]);
       expect(names.filter((name) => !name.startsWith("--sh-"))).toEqual(
-        css === base ? ["--field-negative-horizontal-margin"] : [],
+        css === base
+          ? ["--field-negative-horizontal-margin", "--field-negative-horizontal-margin"]
+          : [],
       );
     }
   });
 
-  it("sets the client's own property only where its toggle row is lent in a panel", () => {
+  it("sets the client's own property only on a lent toggle row and a raw client field", () => {
     const setting = base.match(/[^{}]+\{[^{}]*--field-negative-horizontal-margin:[^{}]*\}/g) ?? [];
-    expect(setting.map((text) => text.split("{")[0].trim())).toEqual([
+    const selectors = setting.map((text) => text.split("{")[0].trim().replace(/\s+/g, " "));
+    expect(selectors).toEqual([
       ':where([data-sh-plugin][data-sh-surface="qam"]) .sh-member-row--switch',
+      ':where([data-sh-plugin]) .sh-section-rows > :not([class^="sh-"], [class*=" sh-"]),' +
+        " :where([data-sh-plugin]) .sh-section-rows" +
+        ' > [class]:not([class^="sh-"], [class*=" sh-"]),' +
+        " :where([data-sh-plugin]) .sh-section:not([data-sh-variant])" +
+        ' > :not([class^="sh-"], [class*=" sh-"])',
     ]);
   });
 
@@ -832,7 +844,7 @@ describe("Theming", () => {
     expect(rule(`${scope} .sh-member-row--switch`)).toMatch(/--sh-member-room: 4px;/);
     for (const level of ["1", "2", "3"]) {
       expect(base).toContain(
-        `:is(.sh-row, .sh-member-row)[data-sh-indent="${level}"] { --sh-indent: ${level}; }`,
+        `:is(.sh-row, .sh-member-row, .sh-status)[data-sh-indent="${level}"] { --sh-indent: ${level}; }`,
       );
     }
     for (const holder of [":is(.sh-section, .sh-section-rows)", ".sh-collapsible__content"]) {
@@ -1487,6 +1499,7 @@ describe("Theming: the client's measures", () => {
     expect(focused.length).toBeGreaterThan(20);
     for (const [, prelude, body] of focused) expect(body, prelude.trim()).not.toMatch(/animation/);
     expect(Array.from(fullBase.matchAll(KEYFRAMES), (m) => m[1]).sort()).toEqual([
+      "sh-dim-in",
       "sh-enter",
       "sh-flyout-in",
       "sh-flyout-out",

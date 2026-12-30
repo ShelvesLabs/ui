@@ -148,7 +148,6 @@ export function ShColorPicker(p: ShColorPickerProps) {
         <SteppedBox
           id={`${id}-hex`}
           text={value}
-          step={() => false}
           commit={(typed) => {
             const hex = readHex(typed);
             if (hex) report(hsvOf(hex));

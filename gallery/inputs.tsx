@@ -123,7 +123,7 @@ export const inputs: GalleryFamily = {
       name: "ShDurationField",
       entry: "./inputs",
       summary:
-        "A duration in the field's box, as `h:mm` or, with `seconds`, `h:mm:ss`. Left and right move by the amount set, never below zero or above `max`; activating lets the user type, and the last part counts the smallest unit shown, so typing 90 means 90 minutes.",
+        "A duration in the field's box, as `h:mm` or, with `seconds`, `h:mm:ss`. While it is edited, from A to A or B, left and right move by the amount set, never below zero or above `max`; X, a click or a tap lets the user type, and the last part counts the smallest unit shown, so typing 90 means 90 minutes.",
       panels: [
         {
           surface: "qam",
@@ -138,6 +138,13 @@ export const inputs: GalleryFamily = {
               inset: true,
               focus: ".sh-stepped",
               render: () => <Duration id="duration-s" seconds />,
+            },
+            {
+              label: "Being edited",
+              inset: true,
+              focus: ".sh-stepped",
+              open: ".sh-stepped",
+              render: () => <Duration id="duration-edit" />,
             },
           ],
         },

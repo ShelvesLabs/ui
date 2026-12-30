@@ -1,6 +1,8 @@
 import {
   ShBlock,
   ShBlockGrid,
+  ShIcon,
+  ShInfoCard,
   ShLetterRail,
   ShListWindow,
   ShRow,
@@ -58,7 +60,7 @@ export const layout: GalleryFamily = {
       name: "ShColumns",
       entry: ".",
       summary:
-        "Two columns when the page body is 960 or wider; below that, the left one and then the right one, in focus order. The width is the body's (`@container sh-page`), not the screen's.",
+        "Two columns when the page body is 960 or wider; below that, the left one and then the right one, in focus order. The D-pad goes through a column top to bottom, and to the other one as it sits, beside or below. The width is the body's (`@container sh-page`), not the screen's.",
       panels: [
         { surface: "screen", states: [{ label: "Body under 960", render: columns }] },
         { surface: "wide", states: [{ label: "Body of 960 or more", render: columns }] },
@@ -95,6 +97,38 @@ export const layout: GalleryFamily = {
   <ShBlock span="half">{sessions}</ShBlock>
   <ShBlock span="whole">{perGame}</ShBlock>
 </ShBlockGrid>;`,
+        },
+      ],
+    },
+    {
+      name: "ShInfoCard",
+      entry: ".",
+      summary:
+        "A framed card of facts under a small dim title with an optional icon, as a diagnostics page shows the system's: rows, tiles, figures or lines go in it top to bottom.",
+      panels: [
+        {
+          surface: "page",
+          states: [
+            {
+              label: "Title and rows",
+              render: () => (
+                <ShInfoCard icon={<ShIcon name="sliders" />} title="Software">
+                  <ShValueRow label="System" value="SteamOS 3.8" />
+                  <ShValueRow label="Version" value="3.5.2" />
+                </ShInfoCard>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Group the facts of one part",
+          code: `import { ShIcon, ShInfoCard, ShValueRow } from "@shelveslabs/ui";
+
+<ShInfoCard icon={<ShIcon name="sliders" />} title="Software">
+  <ShValueRow label="System" value={system} />
+</ShInfoCard>;`,
         },
       ],
     },

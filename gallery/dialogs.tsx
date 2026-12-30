@@ -5,6 +5,8 @@ import {
   ShButton,
   ShComboDialog,
   ShConfirm,
+  ShDialogButtons,
+  ShFolderRow,
   ShModal,
   ShPillTabs,
   ShProgress,
@@ -187,7 +189,7 @@ export const dialogs: GalleryFamily = {
   entries: [
     {
       name: "ShModal",
-      with: ["useShModal"],
+      with: ["useShModal", "useShDialogs"],
       client: "the client's modal layer, dialog frame, and progress and text dialogs",
       entry: ".",
       summary:
@@ -242,6 +244,16 @@ const dialog = <ShModal title="Rename shelf" onCancel={close}>{fields}</ShModal>
 const show = () => {
   if (!open(dialog)) setInline(true);
 };`,
+        },
+        {
+          title: "Or hold it in place of the page",
+          code: `import { ShModal, useShDialogs } from "@shelveslabs/ui";
+
+const dialogs = useShDialogs();
+const rename = () =>
+  dialogs.open((close) => <ShModal title="Rename shelf" onCancel={close}>{fields}</ShModal>);
+
+return dialogs.held ?? <ShelfPage onRename={rename} />;`,
         },
       ],
     },
@@ -381,6 +393,117 @@ const stages = [
 ];
 
 <ShSteps label="Progress" current={1} steps={stages} />;`,
+        },
+      ],
+    },
+    {
+      name: "ShDialogButtons",
+      entry: ".",
+      summary:
+        "The foot of a dialog: cancel and the main action, wide and side by side. `busy` puts a loading ring and its text in the main button, and neither button does anything then; `destructive` draws the main one in the danger color; `confirmDisabled` keeps it on show and doing nothing.",
+      panels: [
+        {
+          surface: "modal",
+          states: [
+            {
+              label: "Cancel and confirm",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Cancel"
+                  confirmLabel="Export"
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Busy",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Cancel"
+                  confirmLabel="Export"
+                  busy="Exporting"
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Nothing chosen yet",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Back"
+                  confirmLabel="Import"
+                  confirmDisabled
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+            {
+              label: "Destructive",
+              render: () => (
+                <ShDialogButtons
+                  cancelLabel="Keep"
+                  confirmLabel="Delete"
+                  destructive
+                  onCancel={noop}
+                  onConfirm={noop}
+                />
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "End a dialog with its two buttons",
+          code: `import { ShDialogButtons, ShModal } from "@shelveslabs/ui";
+
+<ShModal
+  title="Export"
+  onCancel={close}
+  actions={
+    <ShDialogButtons
+      cancelLabel="Cancel"
+      confirmLabel="Export"
+      busy={saving ? "Exporting" : undefined}
+      onCancel={close}
+      onConfirm={save}
+    />
+  }
+/>;`,
+        },
+      ],
+    },
+    {
+      name: "ShFolderRow",
+      entry: ".",
+      summary:
+        "A folder's path in small dim text, broken anywhere to fit, beside the button that changes it.",
+      panels: [
+        {
+          surface: "modal",
+          states: [
+            {
+              label: "Path and browse",
+              render: () => (
+                <ShFolderRow path="/home/deck/Documents/Backups">
+                  <ShButton onActivate={noop}>Browse</ShButton>
+                </ShFolderRow>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Show where a file goes",
+          code: `import { ShButton, ShFolderRow } from "@shelveslabs/ui";
+
+<ShFolderRow path={folder}>
+  <ShButton onActivate={browse}>Browse</ShButton>
+</ShFolderRow>;`,
         },
       ],
     },

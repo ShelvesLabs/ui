@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { ShState } from "../kernel";
 import { ShFocusable } from "../focus";
 import { ShButton, ShButtonSet } from "../controls";
+import { useShIndent } from "../provider";
 
 /** A button's text and what it runs; used by {@link ShBanner} and {@link ShEmptyState}. */
 export interface ShAction {
@@ -88,12 +89,17 @@ export interface ShStatusLineProps {
   icon?: ReactNode;
 }
 
+// The nesting level as the rows' attribute writes it, none at the page's own level.
+const indentOf = (level: number) => (level ? String(Math.min(level, 3)) : undefined);
+
 /** A dot and a text state, with an optional detail line and action; the state text is the dot's
- *  tooltip, and hidden text for assistive tech when the label does not already say it. */
+ *  tooltip, and hidden text for assistive tech when the label does not already say it. Among a
+ *  toggle row's children it starts where their rows' text does. */
 export function ShStatusLine(p: ShStatusLineProps) {
   const text = p.stateText ?? (typeof p.label === "string" ? p.label : p.state);
+  const indent = indentOf(useShIndent());
   return (
-    <div className="sh-status" data-sh-state={p.state}>
+    <div className="sh-status" data-sh-state={p.state} data-sh-indent={indent}>
       <div className="sh-status__text">
         <span className="sh-status__label">
           {p.icon ? (

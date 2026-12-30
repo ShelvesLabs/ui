@@ -2,6 +2,7 @@ import { ShDropdownBox } from "@shelveslabs/ui";
 import { ShColorChoice } from "@shelveslabs/ui";
 import {
   ShActionMenu,
+  ShChoiceDialog,
   ShChip,
   ShChoiceCards,
   ShChoiceList,
@@ -64,6 +65,48 @@ const layoutRow = () => (
     description="Level 2 · 6 items"
     onActivate={noop}
     after={<ShActionMenu label="Layout options" menuTitle="Night layout" actions={layoutActions} />}
+  />
+);
+
+const nestedActions: ShMenuAction[] = [
+  { id: "rename", label: "Rename", onSelect: noop },
+  {
+    id: "manage",
+    label: "Manage",
+    actions: [
+      { id: "duplicate", label: "Duplicate", onSelect: noop },
+      {
+        id: "display",
+        label: "Display",
+        actions: [
+          { id: "wide", label: "Wide cards", onSelect: noop },
+          { id: "tall", label: "Tall cards", onSelect: noop },
+        ],
+      },
+    ],
+  },
+];
+
+const nestedRow = () => (
+  <ShRow
+    label="Night layout"
+    onActivate={noop}
+    after={<ShActionMenu label="Layout options" menuTitle="Night layout" actions={nestedActions} />}
+  />
+);
+
+const snoozeActions: ShMenuAction[] = [
+  { id: "day", label: "For a day", onSelect: noop },
+  { id: "week", label: "For a week", onSelect: noop, initial: true },
+  { id: "month", label: "For a month", onSelect: noop },
+  { id: "never", label: "Never again", onSelect: noop },
+];
+
+const snoozeRow = () => (
+  <ShRow
+    label="Starfall Voyage"
+    onActivate={noop}
+    after={<ShActionMenu label="Hide for" menuTitle="Hide for" actions={snoozeActions} />}
   />
 );
 
@@ -174,11 +217,11 @@ export const choice: GalleryFamily = {
   entries: [
     {
       name: "ShDropdownRow",
-      with: ["useShChoice"],
+      with: ["useShChoice", "ShChoiceDialog"],
       client: "the client's dropdown row and its box",
       entry: ".",
       summary:
-        "A row with the current value in the client's dropdown box: translucent white, rounded, with a down arrow. In the quick access panel the box sits under the label at the panel's width; on a page it sits at the end of the row. A opens the host's menu, or the library's list under the row. A label that does not fit wraps, above the box in the panel and beside it on a page. With `presentation` set to `auto`, two or three short options sit on the row as buttons, and a longer choice stays in the menu; `inline` asks for the buttons with up to four options.",
+        "A row with the current value in the client's dropdown box: translucent white, rounded, with a down arrow. In the quick access panel the box sits under the label at the panel's width; on a page it sits at the end of the row. A opens the host's menu. Where the host has no menu, the options open in a dialog on its modal stack, `ShChoiceDialog`, under the menu title, with the current one marked and focused first; a pick or B closes it and gives focus back to the row. With neither, the library's list opens under the row. A label that does not fit wraps, above the box in the panel and beside it on a page. With `presentation` set to `auto`, two or three short options sit on the row as buttons, and a longer choice stays in the menu; `inline` asks for the buttons with up to four options.",
       panels: [
         {
           surface: "qam",
@@ -196,6 +239,18 @@ export const choice: GalleryFamily = {
               render: () => textSize(),
             },
             { label: "Disabled", render: () => textSize({ disabled: true }) },
+            {
+              label: "As a dialog, where the host has no menu",
+              room: 280,
+              render: () => (
+                <ShChoiceDialog
+                  options={sizes}
+                  value="medium"
+                  onChange={noop}
+                  menuTitle="Text size"
+                />
+              ),
+            },
             {
               label: "On its row",
               focus: ".sh-segmented__opt:nth-child(2)",
@@ -253,6 +308,16 @@ const sizes = [
   onChange={setLook}
   presentation="auto"
 />`,
+        },
+        {
+          title: "Show the options in a dialog of your own",
+          code: `import { ShChoiceDialog, useShModal } from "@shelveslabs/ui";
+
+const openModal = useShModal();
+
+openModal(
+  <ShChoiceDialog menuTitle="Text size" options={sizes} value={size} onChange={setSize} />,
+);`,
         },
         {
           title: "Open the choice from your own trigger",
@@ -321,7 +386,7 @@ return (
       client: "the client's context menu",
       entry: ".",
       summary:
-        "An icon button that opens a list of actions through the host's menu, or through the library's own list, which takes focus when it opens and gives it back to the trigger when it closes. `useShActionMenu` gives the same to any trigger. In the library's list, `tone` marks the destructive action (`danger`), a green one (`ok`) or a highlighted one (`accent`), and `group` separates actions with a 2 px line. The list keeps its width: a long label stays on one line, cut with an ellipsis, also when focused.",
+        "An icon button that opens a list of actions through the host's menu, or through the library's own list, which takes focus when it opens and gives it back to the trigger when it closes. `useShActionMenu` gives the same to any trigger. In the library's list, `tone` marks the destructive action (`danger`), a green one (`ok`) or a highlighted one (`accent`), and `group` separates actions with a 2 px line. An action with `actions` opens a submenu beside it, and a submenu's actions may open their own, as deep as the list goes; right opens one, left and B close it. The focus starts on the action marked `initial`, in a menu or a submenu, else on the first; the client's menu does the same through the host's `initialItem` props. The list keeps its width: a long label stays on one line, cut with an ellipsis, also when focused.",
       panels: [
         {
           surface: "qam",
@@ -336,6 +401,13 @@ return (
               render: layoutRow,
             },
             { label: "Tones and groups", open: ".sh-circle-btn", room: 240, render: toneRow },
+            { label: "Submenus", open: ".sh-circle-btn", room: 160, render: nestedRow },
+            {
+              label: "Starts on its initial action",
+              open: ".sh-circle-btn",
+              room: 200,
+              render: snoozeRow,
+            },
             {
               label: "Destructive action focused",
               open: ".sh-circle-btn",

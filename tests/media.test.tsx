@@ -1,6 +1,6 @@
 import { act } from "react";
 import { describe, expect, expectTypeOf, it, vi } from "vitest";
-import { ShArtBox, ShButtonMark, ShKey, ShKeyCombo } from "../src";
+import { ShArtBox, ShButtonMark, ShIcon, ShIconFrame, ShKey, ShKeyCombo } from "../src";
 import type { ButtonCodesPort, ShMarkButton } from "../src";
 import { BUTTON_MARKS } from "../src/kernel";
 import { click, readCss, recordListeners, render, withProvider } from "./helpers";
@@ -179,5 +179,26 @@ describe("Media", () => {
     expect(onActivate).toHaveBeenCalledTimes(1);
     expect(listeners.added).toEqual([]);
     listeners.restore();
+  });
+});
+
+describe("Icon frame", () => {
+  it("frames a drawing of the plugin's as the built-in icons are", () => {
+    const { container } = render(
+      <>
+        <ShIcon name="close" />
+        <ShIconFrame className="mine">
+          <path d="M3 10h18" />
+        </ShIconFrame>
+      </>,
+    );
+    const [icon, own] = Array.from(container.querySelectorAll("svg"));
+    const attrs = (svg: Element) =>
+      ["viewBox", "stroke", "stroke-width", "aria-hidden", "focusable"].map((name) =>
+        svg.getAttribute(name),
+      );
+    expect(attrs(own)).toEqual(attrs(icon));
+    expect(own.getAttribute("class")).toBe("sh-icon mine");
+    expect(own.querySelector("path")?.getAttribute("d")).toBe("M3 10h18");
   });
 });

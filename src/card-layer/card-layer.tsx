@@ -60,6 +60,9 @@ export interface ShCardLayerProps {
    * `onBack` carry the focus. Without it the layer draws in place.
    */
   portal?: ShSidecarColumnProps["portal"];
+  /** Darkens the layer's space behind the cards, as the client darkens a game behind its own
+   *  panels. */
+  dim?: boolean;
   /** What the layer shows, usually a ShCardArrangement, and a ShLayerFlyout after a panel. */
   children?: ReactNode;
   /** Added to the layer's root. */
@@ -126,7 +129,7 @@ export function ShCardLayer(p: ShCardLayerProps) {
       focusIn={false}
       passPointer
       portal={p.portal}
-      className={cx("sh-card-layer", p.className)}
+      className={cx("sh-card-layer", p.dim && "sh-card-layer--dim", p.className)}
     >
       <LayerContext.Provider
         value={{ space: p.space, back: p.back ?? NO_EXIT, leave, opened, open }}

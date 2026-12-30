@@ -1,5 +1,5 @@
 import { Fragment, useRef, useState } from "react";
-import type { ReactNode, RefObject } from "react";
+import type { CSSProperties, ReactNode, RefObject } from "react";
 import {
   ShFocusable,
   focusElement,
@@ -28,8 +28,11 @@ export interface ShMenuAction {
   tone?: "danger" | "ok" | "accent";
   /** Actions of another group than the one before them start after a line. */
   group?: string;
-  /** A submenu, one level deep, which the action opens beside it. */
+  /** A submenu, which the action opens beside it; its own actions may open further submenus. */
   actions?: ReadonlyArray<ShMenuAction>;
+  /** The action the focus starts on when its menu or submenu opens; one per menu or submenu,
+   *  and the first when none says so. */
+  initial?: boolean;
 }
 
 /** What {@link useShActionMenu} and {@link ShActionMenu} open. */
@@ -45,13 +48,14 @@ export interface ShActionMenuOptions {
 }
 
 const ITEM = '[role="menuitem"]:not([aria-disabled="true"])';
+const INITIAL = "[data-sh-initial]";
 
 function enabledItems(list: HTMLElement | null): HTMLElement[] {
   return list ? Array.from(list.querySelectorAll<HTMLElement>(ITEM)) : [];
 }
 
 // Steam's navigation moves between the items; the keyboard fallback needs the arrows.
-function stepIn(list: HTMLElement | null, dir: ShDirection): boolean {
+function moveIn(list: HTMLElement | null, dir: ShDirection): boolean {
   const items = enabledItems(list);
   const at = items.indexOf(list?.ownerDocument.activeElement as HTMLElement);
   const next = dir === "up" ? at - 1 : dir === "down" ? at + 1 : -1;
@@ -71,7 +75,7 @@ export function useShActionMenu(p: ShActionMenuOptions) {
   const triggerRef = useRef<HTMLElement>(null);
   const listRef = useRef<HTMLElement>(null);
   const { ui } = ctx;
-  useFocusOnOpen(expanded, listRef, ITEM);
+  useFocusOnOpen(expanded, listRef, ITEM, INITIAL);
 
   // Focus goes back while the menu is still there, so it never sits on a removed item.
   const close = () => {
@@ -99,6 +103,14 @@ export function useShActionMenu(p: ShActionMenuOptions) {
   };
 }
 
+// What the item says about its action: tone, submenu and where the focus starts.
+const itemMarks = (a: ShMenuAction) => ({
+  "data-sh-tone": a.tone,
+  "data-sh-branch": a.actions ? a.id : undefined,
+  "data-sh-initial": a.initial || undefined,
+  "aria-haspopup": a.actions ? ("menu" as const) : undefined,
+});
+
 function MenuItems(p: {
   actions: ReadonlyArray<ShMenuAction>;
   onActivate: (a: ShMenuAction) => void;
@@ -111,9 +123,7 @@ function MenuItems(p: {
       <ShFocusable
         className="sh-choice"
         role="menuitem"
-        data-sh-tone={a.tone}
-        data-sh-branch={a.actions ? a.id : undefined}
-        aria-haspopup={a.actions ? "menu" : undefined}
+        {...itemMarks(a)}
         disabled={a.disabled}
         onActivate={() => p.onActivate(a)}
         onCancel={p.onCancel}
@@ -132,7 +142,52 @@ function MenuLine() {
   return <div className="sh-choice-list__line" role="separator" />;
 }
 
-type Branch = { action: ShMenuAction; top: number };
+// An open submenu: its action, its top within the menu and the item that opened it.
+type Branch = { action: ShMenuAction; top: number; item: HTMLElement | null };
+
+const levelOf = (menu: HTMLElement | null, depth: number) =>
+  menu?.querySelector<HTMLElement>(`[data-sh-depth="${depth}"]`) ?? null;
+
+function branchItem(level: HTMLElement | null, a: ShMenuAction) {
+  const all = level?.querySelectorAll<HTMLElement>("[data-sh-branch]") ?? [];
+  return Array.from(all).find((el) => el.getAttribute("data-sh-branch") === a.id) ?? null;
+}
+
+// Right on a branch item opens its submenu; left in a submenu closes it.
+function branchMove(depth: number, a: ShMenuAction, dir: ShDirection) {
+  if (dir === "right" && a.actions) return "open";
+  return dir === "left" && depth > 0 ? "close" : null;
+}
+
+type Branches = { path: ReadonlyArray<Branch>; opened: Branch | null };
+
+// The open submenus, outermost first, and the last one opened, which takes focus; closing one
+// gives focus back to its item instead.
+function useBranches(menuRef: RefObject<HTMLElement | null>) {
+  const { ui } = useSh();
+  const [state, setState] = useState<Branches>({ path: [], opened: null });
+  const { path } = state;
+  const open = (depth: number, a: ShMenuAction) => {
+    const item = branchItem(levelOf(menuRef.current, depth), a);
+    const top = (path[depth - 1]?.top ?? 0) + (item?.offsetTop ?? 0);
+    const opened = { action: a, top, item };
+    setState({ path: [...path.slice(0, depth), opened], opened });
+  };
+  // `depth` is the submenu's own, from 1.
+  const close = (depth: number) => {
+    focusElement(ui, path[depth - 1]?.item);
+    setState({ path: path.slice(0, depth - 1), opened: state.opened });
+  };
+  const go = (depth: number, a: ShMenuAction, dir: ShDirection) => {
+    const to = branchMove(depth, a, dir);
+    if (to === "open") open(depth, a);
+    if (to === "close") close(depth);
+    return to !== null;
+  };
+  // The keyboard's arrows among the items of the list at `depth`.
+  const arrow = (depth: number, dir: ShDirection) => moveIn(levelOf(menuRef.current, depth), dir);
+  return { ...state, open, close, go, arrow };
+}
 
 function ShActionList(
   p: ShActionMenuOptions & {
@@ -143,44 +198,24 @@ function ShActionList(
 ) {
   const { ui } = useSh();
   const fallback = !hasFocusTarget(ui);
-  const [branch, setBranch] = useState<Branch | null>(null);
-  const subRef = useRef<HTMLElement>(null);
-  const branchItem = useRef<HTMLElement | null>(null);
-  useFocusOnOpen(branch, subRef, ITEM);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const deepest = useRef<HTMLElement>(null);
+  const branches = useBranches(menuRef);
+  const { path } = branches;
+  useFocusOnOpen(branches.opened, deepest, ITEM, INITIAL);
 
-  const openBranch = (a: ShMenuAction) => {
-    const item = Array.from(
-      p.listRef.current?.querySelectorAll<HTMLElement>("[data-sh-branch]") ?? [],
-    ).find((el) => el.getAttribute("data-sh-branch") === a.id);
-    branchItem.current = item ?? null;
-    setBranch({ action: a, top: item?.offsetTop ?? 0 });
-  };
-  const closeBranch = () => {
-    focusElement(ui, branchItem.current);
-    setBranch(null);
-  };
-  const activate = (a: ShMenuAction) => (a.actions ? openBranch(a) : p.onPick(a));
-  const move = (a: ShMenuAction, dir: ShDirection) => {
-    if (dir === "right" && a.actions) {
-      openBranch(a);
-      return true;
-    }
-    return fallback && stepIn(p.listRef.current, dir);
-  };
-  const moveInBranch = (_: ShMenuAction, dir: ShDirection) => {
-    if (dir === "left") {
-      closeBranch();
-      return true;
-    }
-    return fallback && stepIn(subRef.current, dir);
-  };
+  const activate = (depth: number) => (a: ShMenuAction) =>
+    a.actions ? branches.open(depth, a) : p.onPick(a);
+  const move = (depth: number) => (a: ShMenuAction, dir: ShDirection) =>
+    branches.go(depth, a, dir) || (fallback && branches.arrow(depth, dir));
 
   return (
-    <div className="sh-menu">
+    <div className="sh-menu" ref={menuRef}>
       <ShFocusable
         className="sh-choice-list"
         role="menu"
         aria-label={p.menuTitle}
+        data-sh-depth={0}
         onCancel={p.onClose}
         elementRef={p.listRef}
       >
@@ -191,9 +226,9 @@ function ShActionList(
         ) : null}
         <MenuItems
           actions={p.actions}
-          onActivate={activate}
+          onActivate={activate(0)}
           onCancel={p.onClose}
-          onDirection={move}
+          onDirection={move(0)}
         />
         {p.closeLabel ? (
           <>
@@ -202,28 +237,30 @@ function ShActionList(
               actions={[{ id: "", label: p.closeLabel }]}
               onActivate={p.onClose}
               onCancel={p.onClose}
-              onDirection={move}
+              onDirection={move(0)}
             />
           </>
         ) : null}
       </ShFocusable>
-      {branch ? (
+      {path.map((b, at) => (
         <ShFocusable
+          key={`${at}:${b.action.id}`}
           className="sh-choice-list sh-choice-list--sub"
           role="menu"
-          aria-label={branch.action.label}
-          style={{ top: `${branch.top}px` }}
-          onCancel={closeBranch}
-          elementRef={subRef}
+          aria-label={b.action.label}
+          data-sh-depth={at + 1}
+          style={{ top: `${b.top}px`, "--sh-menu-depth": at + 1 } as CSSProperties}
+          onCancel={() => branches.close(at + 1)}
+          elementRef={at === path.length - 1 ? deepest : undefined}
         >
           <MenuItems
-            actions={branch.action.actions ?? []}
-            onActivate={p.onPick}
-            onCancel={closeBranch}
-            onDirection={moveInBranch}
+            actions={b.action.actions ?? []}
+            onActivate={activate(at + 1)}
+            onCancel={() => branches.close(at + 1)}
+            onDirection={move(at + 1)}
           />
         </ShFocusable>
-      ) : null}
+      ))}
     </div>
   );
 }

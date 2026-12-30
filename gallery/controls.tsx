@@ -870,6 +870,16 @@ export const controls: GalleryFamily = {
               label: "Declared sections",
               render: () => <ShDeclaredSettings declaration={declaration} port={port} />,
             },
+            {
+              label: "A field held disabled",
+              render: () => (
+                <ShDeclaredSettings
+                  declaration={declaration}
+                  port={port}
+                  disabledFields={{ units: "Set by the active profile" }}
+                />
+              ),
+            },
           ],
         },
       ],
@@ -1193,7 +1203,7 @@ export const controls: GalleryFamily = {
       with: ["ShTimeField"],
       entry: ".",
       summary:
-        "A number in the field's box, with unit, minimum and maximum: left and right change the value and A puts the caret in to type (the numeric keyboard). `ShTimeField` is a time of day in the same box, moving 15 minutes at a time, in 24 or 12 hours. Disabled, they stay focus stops and do not change.",
+        "A number in the field's box, with unit, minimum and maximum: A starts editing it, when left and right change the value and an arrow shows at each side, and A or B ends it; until then left and right move on as anywhere else. X, a click or a tap puts the caret in to type (the numeric keyboard). `ShTimeField` is a time of day in the same box, moving 15 minutes at a time, in 24 or 12 hours. Disabled, they stay focus stops and do not change.",
       panels: [
         {
           surface: "sidecar",
@@ -1234,6 +1244,15 @@ export const controls: GalleryFamily = {
               inset: true,
               render: () => (
                 <ShTimeField id="quiet" label="Quiet from" value={22 * 60 + 30} onChange={noop} />
+              ),
+            },
+            {
+              label: "Being edited",
+              inset: true,
+              focus: ".sh-stepped",
+              open: ".sh-stepped",
+              render: () => (
+                <ShTimeField id="start" label="Start" value={21 * 60} onChange={noop} />
               ),
             },
             {

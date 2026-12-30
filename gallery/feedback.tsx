@@ -9,7 +9,9 @@ import {
   ShEmptyState,
   ShIcon,
   ShKeyValue,
+  ShLoading,
   ShLogLine,
+  ShNote,
   ShLogView,
   ShModal,
   ShNoticeList,
@@ -63,6 +65,18 @@ const longTitled: ShNotification = {
   id: "3",
   title: "Storm warning for the whole afternoon, the evening and the night ahead",
   body: "Heavy rain from 2 PM, with wind. The forecast is checked again every hour.",
+};
+
+const busy: ShNotification = {
+  id: "4",
+  senderId: "hub",
+  sender: "Lantern",
+  icon: <ShIcon name="sliders" />,
+  iconBg: "#3d4450",
+  title: "Lantern: its backend is not answering",
+  body: "New calls to it are refused. Restart it if it does not come back.",
+  time: "Now",
+  actions: [{ id: "restart", label: "Restart" }],
 };
 
 const center = (extra: Partial<ShNotificationListProps> = {}) => (
@@ -263,6 +277,87 @@ export const feedback: GalleryFamily = {
       ],
     },
     {
+      name: "ShLoading",
+      entry: ".",
+      summary:
+        "What a panel or page shows while its content is on its way: a small loading ring and its text, in dim text with room around it, announced as a status.",
+      panels: [
+        {
+          surface: "qam",
+          states: [{ label: "Loading", render: () => <ShLoading label="Loading" /> }],
+        },
+      ],
+      examples: [
+        {
+          title: "Show a panel's content on its way",
+          code: `import { ShLoading } from "@shelveslabs/ui";
+
+if (!data) return <ShLoading label="Loading" />;`,
+        },
+      ],
+    },
+    {
+      name: "ShNote",
+      entry: ".",
+      summary:
+        "A short line of quiet text. As a note it is small and dim, inset like a row's text, with an optional icon before it; `hint` is the line under a page's title, with no inset; `empty` is a short list's line when it has nothing, in faint italics. `center` centers it and `lines` ends it in an ellipsis past that many lines. `inline` draws it as a span inside a row's description, with no inset.",
+      panels: [
+        {
+          surface: "qam",
+          states: [
+            { label: "Note", render: () => <ShNote>Kept on this device only.</ShNote> },
+            {
+              label: "With an icon",
+              render: () => (
+                <ShNote icon={<ShIcon name="eye-off" />}>Hidden games stay out of search.</ShNote>
+              ),
+            },
+            { label: "Empty", render: () => <ShNote kind="empty">No shelves yet</ShNote> },
+            {
+              label: "In a row's description",
+              render: () => (
+                <ShRow
+                  label="Cards"
+                  description={
+                    <>
+                      Shown on the Home. <ShNote inline>Kept on this device only.</ShNote>
+                    </>
+                  }
+                />
+              ),
+            },
+          ],
+        },
+        {
+          surface: "page",
+          states: [
+            {
+              label: "Hint under a title",
+              render: () => <ShNote kind="hint">Copies of your settings, newest first.</ShNote>,
+            },
+            {
+              label: "Two lines at most",
+              render: () => (
+                <ShNote lines={2}>
+                  A long description of a session that goes on past the space two lines give it, so
+                  the end is cut and an ellipsis shows where the rest would be.
+                </ShNote>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Say something quietly",
+          code: `import { ShNote } from "@shelveslabs/ui";
+
+<ShNote>Kept on this device only.</ShNote>;
+<ShNote kind="empty">No shelves yet</ShNote>;`,
+        },
+      ],
+    },
+    {
       name: "ShProgress",
       client: "the client's progress bar",
       entry: ".",
@@ -419,11 +514,24 @@ export const feedback: GalleryFamily = {
       client: "the client's toast",
       entry: ".",
       summary:
-        "A toast drawn like the client's and inert: no focus, no action, and the pointer goes through it. It shows the sender's icon, the title on one line (cut with an ellipsis when it does not fit) and the body on up to three. `ShToastStack` is a polite live region with the oldest toast on top.",
+        "A toast drawn like the client's and inert: no focus, no action, and the pointer goes through it. It shows the sender's icon, the title on one line (cut with an ellipsis when it does not fit) and the body on up to three. With `frame`, the box of the client's own toast as the host gives it, the toast takes that size exactly and the body the lines left. `ShToastStack` is a polite live region with the oldest toast on top.",
       panels: [
         {
           surface: "inline",
           states: [
+            {
+              label: "In the client's toast box",
+              render: () => (
+                <ShToast
+                  icon={<ShIcon name="sliders" />}
+                  iconBg="#2f6fd6"
+                  sender="Weather Station"
+                  title="Rain at 4 PM"
+                  body="Take the umbrella: 80 % chance of rain this afternoon, and wind after six."
+                  frame={{ width: 300, height: 80 }}
+                />
+              ),
+            },
             {
               label: "Stack",
               render: () => (
@@ -483,7 +591,7 @@ export const feedback: GalleryFamily = {
       client: "the client's notification item and its time stamp",
       entry: ".",
       summary:
-        "The notification centre: a chip for the sender while filtered, and the entries (icon, title, body, sender and time, the note of a toast that was not shown, the dismiss button), each one a focus stop; with none, the empty state. An entry's title stays on one line, cut with an ellipsis when it does not fit, like the client's item; the body stays whole.",
+        "The notification centre: a chip for the sender while filtered, and the entries (icon, title, body, sender and time, the note of a toast that was not shown, the dismiss button), each one a focus stop; with none, the empty state. An entry's actions take a line of their own under it, and the dismiss button stays beside the text. An entry's title stays on one line, cut with an ellipsis when it does not fit, like the client's item; the body stays whole.",
       panels: [
         {
           surface: "sidecar",
@@ -497,6 +605,10 @@ export const feedback: GalleryFamily = {
             {
               label: "Title that does not fit",
               render: () => center({ notifications: [longTitled] }),
+            },
+            {
+              label: "With an action",
+              render: () => center({ notifications: [busy, ...notifications], onAction: noop }),
             },
             {
               label: "Title that does not fit, focused",

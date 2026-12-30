@@ -12,3 +12,5 @@ export { ShHero, ShIdentity } from "./hero";
 export type { ShHeroProps, ShIdentityProps } from "./hero";
 export { ShBlock, ShBlockGrid, ShLetterRail, ShListWindow, ShScrollArea } from "./layout";
 export type { ShLetterRailProps, ShListWindowProps, ShScrollAreaProps } from "./layout";
+export { ShInfoCard } from "./info-card";
+export type { ShInfoCardProps } from "./info-card";

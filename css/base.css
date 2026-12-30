@@ -96,9 +96,9 @@
   width: 100%; text-align: start; border: 0; border-radius: 0; background: transparent;
   animation: sh-enter var(--sh-motion-enter);
 }
-:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="1"] { --sh-indent: 1; }
-:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="2"] { --sh-indent: 2; }
-:where([data-sh-plugin]) :is(.sh-row, .sh-member-row)[data-sh-indent="3"] { --sh-indent: 3; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row, .sh-status)[data-sh-indent="1"] { --sh-indent: 1; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row, .sh-status)[data-sh-indent="2"] { --sh-indent: 2; }
+:where([data-sh-plugin]) :is(.sh-row, .sh-member-row, .sh-status)[data-sh-indent="3"] { --sh-indent: 3; }
 /* A row the host lends has no side inset of its own: its frame gives it the row's. The client's
  * toggle row ends its switch 4 px inside its own end, where the ring of a focused switch goes, so
  * its frame gives that much less at the end and the switch ends where the library's does. */
@@ -577,8 +577,23 @@
   font-size: var(--sh-fs-sm); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--sh-title-color, rgba(255, 255, 255, 0.8));
 }
 :where([data-sh-plugin]) .sh-section { display: flex; flex-direction: column; padding-block: 4px; }
-/* A section's rows inside the client's group the host lends, set in as the section's own. */
-:where([data-sh-plugin]) .sh-section-rows { display: flex; flex-direction: column; }
+/* A section's rows inside the client's group the host lends. The group insets what sits in it,
+ * and its fields reach back over that inset by this property; the rows do the same, so in a fold
+ * or outside one they span the group as its fields do and their text starts where theirs does. */
+:where([data-sh-plugin]) .sh-section-rows {
+  display: flex; flex-direction: column;
+  margin-inline: calc(-1 * var(--field-negative-horizontal-margin, 0px));
+}
+/* A client field put straight in the group's rows or in the library's panel section, outside the
+ * library's frames, takes the row's inset and no reach past it. `[class]` puts the rows' rule over
+ * the field's own, which names two classes. */
+:where([data-sh-plugin]) .sh-section-rows > :not([class^="sh-"], [class*=" sh-"]),
+:where([data-sh-plugin]) .sh-section-rows > [class]:not([class^="sh-"], [class*=" sh-"]),
+:where([data-sh-plugin]) .sh-section:not([data-sh-variant])
+  > :not([class^="sh-"], [class*=" sh-"]) {
+  --field-negative-horizontal-margin: 0px;
+  padding-inline: var(--sh-pad-x);
+}
 :where([data-sh-plugin]) .sh-section__header { display: flex; align-items: center; gap: var(--sh-gap-md); padding: var(--sh-pad-y) var(--sh-pad-x) 6px; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) { padding-block: var(--sh-look-section-room, 0 var(--sh-section-end)); }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-section:where(:not([data-sh-variant])) .sh-section__header { padding-block: var(--sh-look-section-title-room, 0 var(--sh-section-under-title)); }
@@ -655,9 +670,23 @@
  * lone button's rule from any version of the library that shares the page. */
 :where([data-sh-plugin]) .sh-banner .sh-btn-set > .sh-btn { align-self: auto; }
 /* Status, empty */
+:where([data-sh-plugin]) .sh-loading { display: flex; align-items: center; gap: var(--sh-gap-sm); padding: var(--sh-gap-lg); color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-note { display: flex; gap: var(--sh-gap-sm); align-items: flex-start; margin: 0; padding: 0 var(--sh-pad-x) var(--sh-gap-xs); font-size: var(--sh-fs-desc); line-height: var(--sh-lh-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-note[data-sh-note="hint"] { padding: 0; margin-block: var(--sh-gap-xs) var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-note[data-sh-note="empty"] { padding: var(--sh-gap-sm); font-style: italic; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-note[data-sh-center="true"] { justify-content: center; text-align: center; }
+:where([data-sh-plugin]) .sh-note[data-sh-lines="true"] > :last-child { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-note-lines); overflow: hidden; white-space: pre-line; }
+:where([data-sh-plugin]) .sh-note__icon { display: inline-flex; flex: none; }
+/* In a row's description the note sits in the text and takes its size, with no inset. */
+:where([data-sh-plugin]) .sh-note[data-sh-inline="true"] {
+  display: inline-flex; padding: 0; font-size: inherit; line-height: inherit;
+}
 :where([data-sh-plugin]) .sh-status { display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-status__text { display: flex; flex-direction: column; flex: 1 1 auto; min-width: 0; }
 :where([data-sh-plugin]) .sh-status__label { display: inline-flex; align-items: center; gap: 8px; min-width: 0; color: var(--sh-look-text-dim, var(--sh-text-dim)); overflow-wrap: anywhere; }
+:where([data-sh-plugin]) .sh-row-children > .sh-status { padding: var(--sh-pad-y) var(--sh-pad-x); padding-inline-start: calc(var(--sh-pad-x) + var(--sh-indent, 0) * var(--sh-indent-step)); }
+/* Off is a dash: a ring reads as an empty slot, not as a state. */
+:where([data-sh-plugin]) .sh-status .sh-dot[data-sh-state="off"] { height: 3px; border-radius: 2px; background: var(--sh-off); box-shadow: none; }
 :where([data-sh-plugin]) .sh-status__detail { padding-inline-start: 17px; font-size: var(--sh-fs-sm); color: var(--sh-look-text-faint, var(--sh-text-faint)); overflow-wrap: anywhere; }
 :where([data-sh-plugin]) .sh-empty { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px var(--sh-pad-x); text-align: center; }
 :where([data-sh-plugin]) .sh-empty__icon { color: var(--sh-look-text-faint, var(--sh-text-faint)); }
@@ -755,6 +784,11 @@
 :where([data-sh-plugin]) .sh-confirm__actions { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--sh-gap-md); margin-top: 8px; }
 
 /* QAM header, sidecar tabs */
+:where([data-sh-plugin]) .sh-panel-title { display: flex; align-items: center; gap: var(--sh-gap-sm); min-width: 0; padding: var(--sh-gap-xs) var(--sh-pad-x); font-size: var(--sh-fs-heading); font-weight: 700; }
+:where([data-sh-plugin]) .sh-panel-title__name { flex: 0 1 auto; min-width: 0; margin-inline-end: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+:where([data-sh-plugin]) .sh-panel-title > :where(:not(.sh-panel-title__name)) { flex: none; }
+:where([data-sh-plugin]) .sh-folder-row { display: flex; align-items: center; gap: var(--sh-gap-sm); }
+:where([data-sh-plugin]) .sh-folder-row__path { flex: 1 1 auto; min-width: 0; font-size: var(--sh-fs-desc); color: var(--sh-look-text-dim, var(--sh-text-dim)); word-break: break-all; }
 :where([data-sh-plugin]) .sh-qam-header { display: flex; flex-direction: column; gap: 10px; padding: 18px var(--sh-pad-x) 10px; }
 :where([data-sh-plugin]) .sh-qam-header__top { display: flex; align-items: center; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-qam-header__title { flex: 1 1 auto; margin: 0; font-size: var(--sh-fs-xl); line-height: var(--sh-lh-xl); font-weight: 700; color: var(--sh-title-color, var(--sh-text-strong)); min-width: 0; }
@@ -1237,6 +1271,13 @@
 :where([data-sh-plugin]) .sh-card-panel .sh-layer-card { --sh-layer-card-shadow: var(--sh-layer-panel-card-shadow); flex: 0 0 auto; }
 :where([data-sh-plugin]) .sh-card-panel .sh-layer-card.sh-focusable { pointer-events: auto; }
 :where([data-sh-plugin]) .sh-card-panel .sh-layer-card[data-sh-featured] { padding: 16px 18px; }
+:where([data-sh-plugin]) .sh-card-panel { transition: width var(--sh-layer-fold-motion); }
+:where([data-sh-plugin]) .sh-card-panel :is(.sh-card-panel__header, .sh-layer-card__text, .sh-layer-card__attached) { transition: opacity var(--sh-layer-fold-motion); }
+:where([data-sh-plugin]) [data-sh-folded] > .sh-card-panel { width: var(--sh-layer-panel-rail); }
+:where([data-sh-plugin]) [data-sh-folded] > .sh-card-panel :is(.sh-card-panel__header, .sh-layer-card__text, .sh-layer-card__attached) { opacity: 0; }
+:where([data-sh-plugin]) [data-sh-folded] > .sh-card-panel .sh-layer-card { overflow: hidden; }
+:where([data-sh-plugin].sh-card-layer--dim) { background: var(--sh-layer-dim); animation: sh-dim-in var(--sh-layer-dim-motion); }
+@keyframes sh-dim-in { from { background: transparent; } }
 :where([data-sh-plugin]) [data-sh-arrange="panel"][data-sh-dense] .sh-card-arrangement__items { gap: 6px; }
 /* The card a flyout is open from points at it. */
 :where([data-sh-plugin]) .sh-layer-card[aria-expanded="true"] { position: relative; }
@@ -1267,7 +1308,7 @@
 /* An action menu opens from a trigger at the end of its row, so it lines up with the trigger's end. */
 :where([data-sh-plugin]) .sh-menu { left: auto; right: 0; }
 :where([data-sh-plugin]) .sh-menu > .sh-choice-list { margin: 0; }
-:where([data-sh-plugin]) .sh-choice-list--sub { position: absolute; left: 24px; right: 0; z-index: 1; }
+:where([data-sh-plugin]) .sh-choice-list--sub { position: absolute; left: calc(24px * var(--sh-menu-depth, 1)); right: 0; z-index: 1; }
 :where([data-sh-plugin]) .sh-choice-list__title { padding: 10px 20px 0; font-size: var(--sh-fs-heading); line-height: var(--sh-lh-lg); font-weight: 500; text-align: center; color: var(--sh-look-text, var(--sh-text)); }
 :where([data-sh-plugin]) .sh-choice-list__line { flex: 0 0 auto; height: 2px; background: #000; }
 :where([data-sh-plugin]) .sh-choice {
@@ -1533,6 +1574,8 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: var(--sh-toast-lines, 3); overflow: hidden;
   overflow-wrap: anywhere; color: var(--sh-look-text-dim, var(--sh-text-dim));
 }
+/* In the client's toast box the toast fills it and stays inside: the body takes the lines left. */
+:where([data-sh-plugin]) .sh-toast[data-sh-frame] { max-width: none; overflow: hidden; box-shadow: none; --sh-toast-lines: var(--sh-toast-frame-lines); }
 /* Notices as the client lists its own: the art or icon on a 40 px square, the title on one line
  * with the time small at its end, two lines of body, the unread dot, then the notice's actions; a
  * 1 px line between notices, inset 10 px, hidden around the focused one. */
@@ -1585,8 +1628,10 @@
 :where([data-sh-plugin]) .sh-notification__meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-notification__note { font-size: var(--sh-fs-xs); color: var(--sh-warning); }
 :where([data-sh-plugin]) .sh-notification__unread { display: inline-block; width: 8px; height: 8px; margin-inline-end: 6px; border-radius: 50%; vertical-align: middle; background: var(--sh-accent); }
+/* With actions the entry wraps: the × stays beside the text, the buttons take the next line. */
 :where([data-sh-plugin]) .sh-notification:has(.sh-notification__actions) { flex-wrap: wrap; }
-:where([data-sh-plugin]) .sh-notification__actions { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); order: 1; flex: 1 0 100%; }
+:where([data-sh-plugin]) .sh-notification:has(.sh-notification__actions) > .sh-notification__main { flex-basis: 0; }
+:where([data-sh-plugin]) .sh-notification__actions { display: flex; flex-wrap: wrap; gap: var(--sh-gap-sm); flex: 1 0 100%; }
 
 /* Notes: rich text as the library draws it, for hosts that lend none. */
 :where([data-sh-plugin]) .sh-notes { display: flex; flex-direction: column; gap: var(--sh-gap-sm); overflow-wrap: anywhere; }
@@ -1623,6 +1668,11 @@
 :where([data-sh-plugin]) .sh-stepped__unit { flex: 0 0 auto; padding-inline-start: 6px; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-stepped:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target]))) .sh-stepped__unit { color: var(--sh-text-on-focus); }
 :where([data-sh-plugin]) .sh-input[aria-disabled="true"] .sh-input__field { color: var(--sh-text-disabled); }
+/* While left and right change the value the box says so in either look: a ring in the accent
+ * color and an arrow at each side of the value. */
+:where([data-sh-plugin]) .sh-stepped[data-sh-editing="true"] { box-shadow: inset 0 0 0 2px var(--sh-accent); }
+:where([data-sh-plugin]) .sh-stepped__arrow { display: inline-flex; flex: none; color: var(--sh-accent); }
+:where([data-sh-plugin]) .sh-stepped__arrow[data-sh-side="start"] { transform: scaleX(-1); }
 :where([data-sh-plugin]) .sh-btn[data-sh-align="start"] { justify-content: flex-start; text-align: start; }
 :where([data-sh-plugin]) .sh-banner .sh-btn-set { margin-top: 4px; }
 :where([data-sh-plugin]) .sh-status__icon { display: inline-flex; color: var(--sh-tone, var(--sh-look-text-dim, var(--sh-text-dim))); }
@@ -1804,6 +1854,9 @@
 :where([data-sh-plugin]) .sh-letter-rail__letter[aria-current="true"] { color: var(--sh-text-strong); }
 :where([data-sh-plugin]) .sh-letter-rail__letter:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) { background: var(--sh-focus); color: var(--sh-text-on-focus); box-shadow: none; }
 :where([data-sh-plugin][data-sh-input="pointer"]) .sh-letter-rail__letter { width: var(--sh-hit-min); height: 28px; }
+:where([data-sh-plugin]) .sh-info-card { display: flex; flex-direction: column; gap: var(--sh-gap-sm); min-width: 0; padding: var(--sh-gap-md); border: 1px solid var(--sh-border-strong); border-radius: var(--sh-radius-card); }
+:where([data-sh-plugin]) .sh-info-card__title { display: flex; align-items: center; gap: var(--sh-gap-sm); margin: 0; font-size: var(--sh-fs-desc); font-weight: 600; color: var(--sh-look-text-dim, var(--sh-text-dim)); }
+:where([data-sh-plugin]) .sh-info-card__title .sh-icon { width: var(--sh-icon-sm); height: var(--sh-icon-sm); }
 :where([data-sh-plugin]) .sh-block-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-block { grid-column: span 6; min-width: 0; }
 @container sh-page (min-width: 960px) {

@@ -1,10 +1,10 @@
 import { useContext, useLayoutEffect, useMemo, useState } from "react";
-import type { KeyboardEvent, ReactNode } from "react";
+import type { FocusEvent, KeyboardEvent, ReactNode } from "react";
 import { ShFocusable, focusElement, hasFocusTarget } from "../focus";
 import type { HostUiPort } from "../host-port";
 import { cx } from "../kernel";
 import { ShSidecarColumn } from "../navigation/sidecar-column";
-import { heldFocus } from "../navigation/stops";
+import { firstStop, heldFocus } from "../navigation/stops";
 import { useSh } from "../provider";
 import { atStart, flyoutSpace } from "./flyout-space";
 import { LayerContext, firstCard } from "./place";
@@ -59,6 +59,12 @@ function giveBack(flyout: Element, ui: HostUiPort) {
 
 const TYPED = "input, textarea, select";
 
+// What sits above the first stop, such as the game's art and name, comes back into view with it.
+function showTop(e: FocusEvent<HTMLElement>) {
+  const body = e.currentTarget;
+  if (firstStop(body) === e.target) body.scrollTo?.({ top: 0 });
+}
+
 function OpenFlyout({ p, layer, leaving, onGone }: OpenProps) {
   const { ui } = useSh();
   const [own, setOwn] = useState<HTMLElement | null>(null);
@@ -100,7 +106,12 @@ function OpenFlyout({ p, layer, leaving, onGone }: OpenProps) {
             p.className,
           )}
         >
-          <ShFocusable className="sh-layer-flyout__body" flow="vertical" onDirection={onDirection}>
+          <ShFocusable
+            className="sh-layer-flyout__body"
+            flow="vertical"
+            onDirection={onDirection}
+            onFocus={showTop}
+          >
             {p.children}
           </ShFocusable>
         </ShSidecarColumn>

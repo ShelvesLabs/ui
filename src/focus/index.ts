@@ -9,6 +9,6 @@ export {
   useFocusReturn,
   useShFocusAtMount,
 } from "./focus-request";
-export { takePress } from "./press";
+export { absorb, takePress } from "./press";
 export type { ShHints, ShPress, ShPressButton } from "./press";
 export { TabArea, nextTabId, useTabArea, useTabStep } from "./tab-step";

@@ -4,12 +4,13 @@ import type { ShDirection } from "../focus";
 import type { ShColumnSpace } from "../navigation/sidecar-column";
 import { firstStop } from "../navigation/stops";
 
-/** A card's place: the arrangement's edges it touches, whether it leads, and whether the cards are
- * dense. */
+/** A card's place: the arrangement's edges it touches, whether it leads, whether the cards are
+ * dense, and in a panel the direction away from the Quick Access panel, which opens its column. */
 export interface CardPlace {
   readonly edges: ReadonlySet<ShDirection>;
   readonly featured: boolean;
   readonly dense: boolean;
+  readonly opens?: ShDirection;
 }
 
 /** The layer around the cards: its space, the directions that lead back from an edge and the way

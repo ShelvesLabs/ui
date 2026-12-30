@@ -110,6 +110,12 @@ A caller that draws the settings itself uses `useShShownSections(declaration, po
 sections with their visible fields, or `useShHiddenSettings(declaration, port)` for the ids of the
 fields to leave out; both redraw when a stored value changes.
 
+A plugin can hold a field disabled for a while through the host's `settings.setFieldState`. Pass
+the fields it holds as `disabledFields`, each id with the line that says why
+(`disabledFields={{ unit: "No temperature here" }}`), or `disabledReason` to one
+`ShDeclaredSetting`: the field keeps its value, takes no change from the user and shows the reason
+beside it.
+
 ## Looks and corners
 
 `look="own"` on `ShProvider`, or `data-sh-look="own"` on any element, draws the pieces as the
@@ -184,6 +190,18 @@ import { ShScrollingText } from "@shelveslabs/ui/scrolling-text";
 
 A media card names itself from a plain-text title, so with this one it takes `label`.
 
+## Fields that left and right change
+
+`ShNumberField`, `ShTimeField` and `ShDurationField` change their value with left and right only
+while they are edited. A starts the editing, which the box shows with a ring and an arrow at each
+side, and A or B ends it, as does the focus leaving the box. Until then left and right move to the
+next piece, so fields side by side are reached as any other row. X, a click or a tap in the box
+lets the user type the value, and `typeLabel` names X in the footer.
+
+```tsx
+<ShTimeField id="start" label="Start" value={minutes} onChange={setMinutes} typeLabel="Type" />
+```
+
 ## Sections that stay as the user left them
 
 `ShKeptSection` is a collapsible section that opens as the user last left it. Its state is kept by
@@ -249,6 +267,11 @@ flyout fit beside it. Its cards scroll when they do not fit,
 under an optional `header`. A `ShLayerFlyout` after it is a narrow column that a card opens beside
 the panel, or over it where less than 12em is left: `card` names the card by its `cardId`, and B or
 the direction of the panel asks to close it.
+
+The panel and its flyout work as layers. The direction away from the Quick Access panel on a card
+opens its flyout as A does. While the flyout is open the panel folds to its cards' media, and the
+flyout moves along with it, in `--sh-layer-fold-motion`; closing the flyout opens the panel again.
+`dim` on the layer darkens its space behind the cards, by `--sh-layer-dim`.
 
 ## Ornaments
 
@@ -385,8 +408,11 @@ field, a dropdown row and a panel's section draw the client's component the host
 A piece asks for its own form when it is given something the client's component cannot draw (an
 icon, a footer hint, buttons after the row, a value's text on a slider, a colored button, a page
 section), and takes it whenever the host lacks the member, holds it at another revision or the
-member throws, which the host hears of through `host.ui.reportFailure`. A toggle row's children,
-the nesting level and a button set work the same around the client's component.
+member throws, which the host hears of through `host.ui.reportFailure`. In the client's group the
+rows reach over the group's inset as the client's own fields do, so their text lines up with the
+fields' and the group's title, in a collapsible section or outside one. A client field put straight
+in a section, the client's group or the library's own, takes the rows' inset. A toggle row's
+children, the nesting level and a button set work the same around the client's component.
 
 `own` asks for the library's piece in one place, and `look="own"` on a root for all of it:
 

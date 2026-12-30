@@ -18,6 +18,7 @@ import {
   ShNavList,
   ShNavRow,
   ShPageShell,
+  ShPanelTitle,
   ShPillTabs,
   ShEntryRow,
   ShQamHeader,
@@ -856,6 +857,48 @@ const memory = createShSectionMemory({
     { id: "logs", icon: <ShIcon name="logs" />, label: "Logs", onActivate: openLogs },
   ]}
 />;`,
+        },
+      ],
+    },
+    {
+      name: "ShPanelTitle",
+      entry: ".",
+      summary:
+        "The name over a panel in a tab of the plugin's own, on one line in the size of the client's tab titles. Controls after it end where the panel's rows end; a long name gives way to them.",
+      panels: [
+        {
+          surface: "qam",
+          states: [
+            { label: "Name", render: () => <ShPanelTitle title="Weather Station" /> },
+            {
+              label: "With a button",
+              render: () => (
+                <ShPanelTitle title="Weather Station">
+                  <ShButton
+                    shape="square"
+                    icon={<ShIcon name="sliders" />}
+                    ariaLabel="Settings"
+                    onActivate={noop}
+                  />
+                </ShPanelTitle>
+              ),
+            },
+          ],
+        },
+      ],
+      examples: [
+        {
+          title: "Name the panel above its rows",
+          code: `import { ShButton, ShIcon, ShPanelTitle } from "@shelveslabs/ui";
+
+<ShPanelTitle title="Weather Station">
+  <ShButton
+    shape="square"
+    icon={<ShIcon name="sliders" />}
+    ariaLabel="Settings"
+    onActivate={openSettings}
+  />
+</ShPanelTitle>;`,
         },
       ],
     },

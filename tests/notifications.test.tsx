@@ -271,6 +271,28 @@ describe("Notification components", () => {
     }
   });
 
+  it("keeps the dismiss button beside the text, with the actions on the line under them", () => {
+    const { container } = render(
+      withProvider(
+        <ShNotificationList
+          notifications={[{ ...LIST[0], actions: [{ id: "restart", label: "Restart" }] }]}
+          onDismiss={() => {}}
+          onAction={() => {}}
+          dismissLabel="Dismiss"
+        />,
+      ),
+    );
+    const entry = container.querySelector(".sh-notification") as HTMLElement;
+    const parts = [".sh-notification__main", ".sh-circle-btn", ".sh-notification__actions"];
+    expect(Array.from(entry.children, (c) => parts.find((s) => c.matches(s)))).toEqual(parts);
+    const main = /:has\(\.sh-notification__actions\) > \.sh-notification__main \{([^}]*)\}/;
+    expect(main.exec(base)?.[1]).toBe(" flex-basis: 0; ");
+    const actions = /\.sh-notification__actions \{([^}]*)\}/.exec(base)?.[1] ?? "";
+    expect(actions).toMatch(/flex: 1 0 100%;/);
+    expect(actions).toMatch(/gap: var\(--sh-gap-sm\);/);
+    expect(actions).not.toMatch(/order:/);
+  });
+
   it("cuts an entry's heading on one line and leaves its body whole", () => {
     expect(base).toMatch(
       /\.sh-notification__title \{[^}]*text-overflow: ellipsis; white-space: nowrap/,
@@ -308,5 +330,31 @@ describe("Notification components", () => {
     } finally {
       listeners.restore();
     }
+  });
+});
+
+describe("A toast in the client's toast box", () => {
+  const toast = (frame?: { width: number; height: number }) =>
+    render(
+      withProvider(<ShToast icon={<Icon />} sender="Game Notes" body="Saved." frame={frame} />),
+    ).container.querySelector<HTMLElement>(".sh-toast");
+
+  it("takes the box's size exactly", () => {
+    const shown = toast({ width: 300, height: 80 });
+    expect(shown?.hasAttribute("data-sh-frame")).toBe(true);
+    expect([shown?.style.width, shown?.style.height]).toEqual(["300px", "80px"]);
+  });
+
+  it("keeps its own width without a box", () => {
+    const shown = toast();
+    expect(shown?.hasAttribute("data-sh-frame")).toBe(false);
+    expect(shown?.getAttribute("style")).toBeNull();
+  });
+
+  it("stays inside the box, with no shadow past it and the body on the lines left", () => {
+    expect(base).toContain(
+      ".sh-toast[data-sh-frame] { max-width: none; overflow: hidden; box-shadow: none; --sh-toast-lines: var(--sh-toast-frame-lines); }",
+    );
+    expect(readCss("tokens.css")).toContain("--sh-toast-frame-lines: 2;");
   });
 });

@@ -7,7 +7,9 @@ import {
   useCloseOnCancel,
   useFocusOnOpen,
 } from "../focus";
-import { RootElement, useLent, useSh } from "../provider";
+import { RootElement, showInHostModal, useDialogClose, useLent, useSh } from "../provider";
+import type { ShContextValue } from "../provider";
+import { ShModal } from "../dialogs";
 import { ShIcon } from "../icons";
 import { cx } from "../kernel";
 import { ShSegmented, ValueBox } from "../controls";
@@ -83,9 +85,10 @@ function triggerBefore(list: HTMLElement | null): Element | null {
 
 /**
  * Picker behavior: `open()` shows the host's context menu at the element the activation came
- * from, else toggles the inline `list`, which
- * takes focus when it opens and gives it back to the element right before it when it closes.
- * `triggerProps` go on the trigger: B on it closes the open list.
+ * from; where the host has no menu, a dialog of the options on its modal stack, which gives focus
+ * back to that element when it goes. With neither it toggles the inline `list`, which takes focus
+ * when it opens and gives it back to the element right before it when it closes. `triggerProps`
+ * go on the trigger: B on it closes the open list.
  */
 export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   const ctx = useSh();
@@ -102,8 +105,7 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   };
   const open = (evt?: unknown) => {
     if (expanded) close();
-    else if (!openHostMenu(ctx, asActions(p), anchorOf(evt) ?? focused(root?.current)))
-      setExpanded(true);
+    else if (!openElsewhere(ctx, p, anchorOf(evt) ?? focused(root?.current))) setExpanded(true);
   };
   const list = expanded ? (
     <ShChoiceList
@@ -119,6 +121,47 @@ export function useShChoice<T>(p: ShChoiceProps<T>, popover = false) {
   ) : null;
   const triggerProps = useCloseOnCancel(expanded, close);
   return { open, expanded, list, triggerProps };
+}
+
+/** Props of {@link ShChoiceDialog}. */
+export interface ShChoiceDialogProps<T = string> extends ShChoiceProps<T> {
+  /** B, Escape or the host closing the dialog, without a pick. */
+  onCancel?: () => void;
+  /** Passed by the host's modal stack. */
+  closeModal?: () => void;
+}
+
+/** The options in a dialog under the menu title, the current one marked and focused first. A pick
+ *  reports its value and closes the dialog; B closes it with nothing picked. */
+export function ShChoiceDialog<T>(p: ShChoiceDialogProps<T>) {
+  const { closeModal, onCancel, onChange, ...choice } = p;
+  const close = useDialogClose(closeModal);
+  const listRef = useRef<HTMLElement>(null);
+  useFocusOnOpen(true, listRef, OPTION, '[aria-selected="true"]');
+  const pick = (v: T) => {
+    close?.();
+    onChange(v);
+  };
+  return (
+    <ShModal title={p.menuTitle} size="narrow" onCancel={onCancel} closeModal={closeModal}>
+      <ShChoiceList {...choice} showTitle={false} onChange={pick} listRef={listRef} />
+    </ShModal>
+  );
+}
+
+// The host's menu, or else a dialog on its modal stack, at the element the choice opened from.
+const openElsewhere = <T,>(ctx: ShContextValue, p: ShChoiceProps<T>, from: unknown) =>
+  openHostMenu(ctx, asActions(p), from) || openChoiceDialog(ctx, p, from);
+
+// The dialog's pick and B give focus back to the element the choice was opened from.
+function openChoiceDialog<T>(ctx: ShContextValue, p: ShChoiceProps<T>, from: unknown) {
+  const back = () => focusElement(ctx.ui, from as Element | undefined);
+  const onChange = (v: T) => {
+    back();
+    p.onChange(v);
+  };
+  const dialog = <ShChoiceDialog {...p} onChange={onChange} onCancel={back} />;
+  return showInHostModal(ctx, dialog, Boolean(ctx.ui.dialogs?.DialogFrame)) !== null;
 }
 
 /** Inline list of options (fallback for hosts without a context menu). */

@@ -4,8 +4,11 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ShButton,
   ShButtonSet,
+  ShCollapsible,
   ShContextBridge,
   ShDropdownRow,
+  ShKeptSection,
+  createShSectionMemory,
   ShProvider,
   ShRow,
   ShSection,
@@ -25,7 +28,7 @@ import type {
   ShValueRowProps,
 } from "../src";
 import { DialogRoot } from "../src/provider";
-import { click, render, silenced, withProvider } from "./helpers";
+import { click, readCss, render, silenced, withProvider } from "./helpers";
 import type { Recorded } from "./helpers";
 
 // A member double at `path`, recording the props of each render, which throws while `broken.now`
@@ -387,6 +390,177 @@ describe("Native first, the library's own extras", () => {
     const [first, note] = Array.from(rows?.children ?? []);
     expect(first.classList.contains("sh-btn")).toBe(true);
     expect(note.className).toBe("sh-section__note");
+  });
+
+  it("lends the client's group inside a collapsible section too, open or kept", () => {
+    const { seen, ui } = double("page.ControlGroup");
+    const container = drawn(
+      <>
+        <ShCollapsible title="Behavior">
+          <ShSection title="Network">
+            <span>rows</span>
+          </ShSection>
+        </ShCollapsible>
+        <ShKeptSection id="tools" memory={createShSectionMemory()} title="Tools">
+          <ShSection title="Storage" />
+        </ShKeptSection>
+        <ShSection title="Display" />
+      </>,
+      ui,
+    );
+    expect(seen.map((props) => props.title)).toEqual(["Network", "Storage", "Display"]);
+    const folded = container.querySelectorAll(
+      ".sh-collapsible__content [data-member] > .sh-section-rows",
+    );
+    expect(folded).toHaveLength(2);
+  });
+
+  it("frames every lent piece it sets in a folded group's rows", () => {
+    const ui: Record<string, Record<string, unknown>> = {};
+    for (const { path } of PAIRS) {
+      const [family, name] = path.split(".");
+      const one = double(path).ui as unknown as Record<string, Record<string, unknown>>;
+      ui[family] = { ...ui[family], [name]: one[family][name] };
+    }
+    const pieces = PAIRS.filter((pair) => pair.path !== "page.ControlGroup");
+    const container = drawn(
+      <ShCollapsible title="Behavior">
+        <ShSection title="Network">
+          {pieces.map((pair) => cloneElement(pair.element, { key: pair.path }))}
+        </ShSection>
+      </ShCollapsible>,
+      ui as unknown as HostUiPort,
+    );
+    const rows = container.querySelector(
+      ".sh-collapsible__content [data-member] > .sh-section-rows",
+    );
+    const kids = Array.from(rows?.children ?? []);
+    expect(kids).toHaveLength(pieces.length);
+    for (const kid of kids) expect(kid.className).toMatch(/^sh-/);
+    expect(rows?.querySelectorAll("[data-member]")).toHaveLength(pieces.length);
+  });
+
+  it.each(["client", "own"] as const)(
+    "sets its own section in a fold on the fold's own column, %s look",
+    (look) => {
+      const { seen, ui } = double("controls.LabeledRow");
+      const { container } = render(
+        <ShProvider pluginId="test-plugin" ui={ui} look={look}>
+          <ShCollapsible title="Behavior">
+            <ShSection title="Network">
+              <ShRow label="Address" />
+            </ShSection>
+          </ShCollapsible>
+        </ShProvider>,
+      );
+      const own = container.querySelector(".sh-collapsible__content > section.sh-section");
+      expect(own?.querySelector(":scope > .sh-section__header")).not.toBeNull();
+      expect(seen).toHaveLength(look === "client" ? 1 : 0);
+    },
+  );
+
+  it("gives its own section no side inset, so only its header and rows carry one", () => {
+    const sheets = readCss("tokens.css") + readCss("base.css");
+    const rules = Array.from(sheets.matchAll(/([^{}]+)\{([^{}]*)\}/g));
+    const onSection = rules.filter(([, selector]) =>
+      /\.sh-section(\[[^\]]*\]|:where\([^)]*\))*\s*$/.test(selector),
+    );
+    expect(onSection.length).toBeGreaterThan(0);
+    for (const [, selector, body] of onSection) {
+      expect(body, selector).not.toMatch(
+        /\b(padding|margin)(-(inline(-start|-end)?|left|right))?\s*:/,
+      );
+    }
+    expect(sheets).toMatch(
+      /\.sh-section__header \{[^}]*padding: var\(--sh-pad-y\) var\(--sh-pad-x\)/,
+    );
+  });
+
+  // The stylesheet's rules that read or set the client's reach, in their order: a lent toggle
+  // row, a section's rows, a raw client field.
+  const rowRules = () =>
+    Array.from(readCss("base.css").matchAll(/([^{}]+)\{([^{}]*)\}/g), ([, selector, body]) => ({
+      selector: selector
+        .replace(/\/\*[\s\S]*?\*\//g, "")
+        .replace(/\s+/g, " ")
+        .trim(),
+      body: body.replace(/\s+/g, " ").trim(),
+    })).filter(({ body }) => body.includes("--field-negative-horizontal-margin"));
+
+  // The client's group as it is built: its title, then a box that holds the caller's content.
+  const clientGroup = (seen: Recorded[]) => ({
+    page: {
+      ControlGroup: (props: Recorded) => {
+        seen.push(props);
+        return (
+          <div data-member="page.ControlGroup">
+            <div>{props.title as ReactNode}</div>
+            <div>{props.children as ReactNode}</div>
+          </div>
+        );
+      },
+    },
+  });
+
+  const matching = (root: Element, selector: string) =>
+    Array.from(root.querySelectorAll("*")).filter((element) => element.matches(selector));
+
+  it("gives a raw client field the row's inset in the client's group and the panel section", () => {
+    const raw = rowRules()[2];
+    expect(raw.body).toBe(
+      "--field-negative-horizontal-margin: 0px; padding-inline: var(--sh-pad-x);",
+    );
+    const sections = (ui: HostUiPort) =>
+      drawn(
+        <>
+          <ShCollapsible title="Behavior">
+            <ShSection title="Network">
+              <div className="field">In a fold</div>
+            </ShSection>
+          </ShCollapsible>
+          <ShSection title="Display">
+            <div className="field">Outside</div>
+          </ShSection>
+          <ShSection title="Backups" variant="page">
+            <div className="hint">A page's own line</div>
+          </ShSection>
+        </>,
+        ui,
+      );
+    const text = (root: Element) => matching(root, raw.selector).map((el) => el.textContent);
+    expect(text(sections(clientGroup([]) as unknown as HostUiPort))).toEqual([
+      "In a fold",
+      "Outside",
+    ]);
+    expect(text(sections({} as HostUiPort))).toEqual(["In a fold", "Outside"]);
+  });
+
+  it("pulls the rows over the group's inset by the client's own reach, in a fold or not", () => {
+    const [, rows] = rowRules();
+    expect(rows.selector).toBe(":where([data-sh-plugin]) .sh-section-rows");
+    expect(rows.body).toContain(
+      "margin-inline: calc(-1 * var(--field-negative-horizontal-margin, 0px));",
+    );
+    expect(readCss("base.css")).not.toMatch(/:has\(> \* > \.sh-section-rows\)/);
+    const seen: Recorded[] = [];
+    const container = drawn(
+      <ShCollapsible title="Behavior">
+        <ShSection title="Outer" variant="list">
+          <ShSection title="Inner" variant="list">
+            <ShRow label="Address" />
+          </ShSection>
+          <ShSection title="Network">
+            <ShRow label="Wi-Fi" />
+          </ShSection>
+        </ShSection>
+      </ShCollapsible>,
+      clientGroup(seen) as unknown as HostUiPort,
+    );
+    expect(seen.map((props) => props.title)).toEqual(["Network"]);
+    const pulled = matching(container, rows.selector);
+    expect(pulled.map((element) => element.parentElement?.parentElement?.dataset.member)).toEqual([
+      "page.ControlGroup",
+    ]);
   });
 
   it("keeps the label line of a field whose box the client draws", () => {

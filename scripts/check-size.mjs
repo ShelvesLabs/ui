@@ -15,7 +15,7 @@ const LIMIT = 25 * KB;
 // into those without a host, and the React stand-in into every plugin that aliases it, so they
 // stay small.
 const ENTRY_LIMITS = {
-  index: 34.5 * KB,
+  index: 36 * KB,
   client: 20 * KB,
   charts: 8 * KB,
   items: 5.5 * KB,
@@ -32,7 +32,7 @@ const ENTRY_LIMITS = {
   disclosure: 5 * KB,
   overlays: 6 * KB,
   "scrolling-text": 1.5 * KB,
-  "card-layer": 10 * KB,
+  "card-layer": 10.5 * KB,
   ornaments: 2 * KB,
   "file-picker": 10 * KB,
   "host-ui": 0.75 * KB,
@@ -79,10 +79,12 @@ for (const [entry, limit] of Object.entries(ENTRY_LIMITS))
   report(`dist/${entry}.js`, await bundled(entry), limit);
 report("release notes view", await bundled("client", ["ShReleaseNotes"]), NOTES_LIMIT);
 
-for (const file of ["tokens.css", "base.css"]) {
+// Every piece's rules live in the one stylesheet, so it has a little more room than the tokens.
+const CSS_LIMITS = { "tokens.css": LIMIT, "base.css": 26 * KB };
+for (const [file, limit] of Object.entries(CSS_LIMITS)) {
   const source = readFileSync(new URL(`css/${file}`, root), "utf8");
   const { code } = await transform(source, { loader: "css", minify: true });
-  report(`css/${file}`, gzipSize(code));
+  report(`css/${file}`, gzipSize(code), limit);
 }
 
 const banner = BANNER.split("\n", 1)[0];

@@ -21,19 +21,21 @@ const make = (member: unknown, props: Record<string, unknown>, ...children: Reac
 const hostLine = (c: HostChoice, key: string) =>
   c.ActionMenuLine ? [make(c.ActionMenuLine, { key })] : [];
 
-// A submenu's own actions are items, one level deep as in the library's menu.
-function hostItem(c: HostChoice, a: ShMenuAction, inSubmenu?: boolean): ReactElement {
-  const props = { key: a.id, disabled: a.disabled };
-  if (!a.actions || inSubmenu) {
+const initialProps = (c: HostChoice, a: ShMenuAction) => (a.initial ? c.initialItem : undefined);
+
+// A branch holds its actions as they are, so a submenu may open its own.
+function hostItem(c: HostChoice, a: ShMenuAction): ReactElement {
+  const props = { ...initialProps(c, a), key: a.id, disabled: a.disabled };
+  if (!a.actions) {
     return make(c.ActionMenuItem, { ...props, onSelected: () => a.onSelect?.() }, a.label);
   }
-  return make(c.ActionMenuBranch, { ...props, label: a.label }, ...hostItems(c, a.actions, true));
+  return make(c.ActionMenuBranch, { ...props, label: a.label }, ...hostItems(c, a.actions));
 }
 
-function hostItems(c: HostChoice, actions: ReadonlyArray<ShMenuAction>, inSubmenu?: boolean) {
+function hostItems(c: HostChoice, actions: ReadonlyArray<ShMenuAction>): ReactElement[] {
   return actions.flatMap((a, at) => {
     const after = at > 0 && a.group !== actions[at - 1].group;
-    return [...(after ? hostLine(c, `line:${a.id}`) : []), hostItem(c, a, inSubmenu)];
+    return [...(after ? hostLine(c, `line:${a.id}`) : []), hostItem(c, a)];
   });
 }
 
@@ -42,8 +44,9 @@ const closing = (c: HostChoice, label?: string) =>
 
 /**
  * Opens the actions in the host's menu at `target`. It needs all three menu members, and the
- * client's branch for a menu with a submenu; false when one is missing or the host does not open
- * it. The port is asked at every activation.
+ * client's branch for a menu with submenus, which nest as deep as the actions do; false when one
+ * is missing or the host does not open it. An `initial` action gets the port's `initialItem`
+ * props. The port is asked at every activation.
  */
 export function openHostMenu(
   ctx: ShContextValue,

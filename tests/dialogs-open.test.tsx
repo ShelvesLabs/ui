@@ -4,6 +4,8 @@ import { describe, expect, it, vi } from "vitest";
 import {
   ShButton,
   ShConfirm,
+  ShDialogButtons,
+  ShFolderRow,
   ShModal,
   ShProvider,
   ShRow,
@@ -12,6 +14,7 @@ import {
   openShModal,
   useSh,
   useShConfirm,
+  useShDialogs,
   useShModal,
 } from "../src";
 import type { HostUiPort, ShContextValue } from "../src";
@@ -638,5 +641,115 @@ describe("Focus after a dialog drawn in place", () => {
     view.unmount();
     expect(document.activeElement).not.toBe(opener);
     opener.remove();
+  });
+});
+
+describe("One dialog over the page", () => {
+  function Page(p: { onCover: () => void; onUncover: () => void }) {
+    const dialogs = useShDialogs({ onCover: p.onCover, onUncover: p.onUncover });
+    const rename = () =>
+      dialogs.open((close) => (
+        <ShModal title="Rename" actions={<button type="button" onClick={close} />} />
+      ));
+    return dialogs.held ?? <ShButton onActivate={rename}>Rename</ShButton>;
+  }
+
+  const page = (ui: HostUiPort, onCover = vi.fn(), onUncover = vi.fn()) => (
+    <ShProvider pluginId="shelves" ui={ui}>
+      <Page onCover={onCover} onUncover={onUncover} />
+    </ShProvider>
+  );
+
+  it("holds the dialog in place of the page without a modal stack, and gives the page back", () => {
+    const onCover = vi.fn();
+    const onUncover = vi.fn();
+    const { container } = render(page({}, onCover, onUncover));
+    click(container.querySelector(".sh-btn"));
+    expect(container.querySelector(".sh-modal")).not.toBeNull();
+    expect(container.querySelector(".sh-btn")).toBeNull();
+    expect(onCover).toHaveBeenCalledOnce();
+    click(container.querySelector(".sh-modal__actions button"));
+    expect(container.querySelector(".sh-modal")).toBeNull();
+    expect(container.querySelector(".sh-btn")).not.toBeNull();
+    expect(onUncover).toHaveBeenCalledOnce();
+  });
+
+  it("opens on the host's stack where there is one, and holds nothing", () => {
+    const stack = modalStack();
+    const onCover = vi.fn();
+    const { container } = render(page({ dialogs: { open: stack.open } }, onCover));
+    click(container.querySelector(".sh-btn"));
+    expect(stack.shown).toHaveLength(1);
+    expect(container.querySelector(".sh-modal")).toBeNull();
+    expect(onCover).not.toHaveBeenCalled();
+  });
+});
+
+describe("Dialog parts", () => {
+  it("ends a dialog with cancel and the main action, neither of which does anything while busy", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    const parts = (busy?: string) =>
+      withProvider(
+        <ShDialogButtons
+          cancelLabel="Keep"
+          confirmLabel="Delete"
+          destructive
+          busy={busy}
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />,
+      );
+    const { container, rerender } = render(parts());
+    const [cancel, confirm] = Array.from(container.querySelectorAll(".sh-btn"));
+    expect(confirm.getAttribute("data-sh-variant")).toBe("danger");
+    click(cancel);
+    click(confirm);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    rerender(parts("Deleting"));
+    const [held, busy] = Array.from(container.querySelectorAll(".sh-btn"));
+    click(held);
+    click(busy);
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(onConfirm).toHaveBeenCalledOnce();
+    expect(held.getAttribute("aria-disabled")).toBe("true");
+    expect(container.textContent).toContain("Deleting");
+  });
+
+  it("keeps the main button from acting while it is turned off, and cancel working", () => {
+    const onCancel = vi.fn();
+    const onConfirm = vi.fn();
+    const { container } = render(
+      withProvider(
+        <ShDialogButtons
+          cancelLabel="Back"
+          confirmLabel="Import"
+          confirmDisabled
+          onCancel={onCancel}
+          onConfirm={onConfirm}
+        />,
+      ),
+    );
+    const [cancel, confirm] = Array.from(container.querySelectorAll(".sh-btn"));
+    click(confirm);
+    click(cancel);
+    expect(onConfirm).not.toHaveBeenCalled();
+    expect(onCancel).toHaveBeenCalledOnce();
+    expect(confirm.getAttribute("aria-disabled")).toBe("true");
+    expect(cancel.getAttribute("aria-disabled")).toBeNull();
+  });
+
+  it("puts a folder's path beside the button that changes it", () => {
+    const { container } = render(
+      withProvider(
+        <ShFolderRow path="/home/deck/Backups">
+          <ShButton onActivate={() => undefined}>Browse</ShButton>
+        </ShFolderRow>,
+      ),
+    );
+    const row = container.querySelector(".sh-folder-row");
+    expect(row?.firstElementChild?.textContent).toBe("/home/deck/Backups");
+    expect(row?.lastElementChild?.textContent).toBe("Browse");
   });
 });

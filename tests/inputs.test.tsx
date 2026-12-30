@@ -116,18 +116,21 @@ describe("Duration field", () => {
     );
   }
 
-  it("writes h:mm or h:mm:ss and steps with left and right, within zero and the most", () => {
+  it("writes h:mm or h:mm:ss and, while edited, moves within zero and the most", () => {
     const { container } = render(withProvider(<Duration max={5400} />));
     const box = container.querySelector(".sh-stepped") as HTMLElement;
     const input = container.querySelector("input") as HTMLInputElement;
     expect(input.value).toBe("1:00");
+    key(box, "Enter");
     key(box, "ArrowRight");
     expect(input.value).toBe("1:30");
-    expect(key(box, "ArrowRight").defaultPrevented).toBe(false);
+    key(box, "ArrowRight");
+    expect(input.value).toBe("1:30");
     key(box, "ArrowLeft");
     key(box, "ArrowLeft");
     key(box, "ArrowLeft");
     expect(input.value).toBe("0:00");
+    key(box, "Escape");
     expect(key(box, "ArrowLeft").defaultPrevented).toBe(false);
     const { container: other } = render(withProvider(<Duration seconds start={3725} />));
     expect((other.querySelector("input") as HTMLInputElement).value).toBe("1:02:05");

@@ -44,7 +44,7 @@ type Families = Exclude<
 >;
 
 // The members a host may lend beyond the contract's table.
-type Beyond = "unconfirmedCodes" | "ActionMenuBranch" | "ActionMenuLine";
+type Beyond = "unconfirmedCodes" | "ActionMenuBranch" | "ActionMenuLine" | "initialItem";
 
 // Every member of the port with its kind; the type keeps the list in step with the port.
 const PORT: {

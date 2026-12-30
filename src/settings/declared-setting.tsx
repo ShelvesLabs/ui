@@ -1,8 +1,9 @@
 import { useCallback, useId, useRef, useState, useSyncExternalStore } from "react";
-import type { ChangeEvent, KeyboardEvent, ReactElement } from "react";
+import type { ChangeEvent, KeyboardEvent, ReactElement, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { ShField, ShRow, ShSliderRow, ShToggleRow, ValueBox, useTextFocus } from "../controls";
 import { useShChoice } from "../choice";
+import { ShNote } from "../feedback";
 import type { ShChoicePresentation } from "../choice";
 import { InlineChoiceRow } from "../choice/dropdown";
 import { sitsInline } from "../choice/presentation";
@@ -20,6 +21,9 @@ export interface ShDeclaredSettingProps {
   locale?: string;
   /** Draws the field disabled. */
   disabled?: boolean;
+  /** Draws the field disabled, keeping its value, with this line beside it saying why: the state
+   *  a plugin gives the field through the host's `settings.setFieldState`. */
+  disabledReason?: string;
   /** Where a `select` field offers its choices, over what the field says. */
   presentation?: ShChoicePresentation;
   /** The port refused a write: the field id and the port's reason. */
@@ -50,7 +54,7 @@ interface FieldParts {
   readonly p: ShDeclaredSettingProps;
   readonly value: ShSettingValue;
   readonly label: string;
-  readonly description: string | undefined;
+  readonly description: ReactNode;
   write(value: ShSettingValue): void;
 }
 
@@ -208,12 +212,26 @@ function FieldBody(parts: FieldParts & { readonly kind: Kind }): ReactElement {
   return <InputControl {...rest} />;
 }
 
+// The field's line under its name, and the reason it is disabled after it.
+function descriptionOf(p: ShDeclaredSettingProps): ReactNode {
+  const text = p.field.description ? pickLocalizedText(p.field.description, p.locale) : undefined;
+  if (!p.disabledReason) return text;
+  return (
+    <>
+      {text ? `${text} ` : null}
+      <ShNote inline>{p.disabledReason}</ShNote>
+    </>
+  );
+}
+
 /**
  * One declared setting bound to the port: it shows the stored value (else the default), writes each
  * change through the port and carries `data-sh-setting="<field id>"`. A text or number draft is
  * written on Enter or when focus leaves; Escape drops it. A slider without both bounds is a number.
+ * A field with a `disabledReason` is drawn disabled, its value kept, with the reason beside it.
  */
-export function ShDeclaredSetting(p: ShDeclaredSettingProps) {
+export function ShDeclaredSetting(props: ShDeclaredSettingProps) {
+  const p = { ...props, disabled: props.disabled || Boolean(props.disabledReason) };
   const value = useShownValue(p.port, p.field);
   const kind = kindOf(p.field);
   if (!kind) return null;
@@ -232,9 +250,7 @@ export function ShDeclaredSetting(p: ShDeclaredSettingProps) {
         p={p}
         value={value}
         label={pickLocalizedText(p.field.label, p.locale)}
-        description={
-          p.field.description ? pickLocalizedText(p.field.description, p.locale) : undefined
-        }
+        description={descriptionOf(p)}
         write={write}
       />
     </div>

@@ -1,8 +1,8 @@
-import { Children, isValidElement } from "react";
+import { Children, isValidElement, useContext } from "react";
 import type { CSSProperties, FocusEvent, ReactNode } from "react";
 import { ShFocusable } from "../focus";
 import { cx } from "../kernel";
-import { PlaceContext, edgesOf, featuredEdges, gridOf } from "./place";
+import { LayerContext, PlaceContext, edgesOf, featuredEdges, gridOf } from "./place";
 import type { CardPlace } from "./place";
 
 /** How {@link ShCardArrangement} sets its cards out. */
@@ -60,10 +60,15 @@ function edgesFor(p: ShCardArrangementProps, at: number, count: number) {
   return edgesOf(at - skip, count - skip, gridOf(count - skip, p.columns), skip === 1);
 }
 
+// A panel's column opens on the side away from the Quick Access panel.
+const opensFor = (p: ShCardArrangementProps) =>
+  p.layout !== "panel" ? undefined : p.edge === "start" ? "right" : "left";
+
 const placeFor = (p: ShCardArrangementProps, at: number, count: number): CardPlace => ({
   edges: edgesFor(p, at, count),
   featured: p.featured === true && at === 0,
   dense: p.dense === true && !isGrid(p),
+  opens: opensFor(p),
 });
 
 // The grid's columns and rows reach its stylesheet, which fits the blocks to the space.
@@ -109,7 +114,9 @@ const keyOf = (card: ReactNode, at: number) =>
  * Cards set out in the space of a {@link ShCardLayer}: a stack beside the panel, a list, a grid or
  * a full-height panel of their own, the first one leading when `featured`. The widths follow the
  * interface's text size and never pass the space the layer is given. In the grid the blocks fit
- * its height as well as its width.
+ * its height as well as its width. A panel folds to its cards' media while a
+ * {@link ShLayerFlyout} is open beside it, and the direction away from the Quick Access panel on a
+ * card opens it as A does.
  * @example
  * <ShCardArrangement layout="stack" featured={playing}>
  *   {games.map((game) => <ShLayerCard key={game.id} name={game.name} onActivate={open} />)}
@@ -119,6 +126,8 @@ export function ShCardArrangement(p: ShCardArrangementProps) {
   const cards = Children.toArray(p.children);
   const count = cards.length;
   const panel = p.layout === "panel";
+  // A panel folds to its cards' media while a column opened from one of them is open.
+  const opened = useContext(LayerContext)?.opened != null;
   const items = (
     <ShFocusable
       className="sh-card-arrangement__items"
@@ -138,6 +147,7 @@ export function ShCardArrangement(p: ShCardArrangementProps) {
       className={cx("sh-card-arrangement", p.className)}
       data-sh-arrange={p.layout}
       {...marks(p, count)}
+      data-sh-folded={on(panel && opened)}
       style={gridStyle(p, count)}
     >
       {panel ? <Panel header={p.header}>{items}</Panel> : items}

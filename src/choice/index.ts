@@ -1,4 +1,5 @@
 export {
+  ShChoiceDialog,
   ShChoiceList,
   ShDropdownBox,
   ShDropdownChip,
@@ -7,6 +8,7 @@ export {
   useShChoice,
 } from "./dropdown";
 export type {
+  ShChoiceDialogProps,
   ShChoiceOption,
   ShChoiceProps,
   ShDropdownBoxProps,

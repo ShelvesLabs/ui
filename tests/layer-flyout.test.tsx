@@ -329,6 +329,96 @@ describe("Layer flyout", () => {
   });
 });
 
+describe("Panel in layers", () => {
+  const arrangement = () => document.querySelector<HTMLElement>(".sh-card-arrangement");
+
+  it("opens a card's flyout by the direction away from the Quick Access panel", async () => {
+    stage();
+    act(() => card("Tidewater")?.focus());
+    key(card("Tidewater"), "ArrowLeft");
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Statistics of Tidewater");
+    key(document.activeElement, "ArrowRight");
+    await settle();
+    expect(document.activeElement).toBe(card("Tidewater"));
+    expect(flyout()).toBeNull();
+  });
+
+  it("opens it by right for a panel at the start of its space, and not by the other way", async () => {
+    stage({ arrange: { edge: "start" }, layer: { back: ["left"] } });
+    act(() => card("Kite")?.focus());
+    key(card("Kite"), "ArrowRight");
+    await settle();
+    expect(document.activeElement?.textContent).toBe("Statistics of Kite");
+  });
+
+  it("opens nothing by a direction in the other layouts", async () => {
+    stage({ arrange: { layout: "stack" } });
+    act(() => card("Kite")?.focus());
+    key(card("Kite"), "ArrowLeft");
+    await settle();
+    expect(card("Kite")?.hasAttribute("aria-expanded")).toBe(false);
+  });
+
+  it("folds the panel to its cards' media while the flyout is open", async () => {
+    stage();
+    expect(arrangement()?.hasAttribute("data-sh-folded")).toBe(false);
+    await open("Kite");
+    expect(arrangement()?.getAttribute("data-sh-folded")).toBe("true");
+    key(document.activeElement, "Escape");
+    expect(arrangement()?.hasAttribute("data-sh-folded")).toBe(false);
+  });
+
+  it("never folds a stack, a list or a grid", async () => {
+    for (const layout of ["stack", "list", "grid"] as const) {
+      const { unmount } = stage({ arrange: { layout } });
+      await open("Kite");
+      expect(arrangement()?.hasAttribute("data-sh-folded")).toBe(false);
+      unmount();
+    }
+  });
+
+  it("darkens its space only when asked", () => {
+    const { change } = stage();
+    const root = () => document.querySelector(".sh-card-layer");
+    expect(root()?.classList.contains("sh-card-layer--dim")).toBe(false);
+    change({ layer: { dim: true } });
+    expect(root()?.classList.contains("sh-card-layer--dim")).toBe(true);
+  });
+
+  it("brings what sits above the flyout's first stop back into view with it", async () => {
+    stage({
+      content: (
+        <>
+          <div>Art and name</div>
+          <button type="button">Today</button>
+          <button type="button">Open statistics</button>
+        </>
+      ),
+    });
+    await open("Kite");
+    const body = document.querySelector<HTMLElement>(".sh-layer-flyout__body") as HTMLElement;
+    const toTop = vi.fn();
+    body.scrollTo = toTop as unknown as typeof body.scrollTo;
+    act(() => body.querySelectorAll("button")[1].focus());
+    expect(toTop).not.toHaveBeenCalled();
+    act(() => body.querySelector("button")?.focus());
+    expect(toTop).toHaveBeenCalledExactlyOnceWith({ top: 0 });
+  });
+
+  it("folds and darkens by its own tokens", () => {
+    const base = readCss("base.css");
+    const tokens = readCss("tokens.css");
+    expect(tokens).toContain("--sh-layer-fold-motion: 320ms ease-in-out;");
+    expect(tokens).toContain("--sh-layer-dim: rgba(0, 0, 0, 0.4);");
+    expect(base).toContain(
+      "[data-sh-folded] > .sh-card-panel { width: var(--sh-layer-panel-rail); }",
+    );
+    expect(base).toContain(".sh-card-panel { transition: width var(--sh-layer-fold-motion); }");
+    expect(base).toMatch(/\.sh-card-layer--dim\) \{ background: var\(--sh-layer-dim\);/);
+  });
+});
+
 describe("Layer flyout styles", () => {
   const base = readCss("base.css");
   const tokens = readCss("tokens.css");

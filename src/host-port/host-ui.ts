@@ -180,11 +180,15 @@ export interface HostUiPort {
      *  children). */
     readonly ActionMenuItem?: unknown;
     /** The client's menu item that opens a nested list beside it (props: label, disabled, its
-     *  `ActionMenuItem`s and `ActionMenuLine`s as children). Without it a menu with a submenu is
-     *  the library's own. */
+     *  `ActionMenuItem`s, `ActionMenuLine`s and further `ActionMenuBranch`es as children). Without
+     *  it a menu with a submenu is the library's own. */
     readonly ActionMenuBranch?: unknown;
     /** The client's line between groups of menu items and before the closing item (no props). */
     readonly ActionMenuLine?: unknown;
+    /** The props, in the client's own names, that make an `ActionMenuItem` or `ActionMenuBranch`
+     *  the one the focus starts on when its list opens. Without them the client's menu starts
+     *  where it always does. */
+    readonly initialItem?: Readonly<Record<string, unknown>>;
     readonly Picker?: unknown;
     readonly PickerRow?: unknown;
   };

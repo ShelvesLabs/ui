@@ -1,6 +1,7 @@
 import { useRef, useState } from "react";
-import type { ChangeEvent, KeyboardEvent, ReactNode } from "react";
-import { ShFocusable } from "../focus";
+import type { ChangeEvent, KeyboardEvent, ReactNode, RefObject } from "react";
+import { ShFocusable, absorb } from "../focus";
+import { ShIcon } from "../icons";
 import type { ShDirection } from "../focus";
 import { ShField, useTextFocus } from "./field";
 import { snapToStep } from "./slider";
@@ -9,8 +10,9 @@ interface SteppedBoxProps {
   id: string;
   /** What the box shows while it is not being typed in. */
   text: string;
-  /** Moves the value one step; false when it cannot move, so the press passes on. */
-  step: (sign: -1 | 1) => boolean;
+  /** Moves the value by one press; false when it cannot move. Without it the box is only typed
+   *  in. */
+  step?: (sign: -1 | 1) => boolean;
   /** Reads a typed text; false when it is not a value. */
   commit: (typed: string) => boolean;
   inputMode: "decimal" | "text";
@@ -18,37 +20,102 @@ interface SteppedBoxProps {
   disabled?: boolean;
   ariaLabel?: string;
   describedBy?: string;
+  /** Footer text for X, which lets the user type the value. */
+  typeLabel?: string;
 }
 
-// A box that steps its value with left and right and takes a typed value while its input has
-// the caret. The draft lives here only while typing; the caller's value is shown otherwise.
+const isSide = (dir: ShDirection) => dir === "left" || dir === "right";
+
+// Left and right change the value only once A has started editing it; until then they move to
+// the next piece, as anywhere else. A or B ends the editing, and so do the focus leaving and the
+// box being turned off. B is the box's own while it edits, so it closes nothing around it.
+function useEditing(
+  p: SteppedBoxProps,
+  input: RefObject<HTMLInputElement | null>,
+  type?: () => void,
+) {
+  const [editing, setEditing] = useState(false);
+  // Turned off, the box stops editing at once, so turned on again it starts out of it.
+  if (editing && p.disabled) setEditing(false);
+  const toggle = () => {
+    // A click or a tap that put the caret in the input is typing, not editing.
+    if (input.current?.ownerDocument.activeElement === input.current) type?.();
+    else setEditing((on) => !on);
+  };
+  const onDirection = (dir: ShDirection) => {
+    if (!editing || !isSide(dir)) return false;
+    p.step?.(dir === "left" ? -1 : 1);
+    return true;
+  };
+  return {
+    editing,
+    onDirection,
+    onActivate: toggle,
+    onCancel: editing
+      ? (evt?: unknown) => {
+          absorb(evt as Parameters<typeof absorb>[0]);
+          setEditing(false);
+        }
+      : undefined,
+    onFocusChange: (focused: boolean) => focused || setEditing(false),
+  };
+}
+
+// The props of the box's stop: a box that moves its value edits by A and types by X, one that
+// only takes typing types by A.
+function stopProps(
+  p: SteppedBoxProps,
+  edit: ReturnType<typeof useEditing>,
+  type: ReturnType<typeof useTextFocus>,
+) {
+  if (!p.step || p.disabled) return type;
+  const { editing: _, ...press } = edit;
+  return { ...type, ...press, onSecondary: type.onActivate, secondaryLabel: p.typeLabel };
+}
+
+// Drawn at each side while left and right change the value.
+function Arrow(p: { side: "start" | "end"; shown: boolean }) {
+  if (!p.shown) return null;
+  return (
+    <span className="sh-stepped__arrow" data-sh-side={p.side}>
+      <ShIcon name="chevron" />
+    </span>
+  );
+}
+
+// Enter takes the typed text and Escape drops it.
+const draftKeys =
+  (finish: () => void, drop: () => void) => (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === "Enter") finish();
+    else if (e.key === "Escape") drop();
+  };
+
+// A box that moves its value with left and right while it is being edited, and takes a typed
+// value while its input has the caret. The draft lives here only while typing; the caller's value
+// is shown otherwise.
 export function SteppedBox(p: SteppedBoxProps) {
   const input = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<string | null>(null);
-  const onDirection = (dir: ShDirection) => {
-    if (p.disabled || draft !== null || (dir !== "left" && dir !== "right")) return false;
-    return p.step(dir === "left" ? -1 : 1);
-  };
   const finish = () => {
     if (draft !== null) p.commit(draft);
     setDraft(null);
   };
   const shown = draft ?? p.text;
   const typed = { value: shown, onText: setDraft, onEnter: finish, onClose: finish };
-  const stop = useTextFocus(input, typed, p.disabled);
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "Enter") finish();
-    else if (e.key === "Escape") setDraft(null);
-  };
+  const type = useTextFocus(input, typed, p.disabled);
+  const edit = useEditing(p, input, type.onActivate);
+  const stop = stopProps(p, edit, type);
+  const editing = edit.editing && !p.disabled;
   return (
     <ShFocusable
       className="sh-input sh-stepped"
       flow="horizontal"
       focusWithin
       disabled={p.disabled}
-      onDirection={onDirection}
+      data-sh-editing={editing ? "true" : undefined}
       {...stop}
     >
+      <Arrow side="start" shown={editing} />
       <input
         ref={input}
         id={p.id}
@@ -59,10 +126,11 @@ export function SteppedBox(p: SteppedBoxProps) {
         aria-label={p.ariaLabel}
         aria-describedby={p.describedBy}
         onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)}
-        onKeyDown={onKeyDown}
+        onKeyDown={draftKeys(finish, () => setDraft(null))}
         onBlur={finish}
       />
       {p.unit ? <span className="sh-stepped__unit">{p.unit}</span> : null}
+      <Arrow side="end" shown={editing} />
     </ShFocusable>
   );
 }
@@ -78,7 +146,31 @@ interface FieldTexts {
   inline?: boolean;
   /** Turns the field off: it stays on show, and its value cannot change. */
   disabled?: boolean;
+  /** Footer text for X, which lets the user type the value. */
+  typeLabel?: string;
 }
+
+// What a field hands its box from its own texts: the name when the box stands alone, the line
+// under it otherwise.
+function boxTexts(p: FieldTexts) {
+  return {
+    id: p.id,
+    disabled: p.disabled,
+    typeLabel: p.typeLabel,
+    ariaLabel: p.inline && typeof p.label === "string" ? p.label : undefined,
+    describedBy: p.description && !p.inline ? `${p.id}-desc` : undefined,
+  };
+}
+
+// Reports a value that differs from the current one; false when it is the same.
+const reporter = (value: number, onChange: (next: number) => void) => (next: number) => {
+  if (next === value) return false;
+  onChange(next);
+  return true;
+};
+
+const readNumber = (typed: string) =>
+  typed.trim() === "" ? Number.NaN : Number(typed.trim().replace(",", "."));
 
 function labelled(p: FieldTexts, box: ReactNode) {
   if (p.inline) return box;
@@ -99,7 +191,7 @@ export interface ShNumberFieldProps extends FieldTexts {
   min?: number;
   /** The highest value; unbounded when omitted. */
   max?: number;
-  /** How much left and right move the value. */
+  /** How much left and right move the value while it is being edited. */
   step?: number;
   /** Written after the value ("%", "GB"). */
   unit?: ReactNode;
@@ -107,32 +199,26 @@ export interface ShNumberFieldProps extends FieldTexts {
   formatValue?: (value: number) => string;
 }
 
-/** A number in a field's box: left and right step it, and activation lets the user type it. */
+/** A number in a field's box: A starts editing it, when left and right move it, until A or B
+ *  ends it; X, or a click or a tap in the box, lets the user type it. */
 export function ShNumberField(p: ShNumberFieldProps) {
   const min = p.min ?? Number.NEGATIVE_INFINITY;
   const max = p.max ?? Number.POSITIVE_INFINITY;
   const step = p.step ?? 1;
-  const report = (next: number) => {
-    if (next === p.value) return false;
-    p.onChange(next);
-    return true;
-  };
+  const report = reporter(p.value, p.onChange);
   const hold = (n: number) =>
     Number.isFinite(min) ? snapToStep(n, min, max, step) : Math.min(max, n);
   const box = (
     <SteppedBox
-      id={p.id}
-      text={p.formatValue ? p.formatValue(p.value) : String(p.value)}
+      {...boxTexts(p)}
+      text={(p.formatValue ?? String)(p.value)}
       step={(sign) => report(hold(p.value + sign * step))}
       commit={(typed) => {
-        const n = Number(typed.trim().replace(",", "."));
-        return typed.trim() !== "" && Number.isFinite(n) && report(hold(n));
+        const n = readNumber(typed);
+        return Number.isFinite(n) && report(hold(n));
       }}
       inputMode="decimal"
       unit={p.unit}
-      disabled={p.disabled}
-      ariaLabel={p.inline && typeof p.label === "string" ? p.label : undefined}
-      describedBy={p.description && !p.inline ? `${p.id}-desc` : undefined}
     />
   );
   return labelled(p, box);
@@ -167,24 +253,20 @@ export interface ShTimeFieldProps extends FieldTexts {
   value: number;
   /** Gets the new time as minutes since midnight, from 0 to 1439. */
   onChange: (minutes: number) => void;
-  /** Minutes per left or right press; 15 by default. @default 15 */
+  /** Minutes per left or right press while it is being edited; 15 by default. @default 15 */
   step?: number;
   /** Writes the time in the 12-hour form. */
   twelveHour?: boolean;
 }
 
-/** A time of day in a field's box: left and right move it around midnight, and activation lets
- *  the user type it. */
+/** A time of day in a field's box: A starts editing it, when left and right move it around
+ *  midnight, until A or B ends it; X, or a click or a tap in the box, lets the user type it. */
 export function ShTimeField(p: ShTimeFieldProps) {
   const step = p.step ?? 15;
-  const report = (next: number) => {
-    if (next === p.value) return false;
-    p.onChange(next);
-    return true;
-  };
+  const report = reporter(p.value, p.onChange);
   const box = (
     <SteppedBox
-      id={p.id}
+      {...boxTexts(p)}
       text={writeTime(p.value, Boolean(p.twelveHour))}
       step={(sign) => report((((p.value + sign * step) % DAY) + DAY) % DAY)}
       commit={(typed) => {
@@ -192,9 +274,6 @@ export function ShTimeField(p: ShTimeFieldProps) {
         return minutes !== undefined && report(minutes);
       }}
       inputMode="text"
-      disabled={p.disabled}
-      ariaLabel={p.inline && typeof p.label === "string" ? p.label : undefined}
-      describedBy={p.description && !p.inline ? `${p.id}-desc` : undefined}
     />
   );
   return labelled(p, box);

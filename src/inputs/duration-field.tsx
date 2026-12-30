@@ -35,7 +35,7 @@ export interface ShDurationFieldProps {
   value: number;
   /** Runs with the new length in seconds. */
   onChange: (seconds: number) => void;
-  /** Seconds per left or right press; a minute by default. */
+  /** Seconds per left or right press while it is being edited; a minute by default. */
   step?: number;
   /** The longest length, in seconds; there is none by default. */
   max?: number;
@@ -43,13 +43,16 @@ export interface ShDurationFieldProps {
   seconds?: boolean;
   /** Still a focus stop, drawn faded; the value cannot change. */
   disabled?: boolean;
+  /** Footer text for X, which lets the user type the value. */
+  typeLabel?: string;
 }
 
-/** A length of time in a field's box: left and right step it, never under zero, and activation
+/** A length of time in a field's box: A starts editing it, when left and right move it, never
+ *  under zero, until A or B ends it; X, or a click or a tap in the box, lets the user type it.
  *
  * @example
  * <ShDurationField id="limit" label="Daily limit" value={seconds} onChange={setSeconds} max={86400} />
- *  lets the user type it. */
+ */
 export function ShDurationField(p: ShDurationFieldProps) {
   const max = p.max ?? Number.POSITIVE_INFINITY;
   const report = (next: number) => {
@@ -70,6 +73,7 @@ export function ShDurationField(p: ShDurationFieldProps) {
         }}
         inputMode="text"
         disabled={p.disabled}
+        typeLabel={p.typeLabel}
         describedBy={p.description ? `${p.id}-desc` : undefined}
       />
     </ShField>
