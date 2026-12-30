@@ -6,8 +6,7 @@ import {
   DialogRoot,
   openInHostModal,
   showInHostModal,
-  useBeforeClose,
-  useDialogClose,
+  useDialogEnd,
   useMember,
   useSh,
 } from "../provider";
@@ -62,18 +61,21 @@ const ownParts = (p: ShConfirmProps) =>
   p.cancelLabel === undefined ||
   Boolean(p.confirmDisabled || p.confirmHint || p.cancelFirst);
 
-function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
+function hostConfirmProps(
+  p: ShConfirmProps,
+  { leave, end }: ReturnType<typeof useDialogEnd>,
+): Record<string, unknown> {
   return {
     strTitle: p.title,
     strDescription: p.description,
     strOKButtonText: p.confirmLabel,
     strCancelButtonText: p.cancelLabel,
     strMiddleButtonText: p.middle?.label,
-    onMiddleButton: p.middle?.onActivate,
-    onOK: p.onConfirm,
-    onCancel: p.onCancel,
+    onMiddleButton: end(p.middle?.onActivate),
+    onOK: end(p.onConfirm),
+    onCancel: end(p.onCancel),
     bDestructiveWarning: p.destructive,
-    closeModal: p.closeModal,
+    closeModal: leave,
   };
 }
 
@@ -82,19 +84,18 @@ function hostConfirmProps(p: ShConfirmProps): Record<string, unknown> {
 export function ShConfirm(p: ShConfirmProps) {
   const ctx = useSh();
   const titleId = useId();
-  const closeModal = useDialogClose(p.closeModal);
-  const returnRef = useFocusReturn(!closeModal);
+  const dialog = useDialogEnd(p.closeModal);
+  const returnRef = useFocusReturn(!dialog.close);
   const own = ownParts(p);
   const HostConfirm = own
     ? undefined
     : (ctx.ui.dialogs?.ConfirmPrompt as ComponentType<Record<string, unknown>> | undefined);
   const [prompted] = useState(Boolean(HostConfirm));
-  const beforeClose = useBeforeClose();
 
   const finish = (fn?: () => void) => () => {
     if (p.busy) return;
-    beforeClose(fn)?.();
-    closeModal?.();
+    dialog.end(fn)?.();
+    dialog.close?.();
   };
   const confirm = p.confirmDisabled ? () => undefined : finish(p.onConfirm);
   const onPress = confirmOnStart(ctx.ui, p.confirmHint ? confirm : undefined);
@@ -148,7 +149,7 @@ export function ShConfirm(p: ShConfirmProps) {
   return useMember(
     ctx.ui,
     "dialogs.ConfirmPrompt",
-    HostConfirm && createElement(HostConfirm, hostConfirmProps({ ...p, closeModal })),
+    HostConfirm && createElement(HostConfirm, hostConfirmProps(p, dialog)),
     // The prompt opens on the host's modal stack, outside the plugin's root.
     () => (prompted ? <DialogRoot value={ctx}>{layout()}</DialogRoot> : layout()),
   );

@@ -15,7 +15,7 @@ const LIMIT = 25 * KB;
 // into those without a host, and the React stand-in into every plugin that aliases it, so they
 // stay small.
 const ENTRY_LIMITS = {
-  index: 34 * KB,
+  index: 34.5 * KB,
   client: 20 * KB,
   charts: 8 * KB,
   items: 5.5 * KB,

@@ -179,7 +179,7 @@ describe("The host's answer to a menu", () => {
     expect(document.activeElement).toBe(items(more)[0]);
   });
 
-  it.each([undefined, null, true, { ok: true }])("takes %o as opened", (answer) => {
+  it.each([undefined, null, false, true, { ok: true }])("takes %o as opened", (answer) => {
     const { ui, opened } = answering(() => answer);
     const { container } = render(withProvider(pick(), ui));
     click(container.querySelector(".sh-row"));
@@ -197,6 +197,12 @@ describe("The host's answer to a menu", () => {
     act(() => row.blur());
     click(row);
     expect(targets).toEqual([row, undefined]);
+    const outside = document.createElement("button");
+    document.body.appendChild(outside);
+    outside.focus();
+    click(row);
+    expect(targets).toEqual([row, undefined, undefined]);
+    outside.remove();
   });
 });
 

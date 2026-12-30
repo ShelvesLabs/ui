@@ -227,7 +227,8 @@ such as rows made for a Quick Access section, a row's inset from the edges.
 A plugin that fills an element of its own gives `elementSpace(element)`: the element's size,
 followed as it changes. The element holds the column's fixed box, as one with `contain: layout`
 does. One with no height of its own takes the height of what it shows, as a stack of cards has; a
-list, a grid or a panel of cards needs a height.
+list, a grid or a panel of cards needs a height. Padding above or below, or a least height, counts
+as a height of its own.
 
 The card layer of `@shelveslabs/ui/card-layer` is such a column for cards that only show until
 the focus is sent to them. Their widths follow the interface's text size and never pass the space.

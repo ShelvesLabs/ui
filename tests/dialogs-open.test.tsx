@@ -121,6 +121,92 @@ describe("Opening a dialog without a hook", () => {
     expect(results).toEqual([false, false]);
   });
 
+  it("asks a stack that took a dialog and threw to let it go, once it draws it", () => {
+    const stack = modalStack();
+    const open = (dialog: unknown) => {
+      stack.open(dialog);
+      throw new Error("late");
+    };
+    const onCancel = vi.fn();
+    const place = { ui: { dialogs: { open } }, pluginId: "p" };
+    expect(openShModal(place, <ShModal title="Rename" onCancel={onCancel} />)).toBeNull();
+    expect(stack.isOpen()).toBe(true);
+    expect(stack.draw().innerHTML).toBe("");
+    expect(stack.isOpen()).toBe(false);
+    expect(onCancel).not.toHaveBeenCalled();
+  });
+
+  it("takes back at once a dialog the host drew and then refused, leaving the one in place", () => {
+    const run = vi.fn();
+    const closed = vi.fn();
+    const drawn: Array<() => void> = [];
+    const open = (dialog: unknown) => {
+      const closeModal = () => {
+        closed();
+        drawn[0]();
+      };
+      const element = cloneElement(dialog as ReactElement, { closeModal } as object);
+      drawn.push(render(element).unmount);
+      return { ok: false };
+    };
+    const props = { ...CONFIRM, onConfirm: run, onCancel: run };
+    const ui = { dialogs: { open } };
+    expect(openShConfirm({ ui, pluginId: "p" }, props)).toBeNull();
+    render(withProvider(<ShConfirm {...props} />, ui));
+    expect(closed).toHaveBeenCalledOnce();
+    expect(document.querySelectorAll(".sh-confirm")).toHaveLength(1);
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it("runs one callback of the host's prompt, whichever it calls first, and none after an end", () => {
+    const prompts: Array<Record<string, () => void>> = [];
+    const ConfirmPrompt = (props: Record<string, () => void>) => {
+      prompts.push(props);
+      return null;
+    };
+    const run = vi.fn();
+    const shown: ReactElement[] = [];
+    const open = (dialog: unknown) => void shown.push(dialog as ReactElement);
+    const ask = () => {
+      const handle = openShConfirm(
+        { ui: { dialogs: { open, ConfirmPrompt } }, pluginId: "p" },
+        { ...CONFIRM, onConfirm: () => run("confirm"), onCancel: () => run("cancel") },
+      );
+      render(cloneElement(shown[shown.length - 1], { closeModal: () => {} } as object));
+      return { handle, prompt: prompts[prompts.length - 1] };
+    };
+    const { prompt } = ask();
+    prompt.closeModal();
+    prompt.onOK();
+    prompt.onOK();
+    prompt.onCancel();
+    expect(run.mock.calls).toEqual([["confirm"]]);
+    const late = ask();
+    late.handle?.close();
+    late.prompt.onOK();
+    late.prompt.onCancel();
+    expect(run).toHaveBeenCalledOnce();
+  });
+
+  it("keeps a modal whose caller takes the close, and asks its cancel each time", () => {
+    const stack = modalStack();
+    const onCancel = vi.fn();
+    const place = { ui: { dialogs: { open: stack.open } }, pluginId: "p" };
+    const handle = openShModal(
+      place,
+      <ShModal title="Edit" onCancel={onCancel} closeModal={() => {}} />,
+    );
+    const modal = stack.draw().querySelector(".sh-modal");
+    key(modal, "Escape");
+    key(modal, "Escape");
+    expect(onCancel).toHaveBeenCalledTimes(2);
+    expect(stack.isOpen()).toBe(true);
+    act(() => handle?.close());
+    key(modal, "Escape");
+    expect(stack.isOpen()).toBe(false);
+    expect(onCancel).toHaveBeenCalledTimes(2);
+  });
+
   it("closes through the opener's answer when the dialog is given no close", () => {
     const close = vi.fn();
     const shown: ReactElement[] = [];

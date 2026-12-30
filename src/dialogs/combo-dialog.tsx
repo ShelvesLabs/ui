@@ -161,5 +161,5 @@ export function ShComboDialog(p: ShComboDialogProps) {
       </ShFocusable>
     </div>
   );
-  return useFramed(ctx, dialog, closeModal, p.onCancel);
+  return useFramed(ctx, dialog, p);
 }

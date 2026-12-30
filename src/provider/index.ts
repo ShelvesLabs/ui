@@ -7,8 +7,8 @@ export {
   DialogRoot,
   openInHostModal,
   showInHostModal,
-  useBeforeClose,
   useDialogClose,
+  useDialogEnd,
 } from "./modal-bridge";
 export type { ShDialogContent, ShDialogHandle, ShDialogPlace } from "./modal-bridge";
 export { callerContent, useClientMember, useMember } from "./member";

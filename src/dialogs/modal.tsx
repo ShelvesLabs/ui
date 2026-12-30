@@ -14,8 +14,7 @@ import {
   callerContent,
   openInHostModal,
   showInHostModal,
-  useBeforeClose,
-  useDialogClose,
+  useDialogEnd,
   useMember,
   useSh,
 } from "../provider";
@@ -62,7 +61,9 @@ export interface ShModalProps {
   onConfirm?: () => void;
   /** Footer text for ≡. */
   confirmHint?: string;
-  /** Passed by the host's modal stack. */
+  /** Passed by the host's modal stack. A caller's own takes the place of the close B, Escape and the
+   *  frame run after `onCancel`: with one that does nothing the modal stays, for an editor that asks
+   *  first. */
   closeModal?: () => void;
 }
 
@@ -71,12 +72,11 @@ export function ShModal(p: ShModalProps) {
   const ctx = useSh();
   const titleId = useId();
   const tabs = useTabArea();
-  const closeModal = useDialogClose(p.closeModal);
-  const returnRef = useFocusReturn(!closeModal);
-  const beforeClose = useBeforeClose();
+  const { close, end } = useDialogEnd(p.closeModal);
+  const returnRef = useFocusReturn(!close);
   const cancel = () => {
-    beforeClose(p.onCancel)?.();
-    closeModal?.();
+    end(p.onCancel)?.();
+    close?.();
   };
   const card = (
     <ShFocusable
@@ -95,7 +95,7 @@ export function ShModal(p: ShModalProps) {
   );
   // The band scrolls a full modal whole in the client's look and draws no box in the library's own.
   const dialog = p.size === "full" ? <div className="sh-modal-band">{card}</div> : card;
-  return useFramed(ctx, dialog, closeModal, p.onCancel, p.size === "expanded");
+  return useFramed(ctx, dialog, p, p.size === "expanded");
 }
 
 // ≡ reaches a dialog only through the client's focus target; a keyboard has no such key.
@@ -160,13 +160,12 @@ const FRAME = "sh-modal-frame";
 export function useFramed(
   ctx: ShContextValue,
   dialog: ReactElement,
-  closeModal?: () => void,
-  onCancel?: () => void,
+  p: Pick<ShModalProps, "closeModal" | "onCancel">,
   expanded?: boolean,
 ) {
   const Root = ctx.ui.dialogs?.DialogFrame as ComponentType<Record<string, unknown>> | undefined;
   const [framed] = useState(Boolean(Root));
-  const beforeClose = useBeforeClose();
+  const { leave, end } = useDialogEnd(p.closeModal);
   return useMember(
     ctx.ui,
     "dialogs.DialogFrame",
@@ -174,8 +173,8 @@ export function useFramed(
       createElement(
         Root,
         {
-          closeModal,
-          onCancel: beforeClose(onCancel),
+          closeModal: leave,
+          onCancel: end(p.onCancel),
           ...(expanded && { className: FRAME }),
         },
         <DialogRoot value={ctx}>{callerContent(dialog)}</DialogRoot>,

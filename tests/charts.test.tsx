@@ -73,11 +73,22 @@ describe("Charts", () => {
     click(columns[1]);
     expect(onActivate).toHaveBeenCalledExactlyOnceWith("tue");
     expect(calls.some((c) => c.onOKActionDescription === "Open")).toBe(true);
+    expect(columns[1].getAttribute("aria-label")).toBe("Tue: 2 h");
     const plain = render(
       withProvider(<ShColumnChart label="Play time" columns={DAYS} />),
     ).container;
     expect(plain.querySelector(".sh-column-chart")?.getAttribute("role")).toBe("list");
-    expect(plain.querySelector(".sh-focusable")).toBeNull();
+    expect(plain.querySelector(".sh-focusable, .sh-column-chart__column[aria-label]")).toBeNull();
+  });
+
+  it("names a column by its own name where its label is empty", () => {
+    const columns = [{ ...DAYS[1], label: "", name: "December 2" }];
+    const { container } = render(
+      withProvider(<ShColumnChart label="x" columns={columns} onActivate={() => {}} />),
+    );
+    expect(container.querySelector("[role='button']")?.getAttribute("aria-label")).toBe(
+      "December 2: 2 h",
+    );
   });
 
   it("tells each column where it sits, for a value wider than its column", () => {
@@ -137,7 +148,7 @@ describe("Charts", () => {
     );
     const { container } = render(withProvider(list(), { focus: { FocusTarget: MockFocusable } }));
     const lines = Array.from(container.querySelectorAll<HTMLElement>(".sh-bar-list__item"));
-    expect(lines.map((l) => l.getAttribute("role"))).toEqual(["button", "listitem"]);
+    expect(lines.map((l) => l.getAttribute("role"))).toEqual(["button", "group"]);
     expect(container.querySelector(".sh-bar-list")?.getAttribute("role")).toBe("group");
     click(lines[0]);
     expect(open).toHaveBeenCalledOnce();

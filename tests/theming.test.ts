@@ -1126,9 +1126,9 @@ describe("Theming: the client's measures", () => {
     expect(rule(':where([data-sh-plugin]) .sh-page__body[data-sh-centered="true"]')).toMatch(
       /max-width: calc\(var\(--sh-page-body-max\) \+ 72px\); margin-inline: auto;/,
     );
-    expect(rule(":where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step")).toMatch(
-      /flex: 0 1 auto;/,
-    );
+    expect(
+      rule(':where([data-sh-plugin]) .sh-page__extra > [data-sh-whole="true"] > .sh-steps__step'),
+    ).toMatch(/flex: 0 1 auto;/);
   });
 
   it("lines a banner up with the rows of a dialog's body", () => {

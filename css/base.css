@@ -1656,11 +1656,11 @@
 :where([data-sh-plugin]) .sh-steps { display: flex; margin: 0; padding: 0; list-style: none; gap: var(--sh-gap-md); }
 :where([data-sh-plugin]) .sh-steps__step { display: flex; align-items: center; gap: 8px; flex: 1 1 0; min-width: 0; color: var(--sh-look-text-faint, var(--sh-text-faint)); }
 :where([data-sh-plugin]) .sh-steps__step:not(:last-child)::after { content: ""; flex: 1 1 auto; height: 1px; background: var(--sh-border-strong); }
-/* In a page's header the steps take their labels' width, and the title gives way first. */
-:where([data-sh-plugin]) .sh-page__extra:has(> .sh-steps) { flex-shrink: 0; max-width: 70%; }
-:where([data-sh-plugin]) .sh-page__extra > .sh-steps { min-width: 0; }
-:where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step { flex: 0 1 auto; }
-:where([data-sh-plugin]) .sh-page__extra > .sh-steps > .sh-steps__step::after { flex: 0 0 var(--sh-gap-lg); }
+/* Whole steps in a page's header take their names' width, and the title gives way first. */
+:where([data-sh-plugin]) .sh-page__extra:has(> [data-sh-whole="true"]) { flex-shrink: 0; max-width: 70%; }
+:where([data-sh-plugin]) .sh-page__extra > .sh-steps[data-sh-whole="true"] { min-width: 0; }
+:where([data-sh-plugin]) .sh-page__extra > [data-sh-whole="true"] > .sh-steps__step { flex: 0 1 auto; }
+:where([data-sh-plugin]) .sh-page__extra > [data-sh-whole="true"] > .sh-steps__step::after { flex: 0 0 var(--sh-gap-lg); }
 :where([data-sh-plugin]) .sh-steps__mark {
   display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto;
   width: var(--sh-label-h); height: var(--sh-label-h); border-radius: 50%; font-size: var(--sh-fs-xs); font-weight: 700;
@@ -2060,7 +2060,9 @@
  * nears an end. */
 :where([data-sh-plugin]) .sh-column-chart__column { container-type: inline-size; }
 :where([data-sh-plugin]) .sh-column-chart__column > .sh-column-chart__value { white-space: nowrap; transform: translateX(calc(max(0px, 50% - 50cqi) * (1 - 2 * var(--sh-at, 0.5)))); }
-:where([data-sh-plugin]) .sh-column-chart__label { min-height: 1lh; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+:where([data-sh-plugin]) .sh-column-chart__label { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--sh-fs-xs); color: var(--sh-look-text-faint, var(--sh-text-faint)); }
+/* A column with no label keeps the line of the ones that have it, so every bar starts level. */
+:where([data-sh-plugin] .sh-column-chart:has(.sh-column-chart__label:not(:empty))) .sh-column-chart__label { min-height: 1lh; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__value { opacity: 1; }
 :where([data-sh-plugin]) .sh-column-chart__column:is(.sh-focus, .gpfocus, :focus-visible:where(:not([data-sh-target]))) .sh-column-chart__bar { background: var(--sh-focus); }
 /* A column or a line that acts keeps the look of one that only shows, with no ring. */

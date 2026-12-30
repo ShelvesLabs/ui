@@ -98,6 +98,7 @@ const flowPage = () => (
     headerExtra={
       <ShSteps
         label="Progress"
+        whole
         current={1}
         steps={[
           { id: "choose", label: "Choose the file" },

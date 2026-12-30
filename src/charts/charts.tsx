@@ -73,6 +73,9 @@ export interface ShColumn extends ShChartValue {
   parts?: ReadonlyArray<{ tone: ShTone; value: number }>;
   /** This column's point of the trend line. */
   trend?: number;
+  /** What the column stands for in words, for assistive technology, where its label is short or
+   *  empty ("December 2"). */
+  name?: string;
 }
 
 /** The tones a series part, a segment or a dot may take. */
@@ -138,6 +141,13 @@ export interface ShColumnChartProps {
 const placeOf = (at: number, count: number) =>
   ({ "--sh-at": count > 1 ? at / (count - 1) : 0.5 }) as CSSProperties;
 
+// A column that acts is named by what it stands for, then its value; one that only shows is read by
+// its texts.
+function nameOf(c: ShColumn, acts: boolean): string | undefined {
+  const name = c.name ?? (acts ? c.label : "");
+  return name && typeof name === "string" ? `${name}: ${c.valueText}` : undefined;
+}
+
 function Column(p: { column: ShColumn; max: number; chart: ShColumnChartProps; place: number }) {
   const { column: c, chart } = p;
   const { onActivate } = chart;
@@ -147,6 +157,7 @@ function Column(p: { column: ShColumn; max: number; chart: ShColumnChartProps; p
       className="sh-column-chart__column"
       style={placeOf(p.place, chart.columns.length)}
       role={act ? "button" : "listitem"}
+      aria-label={nameOf(c, Boolean(act))}
       focusable
       {...act}
     >
@@ -341,7 +352,18 @@ const lineActions = (item: ShBarListItem, list: ShBarListProps) => ({
   optionsLabel: item.onOptions && list.optionsLabel,
 });
 
-function Line(p: { item: ShBarListItem; list: ShBarListProps; children: ReactNode }) {
+// In a list with lines that act, a line that only shows is a group beside those buttons.
+const roleOf = (item: ShBarListItem, acts: boolean) => {
+  if (item.onActivate) return "button";
+  return acts ? "group" : "listitem";
+};
+
+function Line(p: {
+  item: ShBarListItem;
+  list: ShBarListProps;
+  acts: boolean;
+  children: ReactNode;
+}) {
   const { item, list } = p;
   const line = {
     className: "sh-bar-list__item",
@@ -350,20 +372,15 @@ function Line(p: { item: ShBarListItem; list: ShBarListProps; children: ReactNod
   };
   if (list.lines === "text") return <div {...line}>{p.children}</div>;
   return (
-    <ShFocusable
-      {...line}
-      role={item.onActivate ? "button" : line.role}
-      focusable
-      {...lineActions(item, list)}
-    >
+    <ShFocusable {...line} role={roleOf(item, p.acts)} focusable {...lineActions(item, list)}>
       {p.children}
     </ShFocusable>
   );
 }
 
-function BarLines(p: ShBarListProps & { max: number }) {
+function BarLines(p: ShBarListProps & { max: number; acts: boolean }) {
   const lines = p.items.map((item, at) => (
-    <Line key={item.id} item={item} list={p}>
+    <Line key={item.id} item={item} list={p} acts={p.acts}>
       <BarLine item={item} max={p.max} place={p.ranked ? at + 1 : undefined} />
     </Line>
   ));
@@ -385,7 +402,7 @@ export function ShBarList(p: ShBarListProps) {
       flow={text ? undefined : "vertical"}
       {...action}
     >
-      <BarLines {...p} max={max} />
+      <BarLines {...p} max={max} acts={acts} />
     </ShFocusable>
   );
 }

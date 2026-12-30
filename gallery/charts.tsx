@@ -96,7 +96,8 @@ const month = () => (
     columns={Array.from({ length: 31 }, (_, at) => {
       const day = week[at % 7];
       const label = at % 5 === 0 ? String(at + 1) : "";
-      return { ...day, id: String(at + 1), label, trend: week[(at + 3) % 7].value };
+      const name = `December ${at + 1}`;
+      return { ...day, id: String(at + 1), label, name, trend: week[(at + 3) % 7].value };
     })}
   />
 );

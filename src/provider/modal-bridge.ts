@@ -24,22 +24,38 @@ export interface ShDialogHandle {
 export type ShDialogContent = ReactElement | ((close: () => void) => ReactElement);
 
 // The host hands its close callback to the element it shows, at its first draw, or answers it to
-// the call that opened it; a close asked before then waits for it.
+// the call that opened it; a close asked before then waits for it. A dialog has one end: the first
+// callback of its caller that runs, or the close the caller or the library asked for.
 function closeSlot() {
   let host: (() => void) | undefined;
   let asked = false;
   let closed = false;
-  const close = () => {
+  let ended = false;
+  const leave = () => {
     asked = true;
     if (closed || !host) return;
     closed = true;
     host();
   };
-  const take = (own?: () => void, answered?: () => void) => {
-    host = own ?? host ?? answered;
-    if (asked) close();
+  return {
+    refused: false,
+    /** The host's own pieces close the dialog before or after they run its callback. */
+    leave,
+    close() {
+      ended = true;
+      leave();
+    },
+    take(own?: () => void, answered?: () => void) {
+      host = own ?? host ?? answered;
+      if (asked) leave();
+    },
+    /** Runs `run` unless the dialog has ended, and ends it when it is the `last`. */
+    end(run: () => void, last: boolean) {
+      if (ended) return;
+      ended = last;
+      run();
+    },
   };
-  return { close, take, asked: () => asked, refused: false };
 }
 
 type Slot = ReturnType<typeof closeSlot>;
@@ -52,11 +68,19 @@ export function useDialogClose(own?: () => void): (() => void) | undefined {
   return own ?? opened?.close;
 }
 
-/** A dialog's callback, which does nothing once the dialog was asked to leave the host's modal
- *  stack; outside the stack, the callback as it is. */
-export function useBeforeClose(): (run?: () => void) => (() => void) | undefined {
+/**
+ * How a dialog ends. `close` is {@link useDialogClose}'s and `leave` the same for the host's frame
+ * or prompt; `end` makes a callback of the caller's one that does nothing after the dialog ended.
+ * A caller that closes the dialog itself may keep it open, so its callbacks end nothing. Outside
+ * the host's stack the callbacks are as they are.
+ */
+export function useDialogEnd(own?: () => void) {
   const opened = useContext(DialogSlot);
-  return (run) => (opened && run ? () => void (opened.asked() || run()) : run);
+  return {
+    close: own ?? opened?.close,
+    leave: own ?? opened?.leave,
+    end: (run?: () => void) => (opened && run ? () => opened.end(run, !own) : run),
+  };
 }
 
 /** The plugin root of library markup on the host's modal stack, outside the plugin's tree: the
@@ -135,8 +159,10 @@ export function showInHostModal(
   };
   const slot = closeSlot();
   const answer = askHost(() => open(createElement(Opened, { value, slot, native, content })));
+  // A host may have taken the dialog all the same: it is asked to let it go, now or once it draws it.
   if (!answer) {
     slot.refused = true;
+    slot.close();
     return null;
   }
   slot.take(undefined, answer.close);
