@@ -18,7 +18,8 @@ arrangements and focus stop are adapted from the author's own Deck Shelves and Q
 The reorder list and its gesture handling are adapted from the author's own Deck Shelves code, the
 built-in icons are the organization's drawings after Lucide, Feather and Tabler icons, credited in
 `THIRD_PARTY_NOTICES`, and the controller button marks are the organization's own drawings except
-the L, R, 1 and 4 marks, which follow Tabler letters and numbers credited there too.
+the L, R, 1 and 4 marks, which follow Tabler letters and numbers credited there too. The power icon
+is the organization's own drawing of the standard power symbol.
 
 The game entry, the achievement bar with its strip on a card and the count of players in a game
 right now, was written for the package from the organization's mockups; it draws the achievements

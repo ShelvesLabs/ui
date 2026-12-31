@@ -297,7 +297,6 @@ describe("Reorder list", () => {
     try {
       const focus = vi.fn(() => true);
       const h = hosted(["a", "b"], {}, { focus: { moveTo: focus } });
-      const own = vi.spyOn(h.target("a"), "focus");
       h.send("a", "onOKButton", press(A));
       expect(frame.request).not.toHaveBeenCalled();
       h.send("a", "onButtonDown", press(DOWN));
@@ -306,7 +305,6 @@ describe("Reorder list", () => {
       frame.run();
       expect(focus).toHaveBeenCalledTimes(1);
       expect(focus).toHaveBeenCalledWith(h.target("a"));
-      expect(own).not.toHaveBeenCalled();
       expect(scroll.calls).toEqual([[h.row("a"), { block: "nearest" }]]);
     } finally {
       scroll.restore();

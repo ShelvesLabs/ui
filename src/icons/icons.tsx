@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 
-// Paths derived from Lucide (ISC; portions from Feather, MIT) and Tabler Icons (MIT);
-// THIRD_PARTY_NOTICES gives the origin of each icon.
+// Paths derived from Lucide (ISC; portions from Feather, MIT) and Tabler Icons (MIT), besides our
+// own power symbol; THIRD_PARTY_NOTICES gives the origin of each icon.
 const PATHS = {
   back: <path d="M19 12H5m6-6-6 6 6 6" />,
   chevron: <path d="m9 6 6 6-6 6" />,
@@ -52,6 +52,7 @@ const PATHS = {
   link: (
     <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
   ),
+  power: <path d="M12 3v8M6.3 6.3a8 8 0 1 0 11.4 0" />,
 } satisfies Record<string, ReactNode>;
 
 /** The names {@link ShIcon} draws. */

@@ -1,5 +1,5 @@
-// Defined from package.json by tsdown and Vitest.
-declare const __SH_UI_VERSION__: string;
+// The package version and a hash of its rules, defined by tsdown and Vitest.
+declare const __SH_UI_STYLES_ID__: string;
 
 const ATTR = "data-sh-styles";
 // Holder count of an insertion made for plugin roots. It lives on the element because each plugin
@@ -7,8 +7,9 @@ const ATTR = "data-sh-styles";
 // was inserted for good and is never removed.
 const HOLDERS = "data-sh-styles-holders";
 
-// The version in the default id keeps two versions of the library on separate elements.
-const STYLES_ID = `sh-ui@${__SH_UI_VERSION__}`;
+// The default id keeps two versions of the library, or two builds of one version with other
+// rules, on separate elements.
+const STYLES_ID = __SH_UI_STYLES_ID__;
 
 function find(doc: Document, css: string, id: string): HTMLStyleElement | undefined {
   for (const el of Array.from(doc.getElementsByTagName("style"))) {

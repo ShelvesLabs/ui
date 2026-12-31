@@ -15,7 +15,8 @@ License). Both license texts follow this section.
 - Source names the upstream icon a drawing follows. "Lucide/Tabler <name>"
   means both sets draw that icon the same way, or the drawing combines the two.
   "Feather <name>" means the drawing of Feather 4.29.2, and "Lucide/Feather
-  <name>" a Feather drawing that Lucide carries unchanged.
+  <name>" a Feather drawing that Lucide carries unchanged. "Own" marks a
+  drawing of the organization's own, after no upstream icon.
 - Change says how the drawing differs from the upstream one, in grid units.
 - Lucide drawings are those of lucide-static 0.339.0, the last release that
   has all of them. Later releases redrew shield (0.340.0), eye and eye-off
@@ -53,6 +54,7 @@ Built-in icons: src/icons/icons.tsx (ShIcon), shipped in dist/
   notes       Feather file-text                none (drawn as one path; the square
                                                fold of Feather's drawing)
   link        Lucide link                      none (drawn as one path)
+  power       Own                              the power symbol of IEC 60417
 
 Controller button marks: src/kernel/marks.ts, shipped in dist/
 

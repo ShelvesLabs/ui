@@ -1,7 +1,7 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
 import { cssModulesPlugin } from "./scripts/css-modules.mjs";
-import { VERSION_DEFINE } from "./scripts/version.mjs";
+import { STYLES_DEFINE } from "./scripts/version.mjs";
 
 // React 18 stays a supported peer, so every test runs on it too, from its own small package.
 const react18 = (name: string) =>
@@ -19,8 +19,8 @@ export default defineConfig({
   },
   // `sh-css:<name>` imports (the css-text entry) load the unminified file text in tests.
   plugins: [cssModulesPlugin(false)],
-  // The package version, for the default id of the stylesheet insertion.
-  define: VERSION_DEFINE,
+  // The default id of the stylesheet insertion: the version and a hash of the rules.
+  define: STYLES_DEFINE,
   test: {
     environment: "jsdom",
     include: ["tests/**/*.test.{ts,tsx}"],

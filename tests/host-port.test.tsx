@@ -17,11 +17,10 @@ import {
   useSh,
 } from "../src";
 import type { HostUiPort } from "../src";
+import { STYLES_ID, stylesId } from "../scripts/version.mjs";
 import { click, otherDocument, render, stylesIn } from "./helpers";
 
-// The library's own stylesheet marker: its name and the package version.
-const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
-const OWN = `style[data-sh-styles='sh-ui@${version}']`;
+const OWN = `style[data-sh-styles='${STYLES_ID}']`;
 const texts = (selector: string) =>
   Array.from(document.querySelectorAll(selector), (el) => el.textContent);
 
@@ -215,6 +214,24 @@ describe("Host port", () => {
     expect(texts(OWN)).toEqual([]);
   });
 
+  it("marks the default id with the version and a hash of the rules", () => {
+    const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+    expect(STYLES_ID.startsWith(`sh-ui@${version}+`)).toBe(true);
+    expect(STYLES_ID).toMatch(/\+[0-9a-f]{8}$/);
+    expect(stylesId(version, ".a{}")).not.toBe(stylesId(version, ".b{}"));
+    expect(stylesId(version, ".a{}")).toBe(stylesId(version, ".a{}"));
+  });
+
+  it("keeps two builds of one version with other rules on separate elements", () => {
+    const first = ensureStyles(document, ".a{}", stylesId("1.0.0", ".a{}"));
+    const second = ensureStyles(document, ".b{}", stylesId("1.0.0", ".b{}"));
+    expect(second).not.toBe(first);
+    expect(ensureStyles(document, ".a{}", stylesId("1.0.0", ".a{}"))).toBe(first);
+    expect(texts("style[data-sh-styles^='sh-ui@1.0.0+']")).toEqual([".a{}", ".b{}"]);
+    first.remove();
+    second.remove();
+  });
+
   it("leaves another version's element and one inserted on its own untouched", () => {
     const other = document.createElement("style");
     other.setAttribute("data-sh-styles", "sh-ui@older");
@@ -379,7 +396,9 @@ describe("Host port", () => {
     document.body.append(el);
     const own = vi.spyOn(el, "focus");
     const seen: Element[] = [];
-    const yes: HostUiPort = { focus: { moveTo: (e) => (seen.push(e), true) } };
+    // A host that takes it puts the document's focus there, without the element's own call.
+    const takes = (e: Element) => (seen.push(e), HTMLElement.prototype.focus.call(e), true);
+    const yes: HostUiPort = { focus: { moveTo: takes } };
     expect(focusElement(yes, el)).toBe(true);
     expect(seen).toEqual([el]);
     expect(own).not.toHaveBeenCalled();
@@ -399,6 +418,18 @@ describe("Host port", () => {
     expect(focusElement(yes, null)).toBe(false);
     expect(seen).toHaveLength(1);
     el.remove();
+  });
+
+  it("gives the element its own focus when the host says it took it and the focus stayed away", () => {
+    const card = document.createElement("button");
+    const item = document.createElement("button");
+    document.body.append(card, item);
+    card.focus();
+    const claims: HostUiPort = { focus: { moveTo: () => true } };
+    expect(focusElement(claims, item)).toBe(true);
+    expect(document.activeElement).toBe(item);
+    card.remove();
+    item.remove();
   });
 
   it("answers true through the element's own focus only when the focus is then on it", () => {

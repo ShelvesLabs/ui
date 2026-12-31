@@ -1,7 +1,7 @@
 import { defineConfig } from "tsdown";
 import { BANNER } from "./scripts/banner.mjs";
 import { cssModulesPlugin } from "./scripts/css-modules.mjs";
-import { VERSION_DEFINE } from "./scripts/version.mjs";
+import { STYLES_DEFINE } from "./scripts/version.mjs";
 
 // The React entries share their modules as common chunks, so they share one context. React stays
 // external: the host provides Steam's.
@@ -47,8 +47,8 @@ export default defineConfig({
   deps: { neverBundle: ["react", "react/jsx-runtime"] },
   // `sh-css:<name>` imports become minified CSS strings (the `./css-text` entry).
   plugins: [cssModulesPlugin(true)],
-  // The package version, for the default id of the stylesheet insertion.
-  define: VERSION_DEFINE,
+  // The default id of the stylesheet insertion: the version and a hash of the rules.
+  define: STYLES_DEFINE,
   // Plugins that bundle the library keep its MIT notice and the icon credits.
   banner: { js: BANNER },
   // Same comment policy as esbuild: keep legal and annotation comments, drop JSDoc from JS.

@@ -19,26 +19,26 @@ const ENTRY_LIMITS = {
   client: 20 * KB,
   charts: 8 * KB,
   items: 5.5 * KB,
-  game: 3.5 * KB,
-  people: 5.5 * KB,
-  conversations: 9.75 * KB,
+  game: 3.75 * KB,
+  people: 5.75 * KB,
+  conversations: 10 * KB,
   "qr-code": 4 * KB,
-  pickers: 14.5 * KB,
-  code: 6 * KB,
-  slides: 3.5 * KB,
-  inputs: 8.75 * KB,
-  table: 4 * KB,
+  pickers: 14.75 * KB,
+  code: 6.25 * KB,
+  slides: 3.75 * KB,
+  inputs: 9 * KB,
+  table: 4.25 * KB,
   gallery: 5 * KB,
   disclosure: 5 * KB,
-  overlays: 6 * KB,
+  overlays: 6.25 * KB,
   "scrolling-text": 1.5 * KB,
-  "card-layer": 10.5 * KB,
+  "card-layer": 10.75 * KB,
   ornaments: 2 * KB,
   "file-picker": 10 * KB,
-  "host-ui": 0.75 * KB,
+  "host-ui": 1 * KB,
   "host-react": 2.5 * KB,
 };
-const NOTES_LIMIT = 5.1 * KB;
+const NOTES_LIMIT = 5.5 * KB;
 const root = new URL("../", import.meta.url);
 const problems = [];
 

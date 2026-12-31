@@ -176,8 +176,7 @@ export interface KitNotificationOptions extends Omit<KitToastOptions, "announce"
  * extension in `title`.
  */
 export type KitBadgeArgs =
-  | [kind: Exclude<ShBadgeKind, "extension">, title?: string]
-  | [kind: "extension", title: string];
+  [kind: Exclude<ShBadgeKind, "extension">, title?: string] | [kind: "extension", title: string];
 
 function flag(on: boolean | undefined): string | undefined {
   return on ? "true" : undefined;

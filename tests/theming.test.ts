@@ -178,13 +178,14 @@ const ICON_FILES = ["src/icons/icons.tsx"];
 // Keys of the PATHS object: `  back: <path …` or `  "eye-off": (`.
 const iconNames = (file: string) =>
   Array.from(readFile(file).matchAll(/^ {2}"?([a-z0-9-]+)"?: [<(]/gm), (m) => m[1]);
-// Rows of the icon origin table: `  back        Tabler arrow-left …`. A row must name its source.
+// Rows of the icon origin table: `  back        Tabler arrow-left …`. A row must name its source,
+// or say the drawing is our own.
 const iconTable = notices.slice(
   notices.indexOf("Built-in icons:"),
   notices.indexOf("Controller button marks:"),
 );
 const tableRows = Array.from(
-  iconTable.matchAll(/^ {2}([a-z0-9-]+) {2,}(?:Lucide|Tabler|Feather)/gm),
+  iconTable.matchAll(/^ {2}([a-z0-9-]+) {2,}(?:Lucide|Tabler|Feather|Own)/gm),
   (m) => m[1],
 );
 
@@ -775,7 +776,7 @@ describe("Theming", () => {
       /:is\(\.sh-qam-header__top, \.sh-sidecar-tabs\) \.sh-btn \{\s*width: 27px; min-width: 27px; height: 27px;/,
     );
     expect(base).toMatch(
-      /:is\(\.sh-collapsible, \.sh-sidecar\) \.sh-row::after \{ content: none; \}/,
+      /:is\(\.sh-collapsible, \.sh-sidecar, \.sh-modal\) \.sh-row::after \{ content: none; \}/,
     );
     for (const part of [".sh-chip", ".sh-circle-btn"]) {
       expect(base, part).toMatch(
