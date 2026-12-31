@@ -379,7 +379,9 @@ describe("Host port", () => {
     document.body.append(el);
     const own = vi.spyOn(el, "focus");
     const seen: Element[] = [];
-    const yes: HostUiPort = { focus: { moveTo: (e) => (seen.push(e), true) } };
+    // A host that takes it puts the document's focus there, without the element's own call.
+    const takes = (e: Element) => (seen.push(e), HTMLElement.prototype.focus.call(e), true);
+    const yes: HostUiPort = { focus: { moveTo: takes } };
     expect(focusElement(yes, el)).toBe(true);
     expect(seen).toEqual([el]);
     expect(own).not.toHaveBeenCalled();
@@ -399,6 +401,18 @@ describe("Host port", () => {
     expect(focusElement(yes, null)).toBe(false);
     expect(seen).toHaveLength(1);
     el.remove();
+  });
+
+  it("gives the element its own focus when the host says it took it and the focus stayed away", () => {
+    const card = document.createElement("button");
+    const item = document.createElement("button");
+    document.body.append(card, item);
+    card.focus();
+    const claims: HostUiPort = { focus: { moveTo: () => true } };
+    expect(focusElement(claims, item)).toBe(true);
+    expect(document.activeElement).toBe(item);
+    card.remove();
+    item.remove();
   });
 
   it("answers true through the element's own focus only when the focus is then on it", () => {

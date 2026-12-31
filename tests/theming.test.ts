@@ -775,7 +775,7 @@ describe("Theming", () => {
       /:is\(\.sh-qam-header__top, \.sh-sidecar-tabs\) \.sh-btn \{\s*width: 27px; min-width: 27px; height: 27px;/,
     );
     expect(base).toMatch(
-      /:is\(\.sh-collapsible, \.sh-sidecar\) \.sh-row::after \{ content: none; \}/,
+      /:is\(\.sh-collapsible, \.sh-sidecar, \.sh-modal\) \.sh-row::after \{ content: none; \}/,
     );
     for (const part of [".sh-chip", ".sh-circle-btn"]) {
       expect(base, part).toMatch(

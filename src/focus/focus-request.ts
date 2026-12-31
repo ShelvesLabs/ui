@@ -28,25 +28,32 @@ const holdsFocus = (element: Element): boolean => {
   return active !== null && element.contains(active);
 };
 
-/**
- * Puts focus on `element` through the host's focus request, or through the element's own focus
- * when the host has none, does not take it, or throws. One attempt; true when the host says it
- * took it or, through the element's own focus, when the document's focus is then on it or inside
- * it; false for an element that is not in the document, or when nothing took it.
- */
-export function focusElement(ui: HostUiPort, element: Element | null | undefined): boolean {
-  if (!element?.isConnected) return false;
+// Whether the host says it moved the focus; a failing request is a refusal.
+function hostMoved(ui: HostUiPort, element: Element): boolean {
   try {
-    if (ui.focus?.moveTo?.(element)) return true;
-  } catch {
-    // A failing host request falls back to the element's own focus.
-  }
-  try {
-    (element as HTMLElement).focus();
+    return Boolean(ui.focus?.moveTo?.(element));
   } catch {
     return false;
   }
-  return holdsFocus(element);
+}
+
+/**
+ * Puts focus on `element` through the host's focus request, then through the element's own focus
+ * when the document's focus is not on it: the host has none, refuses, throws, or says it took it
+ * while the document's focus stays elsewhere, as after a mouse press. One attempt; true when the
+ * document's focus is then on the element or inside it, or the host says it took it; false for an
+ * element that is not in the document, or when nothing took it.
+ */
+export function focusElement(ui: HostUiPort, element: Element | null | undefined): boolean {
+  if (!element?.isConnected) return false;
+  const moved = hostMoved(ui, element);
+  if (moved && holdsFocus(element)) return true;
+  try {
+    (element as HTMLElement).focus();
+  } catch {
+    return moved;
+  }
+  return moved || holdsFocus(element);
 }
 
 /**

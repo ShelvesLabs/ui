@@ -139,8 +139,9 @@
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row[data-sh-line="thick"]::after { height: 1.5px; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is([data-sh-line="none"], [data-sh-line="top"])::after { content: none; }
 :where([data-sh-plugin][data-sh-surface="qam"]) .sh-row:is(.sh-focus, .gpfocus, .sh-focus-within, .gpfocuswithin, :focus-within:where(:not([data-sh-target])))::after { display: none; }
-/* The hub's own sections and side panel, which the client does not have, keep their rows bare. */
-:where([data-sh-plugin]) :is(.sh-collapsible, .sh-sidecar) .sh-row::after { content: none; }
+/* The hub's own sections and side panel, which the client does not have, keep their rows bare, and
+ * so does a dialog over the panel, whose fields have no line either. */
+:where([data-sh-plugin]) :is(.sh-collapsible, .sh-sidecar, .sh-modal) .sh-row::after { content: none; }
 :where([data-sh-plugin]) .sh-row[data-sh-dim="true"] :is(.sh-row__label, .sh-row__desc) { opacity: 0.5; }
 :where([data-sh-plugin]) .sh-row__main {
   display: flex; align-items: center; gap: var(--sh-gap-md);
