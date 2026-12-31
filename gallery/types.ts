@@ -2,14 +2,7 @@ import type { ReactNode } from "react";
 
 /** Where a state is drawn: one of the client's surfaces at the Deck's size, or loose. */
 export type GallerySurface =
-  | "qam"
-  | "sidecar"
-  | "nav"
-  | "page"
-  | "screen"
-  | "wide"
-  | "modal"
-  | "inline";
+  "qam" | "sidecar" | "nav" | "page" | "screen" | "wide" | "modal" | "inline";
 
 /** One drawn state of a piece. The forced parts use the library's own class and attributes. */
 export interface GalleryState {

@@ -22,11 +22,9 @@ export function useCloseOnCancel(open: boolean, close: () => void) {
   return open ? closeOnCancel(ui, close) : {};
 }
 
-// Whether the document's focus is on the element or inside it.
-const holdsFocus = (element: Element): boolean => {
-  const active = element.ownerDocument.activeElement;
-  return active !== null && element.contains(active);
-};
+// Whether the document's focus is on the element or somewhere under it.
+const focusIsInside = (element: Element): boolean =>
+  element.contains(element.ownerDocument.activeElement);
 
 // Whether the host says it moved the focus; a failing request is a refusal.
 function hostMoved(ui: HostUiPort, element: Element): boolean {
@@ -47,13 +45,13 @@ function hostMoved(ui: HostUiPort, element: Element): boolean {
 export function focusElement(ui: HostUiPort, element: Element | null | undefined): boolean {
   if (!element?.isConnected) return false;
   const moved = hostMoved(ui, element);
-  if (moved && holdsFocus(element)) return true;
+  if (moved && focusIsInside(element)) return true;
   try {
     (element as HTMLElement).focus();
   } catch {
     return moved;
   }
-  return moved || holdsFocus(element);
+  return moved || focusIsInside(element);
 }
 
 /**

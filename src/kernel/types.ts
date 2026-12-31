@@ -19,10 +19,4 @@ export type ShState = "ok" | "warning" | "danger" | "off" | "update";
 
 /** The standard's compatibility and trust badges; each kind has its own `--sh-badge-*` tone. */
 export type ShBadgeKind =
-  | "native"
-  | "extension"
-  | "system"
-  | "verified"
-  | "community"
-  | "unverified"
-  | "factory";
+  "native" | "extension" | "system" | "verified" | "community" | "unverified" | "factory";

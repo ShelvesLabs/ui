@@ -72,7 +72,7 @@ const bundle = (contents: string, format: "iife" | "esm") =>
     format,
     globalName: format === "iife" ? "plugin" : undefined,
     jsx: "automatic",
-    define: { __SH_UI_VERSION__: '"0.0.0"' },
+    define: { __SH_UI_STYLES_ID__: '"sh-ui@0.0.0"' },
     alias: {
       react: source("host-react/index.ts"),
       "react/jsx-runtime": source("host-react/jsx-runtime.ts"),

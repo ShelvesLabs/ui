@@ -17,11 +17,10 @@ import {
   useSh,
 } from "../src";
 import type { HostUiPort } from "../src";
+import { STYLES_ID, stylesId } from "../scripts/version.mjs";
 import { click, otherDocument, render, stylesIn } from "./helpers";
 
-// The library's own stylesheet marker: its name and the package version.
-const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
-const OWN = `style[data-sh-styles='sh-ui@${version}']`;
+const OWN = `style[data-sh-styles='${STYLES_ID}']`;
 const texts = (selector: string) =>
   Array.from(document.querySelectorAll(selector), (el) => el.textContent);
 
@@ -213,6 +212,24 @@ describe("Host port", () => {
     expect(texts(OWN)).toEqual([".y{}"]);
     second.unmount();
     expect(texts(OWN)).toEqual([]);
+  });
+
+  it("marks the default id with the version and a hash of the rules", () => {
+    const { version } = JSON.parse(readFileSync(resolve(process.cwd(), "package.json"), "utf8"));
+    expect(STYLES_ID.startsWith(`sh-ui@${version}+`)).toBe(true);
+    expect(STYLES_ID).toMatch(/\+[0-9a-f]{8}$/);
+    expect(stylesId(version, ".a{}")).not.toBe(stylesId(version, ".b{}"));
+    expect(stylesId(version, ".a{}")).toBe(stylesId(version, ".a{}"));
+  });
+
+  it("keeps two builds of one version with other rules on separate elements", () => {
+    const first = ensureStyles(document, ".a{}", stylesId("1.0.0", ".a{}"));
+    const second = ensureStyles(document, ".b{}", stylesId("1.0.0", ".b{}"));
+    expect(second).not.toBe(first);
+    expect(ensureStyles(document, ".a{}", stylesId("1.0.0", ".a{}"))).toBe(first);
+    expect(texts("style[data-sh-styles^='sh-ui@1.0.0+']")).toEqual([".a{}", ".b{}"]);
+    first.remove();
+    second.remove();
   });
 
   it("leaves another version's element and one inserted on its own untouched", () => {
